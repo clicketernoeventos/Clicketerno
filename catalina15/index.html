@@ -121,7 +121,16 @@ html:not(.js) #sobre{display:none}
 #sobre .lista .tira{padding:.08em .22em .02em}
 #sobre .folio{color:var(--gris-n)}
 #sobre .mano{font-size:clamp(28px,8.5vw,40px);color:var(--lima);margin-top:22px;transform:rotate(-4deg)}
-#abrir{margin-top:34px;min-height:56px;padding:14px 22px;font-size:22px;transform:rotate(1.5deg)}
+/* la tira que se arranca: el papel lima se va con el dedo y deja ver lo de abajo */
+#abrir{position:relative;display:block;width:min(100%,330px);min-height:62px;margin:34px auto 0;background:var(--negro);color:var(--lima);
+  rotate:1.5deg;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#abrir .abajo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:2px dashed var(--lima);font:600 30px/1 var(--mano)}
+#abrir .papel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;padding-left:22px;background:var(--lima);color:var(--negro);
+  font:400 22px/1 var(--titulos);text-transform:uppercase;letter-spacing:.02em;box-shadow:0 3px 0 rgba(0,0,0,.35);
+  transition:transform .65s cubic-bezier(.5,0,.75,.4),opacity .6s}
+#abrir .papel::before{content:'';position:absolute;left:16px;top:8px;bottom:8px;border-left:2px dashed rgba(14,14,14,.5)}
+#abrir .papel svg{width:20px;height:20px}
+#abrir.rasgado .papel{transform:translate(60px,160px) rotate(28deg);opacity:0}
 #sobre .nota{margin-top:16px;color:var(--gris-n)}
 #sobre .st.e1{width:84px;left:-6px;top:-18px;rotate:-14deg}
 #sobre .st.e2{width:70px;right:2px;top:56%;rotate:12deg}
@@ -143,6 +152,9 @@ html:not(.js) #sobre{display:none}
 .nombre .ln + .ln{margin-left:calc(var(--u)*2)}
 .bola-p{position:absolute;z-index:1;right:-12%;top:41%;width:62%;pointer-events:none}
 .bola-p canvas{display:block;width:100%;aspect-ratio:4/5}
+/* las luces que tira la bola sobre la sección */
+.luces{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;mix-blend-mode:screen}
+#portada .luces{z-index:1}
 #portada .st.cromo-e{width:calc(var(--u)*17);right:5%;top:calc(env(safe-area-inset-top) + 12px);rotate:-16deg}
 #portada .st.linea-e{width:calc(var(--u)*15);right:4%;top:calc(var(--u)*62);rotate:14deg;color:var(--negro)}
 #portada .st.xv{width:calc(var(--u)*34);right:1%;top:calc(var(--u)*140);rotate:-9deg;z-index:5}
@@ -339,7 +351,14 @@ textarea{resize:vertical;min-height:84px}
 .aviso{margin-top:14px;font:500 14px/1.5 var(--texto-f);min-height:1.5em}
 .aviso.mal{color:var(--fucsia-t)}
 .aviso.bien{color:var(--negro)}
-.ya-fue{margin-top:calc(var(--u)*8);background:var(--hueso);color:var(--negro);padding:22px 18px}
+.ya-fue{position:relative;margin-top:calc(var(--u)*8);background:var(--hueso);color:var(--negro);padding:22px 18px}
+/* el sello que golpea sobre la ficha */
+.sello-st{position:absolute;right:-4px;top:-24px;z-index:5;pointer-events:none;display:none;background:var(--hueso);color:var(--fucsia-t);
+  border:3px solid var(--fucsia-t);outline:1.5px solid var(--fucsia-t);outline-offset:3px;padding:7px 12px 5px;
+  font:400 21px/1 var(--titulos);text-transform:uppercase;letter-spacing:.03em;rotate:9deg}
+.sello-st.puesto{display:block}
+/* el papel picado */
+#picado{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:60;pointer-events:none}
 .ya-fue .ante{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .ya-nom{font:400 34px/1 var(--titulos);text-transform:uppercase;margin:8px 0}
 .btn.hueco{margin-top:14px;font-size:18px}
@@ -397,8 +416,22 @@ textarea{resize:vertical;min-height:84px}
   .js #portada .bola-p{opacity:0;transform:translateY(-30px) rotate(-20deg)}
   .js .abierta #portada .bola-p{transition:opacity .9s,transform 1.2s cubic-bezier(.2,.8,.2,1) .5s;opacity:1;transform:none}
 }
+@media (prefers-reduced-motion: no-preference){
+  .st > svg{transform-origin:50% 50%}
+  .st.r-gira > svg{animation:st-gira .8s cubic-bezier(.3,.7,.3,1)}
+  .st.r-flash > svg{animation:st-flash .7s ease}
+  .st.r-salta > svg{animation:st-salta .6s ease}
+  @keyframes st-gira{50%{transform:rotate(200deg) scale(1.25)}100%{transform:rotate(360deg)}}
+  @keyframes st-flash{35%{transform:rotate(-24deg) scale(1.22);filter:brightness(1.7) drop-shadow(0 0 10px #fff)}}
+  @keyframes st-salta{30%{transform:translateY(-22%) rotate(-8deg)}60%{transform:translateY(5%) rotate(4deg)}}
+  .sello-st.puesto{animation:sello .5s cubic-bezier(.3,1.4,.5,1) both}
+  @keyframes sello{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:none}}
+  /* la polaroid se revela, como una instantánea */
+  .js .polaroid .foto{filter:brightness(.12) sepia(.8) blur(4px)}
+  .js .polaroid.entro .foto{filter:none;transition:filter 2.6s cubic-bezier(.4,0,.2,1) .5s}
+}
 @media (prefers-reduced-motion: reduce){
-  #sobre, #sobre .tapa{transition:none}
+  #sobre, #sobre .tapa, #abrir .papel{transition:none}
 }
 </style>
 </head>
@@ -407,7 +440,7 @@ textarea{resize:vertical;min-height:84px}
 <!-- ══════════ los dibujos: se usan con <use> ══════════ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="cromo" x1="0" y1="0" x2=".35" y2="1">
+    <linearGradient id="cromo" x1="0" y1="0" x2=".35" y2="1" spreadMethod="reflect">
       <stop offset="0" stop-color="#FFFFFF"/><stop offset=".22" stop-color="#C9CCD6"/>
       <stop offset=".42" stop-color="#F7F8FB"/><stop offset=".58" stop-color="#7C808E"/>
       <stop offset=".76" stop-color="#E6E8EE"/><stop offset="1" stop-color="#8E92A0"/>
@@ -464,8 +497,11 @@ textarea{resize:vertical;min-height:84px}
     <p class="mini folio" id="tapaFolio"></p>
     <p class="lista"><span class="tira fh">Estás en</span><br><span class="tira l">la lista</span></p>
     <p class="mano">mis XV, a mi manera ♡</p>
-    <button id="abrir" class="btn lim" type="button">Abrir mi invitación
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></button>
+    <button id="abrir" type="button" aria-label="Abrir mi invitación">
+      <span class="abajo" aria-hidden="true">¡adentro! ♡</span>
+      <span class="papel" aria-hidden="true">Tirá para abrir
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h13M11 5l5 5-5 5"/></svg></span>
+    </button>
     <p class="mini nota">Subí el volumen ♪</p>
   </div>
 </div>
@@ -476,16 +512,16 @@ textarea{resize:vertical;min-height:84px}
 
   <!-- ══════════ 1 · la portada ══════════ -->
   <section class="seccion negra" id="portada">
-    <span class="retazo r3" aria-hidden="true" data-rasgar="todo" style="--d:.05s"></span>
-    <span class="retazo r1" aria-hidden="true" data-rasgar="todo" style="--d:.2s"></span>
-    <span class="retazo r2" aria-hidden="true" data-rasgar="todo" style="--d:.35s"></span>
+    <span class="retazo r3" aria-hidden="true" data-rasgar="todo" data-prof=".06" style="--d:.05s"></span>
+    <span class="retazo r1" aria-hidden="true" data-rasgar="todo" data-prof=".16" style="--d:.2s"></span>
+    <span class="retazo r2" aria-hidden="true" data-rasgar="todo" data-prof=".24" style="--d:.35s"></span>
     <p class="mini folio" id="portFolio"></p>
-    <h1 class="nombre" id="elNombre"></h1>
-    <div class="bola-p" aria-hidden="true" data-bola></div>
-    <span class="st cromo-e pega" style="--d:.7s" aria-hidden="true"><svg><use href="#estCromo"/></svg></span>
-        <span class="st linea-e pega" style="--d:.95s" aria-hidden="true"><svg><use href="#estLinea"/></svg></span>
-    <span class="st xv pega" style="--d:1.05s" aria-hidden="true"><svg><use href="#xvCromo"/></svg></span>
-    <p class="mis" style="--d:.6s">Mis XV.<span>A mi manera.</span>
+    <h1 class="nombre" id="elNombre" data-prof=".1"></h1>
+    <div class="bola-p" aria-hidden="true" data-bola data-prof=".3"></div>
+    <span class="st cromo-e pega" style="--d:.7s" aria-hidden="true" data-prof=".42"><svg><use href="#estCromo"/></svg></span>
+        <span class="st linea-e pega" style="--d:.95s" aria-hidden="true" data-prof=".36"><svg><use href="#estLinea"/></svg></span>
+    <span class="st xv pega" style="--d:1.05s" aria-hidden="true" data-prof=".2"><svg><use href="#xvCromo"/></svg></span>
+    <p class="mis" style="--d:.6s" data-prof=".18">Mis XV.<span>A mi manera.</span>
       <svg viewBox="0 0 120 12" aria-hidden="true"><path d="M2 8C30 3 70 2 118 6" fill="none" stroke-width="3.5" stroke-linecap="round"/></svg></p>
     <div class="tarjeta-l" style="--d:.8s">
       <span class="cinta-p" aria-hidden="true"></span>
@@ -640,6 +676,7 @@ textarea{resize:vertical;min-height:84px}
 
     <form id="rsvp" class="ficha ap" novalidate>
       <span class="cinta-p" aria-hidden="true"></span>
+      <span class="sello-st" id="selloSi" aria-hidden="true">¡Te espero!</span>
       <p class="mini cab"><span>RSVP</span><span id="fichaFolio"></span></p>
       <div class="campo">
         <label for="fNombre">Nombre y apellido</label>
@@ -1001,10 +1038,37 @@ function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
     });
   }
 
+  /* Las luces que la bola tira sobre la sección: puntitos que se corren
+     con el mismo giro (y titilan), detrás de la letra. */
+  function luces(b, giro){
+    const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(b.sec.clientWidth * dpr), H = Math.round(b.sec.clientHeight * dpr);
+    if (!W || !H) return;
+    if (b.lz.width !== W || b.lz.height !== H){ b.lz.width = W; b.lz.height = H; }
+    const k = b.lz.getContext('2d'); if (!k) return;
+    k.clearRect(0, 0, W, H);
+    const vuelta = giro / (Math.PI * 2);
+    b.puntos.forEach(p => {
+      const x = (((p.f + vuelta * p.v * 1.4) % 1 + 1) % 1 * 1.1 - .05) * W, y = p.y * H;
+      const a = .35 + .55 * (.5 + .5 * Math.sin(giro * 3 * p.v + p.f * 20));
+      const r = p.r * dpr * 3;
+      const g = k.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(' + p.c + ',' + a.toFixed(2) + ')');
+      g.addColorStop(.25, 'rgba(' + p.c + ',' + (a * .45).toFixed(2) + ')');
+      g.addColorStop(1, 'rgba(' + p.c + ',0)');
+      k.fillStyle = g; k.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+  }
   const bolas = cajas.map((caja, i) => {
     const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
     caja.appendChild(cv);
-    return { cv, sec: caja.closest('section') || caja, ve: false, base: ruido(i, 7) * 6 };
+    const sec = caja.closest('section') || caja;
+    const lz = document.createElement('canvas'); lz.className = 'luces'; lz.setAttribute('aria-hidden', 'true');
+    sec.insertBefore(lz, sec.firstChild);
+    const rr = azar(SEMILLA + 40 + i), puntos = [];
+    for (let q = 0; q < 20; q++){ const t = rr();
+      puntos.push({ y: .04 + rr() * .92, f: rr(), v: .6 + rr() * .9, r: 3.5 + rr() * 6,
+                    c: t < .12 ? '255,45,135' : t < .22 ? '215,255,58' : '255,255,255' }); }
+    return { cv, sec, lz, puntos, ve: false, base: ruido(i, 7) * 6 };
   });
   let pedido = 0;
   function cuadro(){
@@ -1014,7 +1078,9 @@ function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
       if (!b.ve && b.cv.width) return;
       const r = b.sec.getBoundingClientRect();
       const avance = Math.max(0, Math.min(1, (H - r.top) / (H + r.height)));
-      pintar(b.cv, b.base + (menosMovimiento ? 0 : avance * Math.PI * 2.4));
+      const giro = b.base + (menosMovimiento ? 0 : avance * Math.PI * 2.4);
+      pintar(b.cv, giro);
+      luces(b, giro);
     });
   }
   const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
@@ -1026,6 +1092,85 @@ function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
   if (!menosMovimiento) addEventListener('scroll', pedir, {passive:true});
   addEventListener('resize', () => { bolas.forEach(b => { b.cv.width = 0; }); pedir(); });
   cuadro();
+})();
+
+/* ══════════ el papel picado ══════════
+   Una sola tanda, desde lo que se tocó. Se dibuja en una capa encima de
+   todo que no se puede tocar y se va sola. */
+function picado(desde){
+  if (menosMovimiento || !desde) return;
+  const cv = document.createElement('canvas'); cv.id = 'picado'; cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const k = cv.getContext('2d'); if (!k){ cv.remove(); return; }
+  k.scale(dpr, dpr);
+  const o = desde.getBoundingClientRect(), ox = o.left + o.width / 2, oy = o.top + o.height / 2;
+  const COL = ['#F0177F', '#D7FF3A', '#F1EBDD', '#FF2D87', '#0E0E0E'];
+  const pz = [];
+  for (let i = 0; i < 120; i++){
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, v = 7 + Math.random() * 9;
+    pz.push({ x: ox + (Math.random() - .5) * o.width * .6, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+              r: Math.random() * 6, vr: (Math.random() - .5) * .4, w: 6 + Math.random() * 7, h: 3 + Math.random() * 5,
+              c: COL[i % COL.length], tira: Math.random() < .25 });
+  }
+  const t0 = performance.now(), DUR = 2600;
+  (function paso(ahora){
+    const t = ahora - t0;
+    k.clearRect(0, 0, W, H);
+    k.globalAlpha = t > DUR - 600 ? Math.max(0, (DUR - t) / 600) : 1;
+    pz.forEach(p => {
+      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      k.save(); k.translate(p.x, p.y); k.rotate(p.r); k.scale(1, Math.cos(p.r * 2));
+      k.fillStyle = p.c;
+      if (p.tira) k.fillRect(-p.w, -1.5, p.w * 2.2, 3); else k.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      k.restore();
+    });
+    if (t < DUR) requestAnimationFrame(paso); else cv.remove();
+  })(t0);
+}
+
+/* ══════════ la tira de la entrada se arranca con el dedo ══════════
+   Mientras se arrastra, el papel lima se va cortando con un borde
+   dentado y deja ver lo de abajo. Soltar (o un toque) abre igual: el
+   arrastre es el gusto, no un requisito. */
+(function(){
+  const b = $('#abrir'), pap = b && $('.papel', b);
+  if (!pap || menosMovimiento) return;
+  let x0 = null;
+  const cortar = t => {
+    const pts = [];
+    for (let i = 0; i <= 12; i++) pts.push('calc(' + (t * 100).toFixed(1) + '% + ' + (i % 2 ? 6 : 0) + 'px) ' + (i / 12 * 100).toFixed(1) + '%');
+    pap.style.clipPath = 'polygon(' + pts.join(',') + ',100% 100%,100% 0)';
+  };
+  b.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  b.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    const t = Math.max(0, Math.min(1, (e.clientX - x0) / b.getBoundingClientRect().width * 1.15));
+    if (t > .02) cortar(t);
+  });
+  const soltar = () => { x0 = null; };
+  b.addEventListener('pointerup', soltar); b.addEventListener('pointercancel', soltar);
+})();
+
+/* ══════════ los stickers reaccionan al toque ══════════
+   No se pueden tocar (no tapan nada ni se salen de la pantalla): se mira
+   si el toque cayó adentro de alguno. La carita gira, lo cromado
+   destella y lo dibujado salta. */
+(function(){
+  if (menosMovimiento) return;
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('a,button,input,select,textarea,label,summary')) return;
+    $$('.st').forEach(s => {
+      const r = s.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      const u = s.querySelector('use'), h = u ? (u.getAttribute('href') || '') : '';
+      const cl = /smiley/.test(h) ? 'r-gira' : /Cromo/.test(h) ? 'r-flash' : 'r-salta';
+      s.classList.remove('r-gira', 'r-flash', 'r-salta'); void s.offsetWidth; s.classList.add(cl);
+      const dib = s.firstElementChild;
+      if (dib) dib.addEventListener('animationend', () => s.classList.remove(cl), { once: true });
+    });
+  }, { passive: true });
 })();
 
 /* ══════════ aparecer al bajar ══════════ */
@@ -1108,6 +1253,7 @@ const CANCION = (function(){
   $('#abrir').addEventListener('click', () => {
     if (abierto) return; abierto = true;
     CANCION.empezar();
+    $('#abrir').classList.add('rasgado');
     sobre.classList.add('abierto');
     raiz.classList.remove('cerrado');
     papel.classList.add('abierta');
@@ -1121,6 +1267,8 @@ const CANCION = (function(){
   if (menosMovimiento) return;
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.closest('.cruce')}));
   const ovalo = $('#ovalo'), fecha = $('#fechaG');
+  const capas = $$('[data-prof]').map(n => ({ n, k: +n.dataset.prof })), portada = $('#portada');
+  const cromo = $('#cromo'), brillo = $('#brillo');
   if (ovalo){ ovalo.style.strokeDasharray = 1400; ovalo.style.strokeDashoffset = 1400; }
   const entre = v => Math.max(0, Math.min(1, v));
   let pedido = false;
@@ -1130,6 +1278,14 @@ const CANCION = (function(){
     cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
       if (r.bottom < -40 || r.top > H + 40) return;
       c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -300) + c.k * (H - r.top) * .6).toFixed(1) + 'px)'; });
+    const y = scrollY;
+    /* la portada en capas: cada papel baja a su velocidad */
+    if (portada && portada.getBoundingClientRect().bottom > 0)
+      capas.forEach(c => { c.n.style.translate = '0 ' + (y * c.k).toFixed(1) + 'px'; });
+    /* el reflejo de lo cromado se corre con el scroll */
+    const t = y / 420;
+    if (cromo) cromo.setAttribute('gradientTransform', 'translate(' + (Math.sin(t) * .3).toFixed(3) + ' ' + (Math.cos(t * .7) * .22).toFixed(3) + ')');
+    if (brillo){ brillo.setAttribute('cx', (.32 + Math.sin(t * 1.3) * .22).toFixed(3)); brillo.setAttribute('cy', (.26 + Math.cos(t) * .16).toFixed(3)); }
     if (ovalo && fecha){ const r = fecha.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H) ovalo.style.strokeDashoffset = (1400 * (1 - entre((H * .95 - r.top) / (H * .55)))).toFixed(1); }
   }
@@ -1206,6 +1362,7 @@ const CANCION = (function(){
     }));
   }
   function fin(){
+    if (bien === T.length) picado(caja);
     const frase = bien === T.length ? 'Puntaje perfecto. Sos del team de verdad.'
                 : bien ? 'Nada mal. Lo que falta lo repasamos esa noche.'
                        : 'Ni una. Vení igual: hay tiempo de conocernos.';
@@ -1219,7 +1376,15 @@ const CANCION = (function(){
 /* ══════════ marcar la opción elegida ══════════ */
 (function(){
   const pinta = () => $$('.radios label').forEach(l => l.classList.toggle('elegida', $('input', l).checked));
-  $$('.radios input').forEach(r => r.addEventListener('change', pinta));
+  let festejo = false;
+  $$('.radios input').forEach(r => r.addEventListener('change', () => {
+    pinta();
+    if (r.value === 'Sí' && r.checked && !festejo){
+      festejo = true;
+      const s = $('#selloSi'); if (s) s.classList.add('puesto');
+      picado(r.closest('label'));
+    }
+  }));
   pinta();
 })();
 
@@ -1395,6 +1560,7 @@ const CANCION = (function(){
        deja entrar — y lo acaba de dibujar el JS, así que puede haberse
        perdido la vuelta. Se lo deja entrar a mano. */
     cartel.classList.add('entro');
+    if (y.confirma !== 'No') cartel.insertAdjacentHTML('beforeend', '<span class="sello-st puesto" aria-hidden="true">Estás en la lista</span>');
     $('#cambiarYa').addEventListener('click', () => {
       cartel.hidden = true;
       form.hidden = false;

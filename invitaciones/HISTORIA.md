@@ -5073,3 +5073,13 @@ El dueño confirmó que **las dos familias dieron permiso** para mostrar sus inv
 
 **Segunda vuelta de catalina15 (29/11/2026): la bola que gira con el scroll.** El dueño: *"En la invitación original hay una bola disco que a medida que deslizas se mueve y genera destellos. ¿Cómo podemos saber cómo la hicieron? Me gustaría implementar lo mismo."* Se miró el código publicado de la referencia: la bola **no es una imagen**, se dibuja en un `<canvas>` (una esfera de espejitos con una luz fija) y el giro sale de cuánto se recorrió la sección; sus destellos son dos estrellas quietas.
 **Nuestra versión (código propio, misma idea)**: 22 x 44 espejitos con una luz suave y un punto de brillo; el giro va **atado al scroll** (quieta si no se mueve el dedo) y solo se dibuja mientras se ve. **Los destellos salen de los espejos que agarran la luz en ese momento**, así aparecen, se corren y se apagan al bajar (en la referencia no se mueven). Algún espejo fucsia y lima, de semilla fija. Con "menos movimiento" queda quieta. Va en la portada y en "El plan de la noche"; el sticker "XV" bajó al costado de la bola para no tapar el brillo.
+
+**Tercera vuelta de catalina15 (29/11/2026): más decoraciones.** El dueño: *"Necesito más de ese tipo de decoraciones. ¿Qué más podemos agregar? Eso le da el salto de calidad que buscaba."* Se le propusieron siete y dijo *"poné todo"*:
+1. **Luces de la bola**: puntitos de luz (blancos, alguno fucsia o lima) que se corren por la sección con el mismo giro de la bola y titilan, detrás de la letra. En la portada y en el plan.
+2. **Brillo en lo plateado**: el reflejo de la estrella y el "XV" cromados se corre con el scroll (se mueve el degradé que comparten todos).
+3. **Portada en capas**: papeles, nombre, bola y stickers bajan cada uno a su velocidad.
+4. **Festejo**: al elegir "Ahí voy" cae una tanda de papel picado y golpea un sello "¡Te espero!" sobre la ficha (no dice "confirmado": eso recién cuando llega de verdad, y ahí el cartel lleva el sello "Estás en la lista"). También cae papel picado con el puntaje perfecto del juego.
+5. **Entrada que se arranca**: el botón es una tira lima con línea de puntos que se corta con el dedo, con borde dentado, y deja ver "¡adentro!". Un toque abre igual: el arrastre es el gusto, no un requisito.
+6. **Stickers que reaccionan al toque**: la carita gira, lo cromado destella, lo dibujado salta. Los stickers siguen sin poder tocarse (no tapan nada): se mira si el toque cayó adentro.
+7. **La polaroid se revela** como una instantánea al llegar.
+Todo pasa una vez o va atado al scroll o al toque, y con "menos movimiento" se apaga.
