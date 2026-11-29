@@ -2458,6 +2458,14 @@ menores).
   alias; **hasta cuándo** se confirma; si **Olavarría** es la ciudad o el
   nombre de la quinta; qué era el **punto 7** ("sisi"); si la **canción**
   queda; *(la **/exec** ya está conectada y el tablero vive en `/guada15/listado`; falta ver entrar una confirmación de prueba)*. Detalle en `invitaciones/HISTORIA.md`.
+- **catalina15, la muestra modelo "collage" (29/11/2026).** Es de ejemplo
+  (Catalina no existe), hecha para una clienta que mandó de inspiración
+  una invitación de otra marca. Falta: que la clienta la mire y mande sus
+  datos (quién, fecha, hora, salón, dress code, alias con titular, hasta
+  cuándo confirma), su canción (hoy suena la de lola15), las preguntas
+  del juego y el plan de la noche; y si quiere su foto (iría en la
+  polaroid). Con eso va en carpeta propia, con planilla y tablero.
+  Detalle en `invitaciones/HISTORIA.md`.
 - **lola15, la muestra modelo "afiche" (16/11/2026).** Es de ejemplo
   (Lola no existe). Falta que el dueño diga: si el amigo la quiere, sus
   datos reales (va en carpeta propia, con planilla y tablero); si entra a
