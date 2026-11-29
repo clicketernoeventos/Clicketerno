@@ -142,9 +142,10 @@ html:not(.js) #sobre{display:none}
 .nombre .corona{position:absolute;left:calc(100% + 2px);top:4%;width:.42em;rotate:10deg}
 .nombre .ln + .ln{margin-left:calc(var(--u)*2)}
 .bola-p{position:absolute;z-index:1;right:-12%;top:41%;width:62%;pointer-events:none}
+.bola-p canvas{display:block;width:100%;aspect-ratio:4/5}
 #portada .st.cromo-e{width:calc(var(--u)*17);right:5%;top:calc(env(safe-area-inset-top) + 12px);rotate:-16deg}
 #portada .st.linea-e{width:calc(var(--u)*15);right:4%;top:calc(var(--u)*62);rotate:14deg;color:var(--negro)}
-#portada .st.xv{width:calc(var(--u)*42);right:-3%;top:calc(var(--u)*98);rotate:-9deg;z-index:5}
+#portada .st.xv{width:calc(var(--u)*34);right:1%;top:calc(var(--u)*140);rotate:-9deg;z-index:5}
 .mis{position:relative;z-index:3;width:fit-content;margin-top:calc(var(--u)*8);color:var(--hueso);font:600 calc(var(--u)*10.5)/.95 var(--mano)}
 .mis span{display:block;margin-left:calc(var(--u)*7);font-size:.8em}
 .mis svg{width:calc(var(--u)*30);height:12px;margin:2px 0 0 calc(var(--u)*6)}
@@ -932,28 +933,99 @@ function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
     s.style.clipPath = 'polygon(' + pts.join(',') + ',100% 100%,0 100%)';
   });
 
-  /* la bola de espejos: azulejos con la luz de arriba a la izquierda */
-  const bola = (function(){
-    const rr = azar(SEMILLA + 5), R = 100, filas = 13; let s = '';
-    for (let i = 0; i < filas; i++){
-      const lat0 = -90 + i * 180 / filas, lat1 = lat0 + 180 / filas;
-      const y0 = R * Math.sin(lat0 * Math.PI / 180), y1 = R * Math.sin(lat1 * Math.PI / 180);
-      const rad = R * Math.cos(((lat0 + lat1) / 2) * Math.PI / 180);
-      const cols = Math.max(4, Math.round(rad / 9));
-      for (let j = 0; j < cols; j++){
-        const a0 = -90 + j * 180 / cols, a1 = a0 + 180 / cols;
-        const x0 = rad * Math.sin(a0 * Math.PI / 180), x1 = rad * Math.sin(a1 * Math.PI / 180);
-        const luz = Math.max(0, 1 - Math.hypot((x0 + x1) / 2 + 45, (y0 + y1) / 2 + 45) / 170);
-        const g = Math.round(40 + luz * 190 + rr() * 50);
-        const c = rr() < .05 ? '#FF2D87' : rr() < .05 ? '#D7FF3A' : 'rgb(' + g + ',' + g + ',' + Math.min(255, g + 8) + ')';
-        s += '<rect x="' + f(x0 + .7) + '" y="' + f(y0 + .7) + '" width="' + f(Math.max(.5, x1 - x0 - 1.4)) + '" height="' + f(y1 - y0 - 1.4) + '" fill="' + c + '"/>';
-      }
+})();
+
+/* ══════════ la bola de espejos ══════════
+   Se DIBUJA, no es una imagen: unos mil espejitos sobre una esfera, y el
+   giro sale de cuánto se bajó la página (atado al scroll: quieta si no
+   se mueve el dedo). Cada espejito se aclara cuando mira a la luz, y los
+   DESTELLOS salen de los que la agarran en ese momento: aparecen, se
+   corren y se apagan mientras se baja. Con "menos movimiento" queda
+   quieta en su primer cuadro. */
+(function(){
+  const cajas = $$('[data-bola]');
+  if (!cajas.length) return;
+  const FIL = 22, COL = 44, INCL = .24;                     /* la bola cuelga un poco torcida */
+  const ci = Math.cos(INCL), si = Math.sin(INCL);
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
+  const LUZ = norm([-.4, -.5, .78]), BRILLO = norm([-.18, -.3, .94]);
+  const ruido = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3 + SEMILLA % 89) * 43758.5453; return s - Math.floor(s); };
+  const punto = (la, lo, g) => { const x = Math.cos(la) * Math.sin(lo + g), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo + g);
+    return { x: x * ci - y * si, y: x * si + y * ci, z }; };
+  const ESQ = [[-.45, -.45], [-.45, .45], [.45, .45], [.45, -.45]];
+  const ESTRELLA = [[-1,0],[-.05,-.05],[0,-1],[.05,-.05],[1,0],[.05,.05],[0,1],[-.05,.05]];
+
+  function pintar(cv, giro){
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr);
+    if (!W) return;
+    const H = Math.round(W * 1.25);
+    if (cv.width !== W){ cv.width = W; cv.height = H; }
+    const k = cv.getContext('2d'); if (!k) return;
+    k.clearRect(0, 0, W, H);
+    const R = W * .44, cx = W / 2, cy = H - W * .5;
+    k.strokeStyle = '#8E92A0'; k.lineWidth = Math.max(1, W / 160);           /* el hilo */
+    k.beginPath(); k.moveTo(cx, 0); k.lineTo(cx, cy - R); k.stroke();
+    k.fillStyle = '#1C1C1F'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    const dLa = Math.PI / FIL, dLo = Math.PI * 2 / COL, chispas = [];
+    for (let f = 0; f < FIL; f++) for (let c = 0; c < COL; c++){
+      const la = -Math.PI / 2 + (f + .5) * dLa, lo = (c + .5) * dLo, n = punto(la, lo, giro);
+      if (n.z < .02) continue;
+      const az = ruido(f, c);
+      const luz = Math.max(0, n.x * LUZ[0] + n.y * LUZ[1] + n.z * LUZ[2]);
+      const esp = Math.pow(Math.max(0, n.x * BRILLO[0] + n.y * BRILLO[1] + n.z * BRILLO[2]), 16);
+      const v = Math.round(Math.max(26, Math.min(255, 30 + luz * 120 + az * 55 + (((f + c) & 1) ? 14 : -10) + esp * 190)));
+      let col = 'rgb(' + v + ',' + v + ',' + Math.min(255, v + 6) + ')';
+      if (az > .988) col = 'rgb(' + Math.round(Math.min(255, 150 + v * .4)) + ',' + Math.round(v * .12) + ',' + Math.round(60 + v * .25) + ')';       /* algún espejo fucsia */
+      else if (az < .01) col = 'rgb(' + Math.round(Math.min(255, 120 + v * .4)) + ',' + Math.round(Math.min(255, 150 + v * .45)) + ',' + Math.round(v * .2) + ')'; /* y alguno lima */
+      k.beginPath();
+      ESQ.forEach(([a, b], q) => {
+        const p = punto(la + a * dLa, lo + b * dLo, giro), X = cx + p.x * R, Y = cy + p.y * R;
+        if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fillStyle = col; k.fill();
+      if (esp > .3) chispas.push({ x: cx + n.x * R, y: cy + n.y * R, e: esp });
     }
-    return '<svg viewBox="-104 -150 208 254"><line x1="0" y1="-150" x2="0" y2="-100" stroke="#8E92A0" stroke-width="2"/>' +
-      '<circle r="101" fill="#151515"/>' + s +
-      '<circle cx="-40" cy="-46" r="16" fill="#fff" opacity=".85"/><path d="M-40 -76V-16M-70 -46H-10" stroke="#fff" stroke-width="2" opacity=".8"/></svg>';
-  })();
-  $$('[data-bola]').forEach(n => n.innerHTML = bola);
+    /* el volumen: más luz del lado de la luz, el borde se oscurece */
+    const g = k.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.75, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+    k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    /* los destellos: los tres espejos que más agarran la luz */
+    chispas.sort((a, b) => b.e - a.e).filter((s, q, t) => t.slice(0, q).every(o => Math.hypot(o.x - s.x, o.y - s.y) > R * .45)).slice(0, 3).forEach(s => {
+      const r = W * (.07 + .11 * s.e);
+      const h = k.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+      h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(.18, 'rgba(255,255,255,.45)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+      k.fillStyle = h; k.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+      k.fillStyle = 'rgba(255,255,255,.92)'; k.beginPath();
+      ESTRELLA.forEach(([a, b], q) => {
+        const X = s.x + a * r * 1.25, Y = s.y + b * r * 1.25; if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fill();
+    });
+  }
+
+  const bolas = cajas.map((caja, i) => {
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+    caja.appendChild(cv);
+    return { cv, sec: caja.closest('section') || caja, ve: false, base: ruido(i, 7) * 6 };
+  });
+  let pedido = 0;
+  function cuadro(){
+    pedido = 0;
+    const H = innerHeight;
+    bolas.forEach(b => {
+      if (!b.ve && b.cv.width) return;
+      const r = b.sec.getBoundingClientRect();
+      const avance = Math.max(0, Math.min(1, (H - r.top) / (H + r.height)));
+      pintar(b.cv, b.base + (menosMovimiento ? 0 : avance * Math.PI * 2.4));
+    });
+  }
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
+  if ('IntersectionObserver' in window){
+    const ojo = new IntersectionObserver(es => es.forEach(e => {
+      const b = bolas.find(x => x.cv === e.target); if (b){ b.ve = e.isIntersecting; if (b.ve) pedir(); } }), {rootMargin:'100px 0px'});
+    bolas.forEach(b => ojo.observe(b.cv));
+  } else bolas.forEach(b => { b.ve = true; });
+  if (!menosMovimiento) addEventListener('scroll', pedir, {passive:true});
+  addEventListener('resize', () => { bolas.forEach(b => { b.cv.width = 0; }); pedir(); });
+  cuadro();
 })();
 
 /* ══════════ aparecer al bajar ══════════ */
