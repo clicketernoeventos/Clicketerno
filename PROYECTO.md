@@ -2466,6 +2466,14 @@ menores).
   del juego y el plan de la noche; y si quiere su foto (iría en la
   polaroid). Con eso va en carpeta propia, con planilla y tablero.
   Detalle en `invitaciones/HISTORIA.md`.
+- **renata15, la muestra modelo "neón de noche" (01/12/2026).** Es de
+  ejemplo (Renata no existe), con efectos de sonido. Falta que el dueño
+  la mire en su celular (la letra y los sonidos, con el teléfono sin
+  modo silencio) y diga si entra a la galería como muestra (la ficha la
+  suma el chat de la página: carpeta `renata15`, "XV años · Neón",
+  colores noche #07040F, rosa #FF3EA5 y cian #2EF2FF). Para una clienta:
+  sus datos, su canción, plan y preguntas, en carpeta propia con
+  planilla y tablero. Detalle en `invitaciones/HISTORIA.md`.
 - **lola15, la muestra modelo "afiche" (16/11/2026).** Es de ejemplo
   (Lola no existe). Falta que el dueño diga: si el amigo la quiere, sus
   datos reales (va en carpeta propia, con planilla y tablero); si entra a

@@ -5083,3 +5083,34 @@ El dueño confirmó que **las dos familias dieron permiso** para mostrar sus inv
 6. **Stickers que reaccionan al toque**: la carita gira, lo cromado destella, lo dibujado salta. Los stickers siguen sin poder tocarse (no tapan nada): se mira si el toque cayó adentro.
 7. **La polaroid se revela** como una instantánea al llegar.
 Todo pasa una vez o va atado al scroll o al toque, y con "menos movimiento" se apaga.
+
+## renata15 — Los XV de Renata, MUESTRA modelo "neón de noche" (01/12/2026)
+
+**Pidió** (el dueño): *"Necesito que crees otra tarjeta con mucho impacto visual y distinta a las que venimos haciendo. Un estilo más cargado de animaciones, transiciones y sfx."* Se le ofrecieron tres estilos (estreno de cine, neón de noche, viaje espacial) y eligió **neón de noche**, como **muestra de XV** con datos inventados.
+
+**Es una muestra**: Renata no existe; fecha (sábado 18/09/2027, 22:00), salón, "confirmá antes del 1 de septiembre", plan y preguntas son de ejemplo. Sin alias, sin planilla ni tablero (`endpoint` vacío). La canción es la misma de lola15/catalina15. El pie dice "Invitación de muestra".
+
+**Lo que la hace distinta**: noche violeta con tubos de neón rosa, cian y amarillo (Neonderthaw para el nombre, Tilt Neon para los títulos, VT323 de tablero de LED, Sora para leer).
+- **La entrada**: un cartel de neón APAGADO con el nombre y una llave de luz "Prendé la noche". El toque hace "clac", el cartel se prende titilando con su zumbido y la puerta se apaga como una tele vieja mientras la portada se enciende por debajo.
+- **Portada**: cuatro láseres que barren (solo mientras se ve), sol retro a rayas, piso de grilla que corre con el scroll, el nombre que se prende **letra por letra** como tubos, "MIS XV" con tirón de color, íconos de neón (estrella, rayo, nota) en capas.
+- **Cuenta regresiva** en tablero de LED; **cintas de LED** que corren con el scroll.
+- **Títulos** que entran con un tirón de neón (cortes de color) y un "zzt".
+- **La fecha** en una marquesina con foquitos que titilan; el día marcado con un aro de neón en el calendario.
+- **El lugar** con una flecha de motel con bombitas que corren.
+- **El plan**: un tubo que se llena con el scroll y prende cada horario cuando la luz llega (con un "tic").
+- **La canción**: disco de vinilo que gira con el segundo de la canción, brazo que baja al sonar y ecualizador que baila.
+- **Dress code** con un vestido y un traje de neón que se dibujan.
+- **El juego** en una máquina de arcade: puntaje que suma, moneda al acertar, pantalla que tiembla al errar, "HIGH SCORE" con fuegos artificiales.
+- **"Ahí voy"**: abanico de láseres, papel picado neón, fanfarria y el sello "¡Te espero!". **"No puedo"**: un "uh" corto.
+- **El cierre**: tres fuegos artificiales con silbido y estallido al llegar al final.
+- Un toque en cualquier lado deja una onda de luz; barra de avance de neón arriba.
+
+**Los sonidos** no son archivos: se arman en el navegador (Web Audio), arrancan con el toque de la entrada y tienen su botón (el rayo, arriba del de la canción) que se recuerda. La canción **no** pasa por ahí a propósito: en el iPhone lo que suena por Web Audio respeta la llave de silencio, y la canción no tiene que depender de eso. Por eso el ecualizador es dibujado (sigue a la canción, no la "escucha").
+
+**Reglas que se estiraron a pedido**: el dueño pidió más carga, así que láseres, foquitos, la luz que da vueltas en los marcos y la flecha **se mueven en bucle**, pero solo mientras su sección está a la vista. Con "menos movimiento" todo queda quieto y prendido.
+
+**Fallas que no se veían**: el número del día marcado era tinta oscura sobre el círculo y la prueba lo medía contra la caja (1,06:1): ahora es un aro de neón con el número en amarillo. El tirón de los títulos dejaba un recorte que cortaba el brillo (se veía una caja oscura): termina sin recorte.
+
+**Ojo con la letra**: desde acá no se pueden bajar las letras de Google, así que las capturas salieron con letra de respaldo. El nombre se mide en el teléfono y se achica solo si no entra; igual conviene mirarla en un celular.
+
+**Para usarla con una clienta**: copiar `renata15/` a su carpeta, cambiar el `CONFIG` (nombre, bajada, frase, plan, preguntas; vacíos no se dibujan), su canción, y sumar planilla y tablero.
