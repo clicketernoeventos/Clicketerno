@@ -439,6 +439,32 @@ html:not(.js) #fotos{display:none}
 .f1{left:3%;top:0;width:64%;--r:-3deg;z-index:1}
 .f2{right:3%;top:30%;width:58%;--r:4deg;z-index:2}
 .f3{left:6%;top:60%;width:60%;--r:-2deg;z-index:3}
+/* EL TRÍPTICO de Paula: una grande destacada, con un sello que gira al
+   bajar, y dos más chicas encimadas abajo, torcidas para cada lado. */
+.plancha.triptico{aspect-ratio:100/178}
+.triptico .f1{left:7%;top:0;width:86%;--r:-1.5deg}
+.triptico .f2{left:0;top:58%;width:50%;--r:-6deg;z-index:3}
+.triptico .f3{left:auto;right:0;top:62%;width:50%;--r:5deg;z-index:2}
+.triptico .foto figcaption{font-family:var(--mano);font-size:24px;line-height:1;letter-spacing:0;text-transform:none;color:#1B1C20;bottom:calc(var(--u)*.8)}
+.sello{position:absolute;right:0;top:43%;width:calc(var(--u)*31);aspect-ratio:1;z-index:4;pointer-events:none}
+.sello svg{width:100%;height:100%;display:block;overflow:visible}
+.sello .disco{fill:#0A0A0A;stroke:#ECE7DC;stroke-width:1}
+.sello .gira{transform-box:view-box;transform-origin:50px 50px}
+.sello text{font-family:var(--mono);font-size:8.4px;letter-spacing:.3em;fill:#ECE7DC}
+.sello .xv{font-family:var(--titulos);font-weight:900;font-style:italic;font-size:27px;letter-spacing:-.02em;text-anchor:middle}
+.js .sello{opacity:0;transform:scale(.4) rotate(-40deg)}
+.js .sello.entro{opacity:1;transform:none;transition:opacity .4s .9s,transform .9s .9s cubic-bezier(.3,1.6,.5,1)}
+/* la foto de la portada: de chiquita, detrás de la hora */
+.noche.con-foto canvas{display:none}
+.noche>img{position:absolute;left:0;top:0;width:100%;height:108%;object-fit:cover;object-position:50% 0;
+  filter:grayscale(1) contrast(1.12) brightness(.8);will-change:transform}
+.noche.con-foto::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,10,10,.7) 0%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 68%,rgba(10,10,10,.75) 100%)}
+.noche>p,.noche>span{z-index:2}
+.noche.con-foto .hora{top:auto;bottom:calc(var(--u)*20)}
+.noche.con-foto .lado{display:none}   /* sobre la foto no se lee; el del cierre ya lo dice */
+.foto-final.con-foto canvas{display:none}
+.triptico .f3 figcaption{justify-content:flex-end}
 .js .foto.cargo .cuadro{clip-path:inset(50% 0 50% 0)}
 .js .foto.cargo .cuadro img{filter:grayscale(1) contrast(1.08) brightness(2.6)}
 .js .foto.cargo.entro .cuadro{clip-path:inset(0);transition:clip-path .7s cubic-bezier(.7,0,.2,1)}
@@ -471,6 +497,7 @@ html:not(.js) #fotos{display:none}
   .js .prohibidos .tela::after{transform:rotate(-45deg)}
   .js .foto-final img{transform:none;filter:grayscale(1) contrast(1.25) brightness(.72)}
   .js .foto-final .hora-f{opacity:1;transform:none}
+  .js .sello{opacity:1;transform:none}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -611,7 +638,14 @@ html:not(.js) #fotos{display:none}
       <span class="ln" style="--f:17;--i:0"><i>Esta</i></span>
       <span class="ln" style="--f:15;--i:1"><i>soy yo</i></span>
     </h2>
-    <div class="plancha" id="plancha"><span class="fondo-nom elNom" aria-hidden="true">Paula</span></div>
+    <div class="plancha triptico" id="plancha"><span class="fondo-nom elNom" aria-hidden="true">Paula</span>
+      <div class="sello" aria-hidden="true"><svg viewBox="0 0 100 100">
+        <defs><path id="aroSello" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0"/></defs>
+        <circle class="disco" cx="50" cy="50" r="48"/>
+        <g class="gira"><text><textPath href="#aroSello" id="selloTxt"></textPath></text></g>
+        <text class="xv" x="50" y="59">XV</text>
+      </svg></div>
+    </div>
     <p class="mini pie-fotos ap">Quince años · una sola noche</p>
   </section>
 
@@ -807,8 +841,16 @@ const CONFIG = {
     { p: "¿Qué es lo que más hace enojar a Paula?",
       o: ["Que la hagan esperar.", "Que no le contesten los mensajes.", "Que le mientan.", "Que la contradigan."], ok: 0 }
   ],
-  fotoFinal: "",
-  fotos: [],                       // no mandaron fotos: la sección no va
+  /* las fotos que mandó el dueño (01/12/2026), ya en blanco y negro:
+     la de chiquita en la portada, la del vestido en el cierre y tres en
+     el tríptico (la primera es la destacada). Los epígrafes son nuestros. */
+  fotoPortada: "fotos/nena.webp",
+  fotoFinal: "fotos/cierre.webp",
+  fotos: [
+    { src: "fotos/encaje.webp",  pie: "la de siempre" },
+    { src: "fotos/selfie.webp",  pie: "esa sonrisa" },
+    { src: "fotos/campera.webp", pie: "de noche" }
+  ],
   /* "Let's Go", Jaden Bojsen: los 20 s del video que mandó (01/12/2026), tal
      cual. Suena una vez y se rebobina; al entrar salta al principio. */
   cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: .5, titulo: "Let's Go · Jaden Bojsen" },
@@ -904,7 +946,7 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
   const pl = $('#plancha'), FT = (CONFIG.fotos || []).slice(0, 3);
   if (pl && FT.length) FT.forEach((x, i) => {
     const fig = document.createElement('figure'); fig.className = 'foto f' + (i + 1);
-    fig.innerHTML = '<div class="cuadro"><span class="brillo"></span></div><figcaption><span>' + esc(x.pie || '') + '</span><span>XV</span></figcaption>';
+    fig.innerHTML = '<div class="cuadro"><span class="brillo"></span></div><figcaption><span>' + esc(x.pie || '') + '</span><span></span></figcaption>';
     const im = new Image(); im.alt = 'Foto de ' + CONFIG.quien; im.decoding = 'async';
     im.onload = () => { $('.cuadro', fig).prepend(im); fig.classList.add('cargo'); $('#fotos').hidden = false; };
     im.onerror = () => fig.remove();
@@ -912,6 +954,16 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
     pl.appendChild(fig);
   });
   else { const f = $('#fotos'); if (f) f.remove(); }
+  const st = $('#selloTxt');
+  if (st) st.textContent = (CONFIG.quien + ' · Mis XV · ' + (F ? F.corta : '') + ' · ').toUpperCase();
+
+  /* la foto de la portada: detrás de la hora, cuando cargó */
+  const nn = $('#noche');
+  if (nn && CONFIG.fotoPortada){
+    const im = new Image(); im.alt = 'Foto de ' + CONFIG.quien + ' de chiquita'; im.decoding = 'async';
+    im.onload = () => { nn.prepend(im); nn.classList.add('con-foto'); };
+    im.src = CONFIG.fotoPortada;
+  }
 
   /* la foto del final: aparece recién cuando cargó */
   pon('#suena', CONFIG.cancion && CONFIG.cancion.titulo ? 'Suena · ' + CONFIG.cancion.titulo : '');
@@ -922,7 +974,7 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
     pon('#pieFinal', CONFIG.hastaHora ? 'Hasta las ' + CONFIG.hastaHora : '');
     if (CONFIG.fotoFinal){
       const im = new Image(); im.alt = ''; im.decoding = 'async';
-      im.onload = () => { ff.prepend(im); ff.hidden = false; };
+      im.onload = () => { ff.prepend(im); ff.classList.add('con-foto'); ff.hidden = false; };
       im.src = CONFIG.fotoFinal;
     } else ff.hidden = false;      /* sin foto: la trama de luces */
   }
@@ -1393,7 +1445,7 @@ const SONIDO = (function(){
    Arranca recién cuando se entra: lo de la portada tiene que golpear
    cuando se ve, no atrás de la entrada. */
 function despertar(){
-  const todo = $$('.ap, .tit, .titila, .foto, .foto-final');
+  const todo = $$('.ap, .tit, .titila, .foto, .foto-final, .sello');
   if (!('IntersectionObserver' in window) || menosMovimiento){ todo.forEach(n => n.classList.add('entro')); return; }
   const ojo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting){ e.target.classList.add('entro'); ojo.unobserve(e.target);
@@ -1438,7 +1490,7 @@ function despertar(){
   if (menosMovimiento) return;
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
   const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), bola = $('#bola'), noche = $('#noche');
-  const fotosP = $$('#plancha .foto');
+  const fotosP = $$('#plancha .foto'), gira = $('.sello .gira');
   let largo = 0;
   if (ruta){ largo = ruta.getTotalLength(); ruta.style.strokeDasharray = largo; ruta.style.strokeDashoffset = largo; }
   if (riel) riel.style.transform = 'scaleY(0)';
@@ -1454,6 +1506,10 @@ function despertar(){
       if (r.bottom > 0 && r.top < H) ruta.style.strokeDashoffset = largo * (1 - entre((H * .92 - r.top) / (r.height * .85))); }
     if (riel && plan){ const r = plan.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H) riel.style.transform = 'scaleY(' + entre((H * .7 - r.top) / r.height) + ')'; }
+    if (gira) gira.style.transform = 'rotate(' + (scrollY * .12).toFixed(1) + 'deg)';
+    const fn = $('#noche > img');
+    if (fn && noche){ const r = noche.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H) fn.style.transform = 'translateY(' + (Math.min(0, (r.top / H) * 22) - 0).toFixed(1) + 'px)'; }
     fotosP.forEach((f, i) => { const r = f.getBoundingClientRect();
       if (r.bottom > -60 && r.top < H + 60) f.style.translate = '0 ' + (((r.top + r.height / 2) / H - .5) * [-22, 14, -30][i % 3]).toFixed(1) + 'px'; });
     if (bola && noche){ const r = noche.getBoundingClientRect();
