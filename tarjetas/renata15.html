@@ -15,29 +15,35 @@
 <meta property="og:description" content="Prendé la noche: estás en la lista.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="og.jpg">
-<script>document.documentElement.classList.add('js');</script>
+<script>document.documentElement.classList.add('js');
+/* "cine": las escenas se arman con el dedo. Con "menos movimiento" no
+   se pone, y la invitación queda como una página quieta y prendida. */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('cine');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Neonderthaw&family=Sora:wght@400;600&family=Tilt+Neon&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* ════════════════════════════════════════════════
-   RENATA · MIS XV — modelo "neón de noche"
-   Noche violeta, tubos de neón rosa y cian, láseres,
-   piso de grilla, carteles que se prenden titilando,
-   foquitos que corren y una máquina de arcade. Los
-   sonidos se SINTETIZAN en el navegador (no hay
-   archivos): arrancan con el toque que prende la noche.
+   RENATA · MIS XV — modelo "neón de noche", PELÍCULA
+   Cada parte es una ESCENA de pantalla completa que
+   se queda quieta mientras el dedo la arma: un túnel
+   de neón por el que se viaja, el nombre que se dibuja
+   como un tubo, un XV que se rompe, la fecha que golpea,
+   la ruta que se traza en el mapa, la ropa que se
+   dibuja y el plan que pasa de costado. Los sonidos se
+   SINTETIZAN en el navegador (no hay archivos).
+   Sin JS o con "menos movimiento" (sin la clase `cine`)
+   es una página común, quieta y entera.
    ════════════════════════════════════════════════ */
 :root{
-  --noche:#07040F;        /* fondo */
-  --noche-2:#130A26;      /* cajas */
-  --noche-3:#1D1236;
+  --noche:#07040F; --noche-2:#130A26; --noche-3:#1D1236;
   --rosa:#FF3EA5;         /* sobre noche 6,6:1; noche encima 6,6:1 */
   --cian:#2EF2FF;         /* sobre noche 15:1 */
   --violeta:#B66DFF;      /* sobre noche 5,9:1 */
   --amarillo:#FFE45E;     /* sobre noche 16:1 */
   --blanco:#FFF3FA;
   --gris:#BBB0CF;         /* sobre noche 9,6:1 */
+  --dormida:#7A6E92;      /* palabra todavía sin prender · 4,3:1 */
   --apagado:#3A2E4C;      /* el vidrio del tubo sin prender (decorado) */
   --titulos:'Tilt Neon','Poppins','Arial Rounded MT Bold','Helvetica Neue',sans-serif;
   --texto-f:'Sora','Poppins','Helvetica Neue',Arial,sans-serif;
@@ -59,12 +65,14 @@ body{background:var(--noche);color:var(--blanco);font-family:var(--texto-f);font
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 svg{display:block}
-main{width:var(--col);margin:0 auto;position:relative;overflow:hidden;background:var(--noche)}
+/* `clip` y no `hidden`: con hidden, `position:sticky` deja de pegarse */
+main{width:var(--col);margin:0 auto;position:relative;overflow:hidden;overflow:clip;background:var(--noche)}
 .seccion{position:relative;padding:calc(var(--u)*16) var(--m) calc(var(--u)*18);isolation:isolate}
 .mini{font:400 16px/1.2 var(--pixel);letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
 .cuerpo{font-size:16px;line-height:1.65;color:var(--blanco);max-width:34em}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.deco{pointer-events:none}
 
-/* ── los títulos: tubos que se prenden con un tirón ── */
 .tit{font:400 calc(var(--u)*15)/.98 var(--titulos);letter-spacing:-.01em;color:var(--blanco);text-shadow:var(--brilla-r)}
 .tit .ln{display:block}
 .tit.c, .tit .c{text-shadow:var(--brilla-c)}
@@ -79,26 +87,39 @@ main{width:var(--col);margin:0 auto;position:relative;overflow:hidden;background
 .btn svg{width:16px;height:16px}
 .btn.cian{background:var(--cian);box-shadow:0 0 0 2px rgba(255,255,255,.3) inset,0 0 18px rgba(46,242,255,.55),0 0 44px rgba(46,242,255,.25)}
 .btn.hueco{background:transparent;color:var(--cian);border:2px solid var(--cian);box-shadow:0 0 12px rgba(46,242,255,.35),0 0 12px rgba(46,242,255,.25) inset}
-.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+
+/* ══════════ las escenas ══════════
+   Sin `cine`: cada escena es una sección común, todo a la vista.
+   Con `cine`: la escena mide `--largo` pantallas y su escenario se queda
+   pegado arriba mientras el JS la arma según cuánto se bajó. */
+.escena{position:relative;isolation:isolate}
+.escenario{position:relative;padding:calc(var(--u)*16) var(--m) calc(var(--u)*16);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.cine .escena{height:calc(var(--largo,250) * 1svh)}
+.cine .escenario{position:sticky;top:0;height:100svh;min-height:480px;padding:0;overflow:hidden;display:block}
+.cine .pieza{position:absolute;left:var(--m);right:var(--m);text-align:center}
+.cine .centro{top:50%;translate:0 -50%}
+.pista{display:none}
+.cine .pista{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));font:400 18px/1 var(--pixel);letter-spacing:.2em;color:var(--gris);pointer-events:none}
+.pista svg{width:22px;height:22px;color:var(--rosa)}
+#corte{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 2px,transparent 2px 5px),linear-gradient(90deg,rgba(255,62,165,.35),rgba(46,242,255,.35))}
+#corte.flash{animation:corte .32s steps(4) both}
+@keyframes corte{0%{opacity:.9;transform:translateX(-8px)}35%{opacity:.4;transform:translateX(6px)}70%{opacity:.25;transform:none}100%{opacity:0}}
 
 /* ══════════ 0 · la puerta: el cartel apagado ══════════ */
 html:not(.js) #sobre{display:none}
 #sobre{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;overflow:hidden;
   background:#0A0614;
-  background-image:
-    radial-gradient(ellipse at 50% 38%,rgba(255,62,165,.10),transparent 60%),
-    linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),
-    linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);
+  background-image:radial-gradient(ellipse at 50% 38%,rgba(255,62,165,.10),transparent 60%),
+    linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);
   background-size:auto,64px 32px,64px 32px}
 #sobre .puerta{position:relative;width:min(92vw,440px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
-.cartel{position:relative;width:100%;padding:26px 14px 22px;border-radius:26px;border:3px solid var(--apagado);
-  box-shadow:0 0 0 1px rgba(255,255,255,.04) inset}
+.cartel{position:relative;width:100%;padding:26px 14px 22px;border-radius:26px;border:3px solid var(--apagado)}
 .cartel .tubo{display:block;font:400 clamp(64px,22vw,118px)/1.05 var(--neon);color:var(--apagado);white-space:nowrap}
 .cartel .xv{display:block;margin-top:4px;font:400 clamp(30px,9vw,48px)/1 var(--titulos);letter-spacing:.4em;padding-left:.4em;color:var(--apagado)}
-.cartel .clavo{position:absolute;width:8px;height:8px;border-radius:50%;background:#2A2236;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.cartel .clavo{position:absolute;width:8px;height:8px;border-radius:50%;background:#2A2236}
 .cartel .clavo:nth-of-type(1){left:10px;top:10px}.cartel .clavo:nth-of-type(2){right:10px;top:10px}
 .cartel .clavo:nth-of-type(3){left:10px;bottom:10px}.cartel .clavo:nth-of-type(4){right:10px;bottom:10px}
-.cable{position:absolute;left:50%;top:100%;width:2px;height:40px;background:#2A2236}
 #sobre .lista{font:400 20px/1.2 var(--pixel);letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
 #sobre .lista b{color:var(--amarillo);font-weight:400}
 #abrir{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:150px;padding:6px 10px 4px}
@@ -109,14 +130,11 @@ html:not(.js) #sobre{display:none}
 #abrir .llave::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(255,62,165,.5)}
 #abrir .txt{font:600 15px/1 var(--texto-f);letter-spacing:.14em;text-transform:uppercase;color:var(--blanco)}
 #sobre .nota{font:400 17px/1 var(--pixel);letter-spacing:.12em;color:var(--gris)}
-
-/* prendido */
 #sobre.prende .cartel{border-color:var(--cian);box-shadow:0 0 14px rgba(46,242,255,.6),0 0 40px rgba(46,242,255,.25),0 0 14px rgba(46,242,255,.4) inset}
 #sobre.prende .tubo{color:var(--blanco);text-shadow:var(--brilla-r)}
 #sobre.prende .xv{color:var(--cian);text-shadow:var(--brilla-c)}
 #sobre.prende #abrir .llave{background:var(--rosa);color:var(--noche)}
 
-/* los botones fijos: la canción y los efectos */
 .fijo{position:fixed;right:max(14px,calc((100vw - var(--col)) / 2 + 14px));z-index:40;width:48px;height:48px;border-radius:50%;
   display:grid;place-items:center;background:rgba(19,10,38,.86);border:2px solid var(--rosa);color:var(--rosa);
   box-shadow:0 0 14px rgba(255,62,165,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -128,44 +146,50 @@ html:not(.js) #sobre{display:none}
 #progreso{position:fixed;left:0;top:0;height:3px;width:100%;z-index:45;transform-origin:0 50%;transform:scaleX(0);pointer-events:none;
   background:linear-gradient(90deg,var(--rosa),var(--violeta),var(--cian));box-shadow:0 0 10px var(--rosa)}
 
-/* ══════════ 1 · la portada ══════════ */
-#portada{min-height:100svh;padding:calc(var(--u)*14) var(--m) calc(var(--u)*64);text-align:center;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 100%,rgba(255,62,165,.28),transparent 55%),linear-gradient(180deg,#07040F 0%,#160A2E 70%,#2A0E3A 100%)}
-#portada > *{position:relative;z-index:2}
-.laseres{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+/* ══════════ ESCENA 1 · la portada: el túnel, el nombre y el XV que se rompe ══════════ */
+#portada{background:radial-gradient(ellipse at 50% 100%,rgba(255,62,165,.28),transparent 55%),linear-gradient(180deg,#07040F 0%,#160A2E 70%,#2A0E3A 100%)}
+#portada .escenario{min-height:100svh;justify-content:center}
+.laseres{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
 .laser{position:absolute;top:-2%;width:150vmax;height:3px;transform-origin:0 50%;border-radius:3px;opacity:.75}
 .laser::after{content:'';position:absolute;left:0;right:0;top:-7px;height:17px;filter:blur(8px);background:inherit;opacity:.6}
 .laser.l1{left:-4%;background:linear-gradient(90deg,var(--rosa),rgba(255,62,165,.3) 45%,transparent 75%);transform:rotate(38deg)}
 .laser.l2{left:-4%;background:linear-gradient(90deg,var(--cian),rgba(46,242,255,.25) 40%,transparent 70%);transform:rotate(58deg)}
 .laser.l3{left:104%;background:linear-gradient(90deg,var(--rosa),rgba(255,62,165,.3) 45%,transparent 75%);transform:rotate(142deg)}
 .laser.l4{left:104%;background:linear-gradient(90deg,var(--violeta),rgba(182,109,255,.3) 40%,transparent 70%);transform:rotate(122deg)}
-.sol{position:absolute!important;left:50%;bottom:calc(var(--u)*24);width:calc(var(--u)*62);aspect-ratio:1;translate:-50% 0;z-index:0!important;border-radius:50%;
-  background:linear-gradient(180deg,var(--amarillo) 0%,#FF9E5E 38%,var(--rosa) 70%,#9B2BFF 100%);
-  -webkit-mask:linear-gradient(#000 0 50%,transparent 50% 54%,#000 54% 60%,transparent 60% 65%,#000 65% 70%,transparent 70% 76%,#000 76% 80%,transparent 80% 87%,#000 87% 89%,transparent 89%);
-  mask:linear-gradient(#000 0 50%,transparent 50% 54%,#000 54% 60%,transparent 60% 65%,#000 65% 70%,transparent 70% 76%,#000 76% 80%,transparent 80% 87%,#000 87% 89%,transparent 89%);
-  filter:drop-shadow(0 0 30px rgba(255,62,165,.6));opacity:.92}
-.piso{position:absolute!important;left:-60%;right:-60%;bottom:0;height:calc(var(--u)*40);z-index:1!important;pointer-events:none;
-  background-color:#12051F;
+.piso{position:absolute;left:-60%;right:-60%;bottom:0;height:34%;z-index:0;pointer-events:none;background-color:#12051F;
   background-image:linear-gradient(rgba(255,62,165,.85) 2px,transparent 2px),linear-gradient(90deg,rgba(182,109,255,.75) 2px,transparent 2px);
   background-size:52px 52px;background-position:center var(--grilla,0px);
   transform:perspective(220px) rotateX(58deg);transform-origin:50% 100%;
   -webkit-mask:linear-gradient(to top,#000 30%,transparent 98%);mask:linear-gradient(to top,#000 30%,transparent 98%)}
-.horizonte{position:absolute!important;left:0;right:0;bottom:calc(var(--u)*40);height:2px;z-index:1!important;background:var(--rosa);box-shadow:0 0 12px var(--rosa),0 0 30px var(--rosa)}
-.folio{display:flex;justify-content:space-between;gap:12px;text-align:left}
+.horizonte{position:absolute;left:0;right:0;bottom:34%;height:2px;z-index:0;pointer-events:none;background:var(--rosa);box-shadow:0 0 12px var(--rosa),0 0 30px var(--rosa)}
+.tunel{display:none}
+.cine .tunel{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;perspective:none}
+.marco-t{position:absolute;left:50%;top:46%;width:min(74vw,400px);aspect-ratio:3/4;border-radius:34px;border:3px solid var(--rosa);
+  translate:-50% -50%;box-shadow:0 0 14px var(--rosa),0 0 14px var(--rosa) inset;will-change:transform,opacity}
+.marco-t:nth-child(3n+2){border-color:var(--cian);box-shadow:0 0 14px var(--cian),0 0 14px var(--cian) inset;border-radius:50%}
+.marco-t:nth-child(3n){border-color:var(--violeta);box-shadow:0 0 14px var(--violeta),0 0 14px var(--violeta) inset;border-radius:12px}
+.folio{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left}
 .folio span:last-child{text-align:right}
-.nombre{margin-top:calc(var(--u)*9);display:block;white-space:nowrap;font:400 calc(var(--u)*30)/1.15 var(--neon);color:var(--blanco);text-shadow:var(--brilla-r);padding:0 .12em}
-.nombre .l{display:inline-block}
-.misxv{margin-top:calc(var(--u)*1);font:400 calc(var(--u)*24)/1 var(--titulos);letter-spacing:.06em;color:var(--cian);text-shadow:var(--brilla-c)}
-.misxv small{display:block;font-size:.26em;letter-spacing:.5em;padding-left:.5em;margin-bottom:.35em;color:var(--amarillo);text-shadow:var(--brilla-a)}
-.bajada{margin:calc(var(--u)*5) auto 0;font:400 17px/1.5 var(--texto-f);color:var(--blanco);max-width:22em;text-shadow:0 0 10px var(--noche),0 0 2px var(--noche)}
-#portada .btn{margin-top:calc(var(--u)*6)}
-.icono-n{position:absolute!important;z-index:1!important;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.icono-n.rosa{stroke:var(--rosa);filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 10px var(--rosa))}
-.icono-n.cian{stroke:var(--cian);filter:drop-shadow(0 0 4px var(--cian)) drop-shadow(0 0 10px var(--cian))}
-.icono-n.amar{stroke:var(--amarillo);filter:drop-shadow(0 0 4px var(--amarillo)) drop-shadow(0 0 10px var(--amarillo))}
-#portada .i1{width:calc(var(--u)*13);left:5%;top:calc(var(--u)*30)}
-#portada .i2{width:calc(var(--u)*11);right:6%;top:calc(var(--u)*26)}
-#portada .i3{width:calc(var(--u)*9);right:12%;top:calc(var(--u)*74)}
+.cine #portada .folio{position:absolute;top:calc(18px + env(safe-area-inset-top));left:var(--m);right:var(--m);width:auto;z-index:3}
+.nombre-h{position:relative;z-index:2;width:100%}
+.nombre-svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none;color:var(--blanco)}
+.nombre-svg text, .trazo-svg text{font-family:var(--neon);fill:var(--blanco);stroke:var(--rosa);stroke-width:1.6;paint-order:stroke;
+  filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 12px var(--rosa))}
+.cine #portada .nombre-h{position:absolute;left:var(--m);right:var(--m);width:auto;top:40%;translate:0 -50%}
+.misxv{position:relative;z-index:2;font:400 calc(var(--u)*7)/1 var(--titulos);letter-spacing:.5em;padding-left:.5em;color:var(--amarillo);text-shadow:var(--brilla-a)}
+.cine #portada .misxv{position:absolute;left:0;right:0;top:57%}
+html:not(.cine) .misxv{display:none}
+.xv{position:relative;z-index:2;width:min(78%,340px);margin:0 auto}
+.xv .entero, .xv .vidrio{display:block;font:400 calc(var(--u)*46)/1 var(--titulos);color:var(--cian);text-shadow:var(--brilla-c);text-align:center;letter-spacing:.02em}
+.xv .vidrio{display:none}
+.cine #portada .xv{position:absolute;left:50%;top:44%;translate:-50% -50%;width:100%;opacity:0}
+.cine .xv .entero{visibility:hidden}
+.cine .xv .vidrio{display:block;position:absolute;inset:0;will-change:transform,opacity}
+.final{position:relative;z-index:3}
+.cine #portada .final{position:absolute;left:var(--m);right:var(--m);top:52%;translate:0 -50%;opacity:0}
+.bajada{font:400 19px/1.45 var(--texto-f);color:var(--blanco);max-width:20em;margin:0 auto;text-shadow:0 0 10px var(--noche),0 0 2px var(--noche)}
+.bajada b{font-weight:600;color:var(--rosa)}
+.final .btn{margin-top:22px}
 
 /* la cuenta regresiva: un tablero de LED */
 #cuenta{position:relative;padding:22px var(--m) 26px;text-align:center;background:#0B0618;
@@ -174,75 +198,106 @@ html:not(.js) #sobre{display:none}
 #cuenta .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 #cuenta b{display:block;font:400 calc(var(--u)*15)/1 var(--pixel);color:var(--rosa);text-shadow:var(--brilla-r)}
 #cuenta .mini{font-size:14px;letter-spacing:.12em}
-
-/* la cinta de LED que corre con el scroll */
-.led{position:relative;overflow:hidden;white-space:nowrap;background:#0B0618;padding:12px 0;
+.led{position:relative;overflow:hidden;white-space:nowrap;background:#0B0618;padding:12px 0;pointer-events:none;
   background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.4px);background-size:5px 5px;
   border-top:1px solid rgba(255,62,165,.4);border-bottom:1px solid rgba(255,62,165,.4)}
-.led{pointer-events:none}
 .led span{display:inline-block;font:400 30px/1 var(--pixel);letter-spacing:.12em;color:var(--amarillo);text-shadow:var(--brilla-a);will-change:transform}
 .led span b{font-weight:400;color:var(--rosa);text-shadow:var(--brilla-r);padding:0 .6em}
 
-/* ══════════ 2 · la carta: un marco con la luz que da vueltas ══════════ */
-@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
-.marco{position:relative;margin-top:calc(var(--u)*8);padding:28px 22px 26px;border-radius:22px;background:var(--noche-2)}
-.marco::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
-  background:conic-gradient(from var(--ang),var(--violeta) 0 8%,var(--rosa) 20%,rgba(182,109,255,.35) 32% 62%,var(--cian) 78%,var(--violeta) 92%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.marco::after{content:'';position:absolute;inset:-6px;border-radius:28px;z-index:-1;filter:blur(14px);opacity:.45;
-  background:conic-gradient(from var(--ang),transparent 0 12%,var(--rosa) 20%,transparent 34% 66%,var(--cian) 78%,transparent 90%)}
-.firma-n{margin-top:18px;font:400 52px/1 var(--neon);color:var(--blanco);text-shadow:var(--brilla-r)}
+/* ══════════ ESCENA 2 · la frase se prende palabra por palabra ══════════ */
+#carta{background:radial-gradient(ellipse at 50% 50%,rgba(182,109,255,.14),transparent 65%),var(--noche)}
+.frase{font:400 clamp(24px,calc(var(--u)*7.6),40px)/1.28 var(--titulos);text-align:left;color:var(--blanco)}
+.frase .w{display:inline;transition:color .25s,text-shadow .25s}
+.cine .frase .w{color:var(--dormida)}
+.cine .frase .w.on{color:var(--blanco);text-shadow:0 0 10px rgba(255,62,165,.85),0 0 24px rgba(255,62,165,.4)}
+.cine .frase .w.on.x{color:var(--cian);text-shadow:var(--brilla-c)}
+.firma-n{font:400 56px/1 var(--neon);color:var(--blanco);text-shadow:var(--brilla-r)}
+.cine #carta .rotulo{position:absolute;top:calc(26px + env(safe-area-inset-top));left:var(--m)}
+.cine #carta .frase{position:absolute;left:var(--m);right:var(--m);top:47%;translate:0 -50%}
+.cine #carta .firma-n{position:absolute;right:var(--m);bottom:calc(70px + env(safe-area-inset-bottom));opacity:0}
 
-/* ══════════ 3 · la fecha: la marquesina de foquitos ══════════ */
-.marquesina{position:relative;margin-top:calc(var(--u)*8);padding:34px 18px 30px;border-radius:20px;text-align:center;
+/* ══════════ ESCENA 3 · la fecha que golpea, en su marquesina ══════════ */
+#sFecha{background:radial-gradient(ellipse at 50% 50%,rgba(255,228,94,.10),transparent 60%),var(--noche)}
+.marquesina{position:relative;width:min(100%,380px);padding:40px 18px 34px;border-radius:22px;text-align:center;
   background:linear-gradient(180deg,#1B0F33,#110822);border:2px solid rgba(255,228,94,.35)}
+.cine #sFecha .marquesina{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(calc(100% - 2 * var(--m)),380px)}
+.cine #sFecha .rotulo{position:absolute;top:calc(26px + env(safe-area-inset-top));left:var(--m)}
 .focos{position:absolute;inset:0;pointer-events:none}
 .foco{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--amarillo);
   box-shadow:0 0 4px #fff,0 0 10px var(--amarillo),0 0 18px rgba(255,228,94,.7)}
-.fecha-g .sem{font:400 22px/1 var(--pixel);letter-spacing:.3em;padding-left:.3em;color:var(--amarillo);text-shadow:var(--brilla-a)}
-.fecha-g .dia{display:block;margin:6px 0 2px;font:400 calc(var(--u)*40)/.9 var(--titulos);color:var(--cian);text-shadow:var(--brilla-c)}
-.fecha-g .mes{display:block;font:400 calc(var(--u)*9)/1 var(--titulos);letter-spacing:.2em;padding-left:.2em;color:var(--blanco);text-shadow:var(--brilla-r)}
-.hora{display:inline-block;margin-top:18px;padding:9px 20px;border-radius:999px;background:var(--rosa);color:var(--noche);font:600 18px/1 var(--texto-f);letter-spacing:.04em;
+.cine .foco{background:var(--apagado);box-shadow:none}
+.cine .foco.on{background:var(--amarillo);box-shadow:0 0 4px #fff,0 0 10px var(--amarillo),0 0 18px rgba(255,228,94,.7)}
+.fecha-g{position:relative;display:block;pointer-events:none}
+.fecha-g .sem{display:block;font:400 24px/1 var(--pixel);letter-spacing:.3em;padding-left:.3em;color:var(--amarillo);text-shadow:var(--brilla-a)}
+.fecha-g .dia{display:block;margin:6px 0 4px;font:400 calc(var(--u)*42)/.9 var(--titulos);color:var(--cian);text-shadow:var(--brilla-c);will-change:transform}
+.fecha-g .mes{display:flex;justify-content:center;gap:.4em;font:400 calc(var(--u)*10)/1 var(--titulos);letter-spacing:.12em;color:var(--blanco);text-shadow:var(--brilla-r)}
+.fecha-g .mes span{display:inline-block;will-change:transform}
+.hora{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;background:var(--rosa);color:var(--noche);font:600 19px/1 var(--texto-f);letter-spacing:.04em;
   box-shadow:0 0 18px rgba(255,62,165,.6)}
-.agenda{display:grid;gap:18px;justify-items:center;margin-top:calc(var(--u)*9)}
+.agenda{display:grid;gap:18px;justify-items:center;padding:calc(var(--u)*10) var(--m) calc(var(--u)*14);background:var(--noche)}
 #calendario{width:min(100%,330px);padding:18px 14px 12px;border-radius:16px;background:var(--noche-2);border:1px solid rgba(182,109,255,.4)}
 #calendario .m{display:flex;justify-content:space-between;font:400 20px/1 var(--pixel);letter-spacing:.14em;text-transform:uppercase;color:var(--cian);margin:0 6px 10px}
 #calendario table{width:100%;border-collapse:collapse;text-align:center;font:400 15px/1 var(--texto-f)}
 #calendario th{font:400 16px/1 var(--pixel);color:var(--gris);padding-bottom:8px}
-#calendario td{height:36px;color:var(--blanco);position:relative}
+#calendario td{height:36px;color:var(--blanco);position:relative;isolation:isolate}
 #calendario .elDia{color:var(--amarillo);font-weight:600;text-shadow:0 0 6px rgba(255,228,94,.7)}
 #calendario .elDia svg{position:absolute;left:50%;top:50%;width:34px;height:34px;translate:-50% -50%;z-index:-1;overflow:visible}
 #calendario .elDia circle{fill:var(--noche);stroke:var(--rosa);stroke-width:3;filter:drop-shadow(0 0 5px var(--rosa)) drop-shadow(0 0 10px var(--rosa))}
-#calendario td{isolation:isolate}
 
-/* ══════════ el lugar: la flecha de motel ══════════ */
+/* ══════════ ESCENA 4 · el mapa: la ruta se traza con el dedo ══════════ */
 #donde{background:linear-gradient(180deg,var(--noche),#12082A)}
-.flecha-motel{width:min(80%,330px);margin:calc(var(--u)*6) 0 0 -4px;overflow:visible}
-.flecha-motel .cuerpo-f{fill:none;stroke:var(--rosa);stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 12px var(--rosa))}
-.flecha-motel .bombita{fill:var(--amarillo);filter:drop-shadow(0 0 4px var(--amarillo))}
-.flecha-motel text{font:400 34px var(--pixel);letter-spacing:4px;fill:var(--cian)}
-#lugar{margin-top:10px}
-.calle{margin-top:10px;font-size:17px;color:var(--gris)}
+.mapa{width:min(100%,380px);height:auto;overflow:visible}
+.mapa .calles path{fill:none;stroke:#2C2148;stroke-width:3;stroke-linecap:round}
+.mapa .calles path.av{stroke:#3B2C60;stroke-width:6}
+.mapa .ruta{fill:none;stroke:var(--rosa);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 10px var(--rosa))}
+.mapa .yo circle{fill:var(--cian);filter:drop-shadow(0 0 6px var(--cian))}
+.mapa .yo text{font:400 20px var(--pixel);letter-spacing:2px;fill:var(--cian)}
+.mapa .pin path{fill:var(--amarillo);filter:drop-shadow(0 0 6px var(--amarillo)) drop-shadow(0 0 14px rgba(255,228,94,.6))}
+.mapa .pin circle{fill:var(--noche)}
+.mapa .onda-p{fill:none;stroke:var(--amarillo);stroke-width:2;opacity:0}
+#lugar{font-size:calc(var(--u)*12)}
+.calle{margin-top:8px;font-size:17px;color:var(--gris)}
+.lugar-txt .btn{margin-top:16px}
+.cine #donde .rotulo{position:absolute;top:calc(26px + env(safe-area-inset-top));left:var(--m)}
+.cine #donde .mapa{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));translate:-50% 0;width:min(calc(100% - 2 * var(--m)),380px);max-height:46svh}
+.cine #donde .lugar-txt{position:absolute;left:var(--m);right:var(--m);bottom:calc(40px + env(safe-area-inset-bottom));opacity:0}
 
-/* ══════════ el plan: el tubo que se llena ══════════ */
-#plan{background:radial-gradient(ellipse at 100% 0,rgba(46,242,255,.10),transparent 50%),var(--noche)}
-.plan{list-style:none;position:relative;margin-top:calc(var(--u)*9);padding-left:42px;--lleno:0}
-.plan::before,.plan::after{content:'';position:absolute;left:12px;top:6px;bottom:6px;width:4px;border-radius:4px}
-.plan::before{background:var(--apagado)}
-.plan::after{background:linear-gradient(180deg,var(--rosa),var(--violeta),var(--cian));box-shadow:0 0 10px var(--rosa),0 0 22px rgba(255,62,165,.5);
-  transform-origin:50% 0;transform:scaleY(var(--lleno))}
-.plan li{position:relative;padding:4px 0 26px}
-.plan li::before{content:'';position:absolute;left:-36px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--noche);border:3px solid var(--apagado);z-index:1;transition:all .3s}
-.plan time{display:inline-block;font:400 22px/1 var(--pixel);letter-spacing:.08em;color:var(--gris);padding:4px 10px;border-radius:6px;border:1px solid var(--apagado);transition:all .3s}
-.plan h3{margin-top:8px;font:400 26px/1.1 var(--titulos);color:var(--gris);transition:color .3s,text-shadow .3s}
-.plan p{margin-top:4px;color:var(--gris);font-size:15px}
-.plan li.lit::before{border-color:var(--cian);background:var(--cian);box-shadow:0 0 8px var(--cian),0 0 18px var(--cian)}
-.plan li.lit time{color:var(--noche);background:var(--amarillo);border-color:var(--amarillo);box-shadow:0 0 14px rgba(255,228,94,.6)}
-.plan li.lit h3{color:var(--blanco);text-shadow:var(--brilla-r)}
-.plan li.lit p{color:var(--blanco)}
+/* ══════════ ESCENA 5 · dress code: la ropa se dibuja ══════════ */
+#dress{background:radial-gradient(ellipse at 50% 40%,rgba(182,109,255,.2),transparent 60%),var(--noche)}
+.ropa{position:relative;display:flex;justify-content:center;gap:8%;width:100%}
+.ropa svg{width:40%;max-width:170px;height:auto;overflow:visible}
+.ropa path{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ropa .v path{stroke:var(--rosa);filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 12px var(--rosa))}
+.ropa .t path{stroke:var(--cian);filter:drop-shadow(0 0 4px var(--cian)) drop-shadow(0 0 12px var(--cian))}
+.ropa.reflejo{display:none}
+.cine .ropa.reflejo{display:flex;position:absolute;left:0;right:0;transform:scaleY(-1);opacity:.22;
+  -webkit-mask:linear-gradient(to top,#000,transparent 55%);mask:linear-gradient(to top,#000,transparent 55%)}
+.elegante{font:400 calc(var(--u)*16)/1 var(--titulos);color:var(--blanco);text-shadow:var(--brilla-r)}
+.sub-d{margin-top:2px;font:400 56px/1 var(--neon);color:var(--cian);text-shadow:var(--brilla-c)}
+#dress .cuerpo{margin:10px auto 0}
+.cine #dress .tit{position:absolute;left:0;right:0;top:calc(30px + env(safe-area-inset-top))}
+.cine #dress .ropa.real{position:absolute;left:0;right:0;top:20%}
+.cine #dress .ropa.reflejo{top:calc(20% + min(40vw,170px) * 1.5 + 4px)}
+.cine #dress .dress-txt{position:absolute;left:var(--m);right:var(--m);bottom:calc(36px + env(safe-area-inset-bottom));opacity:0}
 
-/* ══════════ la canción: el disco y el ecualizador ══════════ */
+/* ══════════ ESCENA 6 · el plan pasa de costado ══════════ */
+#plan{background:radial-gradient(ellipse at 100% 0,rgba(46,242,255,.12),transparent 50%),var(--noche)}
+.plan{list-style:none;display:grid;gap:14px;width:100%;text-align:left}
+.cine #plan .tit{position:absolute;left:var(--m);top:calc(30px + env(safe-area-inset-top));text-align:left}
+.cine .plan{position:absolute;left:0;top:54%;translate:0 -50%;display:flex;gap:18px;width:max-content;padding:0 var(--m);pointer-events:none;will-change:transform}
+.paso{position:relative;padding:22px 20px 22px;border-radius:22px;background:var(--noche-2);border:2px solid var(--apagado);transition:border-color .3s,box-shadow .3s}
+.cine .paso{width:min(74vw,360px);min-height:240px}
+.paso time{display:block;font:400 64px/1 var(--pixel);color:var(--gris);transition:color .3s,text-shadow .3s}
+.paso h3{margin-top:12px;font:400 30px/1.05 var(--titulos);color:var(--blanco)}
+.paso p{margin-top:8px;color:var(--gris);font-size:15px}
+.paso .n{display:block;margin-bottom:6px;font:400 18px/1 var(--pixel);letter-spacing:.1em;color:var(--gris)}
+.paso.lit, html:not(.cine) .paso{border-color:var(--rosa);box-shadow:0 0 22px rgba(255,62,165,.4),0 0 22px rgba(255,62,165,.15) inset}
+.paso.lit time, html:not(.cine) .paso time{color:var(--amarillo);text-shadow:var(--brilla-a)}
+.tubo-p{display:none}
+.cine .tubo-p{display:block;position:absolute;left:var(--m);right:var(--m);bottom:calc(60px + env(safe-area-inset-bottom));height:4px;border-radius:4px;background:var(--apagado);pointer-events:none}
+.tubo-p i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--rosa),var(--violeta),var(--cian));box-shadow:0 0 10px var(--rosa);transform-origin:0 50%;transform:scaleX(0)}
+
+/* ══════════ la canción ══════════ */
 #cancion{background:linear-gradient(180deg,#12082A,var(--noche));text-align:center}
 #cancion .tit{margin-top:10px}
 .bandeja{position:relative;width:min(78%,320px);margin:calc(var(--u)*8) auto 0}
@@ -260,32 +315,17 @@ html:not(.js) #sobre{display:none}
 .riel i{display:block;height:100%;background:linear-gradient(90deg,var(--rosa),var(--cian));transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 8px var(--rosa)}
 .tiempos{display:flex;justify-content:space-between;margin-top:6px}
 
-/* ══════════ dress code ══════════ */
-#dress{text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(182,109,255,.18),transparent 60%),var(--noche)}
-.ropa{display:flex;justify-content:center;gap:10%;margin:calc(var(--u)*8) 0 calc(var(--u)*4)}
-.ropa svg{width:30%;max-width:140px;height:auto;overflow:visible}
-.ropa path{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.ropa .v path{stroke:var(--rosa);filter:drop-shadow(0 0 4px var(--rosa)) drop-shadow(0 0 10px var(--rosa))}
-.ropa .t path{stroke:var(--cian);filter:drop-shadow(0 0 4px var(--cian)) drop-shadow(0 0 10px var(--cian))}
-.elegante{font:400 calc(var(--u)*17)/1 var(--titulos);color:var(--blanco);text-shadow:var(--brilla-r)}
-.sub-d{margin-top:4px;font:400 54px/1 var(--neon);color:var(--cian);text-shadow:var(--brilla-c)}
-#dress .cuerpo{margin:16px auto 0}
-
-/* ══════════ el juego: la máquina de arcade ══════════ */
+/* ══════════ el juego ══════════ */
 #juego{background:linear-gradient(180deg,var(--noche),#0D0720)}
-.arcade{position:relative;margin-top:calc(var(--u)*8);padding:16px;border-radius:26px;
-  background:linear-gradient(180deg,#2A1650,#170C30);border:3px solid var(--violeta);box-shadow:0 0 20px rgba(182,109,255,.45)}
+.arcade{position:relative;margin-top:calc(var(--u)*8);padding:16px;border-radius:26px;background:linear-gradient(180deg,#2A1650,#170C30);border:3px solid var(--violeta);box-shadow:0 0 20px rgba(182,109,255,.45)}
 .arcade .marquee-a{display:block;text-align:center;font:400 26px/1 var(--pixel);letter-spacing:.18em;color:var(--amarillo);text-shadow:var(--brilla-a);padding:4px 0 12px}
-.pantalla{position:relative;border-radius:16px;padding:18px 16px 16px;background:#050A16;overflow:hidden;
-  box-shadow:0 0 0 3px #000 inset,0 0 30px rgba(46,242,255,.18) inset}
-.pantalla::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.pantalla{position:relative;border-radius:16px;padding:18px 16px 16px;background:#050A16;overflow:hidden;box-shadow:0 0 0 3px #000 inset,0 0 30px rgba(46,242,255,.18) inset}
+.pantalla::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
 .marcador{display:flex;justify-content:space-between;font:400 19px/1 var(--pixel);letter-spacing:.1em;color:var(--cian);text-shadow:0 0 6px var(--cian)}
 .marcador b{font-weight:400;color:var(--amarillo);text-shadow:0 0 6px var(--amarillo)}
 .t-preg{margin-top:16px;font:400 25px/1.15 var(--pixel);color:var(--blanco);letter-spacing:.03em}
 .t-opc{display:grid;gap:10px;margin-top:16px}
-.t-opc button{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 14px;text-align:left;border-radius:10px;
-  border:2px solid rgba(46,242,255,.55);color:var(--blanco);font:400 15px/1.3 var(--texto-f);background:rgba(46,242,255,.05)}
+.t-opc button{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 14px;text-align:left;border-radius:10px;border:2px solid rgba(46,242,255,.55);color:var(--blanco);font:400 15px/1.3 var(--texto-f);background:rgba(46,242,255,.05)}
 .t-opc button small{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;background:var(--cian);color:var(--noche);font:400 20px/1 var(--pixel)}
 .t-opc button.era{border-color:var(--amarillo);background:rgba(255,228,94,.14)}
 .t-opc button.era small{background:var(--amarillo)}
@@ -304,10 +344,15 @@ html:not(.js) #sobre{display:none}
 .arcade .botonera i:nth-child(3){background:var(--amarillo);box-shadow:0 0 10px var(--amarillo)}
 
 /* ══════════ confirmar ══════════ */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 #confirmar{background:radial-gradient(ellipse at 50% 0,rgba(255,62,165,.16),transparent 55%),var(--noche)}
 .hasta{margin-top:10px;color:var(--cian)}
 .hasta b{font-weight:400;color:var(--amarillo)}
-.ficha{position:relative;margin-top:calc(var(--u)*8);padding:22px 18px 22px;border-radius:22px;background:var(--noche-2)}
+.ficha{position:relative;margin-top:calc(var(--u)*8);padding:22px 18px;border-radius:22px;background:var(--noche-2)}
+.ficha::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--ang),var(--violeta) 0 8%,var(--rosa) 20%,rgba(182,109,255,.35) 32% 62%,var(--cian) 78%,var(--violeta) 92%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .ficha .cab{display:flex;justify-content:space-between;gap:10px}
 .campo{margin-top:18px}
 .campo[hidden]{display:none}
@@ -320,8 +365,7 @@ html:not(.js) #sobre{display:none}
 .ficha input::placeholder,.ficha textarea::placeholder{color:#8F84A6}
 .ficha input:focus,.ficha select:focus,.ficha textarea:focus{outline:none;border-color:var(--cian);box-shadow:0 0 12px rgba(46,242,255,.45)}
 .radios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.radios label{position:relative;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:2px solid var(--apagado);
-  font:400 21px/1 var(--titulos);color:var(--blanco);transition:all .25s}
+.radios label{position:relative;display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:14px;border:2px solid var(--apagado);font:400 21px/1 var(--titulos);color:var(--blanco);transition:all .25s}
 .radios input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .radios label.elegida{border-color:var(--rosa);background:var(--rosa);color:var(--noche);box-shadow:0 0 18px rgba(255,62,165,.6)}
 .radios label.elegida.no{border-color:var(--violeta);background:var(--violeta);box-shadow:0 0 18px rgba(182,109,255,.6)}
@@ -333,8 +377,7 @@ html:not(.js) #sobre{display:none}
 .aviso-datos p{margin-top:6px}
 .aviso-datos a{color:var(--cian);padding:12px 0}
 .aviso-datos:not([open]) > p{display:none}
-#enviar{width:100%;margin-top:20px;min-height:56px;border-radius:999px;background:var(--rosa);color:var(--noche);font:600 17px/1 var(--texto-f);letter-spacing:.06em;
-  box-shadow:0 0 0 2px rgba(255,255,255,.25) inset,0 0 22px rgba(255,62,165,.6)}
+#enviar{width:100%;margin-top:20px;min-height:56px;border-radius:999px;background:var(--rosa);color:var(--noche);font:600 17px/1 var(--texto-f);letter-spacing:.06em;box-shadow:0 0 0 2px rgba(255,255,255,.25) inset,0 0 22px rgba(255,62,165,.6)}
 #enviar:disabled{opacity:.6}
 .aviso{margin-top:14px;font:500 15px/1.5 var(--texto-f);min-height:1.5em}
 .aviso.mal{color:var(--rosa)}
@@ -342,41 +385,35 @@ html:not(.js) #sobre{display:none}
 .ya-fue{position:relative;margin-top:calc(var(--u)*8);padding:24px 18px;border-radius:22px;background:var(--noche-2);border:2px solid var(--cian);box-shadow:0 0 18px rgba(46,242,255,.35)}
 .ya-fue .ante{font:400 18px/1.2 var(--pixel);letter-spacing:.12em;text-transform:uppercase;color:var(--cian)}
 .ya-nom{margin:6px 0 8px;font:400 34px/1.1 var(--titulos);color:var(--blanco);text-shadow:var(--brilla-r)}
-.sello-st{position:absolute;right:10px;top:-20px;z-index:5;pointer-events:none;display:none;padding:8px 14px;border-radius:10px;rotate:-6deg;
-  font:400 22px/1 var(--pixel);letter-spacing:.1em;text-transform:uppercase;color:var(--amarillo);background:var(--noche);border:2px solid var(--amarillo);
-  text-shadow:0 0 6px var(--amarillo);box-shadow:0 0 16px rgba(255,228,94,.55)}
+.sello-st{position:absolute;right:10px;top:-20px;z-index:5;pointer-events:none;display:none;padding:8px 14px;border-radius:10px;rotate:-6deg;font:400 22px/1 var(--pixel);letter-spacing:.1em;text-transform:uppercase;color:var(--amarillo);background:var(--noche);border:2px solid var(--amarillo);text-shadow:0 0 6px var(--amarillo);box-shadow:0 0 16px rgba(255,228,94,.55)}
 .sello-st.puesto{display:block}
-
-/* ══════════ el regalo ══════════ */
 .alias-caja{margin-top:calc(var(--u)*8);padding:22px 18px;border-radius:22px;background:var(--noche-2);border:2px solid var(--violeta);text-align:center}
 .alias-caja b{display:block;margin:8px 0;font:400 30px/1.1 var(--pixel);color:var(--amarillo);word-break:break-all;letter-spacing:.04em}
 .alias-caja .btn{margin-top:12px}
 
-/* ══════════ el cierre ══════════ */
-#cierre{text-align:center;overflow:hidden;padding-bottom:calc(var(--u)*22);
-  background:radial-gradient(ellipse at 50% 100%,rgba(255,62,165,.3),transparent 60%),linear-gradient(180deg,var(--noche),#1C0A30)}
-#cierre > *{position:relative;z-index:2}
-#cierre .tit{font-size:calc(var(--u)*21);margin-top:14px}
-#cierre .tit .neon-s{display:block;font:400 calc(var(--u)*28)/1.1 var(--neon);color:var(--blanco);text-shadow:var(--brilla-r);letter-spacing:0}
-.sello{display:inline-block;margin-top:calc(var(--u)*9);padding:18px 26px;border-radius:18px;border:2px solid var(--cian);box-shadow:0 0 18px rgba(46,242,255,.4),0 0 18px rgba(46,242,255,.2) inset}
+/* ══════════ ESCENA 7 · el cierre: "Te espero" se escribe en neón ══════════ */
+#cierre{background:radial-gradient(ellipse at 50% 100%,rgba(255,62,165,.3),transparent 60%),linear-gradient(180deg,var(--noche),#1C0A30)}
+.trazo-svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none;color:var(--blanco)}
+.pista-t{font:400 calc(var(--u)*15)/1 var(--titulos);color:var(--cian);text-shadow:var(--brilla-c)}
+.sello{display:inline-block;padding:18px 26px;border-radius:18px;border:2px solid var(--cian);box-shadow:0 0 18px rgba(46,242,255,.4),0 0 18px rgba(46,242,255,.2) inset}
 .sello .s1{font:400 28px/1 var(--titulos);color:var(--blanco);text-shadow:var(--brilla-c)}
 .sello .mini{margin-top:8px}
+.cine #cierre .te-h{position:absolute;left:var(--m);right:var(--m);top:24%}
+.cine #cierre .pista-t{position:absolute;left:0;right:0;top:48%;opacity:0}
+.cine #cierre .sello{position:absolute;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));translate:-50% 0;opacity:0;white-space:nowrap}
 #pie{padding:28px var(--m) calc(90px + env(safe-area-inset-bottom));text-align:center;background:var(--noche)}
 .firma a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gris);font:400 14px/1 var(--texto-f);text-decoration:none}
 .firma .ico-wsp{width:18px;height:18px;color:var(--cian)}
 .muestra{margin-top:8px;font:400 15px/1.2 var(--pixel);letter-spacing:.08em;color:var(--gris)}
 
-/* los efectos de toque y las capas de festejo */
 .onda{position:fixed;z-index:70;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;border:2px solid var(--cian);box-shadow:0 0 10px var(--cian)}
 #fiesta{position:fixed;inset:0;z-index:65;pointer-events:none;width:100vw;height:100vh}
 
-/* ══════════ el movimiento ══════════
-   Todo vive adentro de "sin preferencia de movimiento": con "menos
-   movimiento" la invitación queda quieta y prendida. Lo que da vueltas
-   sin parar (láseres, foquitos, la luz del marco) solo corre mientras su
-   sección está a la vista (`.vive`). */
+/* ══════════ el movimiento con el reloj ══════════
+   Lo que se arma con el dedo lo maneja el JS. Esto es lo que pasa solo:
+   la puerta, el primer encendido de la portada, el tirón de los títulos
+   de las partes comunes y lo que da vueltas mientras se ve (`.vive`). */
 @media (prefers-reduced-motion: no-preference){
-  /* la puerta */
   #abrir .llave::after{animation:latido 1.8s ease-out infinite}
   @keyframes latido{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   #sobre.prende .tubo{animation:prende 1s linear both}
@@ -392,29 +429,17 @@ html:not(.js) #sobre{display:none}
     40%{color:#9A7FA8;text-shadow:none} 46%,100%{}}
   @keyframes prendeCaja{0%,9%,20%,34%{border-color:var(--apagado);box-shadow:none}5%,16%,30%{border-color:var(--cian)}40%,100%{}}
 
-  /* la portada entra con un cruce y se prende letra por letra */
   .js #portada{opacity:0}
   .js .abierta #portada{opacity:1;transition:opacity .9s ease .1s}
-  .js #portada .nombre .l{opacity:.12;text-shadow:none}
-  .js .abierta #portada .nombre .l{animation:letra 1.1s linear both;animation-delay:calc(.5s + var(--r,0) * .7s)}
-  @keyframes letra{
-    0%{opacity:.12;text-shadow:none} 8%{opacity:1;text-shadow:var(--brilla-r)} 12%{opacity:.15;text-shadow:none}
-    30%{opacity:.15;text-shadow:none} 33%{opacity:1;text-shadow:var(--brilla-r)} 37%{opacity:.3;text-shadow:none}
-    44%,100%{opacity:1;text-shadow:var(--brilla-r)}}
-  .js #portada .misxv, .js #portada .bajada, .js #portada .btn, .js #portada .folio{opacity:0}
-  .js .abierta #portada .misxv{animation:glitch .8s steps(1) 1.4s both}
-  .js .abierta #portada .folio{transition:opacity .6s .9s;opacity:1}
-  .js .abierta #portada .bajada{transition:opacity .7s 1.9s,transform .8s cubic-bezier(.2,.8,.2,1) 1.9s;opacity:1}
-  .js .abierta #portada .btn{animation:sube .7s cubic-bezier(.3,1.4,.5,1) 2.2s both}
-  .js #portada .bajada{transform:translateY(14px)}
-  .js .abierta #portada .bajada{transform:none}
-  @keyframes sube{0%{opacity:0;transform:translateY(20px) scale(.9)}100%{opacity:1;transform:none}}
-  .js #portada .sol{transform:translateY(40%);opacity:0}
-  .js .abierta #portada .sol{transition:transform 1.6s cubic-bezier(.2,.8,.2,1) .3s,opacity 1s .3s;transform:none;opacity:.92}
-  .js #portada .piso, .js #portada .horizonte{opacity:0}
+  .js #portada .piso, .js #portada .horizonte, .js #portada .laser, .js #portada .folio, .js #portada .pista{opacity:0}
   .js .abierta #portada .piso, .js .abierta #portada .horizonte{transition:opacity 1.2s .2s;opacity:1}
-  .js #portada .laser{opacity:0}
-  .js .abierta #portada .laser{transition:opacity .4s 1.2s;opacity:.75}
+  .js .abierta #portada .laser{transition:opacity .4s 1.6s;opacity:.75}
+  .js .abierta #portada .folio{transition:opacity .6s 1s;opacity:1}
+  .js .abierta #portada .pista{transition:opacity .6s 2.6s;opacity:1}
+  .pista svg{animation:baja 1.4s ease-in-out infinite}
+  @keyframes baja{50%{transform:translateY(6px)}}
+  .js #portada .misxv{opacity:0}
+  .js .abierta #portada .misxv{animation:glitch .8s steps(1) 2.1s both}
   .vive .laser.l1{animation:barre1 5.2s ease-in-out infinite alternate}
   .vive .laser.l2{animation:barre2 6.8s ease-in-out infinite alternate}
   .vive .laser.l3{animation:barre3 5.8s ease-in-out infinite alternate}
@@ -423,14 +448,9 @@ html:not(.js) #sobre{display:none}
   @keyframes barre2{from{transform:rotate(72deg)}to{transform:rotate(30deg)}}
   @keyframes barre3{from{transform:rotate(162deg)}to{transform:rotate(112deg)}}
   @keyframes barre4{from{transform:rotate(108deg)}to{transform:rotate(150deg)}}
-  .js #portada .icono-n{opacity:0}
-  .js .abierta #portada .icono-n{animation:prendeIco 1s linear both;animation-delay:var(--d,1.6s)}
-  @keyframes prendeIco{0%{opacity:0}8%{opacity:1}14%{opacity:.1}26%{opacity:1}31%{opacity:.2}40%,100%{opacity:1}}
 
-  /* aparecer al bajar */
   .js .ap{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
   .js .ap.entro{opacity:1;transform:none}
-  /* el tirón de los títulos: cortes de color y un parpadeo, una vez */
   .js .tit.glitch{opacity:0}
   .js .tit.glitch.entro{animation:glitch .8s steps(1) both}
   @keyframes glitch{
@@ -440,36 +460,29 @@ html:not(.js) #sobre{display:none}
     24%{transform:none;clip-path:inset(-40% -20%);opacity:.2;text-shadow:none}
     32%{opacity:1;transform:translateX(-3px);clip-path:inset(30% 0 30% 0);text-shadow:-3px 0 var(--cian),3px 0 var(--rosa)}
     40%{opacity:.35;transform:none;clip-path:inset(-40% -20%);text-shadow:none}
-    52%{opacity:1}
-    58%{opacity:.5}
+    52%{opacity:1} 58%{opacity:.5}
     66%{opacity:1;transform:none;clip-path:inset(-40% -20%)}
     100%{opacity:1;transform:none;clip-path:none}}
-  /* los íconos de neón se dibujan */
-  .js .traza path, .js .traza circle, .js .traza rect{stroke-dasharray:1;stroke-dashoffset:1}
-  .js .traza.entro path, .js .traza.entro circle, .js .traza.entro rect{transition:stroke-dashoffset 1.3s cubic-bezier(.6,0,.2,1);stroke-dashoffset:0}
-  .js .traza.entro{animation:prendeIco 1s linear 1.2s both}
-  /* la marca del día */
   .js #calendario .elDia svg{transform:scale(0)}
   .js #calendario.entro .elDia svg{transition:transform .6s cubic-bezier(.3,1.6,.5,1) .6s;transform:none}
-  /* lo que da vueltas mientras se ve */
-  .vive .marco::before, .vive .marco::after{animation:gira 4.5s linear infinite}
+  .vive .ficha::before{animation:gira 4.5s linear infinite}
   @keyframes gira{to{--ang:360deg}}
-  .vive .foco{animation:foco .9s steps(1) infinite}
-  .vive .foco:nth-child(2n){animation-delay:-.45s}
-  @keyframes foco{0%{opacity:1}50%{opacity:.22;box-shadow:none}}
-  .vive .bombita{animation:bombita 1.2s steps(1) infinite;animation-delay:calc(var(--i) * .15s)}
-  @keyframes bombita{0%{opacity:1}35%{opacity:.18}}
-  .vive .flecha-motel text{animation:titila 2.6s steps(1) infinite}
-  @keyframes titila{0%,40%,46%,100%{opacity:1}42%{opacity:.25}}
-  /* reacciones */
+  .vive .foco.on.listo{animation:foco .9s steps(1) infinite}
+  .vive .foco.on.listo:nth-child(2n){animation-delay:-.45s}
+  @keyframes foco{0%{opacity:1}50%{opacity:.25}}
+  .vive .mapa .onda-p.va{animation:ondaP 1.8s ease-out infinite}
+  @keyframes ondaP{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+  .mapa .onda-p{transform-box:fill-box;transform-origin:center}
   .tiembla{animation:tiembla .4s linear}
   @keyframes tiembla{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-  .r-flash{animation:prendeIco .7s linear}
+  .sacude{animation:sacude .35s linear}
+  @keyframes sacude{20%{translate:-6px 3px}40%{translate:5px -4px}60%{translate:-3px 2px}80%{translate:2px -1px}}
+  .r-flash{animation:flash .7s linear}
+  @keyframes flash{0%{opacity:1}8%{opacity:.1}26%{opacity:1}31%{opacity:.2}40%,100%{opacity:1}}
   .sello-st.puesto{animation:sello .5s cubic-bezier(.3,1.5,.5,1) both}
   @keyframes sello{0%{opacity:0;transform:scale(2.4) rotate(12deg)}100%{opacity:1;transform:none}}
   .onda{animation:onda .6s ease-out forwards}
   @keyframes onda{to{transform:scale(6);opacity:0}}
-  .t-opc button.era{animation:sube .4s cubic-bezier(.3,1.6,.5,1)}
 }
 @media (prefers-reduced-motion: reduce){
   #sobre.abierto{display:none}
@@ -497,26 +510,31 @@ html:not(.js) #sobre{display:none}
 </div>
 
 <div id="progreso" aria-hidden="true"></div>
+<div id="corte" aria-hidden="true"></div>
 <button id="efectos" class="fijo" type="button" hidden aria-label="Efectos de sonido" aria-pressed="true"></button>
 <button id="sonido" class="fijo" type="button" hidden aria-label="Pausar la canción" aria-pressed="false"></button>
 
 <main id="papel">
 
-  <!-- ══════════ 1 · la portada ══════════ -->
-  <section class="seccion" id="portada" data-vive>
-    <div class="laseres" aria-hidden="true"><i class="laser l1"></i><i class="laser l2"></i><i class="laser l3"></i><i class="laser l4"></i></div>
-    <div class="sol" aria-hidden="true" data-prof=".12"></div>
-    <div class="horizonte" aria-hidden="true"></div>
-    <div class="piso" aria-hidden="true"></div>
-    <svg class="icono-n rosa i1" style="--d:1.7s" viewBox="0 0 60 60" aria-hidden="true" data-prof=".22"><path d="M30 6l6.5 16.5L54 24l-13.5 11L45 52 30 42.5 15 52l4.5-17L6 24l17.5-1.5z"/></svg>
-    <svg class="icono-n cian i2" style="--d:1.95s" viewBox="0 0 60 60" aria-hidden="true" data-prof=".3"><path d="M34 4L14 34h14l-4 22 22-32H31z"/></svg>
-    <svg class="icono-n amar i3" style="--d:2.15s" viewBox="0 0 60 60" aria-hidden="true" data-prof=".16"><path d="M22 44V12l26-6v32"/><circle cx="15" cy="44" r="7"/><circle cx="41" cy="38" r="7"/></svg>
-    <p class="mini folio" id="portFolio"><span>XV / 2027</span><span></span></p>
-    <h1 class="nombre" id="elNombre" data-prof=".06">Renata</h1>
-    <p class="misxv" data-prof=".04"><small>MIS</small>XV</p>
-    <p class="bajada" id="bajada">Una noche de luces, música y mi gente. Y vos estás en la lista.</p>
-    <a class="btn" href="#confirmar">Quiero estar
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
+  <!-- ══════════ ESCENA 1 · la portada ══════════ -->
+  <section class="escena seccion-p" id="portada" data-escena="portada" data-vive style="--largo:330">
+    <div class="escenario">
+      <div class="laseres" aria-hidden="true"><i class="laser l1"></i><i class="laser l2"></i><i class="laser l3"></i><i class="laser l4"></i></div>
+      <div class="horizonte" aria-hidden="true"></div>
+      <div class="piso" aria-hidden="true"></div>
+      <div class="tunel" id="tunel" aria-hidden="true"></div>
+      <p class="mini folio" id="portFolio"><span>XV / 2027</span><span></span></p>
+      <h1 class="nombre-h"><span class="oculto" id="nombreLeer">Renata, mis XV</span>
+        <svg class="nombre-svg" id="nombreSvg" viewBox="0 0 600 230" aria-hidden="true"><text x="300" y="165" text-anchor="middle" font-size="170" id="nombreTxt">Renata</text></svg></h1>
+      <p class="misxv" aria-hidden="true">MIS XV</p>
+      <div class="xv deco" id="xv" aria-hidden="true"><span class="entero">XV</span></div>
+      <div class="final" id="final">
+        <p class="bajada" id="bajada">Una noche de luces, música y mi gente. Y vos estás en la lista.</p>
+        <a class="btn" href="#confirmar">Quiero estar
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg></a>
+      </div>
+      <p class="pista" aria-hidden="true">DESLIZÁ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></p>
+    </div>
   </section>
 
   <!-- la cuenta regresiva -->
@@ -530,58 +548,87 @@ html:not(.js) #sobre{display:none}
     </div>
   </div>
 
-  <!-- ══════════ 2 · la carta ══════════ -->
-  <section class="seccion" id="carta" data-vive>
-    <p class="mini rotulo ap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7 7.4.3-5.8 4.6 2 7.1L12 17l-6.2 4 2-7.1L2 9.3 9.4 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Te invito</p>
-    <h2 class="tit glitch" style="margin-top:14px"><span class="ln">Esta noche</span><span class="ln c">brilla más</span><span class="ln a">con vos</span></h2>
-    <div class="marco ap">
-      <p class="cuerpo" id="frase"></p>
+  <!-- ══════════ ESCENA 2 · la frase ══════════ -->
+  <section class="escena" id="carta" data-escena="carta" style="--largo:230">
+    <div class="escenario">
+      <p class="mini rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7 7.4.3-5.8 4.6 2 7.1L12 17l-6.2 4 2-7.1L2 9.3 9.4 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Te invito</p>
+      <p class="frase" id="frase"></p>
       <p class="firma-n" aria-label="Firma"><span class="elNom">Renata</span></p>
     </div>
   </section>
 
   <div class="led" aria-hidden="true"><span data-desliza="-0.5" id="led1"></span></div>
 
-  <!-- ══════════ 3 · la fecha ══════════ -->
-  <section class="seccion" id="sFecha" data-vive>
-    <p class="mini rotulo ap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>La fecha</p>
-    <h2 class="tit glitch c" style="margin-top:14px"><span class="ln">Guardá</span><span class="ln">la noche</span></h2>
-    <div class="marquesina ap" id="marquesina">
-      <div class="focos" id="focos" aria-hidden="true"></div>
-      <div class="fecha-g" id="fechaG" role="img">
-        <span class="sem" id="fSemana"></span>
-        <b class="dia" id="fDia"></b>
-        <span class="mes"><span id="fMes"></span> <span id="fAnio"></span></span>
+  <!-- ══════════ ESCENA 3 · la fecha ══════════ -->
+  <section class="escena" id="sFecha" data-escena="fecha" data-vive style="--largo:260">
+    <div class="escenario">
+      <p class="mini rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Guardá la noche</p>
+      <div class="marquesina" id="marquesina">
+        <div class="focos" id="focos" aria-hidden="true"></div>
+        <div class="fecha-g" id="fechaG" role="img">
+          <span class="sem" id="fSemana"></span>
+          <b class="dia" id="fDia"></b>
+          <span class="mes"><span id="fMes"></span><span id="fAnio"></span></span>
+        </div>
+        <span class="hora" id="fHora"></span>
       </div>
-      <span class="hora" id="fHora"></span>
-    </div>
-    <div class="agenda">
-      <div id="calendario" class="ap"></div>
-      <span id="agendarAca"></span>
     </div>
   </section>
+  <div class="agenda" data-vive>
+    <div id="calendario" class="ap"></div>
+    <span id="agendarAca"></span>
+  </div>
 
-  <section class="seccion" id="donde" data-vive>
-    <p class="mini rotulo ap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4-5.5-7-9.3-7-13a7 7 0 0 1 14 0c0 3.7-3 7.5-7 13z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>El lugar</p>
-    <svg class="flecha-motel ap" viewBox="0 0 330 120" aria-hidden="true" id="flechaMotel">
-      <path class="cuerpo-f" d="M8 38h232V12l80 48-80 48V82H8z"/>
-      <text x="26" y="72">ES ACÁ</text>
-    </svg>
-    <h2 class="tit glitch" id="lugar"><span class="ln"></span></h2>
-    <p class="calle ap" id="calle"></p>
-    <div class="botones"><span id="mapaAca"></span></div>
+  <!-- ══════════ ESCENA 4 · el lugar ══════════ -->
+  <section class="escena" id="donde" data-escena="donde" data-vive style="--largo:230">
+    <div class="escenario">
+      <p class="mini rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4-5.5-7-9.3-7-13a7 7 0 0 1 14 0c0 3.7-3 7.5-7 13z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>El lugar</p>
+      <svg class="mapa deco" id="mapa" viewBox="0 0 360 300" aria-hidden="true">
+        <g class="calles" id="calles"></g>
+        <path class="ruta" id="ruta" pathLength="1" d="M48 262H120V196H204V132H268V70"/>
+        <g class="yo"><circle cx="48" cy="262" r="8"/><text x="62" y="290">VOS</text></g>
+        <g class="pin" id="pin"><circle class="onda-p" id="ondaP" cx="268" cy="70" r="14"/><path d="M268 74c-10-13-17-21-17-31a17 17 0 0 1 34 0c0 10-7 18-17 31z"/><circle cx="268" cy="43" r="6"/></g>
+      </svg>
+      <div class="lugar-txt" id="lugarTxt">
+        <h2 class="tit" id="lugar"><span class="ln"></span></h2>
+        <p class="calle" id="calle"></p>
+        <span id="mapaAca"></span>
+      </div>
+    </div>
   </section>
 
   <div class="led" aria-hidden="true"><span data-desliza="0.5" id="led2"></span></div>
 
-  <!-- ══════════ 4 · el plan ══════════ -->
-  <section class="seccion" id="plan">
-    <p class="mini ap">El plan de la noche</p>
-    <h2 class="tit glitch" style="margin-top:12px"><span class="ln">Así se</span><span class="ln c">prende</span></h2>
-    <ol class="plan" id="elPlan"></ol>
+  <!-- ══════════ ESCENA 5 · dress code ══════════ -->
+  <section class="escena" id="dress" data-escena="dress" style="--largo:240">
+    <div class="escenario">
+      <h2 class="tit"><span class="ln">Dress code</span></h2>
+      <div class="ropa real deco" aria-hidden="true">
+        <svg class="v" viewBox="0 0 100 150"><path pathLength="1" d="M38 6v18l-8 22 6 10-24 86h76L64 56l6-10-8-22V6M38 24h24"/></svg>
+        <svg class="t" viewBox="0 0 100 150"><path pathLength="1" d="M30 10l20 22 20-22M30 10L8 24v44h16v76h52V68h16V24L70 10M50 32v112M50 32l-9 14 9 6 9-6-9-14"/></svg>
+      </div>
+      <div class="ropa reflejo deco" aria-hidden="true">
+        <svg class="v" viewBox="0 0 100 150"><path pathLength="1" d="M38 6v18l-8 22 6 10-24 86h76L64 56l6-10-8-22V6M38 24h24"/></svg>
+        <svg class="t" viewBox="0 0 100 150"><path pathLength="1" d="M30 10l20 22 20-22M30 10L8 24v44h16v76h52V68h16V24L70 10M50 32v112M50 32l-9 14 9 6 9-6-9-14"/></svg>
+      </div>
+      <div class="dress-txt" id="dressTxt">
+        <p class="elegante" id="dressTitulo"></p>
+        <p class="sub-d" id="dressSub"></p>
+        <p class="cuerpo" id="dressTexto"></p>
+      </div>
+    </div>
   </section>
 
-  <!-- ══════════ 5 · la canción ══════════ -->
+  <!-- ══════════ ESCENA 6 · el plan ══════════ -->
+  <section class="escena" id="plan" data-escena="plan" style="--largo:420">
+    <div class="escenario">
+      <h2 class="tit"><span class="ln">Así se</span><span class="ln c">prende</span></h2>
+      <ol class="plan" id="elPlan"></ol>
+      <div class="tubo-p" aria-hidden="true"><i id="tuboP"></i></div>
+    </div>
+  </section>
+
+  <!-- ══════════ la canción ══════════ -->
   <section class="seccion" id="cancion">
     <p class="mini ap">Lado A · la que suena</p>
     <h2 class="tit glitch"><span class="ln">Mi canción</span></h2>
@@ -625,20 +672,7 @@ html:not(.js) #sobre{display:none}
     </div>
   </section>
 
-  <!-- ══════════ 6 · el dress code ══════════ -->
-  <section class="seccion" id="dress">
-    <p class="mini ap">Qué me pongo</p>
-    <h2 class="tit glitch" style="margin-top:12px"><span class="ln">Dress code</span></h2>
-    <div class="ropa" aria-hidden="true">
-      <svg class="v traza" viewBox="0 0 100 150"><path pathLength="1" d="M38 6v18l-8 22 6 10-24 86h76L64 56l6-10-8-22V6M38 24h24"/></svg>
-      <svg class="t traza" viewBox="0 0 100 150"><path pathLength="1" d="M30 10l20 22 20-22M30 10L8 24v44h16v76h52V68h16V24L70 10M50 32v112M50 32l-9 14 9 6 9-6-9-14"/></svg>
-    </div>
-    <p class="elegante ap" id="dressTitulo"></p>
-    <p class="sub-d ap" id="dressSub"></p>
-    <p class="cuerpo ap" id="dressTexto"></p>
-  </section>
-
-  <!-- ══════════ 7 · el juego ══════════ -->
+  <!-- ══════════ el juego ══════════ -->
   <section class="seccion" id="juego">
     <p class="mini ap">El juego</p>
     <h2 class="tit glitch" style="margin-top:12px"><span class="ln">¿Cuánto</span><span class="ln c">me conocés?</span></h2>
@@ -650,7 +684,7 @@ html:not(.js) #sobre{display:none}
     </div>
   </section>
 
-  <!-- ══════════ 8 · confirmar ══════════ -->
+  <!-- ══════════ confirmar ══════════ -->
   <section class="seccion" id="confirmar" data-vive>
     <p class="mini ap">Tu nombre en la lista</p>
     <h2 class="tit glitch" style="margin-top:12px"><span class="ln">¿Venís?</span></h2>
@@ -659,7 +693,7 @@ html:not(.js) #sobre{display:none}
 
     <div class="ya-fue ap" id="yaFue" hidden></div>
 
-    <form id="rsvp" class="ficha marco ap" novalidate>
+    <form id="rsvp" class="ficha ap" novalidate>
       <span class="sello-st" id="selloSi" aria-hidden="true">¡Te espero!</span>
       <p class="mini cab"><span>RSVP</span><span id="fichaFolio"></span></p>
       <div class="campo">
@@ -722,7 +756,7 @@ html:not(.js) #sobre{display:none}
     </form>
   </section>
 
-  <!-- ══════════ 9 · el regalo: solo con alias ══════════ -->
+  <!-- ══════════ el regalo: solo con alias ══════════ -->
   <section class="seccion" id="regalo" hidden>
     <p class="mini ap">Si querés hacerme un regalo</p>
     <h2 class="tit glitch" style="margin-top:12px"><span class="ln">Regalo</span></h2>
@@ -734,15 +768,18 @@ html:not(.js) #sobre{display:none}
     </div>
   </section>
 
-  <!-- ══════════ 10 · el cierre ══════════ -->
-  <section class="seccion" id="cierre" data-vive>
-    <div class="laseres" aria-hidden="true"><i class="laser l1"></i><i class="laser l3"></i></div>
-    <p class="mini ap">Nos vemos</p>
-    <h2 class="tit glitch"><span class="neon-s">Te espero</span><span class="ln c">en la pista</span></h2>
-    <div class="sello ap" id="selloFin">
-      <p class="s1"><span class="elNom">Renata</span> / XV</p>
-      <p class="mini" id="cierreFecha"></p>
-      <p class="mini">Una noche. Para siempre.</p>
+  <!-- ══════════ ESCENA 7 · el cierre ══════════ -->
+  <section class="escena" id="cierre" data-escena="cierre" data-vive style="--largo:210">
+    <div class="escenario">
+      <div class="laseres" aria-hidden="true"><i class="laser l1"></i><i class="laser l3"></i></div>
+      <h2 class="te-h"><span class="oculto">Te espero en la pista</span>
+        <svg class="trazo-svg" id="teSvg" viewBox="0 0 600 200" aria-hidden="true"><text x="300" y="140" text-anchor="middle" font-size="150" id="teTxt">Te espero</text></svg></h2>
+      <p class="pista-t" aria-hidden="true">en la pista</p>
+      <div class="sello" id="selloFin">
+        <p class="s1"><span class="elNom">Renata</span> / XV</p>
+        <p class="mini" id="cierreFecha"></p>
+        <p class="mini">Una noche. Para siempre.</p>
+      </div>
     </div>
   </section>
 
@@ -751,6 +788,7 @@ html:not(.js) #sobre{display:none}
     <p class="muestra">Invitación de muestra · los datos son de ejemplo</p>
   </footer>
 </main>
+
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
@@ -767,7 +805,9 @@ const CONFIG = {
   fiesta: "2027-09-18T22:00:00-03:00",
   ciudad: "Rosario, Arg",
   bajada: "Una noche de luces, música y mi gente. Y vos estás en la lista.",
-  frase: "Quiero una noche llena de luces, de música fuerte y de la gente que más quiero. Prendé las ganas, sacá tus mejores pasos y vení a brillar conmigo: la pista nos espera.",
+  /* la frase se prende palabra por palabra al bajar; lo que va entre
+     *asteriscos* se prende en cian */
+  frase: "Quiero una noche llena de luces, de música fuerte y de la gente que más quiero. Prendé las ganas, sacá tus mejores pasos y *vení a brillar conmigo:* la pista nos espera.",
   confirmarHasta: "1 de septiembre",
   lugar: "Salón de ejemplo",
   calle: "Calle de ejemplo 1500, Rosario",
@@ -901,7 +941,12 @@ const SFX = (function(){
     triste(){ tono(392, .2, {tipo:'triangle', v:.08}); tono(330, .2, {tipo:'triangle', v:.08, t:.2}); tono(262, .5, {tipo:'triangle', v:.08, t:.4, f2:240}); },
     pop(){ ruido(.25, {f:900, f2:120, q:.6, v:.4}); tono(240, .18, {tipo:'sine', f2:60, v:.25}); ruido(.6, {filtro:'highpass', f:5000, v:.04, t:.12}); },
     silbido(){ tono(500, .7, {tipo:'sine', f2:2200, v:.04}); },
-    whoosh(){ ruido(.45, {f:280, f2:3200, q:1.2, v:.12}); }
+    whoosh(){ ruido(.45, {f:280, f2:3200, q:1.2, v:.12}); },
+    /* la fecha que cae: un golpe grave con polvo */
+    golpe(){ tono(70, .35, {tipo:'sine', f2:38, v:.6}); ruido(.12, {f:500, q:.6, v:.35}); },
+    /* el XV que se rompe: estallido y vidrios que tintinean */
+    vidrio(){ ruido(.35, {filtro:'highpass', f:2500, v:.3}); ruido(.08, {f:900, q:.5, v:.4});
+      [0, .05, .11, .18, .26, .33].forEach((d, i) => tono(2600 + i * 430 + Math.random() * 300, .25, {tipo:'sine', v:.05, t:d + .04})); }
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
   return {
@@ -926,18 +971,25 @@ const SFX = (function(){
   $$('.elNom').forEach(n => n.textContent = CORTO);
   pon('#portFolio', '<span>XV / ' + (F ? F.anio : '') + '</span><span>' + esc(CONFIG.ciudad || '') + '</span>', true);
   pon('#fichaFolio', esc(CORTO) + ' / XV' + (F ? ' · ' + esc(F.corta) : ''), true);
-  $('.marquee-a .elNom').textContent = CORTO.toUpperCase();
-
-  /* el nombre de la portada: cada letra es un tubo que se prende a su
-     tiempo (el orden sale de la semilla, no del azar de cada visita) */
-  const r = azar(SEMILLA + 3), nom = $('#elNombre');
-  nom.innerHTML = [...CONFIG.quien].map(c => c === ' ' ? ' ' :
-    '<span class="l" style="--r:' + r().toFixed(2) + '">' + esc(c) + '</span>').join('');
-  nom.setAttribute('aria-label', CONFIG.quien + ', mis XV');
+  const mq = $('.marquee-a .elNom'); if (mq) mq.textContent = CORTO.toUpperCase();
+  $('#nombreTxt').textContent = CONFIG.quien;
+  $('#nombreLeer').textContent = CONFIG.quien + ', mis XV';
   const disco = $('#discoNom'); if (disco) disco.textContent = CORTO;
 
   pon('#bajada', CONFIG.bajada);
-  pon('#frase', CONFIG.frase);
+  /* la frase, palabra por palabra: se prenden con el dedo. Las palabras
+     que van entre *asteriscos* en el CONFIG se prenden en cian. */
+  if (CONFIG.frase){
+    let x = false;
+    $('#frase').innerHTML = CONFIG.frase.split(/\s+/).map(w => {
+      const abre = w.startsWith('*'), cierra = w.endsWith('*');
+      if (abre) x = true;
+      const h = '<span class="w' + (x ? ' x' : '') + '">' + esc(w.replace(/\*/g, '')) + '</span>';
+      if (cierra) x = false;
+      return h;
+    }).join(' ');
+  } else $('#frase').remove();
+
   if (F){
     $('#fDia').textContent = String(F.dia).padStart(2, '0');
     $('#fMes').textContent = MES3[F.mes-1];
@@ -980,8 +1032,12 @@ const SFX = (function(){
   const plan = $('#elPlan');
   if (plan){
     if (!CONFIG.plan || !CONFIG.plan.length) $('#plan').remove();
-    else plan.innerHTML = CONFIG.plan.map(x => '<li><time>' + esc(x.h) +
-      '</time><h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + '</li>').join('');
+    else {
+      plan.innerHTML = CONFIG.plan.map((x, i) => '<li class="paso"><span class="n">' + String(i + 1).padStart(2, '0') + '/' + String(CONFIG.plan.length).padStart(2, '0') +
+        '</span><time>' + esc(x.h) + '</time><h3>' + esc(x.t) + '</h3>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') + '</li>').join('');
+      /* el largo de la escena depende de cuántos pasos hay */
+      $('#plan').style.setProperty('--largo', 120 + CONFIG.plan.length * 55);
+    }
   }
 
   if (CONFIG.alias){
@@ -995,45 +1051,51 @@ const SFX = (function(){
   } else { const r = $('#regalo'); if (r) r.remove(); }
 })();
 
-/* ══════════ el nombre entra justo en su renglón ══════════
-   La letra de neón es manuscrita y su ancho depende de la fuente que
-   llegue: se mide de verdad y se achica si no entra. */
+/* ══════════ el nombre y "Te espero" entran justo ══════════
+   Son texto de SVG: si la letra que llegó es más ancha que el lugar, se
+   aprieta con `textLength` (se mide de verdad, no se adivina). */
 function encajar(){
-  [['#elNombre', .3], ['.cartel .tubo', 0]].forEach(([q, k]) => {
-    const n = $(q); if (!n) return;
-    n.style.fontSize = '';
-    const caja = n.parentElement, cs = getComputedStyle(caja);
-    const ancho = caja.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (n.scrollWidth > ancho && ancho > 0)
-      n.style.fontSize = (parseFloat(getComputedStyle(n).fontSize) * ancho / n.scrollWidth * .97).toFixed(1) + 'px';
+  [['#nombreTxt', 560], ['#teTxt', 580]].forEach(([q, max]) => {
+    const t = $(q); if (!t || !t.getComputedTextLength) return;
+    t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+    let w = 0; try{ w = t.getComputedTextLength(); }catch(e){}
+    if (w > max){ t.setAttribute('textLength', max); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
   });
+  if (window.__medir) window.__medir();
 }
 encajar();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(encajar);
 addEventListener('resize', encajar);
 
 /* ══════════ los foquitos de la marquesina ══════════ */
-(function(){
-  const caja = $('#focos'); if (!caja) return;
+const FOCOS = (function(){
+  const caja = $('#focos'); let lista = [];
   function poner(){
+    if (!caja) return;
     const w = caja.clientWidth, h = caja.clientHeight; if (!w) return;
     const m = 12, paso = 24, pts = [];
     const lados = [[m, m, w - m, m], [w - m, m, w - m, h - m], [w - m, h - m, m, h - m], [m, h - m, m, m]];
     lados.forEach(([x1, y1, x2, y2]) => { const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(L / paso));
       for (let i = 0; i < n; i++) pts.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); });
     caja.innerHTML = pts.map(([x, y]) => '<i class="foco" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px"></i>').join('');
+    lista = $$('.foco', caja);
   }
   poner(); addEventListener('resize', poner);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(poner);
+  return { get lista(){ return lista; } };
 })();
 
-/* ══════════ las bombitas de la flecha ══════════ */
+/* ══════════ las calles del mapa (de semilla, siempre las mismas) ══════════ */
 (function(){
-  const f = $('#flechaMotel'), p = f && $('.cuerpo-f', f); if (!p || !p.getTotalLength) return;
-  const L = p.getTotalLength(), n = 30; let h = '';
-  for (let i = 0; i < n; i++){ const q = p.getPointAtLength(L * i / n);
-    h += '<circle class="bombita" style="--i:' + (i % 8) + '" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="3.6"/>'; }
-  p.insertAdjacentHTML('afterend', h);
+  const g = $('#calles'); if (!g) return;
+  const r = azar(SEMILLA + 5); let h = '';
+  for (let y = 6; y < 300; y += 32 + Math.round(r() * 6)) h += '<path d="M-20 ' + y + 'H380"/>';
+  for (let x = 4; x < 360; x += 40 + Math.round(r() * 10)) h += '<path d="M' + x + ' -20V320"/>';
+  h += '<path class="av" d="M-20 300L380 20"/><path class="av" d="M-20 132H380"/>';
+  /* y las calles por donde pasa la ruta */
+  [262, 196, 70].forEach(y => h += '<path d="M-20 ' + y + 'H380"/>');
+  [48, 120, 204, 268].forEach(x => h += '<path d="M' + x + ' -20V320"/>');
+  g.innerHTML = h;
 })();
 
 /* ══════════ la capa de festejo: láseres, papel picado y fuegos ══════════
@@ -1257,13 +1319,230 @@ const CANCION = (function(){
   pintar();
 })();
 
+/* ══════════ las escenas: la película que arma el dedo ══════════
+   Cada escena mide varias pantallas y su escenario se queda pegado
+   arriba. `p` va de 0 (recién llega) a 1 (se va) según cuánto se bajó,
+   y cada escena dibuja su cuadro con eso: no hay animaciones sueltas que
+   se disparan, todo va y vuelve con el dedo. Los sonidos suenan al
+   cruzar un punto bajando (nunca subiendo, nunca dos veces seguidas).
+   Sin `cine` (sin JS o con "menos movimiento") nada de esto corre y
+   cada escena es una página quieta y entera. */
+const ESCENAS = (function(){
+  const CINE = document.documentElement.classList.contains('cine');
+  const entre = v => Math.max(0, Math.min(1, v));
+  const tramo = (p, a, b) => entre((p - a) / (b - a));
+  const sale = t => 1 - Math.pow(1 - t, 3);
+  const rebota = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const H = () => innerHeight;
+  let INTRO = 0;                 /* el encendido de la portada, con el reloj */
+  const ya = {};                 /* los sonidos que ya sonaron bajando */
+  function cruce(clave, p, punto, antes, sonido){
+    if (p >= punto && antes < punto){ if (!ya[clave]){ ya[clave] = true; SFX.tocar(sonido); } }
+    else if (p < punto - .04) ya[clave] = false;
+  }
+  function trazo(el, t){ el.style.strokeDashoffset = (1 - t).toFixed(4); }
+
+  /* ── 1 · la portada ── */
+  const tunel = $('#tunel'), marcos = [];
+  if (tunel){ for (let i = 0; i < 9; i++){ const m = document.createElement('i'); m.className = 'marco-t'; tunel.appendChild(m); marcos.push(m); } }
+  const nombreTxt = $('#nombreTxt'), nombreH = $('.nombre-h'), misxv = $('#portada .misxv'), xv = $('#xv'),
+        fin = $('#final'), piso = $('#portada .piso'), portada = $('#portada'), pista = $('#portada .pista');
+  /* el XV en vidrios: el mismo XV recortado en pedazos que vuelan */
+  const vidrios = [];
+  if (xv && CINE){
+    const r = azar(SEMILLA + 9), cortes = [];
+    const pts = [[0,0],[38,0],[71,0],[100,0],[0,34],[44,41],[100,30],[0,66],[57,62],[100,70],[0,100],[33,100],[68,100],[100,100]];
+    const tri = [[0,1,5],[0,5,4],[1,2,5],[2,6,5],[2,3,6],[4,5,8],[4,8,7],[5,6,8],[6,9,8],[7,8,11],[7,11,10],[8,12,11],[8,9,12],[9,13,12]];
+    tri.forEach(t => {
+      const c = t.map(i => pts[i]), cx = c.reduce((s, q) => s + q[0], 0) / 3, cy = c.reduce((s, q) => s + q[1], 0) / 3;
+      const v = document.createElement('span'); v.className = 'vidrio'; v.textContent = 'XV';
+      v.style.clipPath = 'polygon(' + c.map(q => q[0] + '% ' + q[1] + '%').join(',') + ')';
+      xv.appendChild(v);
+      vidrios.push({ v, dx:(cx - 50) / 50 * (1 + r()), dy:(cy - 50) / 50 * (1 + r()) - .2, rot:(r() - .5) * 140 });
+    });
+  }
+  function portadaCuadro(p, antes){
+    const viaje = sale(tramo(p, 0, .5));
+    marcos.forEach((m, i) => {
+      const z = .7 + i * .62 - viaje * 5.4;
+      const prende = entre(INTRO * 9 - i * .9);
+      if (z < .16){ m.style.opacity = 0; return; }
+      const op = entre((z - .16) / .35) * entre((6 - z) / 2) * prende;
+      m.style.opacity = op.toFixed(3);
+      m.style.transform = 'scale(' + (1 / z).toFixed(3) + ') rotate(' + ((i % 2 ? 1 : -1) * viaje * 14).toFixed(1) + 'deg)';
+    });
+    if (nombreTxt){
+      trazo(nombreTxt, entre(INTRO * 1.35));
+      nombreTxt.style.fillOpacity = tramo(INTRO, .7, .95).toFixed(3);
+    }
+    const cruza = tramo(p, .1, .4);
+    if (nombreH){ nombreH.style.transform = 'scale(' + (1 + cruza * cruza * 3.2).toFixed(3) + ')'; nombreH.style.opacity = (1 - tramo(p, .26, .4)).toFixed(3); }
+    if (misxv) misxv.style.filter = 'opacity(' + (1 - tramo(p, .04, .16)).toFixed(3) + ')';
+    if (pista) pista.style.visibility = p > .04 ? 'hidden' : '';
+    const nace = tramo(p, .38, .58), rompe = tramo(p, .64, .86);
+    if (xv){
+      xv.style.opacity = (nace > 0 ? Math.min(1, nace * 2) : 0).toFixed(3);
+      xv.style.transform = 'scale(' + (.2 + .8 * sale(nace)).toFixed(3) + ')';
+      vidrios.forEach(g => {
+        const t = sale(rompe);
+        g.v.style.transform = 'translate(' + (g.dx * t * 70).toFixed(1) + 'vw,' + (g.dy * t * 55).toFixed(1) + 'vh) rotate(' + (g.rot * t).toFixed(1) + 'deg) scale(' + (1 + t * .4).toFixed(3) + ')';
+        g.v.style.opacity = (1 - tramo(rompe, .35, 1)).toFixed(3);
+      });
+    }
+    cruce('xv', p, .5, antes, 'whoosh');
+    cruce('vidrio', p, .66, antes, 'vidrio');
+    if (fin){ const f = tramo(p, .76, .9); fin.style.opacity = f.toFixed(3); fin.style.transform = 'translateY(' + ((1 - sale(f)) * 40).toFixed(1) + 'px)';
+      fin.style.pointerEvents = f > .5 ? '' : 'none'; }
+    if (piso) portada.style.setProperty('--grilla', (viaje * 900).toFixed(1) + 'px');
+  }
+
+  /* ── 2 · la frase ── */
+  const palabras = $$('#frase .w'), firma = $('#carta .firma-n');
+  function cartaCuadro(p, antes){
+    const n = Math.round(tramo(p, .06, .78) * palabras.length);
+    palabras.forEach((w, i) => w.classList.toggle('on', i < n));
+    const prev = Math.round(tramo(antes, .06, .78) * palabras.length);
+    if (n > prev && p > antes) SFX.tocar('tick', 70);
+    if (firma){ const f = tramo(p, .8, .92); firma.style.opacity = f.toFixed(3); firma.style.transform = 'translateY(' + ((1 - f) * 20).toFixed(1) + 'px) rotate(-4deg)'; }
+  }
+
+  /* ── 3 · la fecha: golpe, golpe, golpe y la marquesina se prende ── */
+  const dia = $('#fDia'), mes = $('#fMes'), anio = $('#fAnio'), sem = $('#fSemana'), hora = $('#fHora'), marq = $('#marquesina');
+  function fechaCuadro(p, antes){
+    if (sem) sem.style.opacity = tramo(p, 0, .06).toFixed(3);
+    if (dia){ const t = tramo(p, .06, .2); dia.style.opacity = Math.min(1, t * 4).toFixed(3);
+      dia.style.transform = 'scale(' + (1 + Math.pow(1 - t, 2) * 3.2).toFixed(3) + ')'; }
+    if (mes){ const t = tramo(p, .24, .36); mes.style.opacity = t.toFixed(3); mes.style.transform = 'translateX(' + ((1 - rebota(t)) * -140).toFixed(1) + '%)'; }
+    if (anio){ const t = tramo(p, .38, .5); anio.style.opacity = t.toFixed(3); anio.style.transform = 'translateX(' + ((1 - rebota(t)) * 140).toFixed(1) + '%)'; }
+    if (hora){ const t = tramo(p, .54, .62); const parpadeo = t > 0 && t < 1 ? (Math.sin(t * 40) > 0 ? 1 : .15) : t;
+      hora.style.opacity = parpadeo.toFixed(3); }
+    const focos = FOCOS.lista, n = Math.round(tramo(p, .1, .82) * focos.length);
+    focos.forEach((f, i) => { f.classList.toggle('on', i < n); f.classList.toggle('listo', p > .84); });
+    [['d', .2, 'golpe'], ['m', .36, 'golpe'], ['a', .5, 'golpe'], ['h', .56, 'zumbido']].forEach(([k, q, s]) => cruce('f' + k, p, q, antes, s));
+    if (p >= .2 && antes < .2 && marq){ marq.classList.remove('sacude'); void marq.offsetWidth; marq.classList.add('sacude'); }
+  }
+
+  /* ── 4 · el lugar: la ruta se traza ── */
+  const ruta = $('#ruta'), pin = $('#pin'), ondaP = $('#ondaP'), lugarTxt = $('#lugarTxt');
+  function dondeCuadro(p, antes){
+    if (ruta) trazo(ruta, sale(tramo(p, .06, .58)));
+    if (pin){ const t = tramo(p, .58, .68); pin.style.opacity = Math.min(1, t * 3).toFixed(3);
+      pin.style.transform = 'translateY(' + ((1 - rebota(t)) * -70).toFixed(1) + 'px)'; }
+    if (ondaP) ondaP.classList.toggle('va', p > .68);
+    cruce('pin', p, .68, antes, 'pop');
+    if (lugarTxt){ const t = tramo(p, .7, .84); lugarTxt.style.opacity = t.toFixed(3); lugarTxt.style.transform = 'translateY(' + ((1 - sale(t)) * 30).toFixed(1) + 'px)';
+      lugarTxt.style.pointerEvents = t > .5 ? '' : 'none'; }
+  }
+
+  /* ── 5 · dress code: la ropa se dibuja y se prende ── */
+  const ropa = $$('#dress .ropa path'), dressTit = $('#dress .tit'), dressTxt = $('#dressTxt'), ropaSvg = $$('#dress .ropa svg');
+  function dressCuadro(p, antes){
+    if (dressTit) dressTit.style.opacity = tramo(p, 0, .08).toFixed(3);
+    const d = sale(tramo(p, .06, .52));
+    ropa.forEach(r => trazo(r, d));
+    const prende = tramo(p, .52, .6), luz = prende > 0 && prende < 1 ? (Math.sin(prende * 34) > 0 ? 1 : .25) : 1;
+    ropaSvg.forEach(s => s.style.opacity = luz);
+    cruce('ropa', p, .53, antes, 'zumbido');
+    if (dressTxt){ const t = tramo(p, .62, .76); dressTxt.style.opacity = t.toFixed(3); dressTxt.style.transform = 'translateY(' + ((1 - sale(t)) * 30).toFixed(1) + 'px)'; }
+  }
+
+  /* ── 6 · el plan pasa de costado ── */
+  const plan = $('#elPlan'), pasos = plan ? $$('.paso', plan) : [], tuboP = $('#tuboP');
+  function planCuadro(p, antes){
+    if (!plan) return;
+    const t = tramo(p, .1, .92), ancho = plan.scrollWidth, ver = plan.parentElement.clientWidth;
+    plan.style.transform = 'translateX(' + (-(Math.max(0, ancho - ver)) * t).toFixed(1) + 'px)';
+    if (tuboP) tuboP.style.transform = 'scaleX(' + t.toFixed(4) + ')';
+    const mitad = ver * .5;
+    pasos.forEach((li, i) => {
+      const r = li.getBoundingClientRect(), base = plan.parentElement.getBoundingClientRect().left;
+      const prende = r.left - base < mitad + r.width * .25;
+      if (prende && !li.classList.contains('lit')){ li.classList.add('lit'); if (p > antes) SFX.tocar('zap', 120); }
+      else if (!prende) li.classList.remove('lit');
+    });
+  }
+
+  /* ── 7 · el cierre: "Te espero" se escribe ── */
+  const teTxt = $('#teTxt'), pistaT = $('#cierre .pista-t'), selloF = $('#selloFin');
+  let fuegos = false;
+  function cierreCuadro(p, antes){
+    if (teTxt){ trazo(teTxt, sale(tramo(p, 0, .42))); teTxt.style.fillOpacity = tramo(p, .42, .5).toFixed(3); }
+    cruce('te', p, .44, antes, 'zumbido');
+    if (pistaT){ const t = tramo(p, .52, .6); pistaT.style.opacity = (t > 0 && t < 1 ? (Math.sin(t * 30) > 0 ? 1 : .2) : t).toFixed(3); }
+    if (selloF){ const t = tramo(p, .64, .76); selloF.style.opacity = t.toFixed(3); selloF.style.transform = 'scale(' + (.8 + .2 * rebota(t)).toFixed(3) + ')'; }
+    if (p > .78 && antes <= .78 && !fuegos){
+      fuegos = true; const w = innerWidth;
+      [[.28, .26, 0], [.72, .2, 420], [.5, .12, 840]].forEach(([x, y, d]) => setTimeout(() => FIESTA.fuego(w * x, H() * y, true), d));
+    }
+    if (p < .5) fuegos = false;
+  }
+
+  const CUADROS = { portada:portadaCuadro, carta:cartaCuadro, fecha:fechaCuadro, donde:dondeCuadro, dress:dressCuadro, plan:planCuadro, cierre:cierreCuadro };
+  const lista = $$('[data-escena]').map(el => ({ el, f:CUADROS[el.dataset.escena], p:-1, entro:false })).filter(e => e.f);
+
+  /* los trazos se preparan para dibujarse: el largo del texto de SVG no
+     se puede pedir con pathLength, así que se mide */
+  function medir(){
+    if (!CINE) return;
+    [nombreTxt, teTxt].forEach(t => { if (!t) return; let L = 2600;
+      try{ const b = t.getBBox(); L = Math.max(1600, (b.width + b.height) * 6); }catch(e){}
+      t.style.strokeDasharray = L; t.dataset.largo = L; });
+    lista.forEach(e => { e.p = -1; });
+    pedir();
+  }
+  /* el trazo del texto va en unidades de su largo */
+  const trazoTexto = (t, v) => { const L = +t.dataset.largo || 2600; t.style.strokeDashoffset = ((1 - v) * L).toFixed(1); };
+  trazo = (function(orig){ return function(el, t){ if (el.tagName === 'text') trazoTexto(el, t); else orig(el, t); }; })(trazo);
+  ropa.concat(ruta ? [ruta] : []).forEach(r => { if (CINE) r.style.strokeDasharray = '1'; });
+
+  let pedido = 0;
+  function cuadro(){
+    pedido = 0;
+    const h = H();
+    lista.forEach(e => {
+      const r = e.el.getBoundingClientRect(), largo = r.height - h;
+      let p = largo > 0 ? entre(-r.top / largo) : (r.top < 0 ? 1 : 0);
+      if (e.el.id === 'portada' && !ABIERTO) p = 0;
+      const cerca = r.bottom > -h * .2 && r.top < h * 1.2;
+      if (!cerca && e.p !== -1 && Math.abs(p - e.p) < .001) return;
+      /* el corte de cine: al empezar a pegarse una escena, bajando */
+      const pegada = r.top <= 1 && r.bottom > h;
+      if (pegada && !e.entro && e.p !== -1 && e.el.id !== 'portada'){ e.entro = true; const c = $('#corte');
+        if (c){ c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } SFX.tocar('zap', 300); }
+      if (r.top > 40) e.entro = false;
+      const antes = e.p < 0 ? p : e.p;
+      e.p = p;
+      if (p !== antes || cerca || antes === p) e.f(p, antes);
+    });
+  }
+  function pedir(){ if (!pedido) pedido = requestAnimationFrame(cuadro); }
+  if (CINE){
+    addEventListener('scroll', pedir, {passive:true});
+    addEventListener('resize', medir);
+    medir();
+    cuadro();
+  }
+  window.__medir = medir;
+  return {
+    medir, pedir,
+    /* el encendido de la portada al prender la noche: 1,8 s con el reloj */
+    encender(){
+      if (!CINE){ INTRO = 1; return; }
+      const t0 = performance.now(), DUR = 2400;
+      (function paso(t){ INTRO = entre((t - t0) / DUR); const e = lista.find(x => x.el.id === 'portada');
+        if (e) portadaCuadro(e.p < 0 ? 0 : e.p, e.p < 0 ? 0 : e.p);
+        if (INTRO < 1) requestAnimationFrame(paso); })(t0);
+    }
+  };
+})();
+
 /* ══════════ la entrada: prender la noche ══════════
    El toque arranca la canción y los efectos, el cartel se prende
    titilando con su zumbido y la puerta se apaga como una tele vieja
    mientras la portada se enciende por debajo. */
 (function(){
   const sobre = $('#sobre'), raiz = document.documentElement, papel = $('#papel');
-  if (!sobre){ papel.classList.add('abierta'); ABIERTO = true; despertar(); return; }
+  if (!sobre){ papel.classList.add('abierta'); ABIERTO = true; ESCENAS.encender(); despertar(); return; }
   raiz.classList.add('cerrado');
   scrollTo(0, 0);
   let abierto = false;
@@ -1282,44 +1561,26 @@ const CANCION = (function(){
       raiz.classList.remove('cerrado');
       papel.classList.add('abierta');
       ABIERTO = true;
+      ESCENAS.encender();
       setTimeout(despertar, menosMovimiento ? 0 : 500);
     }, espera);
     setTimeout(() => sobre.remove(), menosMovimiento ? 0 : 1450);
   });
 })();
 
-/* ══════════ lo que se mueve con el dedo ══════════ */
+/* ══════════ lo que se mueve con el dedo, afuera de las escenas ══════════ */
 (function(){
   const barra = $('#progreso');
-  const plan = $('#elPlan'), pasos = plan ? $$('li', plan) : [];
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.closest('.led')}));
-  const capas = $$('[data-prof]').map(n => ({ n, k: +n.dataset.prof })), portada = $('#portada');
-  const entre = v => Math.max(0, Math.min(1, v));
   let pedido = false;
   function mover(){
     pedido = false;
     const H = innerHeight, y = scrollY, alto = document.documentElement.scrollHeight - H;
-    if (barra) barra.style.transform = 'scaleX(' + (alto > 0 ? entre(y / alto) : 0).toFixed(4) + ')';
-    /* el tubo del plan se llena y cada paso se prende cuando la luz llega */
-    if (plan){
-      const r = plan.getBoundingClientRect();
-      const p = menosMovimiento ? 1 : entre((H * .62 - r.top) / r.height);
-      plan.style.setProperty('--lleno', p.toFixed(3));
-      pasos.forEach(li => {
-        const ya = (li.offsetTop + 14) / plan.offsetHeight <= p;
-        if (ya && !li.classList.contains('lit')){ li.classList.add('lit'); if (ABIERTO) SFX.tocar('tick', 90); }
-        else if (!ya && li.classList.contains('lit')) li.classList.remove('lit');
-      });
-    }
+    if (barra) barra.style.transform = 'scaleX(' + (alto > 0 ? Math.max(0, Math.min(1, y / alto)) : 0).toFixed(4) + ')';
     if (menosMovimiento) return;
     cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
       if (r.bottom < -40 || r.top > H + 40) return;
       c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -400) + c.k * (H - r.top) * .7).toFixed(1) + 'px)'; });
-    /* la portada en capas: el piso corre hacia uno, el sol baja más lento */
-    if (portada && portada.getBoundingClientRect().bottom > 0){
-      capas.forEach(c => { c.n.style.translate = (c.n.classList.contains('sol') ? '-50% ' : '0 ') + (y * c.k).toFixed(1) + 'px'; });
-      portada.style.setProperty('--grilla', (y * .9).toFixed(1) + 'px');
-    }
   }
   addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } }, {passive:true});
   addEventListener('resize', mover);
