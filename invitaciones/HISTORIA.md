@@ -5146,3 +5146,4 @@ El panel quedó, a su pedido, **"sin el motivo neón, algo más legible"**: fond
 **El mail es la contraseña del tablero** (como en Guada y Sofi): solo en la copia del Apps Script.
 **De paso**: `panelprueba/` usaba "Paula" como invitado inventado y la prueba de nombres cruzados saltó; pasó a "Carla".
 **Faltan**: el **titular** del alias, **hasta cuándo** se confirma, la **hora de fin** si la hay, confirmar la ciudad y el año, y la **/exec** de su planilla.
+**El juego de paula15 (01/12/2026).** Mandaron tres preguntas con la buena marcada: la respuesta más frecuente de Paula (**No sé**), uno de sus cantantes favoritos (**Anuel AA**) y lo que más la hace enojar (**Que la hagan esperar.**). Van tal cual; la sección "¿Quién conoce más a Paula?" aparece entre el mapa y la música.
