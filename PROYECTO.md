@@ -2442,6 +2442,8 @@ menores).
   de prueba (la /exec ya está; tablero en `/sofi15/listado`) y borrarla.
 - **nahi15 (27/11/2026)**, lo tiene que mandar la clienta: hasta cuándo se **confirma**
   y el **alias** con su titular (ya hay valor de la tarjeta, falta dónde pagarlo).
+- **paula15 (01/12/2026)**, de la clienta: el **titular** del alias, **hasta cuándo** se confirma, la hora
+  de fin si la hay, y confirmar **Media Agua (San Juan)** y el año **2027**. Del dueño: la **/exec** de su planilla.
 - **La Mansión del Rey (19/11/2026)**, del lado del dueño: la **lista de
   servicios y paquetes con precios** (los de la app son de ejemplo), cómo
   se cobra (seña, cuotas, medios, recibo), los nombres y roles de quienes

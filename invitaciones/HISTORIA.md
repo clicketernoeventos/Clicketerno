@@ -5131,3 +5131,18 @@ Vive en `renata15/panel/` (no en `listado/`: los tableros de verdad tienen que s
 
 **Cuarta vuelta de renata15 (01/12/2026): BORRADA.** El dueño, al ver la película: *"Malísimo. Elimínala."* Se sacaron la invitación, su imagen para compartir, su canción y la copia de `tarjetas/`. Lo que se aprende: la película al deslizar (escenas pegadas que se arman con el dedo, túnel, XV que se rompe) **no le gustó**; no volver a ofrecerla como está. Lo que sí le gustó de esta tanda fue **el panel** y, antes, el impacto del **dress code** (dibujos de neón grandes que se trazan).
 El panel quedó, a su pedido, **"sin el motivo neón, algo más legible"**: fondo claro, letra Hanken Grotesk y los azules de la página. Como una carpeta sin `index.html` hace fallar la prueba, se mudó de `renata15/panel` a **`/panelprueba`**; se le sacó "Ver la invitación" y en los WhatsApp de ejemplo el link dice "(acá va el link de la invitación)". Los nombres de ejemplo se cambiaron porque cuatro coincidían con clientas reales (la prueba lo marcó).
+
+## paula15 — Los XV de Paula (01/12/2026)
+
+**Pidió** (el dueño, con las respuestas de la clienta): *"1- Mis xv Paula · 2- 30 de enero · 3- La torre disco (enlace de Maps) · 4- pauzabala.mp · 5- Let's go - Jaden Bojsen · 7- paletas de colores: azul noche, blanco hueso, negro · 8- dresscode: elegante, colores prohibidos: blanco y azul · 9- (su mail) · 10- sí quiero formulario · 11- me gustaría agregar esta frase "Todo lo que soñé, en una sola noche" y el horario de la fiesta empieza a las 21:00 hrs."* Después mandó la canción (un video de 20 s).
+
+**Base**: copia de `sofi15/` (modelo afiche con mapa de calles reales, tarjeta del recital, colores que no van y la foto del final) con un tema nuevo **"noche"**: secciones oscuras en azul noche, lo claro en hueso, tinta y recuadros chicos en negro; el acento es el hueso.
+**Su frase manda**: la entrada golpea con *"Todo / lo que / soñé"* antes del nombre, y la frase entera va en la portada ("Todo lo que soñé, en una sola noche") y en la imagen para compartir.
+**Sin fotos** (no mandaron): no va "Primera plana"; el bloque del final lleva la **trama de haces** en lugar de la foto, con "21:00" encima y el lugar. Sin juego ni plan.
+**El lugar**: su enlace de Maps, tal cual, en el botón. El enlace apunta a **Media Agua (Sarmiento, San Juan)**, Av. Uruguay al 200: el mapa dibuja esas calles (San Martín, Av. Uruguay, Joaquín Torrent, Intendente Barboza, Dr. Oviedo) y la ciudad sale de ahí (A CONFIRMAR). No se puso dirección.
+**La canción**: "Let's Go" de Jaden Bojsen, los 20 s del video tal cual; la tarjeta del recital dice "Suena · Let's Go · Jaden Bojsen".
+**Dress code**: "Elegante" y no van blanco ni azul.
+**Año**: 2027 (el próximo 30 de enero; sábado). Sin hora de fin.
+**El mail es la contraseña del tablero** (como en Guada y Sofi): solo en la copia del Apps Script.
+**De paso**: `panelprueba/` usaba "Paula" como invitado inventado y la prueba de nombres cruzados saltó; pasó a "Carla".
+**Faltan**: el **titular** del alias, **hasta cuándo** se confirma, la **hora de fin** si la hay, confirmar la ciudad y el año, y la **/exec** de su planilla.
