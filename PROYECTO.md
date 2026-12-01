@@ -2473,7 +2473,11 @@ menores).
   suma el chat de la página: carpeta `renata15`, "XV años · Neón",
   colores noche #07040F, rosa #FF3EA5 y cian #2EF2FF). Para una clienta:
   sus datos, su canción, plan y preguntas, en carpeta propia con
-  planilla y tablero. Detalle en `invitaciones/HISTORIA.md`.
+  planilla y tablero. Su **panel de la familia de prueba** está en
+  `/renata15/panel` (datos inventados): falta que el dueño diga si lo
+  quiere de verdad, porque necesita familias cargadas con un link cada
+  una y mesas guardadas en la planilla (hoy no existe). Detalle en
+  `invitaciones/HISTORIA.md`.
 - **lola15, la muestra modelo "afiche" (16/11/2026).** Es de ejemplo
   (Lola no existe). Falta que el dueño diga: si el amigo la quiere, sus
   datos reales (va en carpeta propia, con planilla y tablero); si entra a
