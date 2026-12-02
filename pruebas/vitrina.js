@@ -98,7 +98,9 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
     const v = await p2.evaluate(() => {
       const elegidas = typeof VITRINA === 'undefined' ? [] : Object.values(VITRINA).flat();
       const lista = (window.TRABAJOS || []).map((t) => t.url);
-      return { elegidas, faltan: elegidas.filter((u) => !lista.includes(u)),
+      /* las que trabajos.js oculta hasta una fecha (una fiesta sorpresa) no faltan: esperan */
+      const ocultas = window.TRABAJOS_OCULTOS || [];
+      return { elegidas, faltan: elegidas.filter((u) => !lista.includes(u) && !ocultas.includes(u)),
         xv: (VITRINA.xv || []).length, dibujadas: document.querySelectorAll('#tendal .tarjeta').length };
     });
     if (!v.elegidas.length) mal('el inicio no tiene ninguna invitación elegida');
