@@ -179,7 +179,20 @@ html.cerrado #portada{opacity:0}
   100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1);filter:brightness(1)}
 }
 #sobre.va .carrete{animation:atras 1.1s 3.45s cubic-bezier(.6,0,.2,1) both}
-@keyframes atras{to{opacity:.2;transform:scale(.84)}}
+@keyframes atras{to{opacity:0;transform:scale(.84)}}
+/* HOY: la foto de ahora, a pantalla entera y EN COLOR, entra quemada de
+   flash con "Hoy" (3,62 s) y queda apagada de fondo detrás del nombre */
+.hoy{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;overflow:hidden}
+.hoy img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+#sobre.va .hoy.lista{animation:hoy 2.4s 3.62s cubic-bezier(.2,.9,.2,1) both}
+@keyframes hoy{
+  0%{opacity:0;transform:scale(1.3);filter:brightness(5) saturate(0)}
+  8%{opacity:1}
+  30%{filter:brightness(1.05) saturate(1)}
+  52%{opacity:1;transform:scale(1.08)}
+  60%{opacity:.4;filter:brightness(.75) saturate(.8)}
+  100%{opacity:.42;transform:scale(1.03);filter:brightness(.75) saturate(.8)}
+}
 /* el visor de la cámara: cuatro esquinas, REC y el rótulo del archivo */
 .visor{position:absolute;inset:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);z-index:2;pointer-events:none;opacity:0;
   max-width:var(--col);margin:0 auto}
@@ -319,11 +332,11 @@ html.cerrado #portada{opacity:0}
   height:calc(var(--u)*124);overflow:hidden;perspective:calc(var(--u)*160);perspective-origin:50% 0}
 .mapa .plano{position:absolute;inset:-8% -14% 0;transform-origin:50% 100%;will-change:transform;pointer-events:none}
 .mapa .plano>svg{position:absolute;inset:0;width:100%;height:100%}
-.mapa .calles path{fill:none;stroke:#26314A;stroke-width:1.2}
-.mapa .calles .av{stroke:#4A5672;stroke-width:3}
-.mapa .manzanas rect{fill:#0E1A38}
-.mapa .manzanas rect.luz{fill:#22325C}
-.mapa .rio{fill:#0A1430;stroke:#1E2A48;stroke-width:1}
+.mapa .calles path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mapa .calles .fino{stroke:#34415F;stroke-width:1}
+.mapa .calles .grueso{stroke:#6E7B98;stroke-width:2.4}
+/* overflow:hidden no recorta un <text> de SVG: es para que la prueba no mida la caja de un renglón GIRADO */
+.mapa .nombres text{overflow:hidden;font-family:var(--mono);font-size:6.6px;letter-spacing:.14em;fill:#8F99AB;text-anchor:middle}
 .mapa .ruta-fondo{fill:none;stroke:#2E3B5C;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7}
 .mapa .ruta{fill:none;stroke:var(--acento);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .mapa .auto{fill:#fff}
@@ -433,6 +446,33 @@ html.cerrado #portada{opacity:0}
 .contador .barra{flex:1;height:1px;background:#2A3350;margin:0 14px;position:relative}
 .contador .barra i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleX(0)}
 
+/* ══════════ EL CINE: los dos videos ══════════
+   Una pantalla negra con su claqueta arriba (toma y código de tiempo) y
+   su rótulo abajo. Al bajar, la imagen se ABRE como un televisor viejo
+   que se prende (una raya de luz que se estira) y se acerca. Al entrar,
+   y cada vez que se baja rápido, la imagen se rompe: los colores se
+   separan y la imagen se corta en tiras (glitch). Los videos no tienen
+   sonido: la música es la canción de la invitación. */
+.cine{position:relative;background:#000;color:var(--hueso);margin:calc(var(--u)*8) calc(var(--m) * -1) 0;padding:calc(var(--u)*6) 0 calc(var(--u)*8)}
+#cierre .cine{margin-top:calc(var(--u)*10)}
+.cine .mini{color:var(--hueso-2)}
+.cine-top,.cine-pie{padding:0 var(--m)}
+.cine-top{display:flex;justify-content:space-between;align-items:center}
+.cine .rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:8px;vertical-align:0}
+.cine .tc{font-variant-numeric:tabular-nums}
+.pantalla{position:relative;margin-top:14px;aspect-ratio:var(--ar);overflow:hidden;background:#05070D}
+.banda{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;overflow:hidden}
+.mueve .banda{transform:scaleY(.03)}
+.pantalla video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;filter:contrast(1.08) saturate(1.12);will-change:transform}
+.pantalla video.lista{opacity:1}
+.pantalla .glitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;image-rendering:pixelated}
+.pantalla .glitch.on{opacity:1}
+.vineta{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.cine-pie{margin-top:calc(var(--u)*5)}
+.cine .hora{font-weight:300;font-size:calc(var(--u)*17);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.cine .abajo{margin-top:12px}
+
 /* los dos recuerdos del cierre: polaroids que se acomodan con el dedo */
 .recuerdos{position:relative;height:calc(var(--u)*96);margin:calc(var(--u)*4) 0 calc(var(--u)*2)}
 .recuerdos figure{position:absolute;width:calc(var(--u)*54);margin:0;background:#F4F6FA;padding:calc(var(--u)*2.2) calc(var(--u)*2.2) calc(var(--u)*10);
@@ -474,6 +514,7 @@ html.cerrado #portada{opacity:0}
   #dieciocho .tit{margin-top:0}
   #dieciocho .dedo{display:none}
   .js.mueve .ventana{overflow-x:auto}
+  .hoy{display:none}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -484,6 +525,7 @@ html.cerrado #portada{opacity:0}
 <!-- ══════════ 1 · la entrada ══════════ -->
 <div id="sobre">
   <div class="carrete" id="carrete" aria-hidden="true"></div>
+  <div class="hoy" id="hoy" aria-hidden="true"></div>
   <div class="visor" aria-hidden="true"><i></i><i></i><i></i><i></i>
     <p class="mini"><b></b>Rec</p><p class="mini der">Archivo · Pia</p></div>
   <div class="golpes" aria-hidden="true">
@@ -547,13 +589,13 @@ html.cerrado #portada{opacity:0}
       <div><b id="cM">00</b><p class="mini">Min</p></div>
       <div><b id="cS">00</b><p class="mini">Seg</p></div>
     </div>
-    <div class="noche" id="noche">
-      <canvas id="bola" aria-hidden="true"></canvas>
-      <p class="hora" id="laHora"></p>
-      <span class="mas" style="right:22%;top:30%" aria-hidden="true"></span>
-      <span class="mas" style="left:12%;top:62%" aria-hidden="true"></span>
-      <p class="mini lado" aria-hidden="true">Música · Luces · Pista</p>
-      <p class="mini abajo">Dieciocho se cumplen una vez.<br>Y te quiero ahí.</p>
+    <div class="cine" id="cine1">
+      <div class="cine-top"><p class="mini">Pia · 18 — Toma 01</p><p class="mini der"><b class="rec" aria-hidden="true"></b><span class="tc" aria-hidden="true">00:00:00:00</span></p></div>
+      <div class="pantalla" style="--ar:16/9"><div class="banda"><canvas class="glitch" aria-hidden="true"></canvas><span class="vineta" aria-hidden="true"></span></div></div>
+      <div class="cine-pie">
+        <p class="hora" id="laHora"></p>
+        <p class="mini abajo">Dieciocho se cumplen una vez.<br>Y te quiero ahí.</p>
+      </div>
     </div>
   </section>
 
@@ -607,28 +649,22 @@ html.cerrado #portada{opacity:0}
     </div>
     <div class="mapa ap" id="mapa">
       <div class="plano" id="plano" aria-hidden="true">
-        <svg viewBox="0 0 360 440" preserveAspectRatio="xMidYMid slice">
+        <svg viewBox="0 0 360 374" preserveAspectRatio="xMidYMid slice">
           <defs><radialGradient id="haloG"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
-          <path class="rio" d="M306 -20 C290 60 336 130 322 210 C312 280 350 340 340 470 L400 470 L400 -20 Z"/>
-          <g transform="rotate(-14 180 220)">
-            <g class="manzanas" id="manzanas"></g>
-            <g class="calles">
-              <path d="M-60 20H440M-60 68H440M-60 116H440M-60 164H440M-60 212H440M-60 260H440M-60 308H440M-60 356H440M-60 404H440M-60 452H440"/>
-              <path d="M10 -60V520M58 -60V520M106 -60V520M154 -60V520M202 -60V520M250 -60V520M298 -60V520"/>
-              <path class="av" d="M-60 212H440M154 -60V520"/>
-              <path class="av" d="M-40 470L320 -40"/>
-            </g>
-            <path class="ruta-fondo" d="M10 452H106V308H154V212H202V164"/>
-            <path class="ruta" id="ruta" d="M10 452H106V308H154V212H202V164"/>
-            <circle class="halo" id="halo" cx="10" cy="452" r="16"/>
-            <circle class="auto" id="auto" cx="10" cy="452" r="4.5"/>
-            <circle class="aro" cx="202" cy="164" r="13"/>
-            <circle class="aro" cx="202" cy="164" r="13"/>
-            <g transform="rotate(14 202 164)">
-              <path class="pin" id="pinMapa" d="M202 164c-9-12-15-19-15-27a15 15 0 1 1 30 0c0 8-6 15-15 27z"/>
-              <circle class="pin-c" cx="202" cy="137" r="5.5"/>
-            </g>
-          </g>
+          <!-- LAS CALLES DE VERDAD alrededor de Vera Mujica 68 (OpenStreetMap,
+               bajadas una vez para sofi15 —mismo salón— y guardadas acá: la
+               página no llama a ningún servicio de mapas). -->
+          <g class="calles"><path class="fino" d="M116.0 384.0L98.0 380.0L78.0 376.0L41.0 368.0L21.0 364.0L3.0 360.0M111.0 220.0L103.0 260.0L95.0 298.0L89.0 324.0L86.0 337.0L83.0 354.0L78.0 376.0L74.0 396.0L70.0 414.0L63.0 446.0M121.0 362.0L83.0 354.0L45.0 346.0M116.0 384.0L121.0 362.0L124.0 345.0M155.0 372.0L130.0 367.0M165.0 355.0L200.0 362.0M200.0 362.0L196.0 380.0L192.0 395.0M200.0 362.0L236.0 370.0L275.0 378.0L312.0 386.0M-26.0 313.0L-8.0 317.0L12.0 321.0L49.0 329.0L86.0 337.0L105.0 341.0L124.0 345.0M26.0 438.0L33.0 406.0L37.0 388.0L41.0 368.0L45.0 346.0L49.0 329.0L57.0 290.0L61.0 271.0M124.0 345.0L133.0 306.0L141.0 268.0M124.0 345.0L159.0 353.0M225.0 244.0L216.0 284.0L208.0 322.0L200.0 362.0M220.0 446.0L228.0 408.0L233.0 388.0L236.0 370.0L245.0 330.0M77.0 321.0L89.0 324.0M245.0 330.0L253.0 292.0M61.0 271.0L65.0 252.0M253.0 292.0L261.0 252.0L269.0 215.0L277.0 177.0M300.0 260.0L261.0 252.0L225.0 244.0M65.0 252.0L72.0 219.0L75.0 216.0M184.0 236.0L149.0 229.0L111.0 220.0M141.0 268.0L149.0 229.0L152.0 213.0L157.0 191.0M225.0 244.0L189.0 237.0M233.0 207.0L229.0 227.0L225.0 244.0M82.0 215.0L78.0 215.0L75.0 216.0M111.0 220.0L82.0 215.0M193.0 219.0L229.0 227.0M197.0 199.0L233.0 207.0L269.0 215.0L307.0 223.0M116.0 198.0L111.0 220.0M144.0 188.0L157.0 191.0M157.0 191.0L192.0 198.0M241.0 169.0L233.0 207.0M353.0 193.0L315.0 185.0L304.0 182.0L277.0 177.0M277.0 177.0L241.0 169.0L228.0 166.0L217.0 164.0M286.0 150.0L294.0 149.0M294.0 149.0L352.0 147.0L376.0 147.0M123.0 100.0L118.0 100.0L91.0 102.0L89.0 102.0L25.0 105.0L7.0 106.0L-18.0 107.0L-32.0 105.0L-33.0 105.0L-37.0 104.0M182.0 102.0L181.0 102.0L173.0 101.0L165.0 100.0L160.0 100.0L144.0 99.0L136.0 99.0L129.0 100.0L128.0 100.0L123.0 100.0M241.0 93.0L251.0 93.0L260.0 93.0L291.0 92.0L317.0 88.0M120.0 10.0L120.0 13.0L120.0 32.0L120.0 39.0L120.0 55.0L120.0 58.0L121.0 74.0L122.0 95.0L123.0 100.0M127.0 57.0L135.0 57.0L143.0 57.0L145.0 57.0L148.0 60.0L153.0 63.0L165.0 69.0L173.0 75.0L175.0 76.0L177.0 75.0L178.0 74.0M178.0 67.0L173.0 70.0M319.0 86.0L319.0 83.0L318.0 70.0L323.0 55.0M192.0 93.0L191.0 96.0L191.0 98.0L189.0 100.0L187.0 101.0L186.0 102.0L183.0 102.0L182.0 102.0M317.0 88.0L319.0 86.0L327.0 84.0L337.0 84.0L349.0 83.0L361.0 82.0L371.0 82.0L374.0 81.0M105.0 341.0L110.0 314.0M281.0 161.0L277.0 177.0M383.0 239.0L376.0 276.0L367.0 316.0L359.0 354.0L351.0 394.0L343.0 432.0L335.0 470.0L328.0 502.0L319.0 547.0M33.0 225.0L28.0 245.0"/><path class="grueso" d="M3.0 360.0L-1.0 380.0L-5.0 398.0M283.0 338.0L275.0 378.0L267.0 416.0L260.0 449.0L259.0 454.0M312.0 386.0L320.0 345.0L327.0 308.0L336.0 268.0L344.0 231.0M20.0 283.0L12.0 321.0L3.0 360.0M165.0 355.0L172.0 319.0L173.0 314.0M283.0 338.0L245.0 330.0L208.0 322.0L179.0 315.0L173.0 314.0M471.0 377.0L457.0 374.0L435.0 370.0L397.0 362.0L359.0 354.0L320.0 345.0L283.0 338.0M167.0 313.0L133.0 306.0M291.0 300.0L290.0 304.0L283.0 338.0M291.0 300.0L295.0 301.0L327.0 308.0L367.0 316.0L404.0 324.0L443.0 332.0M20.0 283.0L-18.0 275.0M133.0 306.0L95.0 298.0L57.0 290.0L20.0 283.0M175.0 276.0L173.0 289.0L168.0 308.0L167.0 313.0M181.0 277.0L216.0 284.0L253.0 292.0L289.0 300.0L291.0 300.0M300.0 260.0L292.0 297.0L291.0 300.0M28.0 245.0L20.0 283.0M65.0 252.0L96.0 259.0L103.0 260.0L141.0 268.0M141.0 268.0L175.0 276.0M184.0 236.0L184.0 239.0L175.0 276.0M-11.0 236.0L2.0 239.0L28.0 245.0M28.0 245.0L65.0 252.0M307.0 223.0L300.0 260.0M192.0 198.0L185.0 234.0L184.0 236.0M-59.0 149.0L-52.0 150.0L-51.0 150.0L-44.0 150.0L-12.0 153.0L21.0 155.0L38.0 157.0L38.0 157.0L52.0 157.0L90.0 155.0L124.0 152.0L124.0 152.0L140.0 151.0M197.0 199.0L198.0 195.0L200.0 191.0L208.0 182.0L212.0 177.0M140.0 151.0L157.0 148.0L173.0 145.0L174.0 145.0L185.0 142.0L191.0 139.0L195.0 135.0L199.0 128.0L199.0 127.0L202.0 124.0L205.0 120.0L208.0 119.0L212.0 119.0M214.0 163.0L213.0 166.0L211.0 171.0L203.0 182.0L196.0 190.0L194.0 195.0L192.0 198.0M258.0 159.0L262.0 161.0L267.0 161.0L281.0 161.0M281.0 161.0L317.0 160.0L321.0 160.0M198.0 111.0L199.0 115.0L199.0 117.0L198.0 121.0L196.0 125.0L195.0 127.0L193.0 131.0L190.0 135.0L185.0 138.0L173.0 141.0L173.0 141.0L155.0 145.0L138.0 147.0L125.0 148.0L125.0 148.0L98.0 150.0L68.0 152.0L50.0 153.0L39.0 153.0L38.0 153.0L7.0 150.0L-38.0 147.0L-46.0 145.0L-50.0 144.0L-50.0 144.0L-55.0 143.0L-58.0 142.0M217.0 164.0L219.0 159.0L220.0 153.0L221.0 151.0L221.0 150.0L226.0 137.0L227.0 135.0L227.0 132.0L227.0 130.0L227.0 125.0L227.0 123.0L228.0 120.0L231.0 115.0M240.0 119.0L253.0 150.0M214.0 119.0L219.0 119.0L223.0 118.0L227.0 117.0L231.0 115.0M204.0 74.0L203.0 74.0L199.0 78.0L196.0 82.0L194.0 87.0L192.0 93.0M228.0 87.0L229.0 89.0L229.0 91.0L233.0 100.0M144.0 12.0L165.0 29.0L180.0 43.0L203.0 62.0L206.0 64.0M229.0 74.0L224.0 69.0L222.0 67.0L221.0 63.0M239.0 105.0L240.0 101.0L241.0 97.0L241.0 93.0L240.0 88.0L239.0 84.0L236.0 80.0L233.0 77.0L229.0 74.0M221.0 63.0L224.0 53.0L234.0 23.0L234.0 21.0L235.0 18.0L236.0 12.0L240.0 -5.0L241.0 -10.0L242.0 -20.0L243.0 -21.0L244.0 -24.0M214.0 119.0L221.0 123.0L223.0 124.0L223.0 127.0L224.0 131.0L222.0 137.0L217.0 151.0L217.0 153.0L216.0 155.0L215.0 160.0L214.0 163.0M321.0 160.0L315.0 185.0L307.0 223.0"/></g>
+        <g class="nombres"><text transform="translate(136.6 287.0) rotate(-78.0)" dy="-3">VERA MUJICA</text><text transform="translate(228.9 37.8) rotate(-72.5)" dy="-3">AV. FRANCIA</text><text transform="translate(104.6 100.8) rotate(-3.0)" dy="-3">AV. CENTRAL ARGENTINO</text><text transform="translate(243.1 248.1) rotate(11.8)" dy="-3">JUJUY</text><text transform="translate(121.6 264.3) rotate(12.0)" dy="-3">SALTA</text><text transform="translate(256.9 272.0) rotate(-78.1)" dy="-3">PICHINCHA</text><text transform="translate(251.0 210.9) rotate(12.4)" dy="-3">BROWN</text></g>
+          <!-- la ruta va por calles reales: Salta desde el este y Vera Mujica al norte hasta el salón -->
+          <path class="ruta-fondo" d="M443 332L404 324L367 316L327 308L291 300L253 292L216 284L181 277L141 268L149 229L150 215"/>
+          <path class="ruta" id="ruta" d="M443 332L404 324L367 316L327 308L291 300L253 292L216 284L181 277L141 268L149 229L150 215"/>
+          <circle class="halo" id="halo" cx="443" cy="332" r="16"/>
+          <circle class="auto" id="auto" cx="443" cy="332" r="4.5"/>
+          <circle class="aro" cx="150" cy="215" r="12"/>
+          <circle class="aro" cx="150" cy="215" r="12"/>
+          <path class="pin" id="pinMapa" d="M150 215c-8-11-13-17-13-24a13 13 0 1 1 26 0c0 7-5 13-13 24z"/>
+          <circle class="pin-c" cx="150" cy="191" r="4.8"/>
         </svg>
       </div>
       <svg class="rosa" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
@@ -695,8 +731,13 @@ html.cerrado #portada{opacity:0}
       <p class="mini">Te espero,<br><span class="elNom">Pia</span></p>
       <p class="mini der" id="cierreFecha"></p>
     </div>
-    <div class="final">
-      <canvas id="haces2" aria-hidden="true"></canvas>
+    <div class="cine" id="cine2">
+      <div class="cine-top"><p class="mini">Pia · 18 — Toma final</p><p class="mini der"><b class="rec" aria-hidden="true"></b><span class="tc" aria-hidden="true">00:00:00:00</span></p></div>
+      <div class="pantalla" style="--ar:4/3"><div class="banda"><canvas class="glitch" aria-hidden="true"></canvas><span class="vineta" aria-hidden="true"></span></div></div>
+      <div class="cine-pie fila">
+        <p class="mini">Fin de la proyección.<br>Lo que sigue, en vivo.</p>
+        <p class="mini der" id="cineFecha"></p>
+      </div>
     </div>
   </section>
 
@@ -719,7 +760,7 @@ const CONFIG = {
   fiesta: "2027-02-10T21:00:00-03:00",
   ciudad: "Rosario",
   folio: "Pia / 18 / 2027",
-  coordenadas: "",
+  coordenadas: "32.9327° S · 60.6648° O",   // Vera Mujica 68 (OpenStreetMap)
   confirmarHasta: "",
   lugar: "La Mansión del Rey",
   calle: "Vera Mujica 68, Rosario",
@@ -734,8 +775,16 @@ const CONFIG = {
      con los flashes (de bebé a los 3). `rollo`: todas, para la tira que
      corre de costado. `recuerdos`: las dos del cierre. */
   entrada: ["foto6.webp", "foto5.webp", "foto3.webp", "foto4.webp", "foto2.webp", "foto1.webp", "foto7.webp"],
-  rollo: ["foto6.webp", "foto5.webp", "foto3.webp", "foto4.webp", "foto2.webp", "foto1.webp", "foto7.webp", "foto8.webp", "foto9.webp"],
-  recuerdos: ["foto8.webp", "foto9.webp"],
+  rollo: ["foto6.webp", "foto5.webp", "foto3.webp", "foto4.webp", "foto2.webp", "foto1.webp", "foto7.webp", "foto8.webp", "foto9.webp", "foto10.webp", "foto11.webp"],
+  /* `hoy`: la foto de ahora que entra con "Hoy" en la entrada */
+  hoy: "foto12.webp",
+  recuerdos: ["foto13.webp", "foto14.webp"],
+  /* LOS DOS VIDEOS (02/12/2026): el de la portada y el del cierre, sin
+     sonido. `tapa` es un cuadro del propio video. Vacío, no se dibuja. */
+  cine: [
+    { caja: "#cine1", video: "portada.mp4", tapa: "portada.webp", etiqueta: "Video de Pia" },
+    { caja: "#cine2", video: "cierre.mp4",  tapa: "cierre.webp",  etiqueta: "Pia bailando" }
+  ],
   /* La canción que mandó la familia. `entra` es donde entra el bajo
      (medido: 1,77 s): al tocar "Entrar a la fiesta" salta ahí. */
   cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: 1.77 },
@@ -799,6 +848,7 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
     if (h) bot.innerHTML = h; else bot.remove();
   }
   pon('#acaLugar', CONFIG.lugar);
+  pon('#cineFecha', F ? esc(F.corta) + (CONFIG.lugar ? '<br>' + esc(CONFIG.lugar) : '') : '', true);
   /* Agendar: Google Calendar pide el INSTANTE en UTC, y acá sí va
      toISOString: no es "qué día es" sino "cuándo empieza". */
   if (F && F.hora && $('#agendarAca')){
@@ -842,6 +892,9 @@ const foto = (fig, src, alt) => { const im = new Image(); im.decoding = 'async';
       foto(f, src); car.appendChild(f);
     });
   }
+  /* la de hoy */
+  const hoy = $('#hoy');
+  if (hoy){ if (CONFIG.hoy) foto(hoy, CONFIG.hoy); else hoy.remove(); }
   /* el rollo */
   const tira = $('#tira'), R = CONFIG.rollo || [];
   if (tira){
@@ -858,7 +911,7 @@ const foto = (fig, src, alt) => { const im = new Image(); im.decoding = 'async';
   if (rec){
     if (!M.length) rec.remove();
     else M.slice(0, 2).forEach((src, i) => { const f = document.createElement('figure');
-      f.innerHTML = '<figcaption>' + (i ? 'de siempre' : esc(CONFIG.quien)) + '</figcaption>';
+      f.innerHTML = '<figcaption>' + (i ? '18' : esc(CONFIG.quien)) + '</figcaption>';
       foto(f, src); rec.appendChild(f); });
   }
 })();
@@ -1263,12 +1316,21 @@ const SONIDO = (function(){
     soplo(efectos, t + .06, .036, .38 * k, 'bandpass', 3000, 2000, 1.3);            /* y cierra */
     tono(efectos, 'triangle', 160, 80, t + .06, .05, .16 * k);
   }
+  /* EL GLITCH: un chirrido digital (pulsos cuadrados que saltan de
+     altura) con un soplo que se cierra. Cae con la imagen que se rompe. */
+  function chirrido(t, f){
+    t = ya(t); f = f || 1; const r = azar(Math.floor(t * 1000));
+    for (let i = 0; i < 7; i++) tono(efectos, 'square', 180 + r() * 2200, 0, t + i * .032, .028, .06 * f);
+    soplo(efectos, t, .2, .22 * f, 'bandpass', 3200, 700, 2.4);
+    soplo(efectos, t + .12, .05, .18 * f, 'highpass', 6500, 6500, 1);
+    tono(efectos, 'sawtooth', 70, 40, t, .16, .2 * f);
+  }
   /* la entrada: los tiempos son los mismos de la animación del CSS */
   function intro(t0){
     woosh('limpio1', t0 + .33, .6); destello(t0 + .33, 1);                     /* AYER */
     for (let i = 0; i < 7; i++){ const t = t0 + .85 + i * .4;                  /* las siete fotos */
       obturador(t, .8 + i * .05); chasquido(t); if (i % 2 === 0) woosh('limpio' + (1 + i / 2 % 3), t + .05, .35); }
-    woosh('oscuro', t0 + 3.6, .7);                                             /* la pila se va para atrás */
+    woosh('oscuro', t0 + 3.6, .7); obturador(t0 + 3.62, 1.3); chasquido(t0 + 3.62);  /* la pila se va y entra la foto de HOY */
     riserMetal(t0 + 1.0, t0 + 4.8);                                            /* sube por debajo de todo… */
     woosh('limpio2', t0 + 3.81, .7); destello(t0 + 3.81, 1.26);                /* HOY */
     woosh('limpio3', t0 + 4.41, .7); destello(t0 + 4.41, 1.5);                 /* CUMPLE */
@@ -1305,6 +1367,7 @@ const SONIDO = (function(){
     obturador(){ if (A) obturador(ahora(), .55); },
     zoom(){ if (!A) return; const t = ahora(); woosh('hondo', t + .45, .9); estampido(t + .5, .45); },
     llego(){ if (!A) return; const t = ahora(); destello(t, 1.8); acierto(t + .05); },
+    glitch(f){ if (A) chirrido(ahora(), f); },
     tic(){ if (A) tic(ahora()); },
     acierto(){ if (A) acierto(ahora()); },
     error(){ if (A) error(ahora()); },
@@ -1355,15 +1418,83 @@ function despertar(){
   });
 })();
 
-/* ══════════ las manzanas del mapa: ventanas que se prenden ══════════ */
-(function(){
-  const g = $('#manzanas'); if (!g) return;
-  let h = '';
-  for (let x = 10; x < 420; x += 48) for (let y = -28; y < 500; y += 48){
-    if (x === 154 || y === 212) continue;                    /* las avenidas */
-    h += '<rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="38" height="38" rx="2" data-k="' + picado(x, y).toFixed(3) + '"/>';
+
+/* ══════════ EL CINE: los dos videos y su glitch ══════════
+   El <video> lo crea el JS (como las fotos) y se ve cuando cargó. Suena
+   mudo y en bucle, y SOLO corre mientras está a la vista. El glitch se
+   dibuja en un lienzo encima: el cuadro del video partido en rojo y
+   celeste, corridos para cada lado, y cortado en tiras. Pasa al entrar
+   (una vez) y cuando se baja rápido (atado al dedo). */
+const CINE = (function(){
+  const lista = [];
+  let corriendo = false, R = null, C = null;
+  const dd = n => String(n).padStart(2, '0');
+  function pintar(c){
+    const v = c.v; if (v.readyState < 2 || !v.videoWidth) return;
+    const w = Math.max(2, Math.round(c.cv.clientWidth * .5)), h = Math.max(2, Math.round(c.cv.clientHeight * .5));
+    if (c.cv.width !== w || c.cv.height !== h){ c.cv.width = w; c.cv.height = h; }
+    if (!R){ R = document.createElement('canvas'); C = document.createElement('canvas'); }
+    [R, C].forEach(k => { if (k.width !== w || k.height !== h){ k.width = w; k.height = h; } });
+    const k = Math.max(w / v.videoWidth, h / v.videoHeight), dw = v.videoWidth * k, dh = v.videoHeight * k, ox = (w - dw) / 2, oy = (h - dh) / 2;
+    [[R, '#f00'], [C, '#0ff']].forEach(([cv, col]) => { const x = cv.getContext('2d');
+      x.globalCompositeOperation = 'source-over'; x.drawImage(v, ox, oy, dw, dh);
+      x.globalCompositeOperation = 'multiply'; x.fillStyle = col; x.fillRect(0, 0, w, h); });
+    const x = c.ctx, r = Math.random, mov = c.f * (3 + r() * 9);
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = 'lighter'; x.drawImage(R, -mov, (r() - .5) * 2); x.drawImage(C, mov, 0);
+    x.globalCompositeOperation = 'source-over';
+    const n = 3 + (r() * 6 | 0);
+    for (let i = 0; i < n; i++){ const y = r() * h, sh = 2 + r() * h * .14, dx = (r() - .5) * w * .22 * c.f;
+      x.drawImage(c.cv, 0, y, w, sh, dx, y, w, sh); }
+    x.fillStyle = 'rgba(255,255,255,.55)';
+    for (let i = 0; i < 2; i++) x.fillRect(0, r() * h, w, 1);
   }
-  g.innerHTML = h;
+  function cuadro(ahora){
+    let alguno = false;
+    lista.forEach(c => { const va = ahora < c.hasta;
+      if (va){ alguno = true; pintar(c); }
+      c.cv.classList.toggle('on', va); });
+    if (alguno) requestAnimationFrame(cuadro); else corriendo = false;
+  }
+  function golpe(c, ms, f, conSonido){
+    if (menosMovimiento) return;
+    c.hasta = performance.now() + ms; c.f = f;
+    if (conSonido) SONIDO.glitch(Math.min(1, f));
+    if (!corriendo){ corriendo = true; requestAnimationFrame(cuadro); }
+  }
+  (CONFIG.cine || []).forEach(conf => {
+    const caja = $(conf.caja); if (!caja) return;
+    if (!conf.video){ caja.remove(); return; }
+    const pant = $('.pantalla', caja), banda = $('.banda', caja), cv = $('canvas.glitch', caja), tc = $('.tc', caja);
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', '');
+    v.loop = true; v.preload = 'metadata'; v.disablePictureInPicture = true;
+    if (conf.tapa) v.poster = conf.tapa;
+    v.setAttribute('aria-label', conf.etiqueta || '');
+    v.addEventListener('loadeddata', () => v.classList.add('lista'));
+    v.src = conf.video;
+    banda.prepend(v);
+    const c = {caja, pant, banda, v, cv, ctx: cv.getContext('2d'), hasta: 0, f: 0, visto: false};
+    lista.push(c);
+    if (tc) v.addEventListener('timeupdate', () => { const t = v.currentTime;
+      tc.textContent = '00:00:' + dd(Math.floor(t)) + ':' + dd(Math.floor(t % 1 * 30)); });
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting){
+          if (!menosMovimiento) v.play().catch(() => {});
+          if (!c.visto && e.intersectionRatio >= .4 && !document.documentElement.classList.contains('cerrado')){ c.visto = true; golpe(c, 560, 1.2, true); }
+        } else v.pause();
+      }), {threshold: [0, .4]}).observe(pant);
+    }
+  });
+  let ultimo = 0;
+  return {
+    lista,
+    /* bajar rápido rompe la imagen: cuanto más rápido, más fuerte */
+    sacudon(vel){ const t = performance.now(); if (t - ultimo < 650) return; let hubo = false;
+      lista.forEach(c => { const r = c.pant.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight){ hubo = true; golpe(c, 240, Math.min(1.5, vel / 2.5), false); } });
+      if (hubo){ ultimo = t; SONIDO.glitch(.55); } }
+  };
 })();
 
 /* ══════════ lo que se mueve con el dedo ══════════
@@ -1374,7 +1505,7 @@ function despertar(){
   document.documentElement.classList.add('mueve');
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
   const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), bola = $('#bola'), noche = $('#noche');
-  const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca'), cuadras = $$('#manzanas rect');
+  const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
   const ocho = $('#dieciocho'), ochoCv = $('#ocho'), frases = $$('#dieciocho .fr'), dedo = $('#dieciocho .dedo'), ochoTit = $('#dieciocho .tit');
   const rollo = $('#rollo'), tira = $('#tira'), ventana = $('#ventana'), barra = $('#barra'), cuadro = $('#cuadro');
   const corren = $$('[data-corre]'), zapa = $('#zapa'), dress = $('#dress');
@@ -1387,10 +1518,22 @@ function despertar(){
      el de la pantalla, 1 cuando su piso toca el de la pantalla */
   const tramo = (sec, H) => { const r = sec.getBoundingClientRect(); return entre(-r.top / Math.max(1, r.height - H)); };
   const suave = v => v * v * (3 - 2 * v);
-  let pedido = false;
+  let pedido = false, yAntes = scrollY, tAntes = performance.now();
   function mover(){
     pedido = false;
     const H = innerHeight;
+
+    /* EL CINE: la imagen se abre como un televisor que se prende y se
+       acerca; bajar rápido la rompe */
+    const tAhora = performance.now(), vel = Math.abs(scrollY - yAntes) / Math.max(16, tAhora - tAntes);
+    yAntes = scrollY; tAntes = tAhora;
+    CINE.lista.forEach(c => { const r = c.pant.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > H + 40) return;
+      const p = entre((H - r.top) / (H * .55));
+      c.banda.style.transform = 'scaleY(' + (.03 + .97 * suave(p)).toFixed(3) + ')';
+      const q = entre((H - r.top) / (H + r.height));
+      c.v.style.transform = 'scale(' + (1.22 - q * .2).toFixed(3) + ')'; });
+    if (vel > 2.2) CINE.sacudon(vel);
     cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
       if (r.bottom < -40 || r.top > H + 40) return;
       c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -260) + c.k * (H - r.top) * .5) + 'px)'; });
@@ -1438,7 +1581,6 @@ function despertar(){
         if (auto){ const q = ruta.getPointAtLength(largo * k);
           auto.setAttribute('cx', q.x.toFixed(1)); auto.setAttribute('cy', q.y.toFixed(1));
           halo.setAttribute('cx', q.x.toFixed(1)); halo.setAttribute('cy', q.y.toFixed(1)); }
-        cuadras.forEach(c => c.classList.toggle('luz', +c.dataset.k < p * .38));
         if (k >= .999 && !llego){ llego = true; if (aca){ ponerCartel(); aca.classList.add('llego'); } SONIDO.llego(); }
         else if (k < .9 && llego){ llego = false; if (aca) aca.classList.toggle('llego', false); }
       } }
