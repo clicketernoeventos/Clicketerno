@@ -123,9 +123,9 @@ body.menu .burger i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 .menu-capa{position:fixed;inset:0;z-index:45;background:var(--azul);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:4px;
   clip-path:circle(0 at calc(100% - 38px) 34px);transition:clip-path .7s var(--e);visibility:hidden}
 body.menu .menu-capa{clip-path:circle(150% at calc(100% - 38px) 34px);visibility:visible}
-.menu-capa a{font-size:clamp(36px,11vw,60px);opacity:0;transform:translateY(30px) rotate(3deg);transition:opacity .4s,transform .6s var(--rebote)}
+.menu-capa a{font-size:clamp(32px,10vw,56px);opacity:0;transform:translateY(30px) rotate(3deg);transition:opacity .4s,transform .6s var(--rebote)}
 body.menu .menu-capa a{opacity:1;transform:none}
-.menu-capa a:nth-child(2){transition-delay:.05s}.menu-capa a:nth-child(3){transition-delay:.1s}.menu-capa a:nth-child(4){transition-delay:.15s}.menu-capa a:nth-child(5){transition-delay:.2s}.menu-capa a:nth-child(6){transition-delay:.25s}
+.menu-capa a:nth-child(2){transition-delay:.05s}.menu-capa a:nth-child(3){transition-delay:.1s}.menu-capa a:nth-child(4){transition-delay:.15s}.menu-capa a:nth-child(5){transition-delay:.2s}.menu-capa a:nth-child(6){transition-delay:.25s}.menu-capa a:nth-child(7){transition-delay:.3s}
 @media (max-width:899px){.pills,.nav-der .btn{display:none}.burger{display:block}nav .wrap{grid-template-columns:auto 1fr auto}.marca-nav{grid-column:1;font-size:20px}.nav-der{grid-column:3}}
 
 /* ── la entrada ── */
@@ -337,7 +337,7 @@ body.menu .menu-capa a{opacity:1;transform:none}
   box-shadow:5px 5px 0 var(--ambar);transform-origin:0 50%;transition:transform .5s var(--rebote) .15s}
 .js .parada:not(.on) .globo{transform:scale(0)}
 .parada:nth-child(even) .globo{transform-origin:100% 50%}
-.parada .globo a,.parada .globo .demo{display:inline-flex;align-items:center;min-height:44px;font:inherit;cursor:pointer;margin-top:6px;font-weight:700;color:var(--azul);padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.parada .globo a,.parada .globo .demo{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;font:inherit;cursor:pointer;margin-top:6px;font-weight:700;color:var(--azul);padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 .parada.on .ico{transform:none}
 .parada.on .globo{transform:none}
 .parada .txt{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -473,8 +473,8 @@ footer a:hover{color:#fff}
     <button class="burger" id="burger" type="button" aria-label="Abrir el menú" aria-expanded="false"><i></i><i></i><i></i></button>
   </div>
 </div></nav>
-<div class="menu-capa gordo" id="menu">
-  <a href="#modelos">Modelos</a><a href="#muestra">La muestra</a><a href="#servicios">Qué hacemos</a><a href="#precios">Precios</a><a href="#entrar">Ya contraté</a><a href="#contacto">Escribinos ↗</a>
+<div class="menu-capa gordo" id="menuMovil">
+  <a href="#modelos">Modelos</a><a href="#invitaciones">Invitaciones</a><a href="#muro">Muro en vivo</a><a href="#rollo">Rollo eterno</a><a href="#precios">Precios</a><a href="#entrar">Ya contraté</a><a href="#contacto">Escribinos ↗</a>
 </div>
 
 <main>
@@ -594,11 +594,11 @@ footer a:hover{color:#fff}
       <svg class="camino" aria-hidden="true"><path id="camino" pathLength="1"/></svg>
       <div class="paradas">
         <div class="parada" id="invitaciones"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="#0C1A33" stroke-width="3" stroke-linejoin="round"><rect x="6" y="12" width="36" height="26" rx="3" fill="#fff"/><path d="M6 14l18 14 18-14"/><circle cx="24" cy="27" r="4" fill="#F7EFC6"/></svg></span>
-          <div class="txt"><span class="nom gordo">Invitación <em>digital</em></span><span class="globo">Se abre como un sobre, cuenta los días y junta las confirmaciones.<br><a href="#modelos">Ver modelos</a> · <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero una invitación digital. La fiesta es el:">Pedir presupuesto</a></span></div></div>
+          <div class="txt"><span class="nom gordo">Invitación <em>digital</em></span><span class="globo">Se abre como un sobre, cuenta los días y junta las confirmaciones.<br><a href="#modelos">Ver modelos</a> <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero una invitación digital. La fiesta es el:">Pedir presupuesto</a></span></div></div>
         <div class="parada" id="muro"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="#0C1A33" stroke-width="3" stroke-linejoin="round"><rect x="5" y="9" width="38" height="24" rx="3" fill="#fff"/><path d="M18 41h12M24 33v8"/><rect x="11" y="15" width="11" height="12" fill="#F7EFC6"/><path d="M26 17h11M26 23h8"/></svg></span>
-          <div class="txt"><span class="nom gordo">Muro <em>en vivo</em></span><span class="globo">Las fotos de tus invitados, en la pantalla del salón. Escanean el código de la mesa y listo.<br><a class="demo" href="muro?demo=1" data-abrir-demo="muro?demo=1" data-ancho-demo="1" data-nombre-demo="el muro en vivo">Probar la demostración</a> · <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero el Muro en vivo para mi fiesta. Es el:">Pedir presupuesto</a></span></div></div>
+          <div class="txt"><span class="nom gordo">Muro <em>en vivo</em></span><span class="globo">Las fotos de tus invitados, en la pantalla del salón. Escanean el código de la mesa y listo.<br><a class="demo" href="muro?demo=1" data-abrir-demo="muro?demo=1" data-ancho-demo="1" data-nombre-demo="el muro en vivo">Probar la demostración</a> <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero el Muro en vivo para mi fiesta. Es el:">Pedir presupuesto</a></span></div></div>
         <div class="parada" id="rollo"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="#0C1A33" stroke-width="3" stroke-linejoin="round"><rect x="6" y="14" width="36" height="24" rx="4" fill="#fff"/><circle cx="24" cy="26" r="7" fill="#F7EFC6"/><path d="M16 14l3-5h10l3 5"/></svg></span>
-          <div class="txt"><span class="nom gordo">Rollo <em>eterno</em></span><span class="globo">La cámara descartable, en digital. Nadie ve nada hasta el revelado.<br><a class="demo" href="rollo?demo=1" data-abrir-demo="rollo?demo=1" data-nombre-demo="el rollo eterno">Probar la demostración</a> · <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero el Rollo eterno para mi fiesta. Es el:">Pedir presupuesto</a></span></div></div>
+          <div class="txt"><span class="nom gordo">Rollo <em>eterno</em></span><span class="globo">La cámara descartable, en digital. Nadie ve nada hasta el revelado.<br><a class="demo" href="rollo?demo=1" data-abrir-demo="rollo?demo=1" data-nombre-demo="el rollo eterno">Probar la demostración</a> <a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero el Rollo eterno para mi fiesta. Es el:">Pedir presupuesto</a></span></div></div>
         <div class="parada" id="combo"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="#0C1A33" stroke-width="3" stroke-linejoin="round"><path d="M24 6l4.5 11.5L40 22l-11.5 4.5L24 38l-4.5-11.5L8 22l11.5-4.5z" fill="#F7EFC6"/></svg></span>
           <div class="txt"><span class="nom gordo">Los tres <em>juntos</em></span><span class="globo">Un solo presupuesto y todo con la misma estética de tu fiesta.<br><a href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero presupuesto por los tres: invitación, muro y rollo. Mi fiesta es el:">Pedir el combo</a></span></div></div>
       </div>
@@ -879,12 +879,12 @@ const azarDe=k=>{ const x=Math.sin(20270320*k)*10000; return x-Math.floor(x); };
 /* el cable cuelga: una curva con panza, y cada tarjeta baja hasta él con su propio hilo */
 function dibujarCuerdas(){
   tendal.querySelectorAll('.pista').forEach((p,fi)=>{
-    const svg=p.querySelector('.hilo'), W=p.scrollWidth, panza=ANCHO()?46:30;
+    const svg=p.querySelector('.hilo'), W=p.offsetWidth, panza=ANCHO()?46:30;
     const X0=0, X1=W, y=x=>{const u=(x-X0)/(X1-X0); return 8+panza*4*u*(1-u);};
     svg.setAttribute('viewBox',`${X0} 0 ${X1-X0} 120`); svg.style.width=(X1-X0)+'px'; svg.style.left=X0+'px';
     let focos='';
     const N=Math.max(6,Math.round(W/70));
-    for(let k=0;k<=N;k++){ const x=X0+(X1-X0)*k/N, yy=y(x)+5, d=(k*0.07).toFixed(2);
+    for(let k=0;k<=N;k++){ const x=X0+10+(X1-X0-20)*k/N, yy=y(x)+5, d=(k*0.07).toFixed(2);
       focos+=`<circle class="halo" cx="${x}" cy="${yy}" r="9" style="transition-delay:${d}s"/><circle class="lampara" cx="${x}" cy="${yy}" r="2.6" style="transition-delay:${d}s"/>`; }
     svg.innerHTML=`<path class="cable" d="M${X0} 8 Q${(X0+X1)/2} ${8+panza*2} ${X1} 8"/>`+focos;
     const r0=p.getBoundingClientRect();
@@ -1023,7 +1023,7 @@ mazo.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.prevent
 const burger=document.getElementById('burger');
 function cerrarMenu(){ document.body.classList.remove('menu'); burger.setAttribute('aria-expanded','false'); }
 burger.onclick=()=>{ const on=document.body.classList.toggle('menu'); burger.setAttribute('aria-expanded',on); };
-document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',cerrarMenu));
+document.querySelectorAll('#menuMovil a').forEach(a=>a.addEventListener('click',cerrarMenu));
 document.querySelectorAll('.faq details').forEach(d=>d.addEventListener('toggle',()=>{ if(d.open) document.querySelectorAll('.faq details').forEach(o=>{ if(o!==d) o.open=false; }); }));
 
 /* ═══ todo lo atado al scroll, en un solo cuadro ═══ */

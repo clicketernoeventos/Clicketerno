@@ -464,7 +464,7 @@ async function landing(browser) {
   await page.waitForTimeout(400);
   const abierto = await page.evaluate(() => document.body.classList.contains('menu'));
   if (!abierto) anota('landing', 'menu', 'el menú móvil no abre');
-  await page.click('#menu a');
+  await page.click('#menuMovil a');
   await page.waitForTimeout(400);
   if (await page.evaluate(() => document.body.classList.contains('menu')))
     anota('landing', 'menu', 'tocar una opción no cierra el menú');

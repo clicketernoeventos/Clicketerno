@@ -2433,8 +2433,16 @@ menores).
 - **pia18 (02/12/2026)**, save the date de Pia: falta **la trivia** (preguntas con la respuesta buena marcada) y que el dueño **la escuche** (sonidos de la entrada y el obturador).
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
   hay cruce con la carta". Ya fallaba en `main` el 25/11/2026; no se tocó.
-- **index.html**: `servicios` falla ("7 cuadraditos se salen de la pantalla
-  de 390px"). Viene de antes; es de la página pública.
+- **Página pública nueva (02/12/2026)**: `index.html` es la que se armó en
+  `/nueva` (blanca, azul, celeste y ámbar; sobres que caminan, tendedero de
+  modelos, la invitación de Lola abriéndose sola, servicios sobre una
+  línea, cartas de "cómo funciona"). La anterior quedó en
+  `respaldo/index-2026-12-02.html`; `/nueva` lleva a `/`. Se fue el marco
+  chico que proyectaba una fiesta de verdad (`MUESTRA_MURO`): el muro se
+  prueba con su demostración en el visor. `servicios`, `largo`, `vitrina`,
+  `demo`, `movil`, `puertas` y `stress` se reescribieron para la página
+  nueva midiendo lo mismo. Sigue fallando `guia` (faltan `listado.pdf` y
+  `listado-1.png`: se arman con `bash flyer/armar.sh`; ya fallaba antes).
 - **gonzalo50 (21/11/2026)**, fiesta sorpresa: (alias y titular ya están), **hasta cuándo** se confirma, y
   ver entrar una confirmación de prueba (la /exec ya está; tablero en `/gonzalo50/listado`). Confirmar que la fecha es el **lunes**
   7/12/2026.
