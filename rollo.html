@@ -53,8 +53,8 @@
 <link rel="preconnect" href="https://kuqlqgrwsospwjexodqa.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap"></noscript>
 <style>
 :root{
   color-scheme: dark;   /* si no, el calendario del teléfono sale blanco sobre negro */
@@ -719,6 +719,31 @@ body.en-demo.cinta-chica #demoInfo{display:none}
    hoja para pisar las reglas de arriba sin reescribir cada una. */
 .filtro-op span,.rollo-cuenta,.filtro-chip em,.estado{font-size:11px}
 .espaciado{font-size:11px}
+
+/* ══════════ CAPA DE MARCA (02/12/2026) ══════════
+   La app toma la cara de la página nueva: azul tinta de fondo (oscuro a
+   propósito: se usa en un salón a oscuras y una pantalla blanca
+   encandila), títulos en la letra gruesa de la marca, botones en píldora
+   blanca con sombra ámbar, celeste y ámbar de acento. Va AL FINAL para
+   ganarle a lo de arriba sin tocar nada de cómo funciona. Las
+   dedicatorias siguen en Poppins (pedido del dueño).
+   Contrastes sobre #0C1A33: blanco 17,6:1 · celeste 9,6:1 · ámbar 16:1. */
+:root{--negro:#0C1A33;--carbon:#13284A;--humo:#1F4A8A;--oro:#A8C8EA;--oro-hondo:#1F4A8A;--champan:#E3ECF6;
+  --ambar:#F7EFC6;--azul:#1F4A8A;--titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif}
+html{background:#0C1A33}
+body{background:radial-gradient(120% 70% at 85% -10%,rgba(31,74,138,.6),transparent 60%),#0C1A33}
+body .ital,body .cab-inv h1,body .tapa-g h1,body .cab h1,body .portada-r h1{font-family:var(--titulos);font-style:normal;font-weight:800;
+  font-stretch:78%;text-transform:uppercase;letter-spacing:-.005em;line-height:.95}
+body .portada-r h1 em{font-family:var(--titulos);font-style:normal;color:var(--oro)}
+body .espaciado,body .cab-inv .arriba,body .tapa-g .arriba{color:var(--oro);font-weight:700;letter-spacing:.24em}
+body .oro-btn{background:#fff;color:#0C1A33;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.04em;
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.7),4px 4px 0 var(--ambar);transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s}
+body .oro-btn:hover{background:var(--ambar);filter:none}
+body .oro-btn:active{transform:scale(.97);box-shadow:0 6px 16px -10px rgba(0,0,0,.7),2px 2px 0 var(--ambar)}
+body .oro-btn:after{display:none}
+body .hilo-btn{border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:999px;font-weight:700;letter-spacing:.04em}
+body .hilo-btn:hover{background:#fff;color:#0C1A33;border-color:#fff}
+body .tarjeta-qr,body .cartel-hoja{background:#0C1A33}
 </style>
 </head>
 <body>
@@ -1400,7 +1425,7 @@ async function vTarjetas(codigo){
 
   const tarjeta=()=>`
     <div class="tarjeta-qr">
-      <img class="marca-t" src="marca.webp" alt="Click Eterno">
+      <img class="marca-t" src="marca-clara.webp" alt="Click Eterno">
       <div class="nom-t">${esc(m.nombre||codigo)}</div>
       <div class="fec-t">${esc(bonito(m.fecha))}</div>
       <p class="ped-t">Sacá tus fotos<br>de la fiesta</p>
@@ -1473,7 +1498,7 @@ function vPedirCodigo(){
 }
 
 function vError(msg){
-  app.innerHTML=`<div class="centro"><img src="marca.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p><h1 class="ital" style="font-size:26px;margin-top:12px">${esc(msg)}</h1>
     <p class="info">Si te parece que es un error, avisale al organizador de la fiesta.</p></div>`;
 }
@@ -1512,7 +1537,7 @@ function vPedirNombre(m){
   app.innerHTML=`
   <div class="tapa">
     <div class="foto${tapa?'':' vacia'}"${tapa?` style="background-image:url('${cssUrl(m.portada)}')"`:''}></div>
-    <div class="arriba"><img src="marca.webp" alt="Click Eterno"></div>
+    <div class="arriba"><img src="marca-clara.webp" alt="Click Eterno"></div>
     <div class="medio">
       <p class="espaciado">Estás invitado a</p>
       <h1>${esc(m.nombre)}</h1>
@@ -1592,7 +1617,7 @@ async function consultarEstado(m,guardado){
 }
 function vSinSenal(m,guardado){
   detenerPoll(); vistaViva=false;
-  app.innerHTML=`<div class="centro" id="sinSenal"><img src="marca.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro" id="sinSenal"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">No pude conectar</h1>
     <p class="info">Puede ser la señal del salón. Seguimos probando solos.</p>
@@ -1689,7 +1714,7 @@ function vPausa(m,guardado,estado){
 
 function vCerrado(m,guardado){
   detenerPoll(); vistaViva=true;
-  app.innerHTML=`<div class="centro"><img src="marca.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">La cámara ya cerró</h1>
     <p class="info">Cuando el organizador revele el rollo, va a aparecer acá mismo.</p></div>`;
@@ -1701,7 +1726,7 @@ function vCerrado(m,guardado){
 /* el organizador puede volver a ocultar las fotos desde Ajustes */
 function vGuardado(m,guardado){
   detenerPoll(); vistaViva=true;
-  app.innerHTML=`<div class="centro"><img src="marca.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">El álbum se guardó de nuevo</h1>
     <p class="info">El organizador lo ocultó. Cuando lo abra otra vez, aparece acá mismo.</p></div>`;
@@ -2206,7 +2231,7 @@ const cabP=(titulo,volver)=>`
   <header class="cab-p">
     ${volver!==null?`<button class="atras" data-ir="${volver||''}" aria-label="Volver">←</button>`:'<span style="width:24px"></span>'}
     <span class="tit">${esc(titulo)}</span>
-    <img src="marca.webp" alt="Click Eterno">
+    <img src="marca-clara.webp" alt="Click Eterno">
   </header>`;
 
 /* ── entrar a un rollo ya creado, desde otro teléfono ──
@@ -2272,7 +2297,7 @@ async function vInicio(){
   const codigos=Object.keys(clavesGuardadas());
   app.innerHTML=`
   <div class="portada-r">
-    <img class="marca-gr" src="marca.webp" alt="Click Eterno">
+    <img class="marca-gr" src="marca-clara.webp" alt="Click Eterno">
     <p class="espaciado">Rollo eterno</p>
     <h1>La cámara descartable<em>de tu fiesta</em></h1>
     <p class="bajada">Cada invitado saca 24 fotos y nadie ve ninguna
@@ -3035,7 +3060,7 @@ async function vAlbum(m,guardado){
   const pintarAlbum=()=>{
   vistaViva=true;
   app.innerHTML=`
-  <div class="cab"><img src="marca.webp" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
+  <div class="cab"><img src="marca-clara.webp" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
     <h1>${esc(m.nombre)}</h1>
     ${HAY_DEMO?`<button class="hilo-btn" id="verRevelado"
       style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">Ver cómo se revela</button>`:''}</div>

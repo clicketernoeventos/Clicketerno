@@ -74,7 +74,8 @@ const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAA
  inv.on('console',m=>{if(m.type()==='error'&&!/net::ERR|Failed to load/.test(m.text()))errs.push('INV '+m.text())});
  await inv.goto(B+'/muro.html#subir/'+cod,{waitUntil:'domcontentloaded'}); await inv.waitForTimeout(1800);
  const tInv=await T(inv);
- af(tInv.includes('Casamiento Flor y Juan'),'el invitado entra sin clave y ve la fiesta',tInv);
+ /* el nombre va en mayúsculas desde la capa de marca (02/12/2026): se compara sin distinguir */
+ af(tInv.toLowerCase().includes('casamiento flor y juan'),'el invitado entra sin clave y ve la fiesta',tInv);
  af(tInv.includes('La foto más fea'),'y ve la consigna que puso el organizador');
  af(!/panel del organizador|zona de peligro|ajustes/i.test(tInv),'y no ve nada del organizador');
 
@@ -183,7 +184,7 @@ const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAA
 
  console.log('\n═══ ÁLBUM Y CIERRE ═══');
  await org.evaluate(c=>location.hash='#album/'+c,cod); await org.waitForTimeout(2200);
- af((await T(org)).includes('Casamiento Flor y Juan'),'el álbum abre');
+ af((await T(org)).toLowerCase().includes('casamiento flor y juan'),'el álbum abre');
  await org.evaluate(c=>location.hash='#evento/'+c,cod); await org.waitForTimeout(1800);
  await org.locator('[data-sol="pAjustes"]').click(); await org.waitForTimeout(600);
  await org.locator('#cerr').click(); await org.waitForTimeout(1600);
