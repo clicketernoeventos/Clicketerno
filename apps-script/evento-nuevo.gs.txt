@@ -281,6 +281,7 @@ function doGet(e) {
        que la planilla tiene el código de antes y no ofrece cargarlas. */
     familias: tabla_(HOJA_FAMILIAS, COLS_FAMILIAS),
     mesas: tabla_(HOJA_MESAS, COLS_MESAS),
+    personas: tablaPersonas_(),
     version: 2
   });
 }
@@ -301,6 +302,10 @@ var HOJA_FAMILIAS = 'Familias';
 var HOJA_MESAS    = 'Mesas';
 var COLS_FAMILIAS = ['Código', 'Familia', 'Lugares', 'Teléfono', 'Mesa'];
 var COLS_MESAS    = ['Código', 'Mesa', 'Lugares', 'Principal'];
+/* Cada PERSONA sentada: alta a mano o la primera vez que se la ubica.
+   Familia = código de su familia (vacío si se agregó suelta). */
+var HOJA_PERSONAS = 'Personas';
+var COLS_PERSONAS = ['Código', 'Nombre', 'Familia', 'Mesa'];
 
 /* La pestaña, o null si todavía no existe (y con `crear`, la crea). */
 function hoja_(nombre, cols, crear) {
@@ -401,6 +406,32 @@ function accion_(p) {
       hm.appendRow([idm].concat(dm));
       return json({ ok: true, id: idm });
     }
+    if (a === 'persona' || a === 'borrarPersona' || a === 'sentarPersona') {
+      var hp = hoja_(HOJA_PERSONAS, COLS_PERSONAS, true);
+      if (!hp) return json({ ok: false, error: 'sin_hojas' });
+      var fp = filaPorCodigo_(hp, p.id);
+      if (a === 'borrarPersona') { if (fp) hp.deleteRow(fp); return json({ ok: true }); }
+      if (a === 'sentarPersona') {
+        /* Si el panel no conoce el código (la persona es de una respuesta
+           que todavía no se guardó acá), se busca por nombre y familia, y
+           si no está se crea. Así no se duplica nadie. */
+        if (!fp) fp = filaDePersona_(hp, p.nombre, p.familia);
+        if (!fp) {
+          var nueva = codigo_();
+          hp.appendRow([nueva, limpio_(p.nombre, 80), limpio_(p.familia, 12), limpio_(p.mesa, 12)]);
+          return json({ ok: true, id: nueva });
+        }
+        hp.getRange(fp, 4).setValue(limpio_(p.mesa, 12));
+        return json({ ok: true, id: String(hp.getRange(fp, 1).getDisplayValues()[0][0]) });
+      }
+      var nombreP = limpio_(p.nombre, 80);
+      if (!nombreP) return json({ ok: false, error: 'sin_nombre' });
+      var famP = limpio_(p.familia, 12);
+      if (fp) { hp.getRange(fp, 2, 1, 2).setValues([[nombreP, famP]]); return json({ ok: true, id: String(p.id) }); }
+      var idP = codigo_();
+      hp.appendRow([idP, nombreP, famP, '']);
+      return json({ ok: true, id: idP });
+    }
     return json({ ok: false, error: 'accion' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -430,6 +461,29 @@ function columnaCuantos_(lista) {
 
 
 /* ── lo de abajo no hace falta tocarlo ───────────────────────── */
+
+/* Las personas, tal cual están en su pestaña. */
+function tablaPersonas_() {
+  var h = hoja_(HOJA_PERSONAS, COLS_PERSONAS, false);
+  if (!h || h.getLastRow() < 2) return [];
+  var d = h.getRange(2, 1, h.getLastRow() - 1, 4).getDisplayValues(), salida = [];
+  for (var i = 0; i < d.length; i++) {
+    if (!String(d[i][0] || '').trim()) continue;
+    salida.push({ id: String(d[i][0]), nombre: String(d[i][1] || ''), familia: String(d[i][2] || ''), mesa: String(d[i][3] || '') });
+  }
+  return salida;
+}
+/* La fila de una persona por su nombre y su familia (sin distinguir
+   mayúsculas), o 0. Sirve cuando el panel todavía no conoce su código. */
+function filaDePersona_(h, nombre, familia) {
+  if (h.getLastRow() < 2) return 0;
+  var d = h.getRange(2, 1, h.getLastRow() - 1, 4).getDisplayValues();
+  var n = String(nombre || '').trim().toLowerCase(), f = String(familia || '').trim();
+  for (var i = 0; i < d.length; i++) {
+    if (String(d[i][1]).trim().toLowerCase() === n && String(d[i][2]).trim() === f) return i + 2;
+  }
+  return 0;
+}
 
 function json(obj) {
   return ContentService
