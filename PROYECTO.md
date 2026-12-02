@@ -2430,6 +2430,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **pia18 (02/12/2026)**, save the date de Pia: falta **la trivia** (preguntas con la respuesta buena marcada) y que el dueño **la escuche** (sonidos de la entrada y el obturador).
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
   hay cruce con la carta". Ya fallaba en `main` el 25/11/2026; no se tocó.
 - **index.html**: `servicios` falla ("7 cuadraditos se salen de la pantalla
