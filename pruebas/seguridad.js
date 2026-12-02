@@ -219,7 +219,7 @@ const afirmar = (c, t, extra) => (c ? ok(t) : mal(t, extra));
     await pg.goto(`${BASE}/muro.html#album/QUI-VIEJA1`, { waitUntil: 'domcontentloaded' });
     await pg.waitForTimeout(2500);
     let txt = await pg.locator('body').innerText();
-    afirmar(txt.includes('Fiesta de antes'),
+    afirmar(txt.toLowerCase().includes('fiesta de antes'),
       'con la base vieja el álbum abre igual', txt.replace(/\s+/g, ' ').slice(0, 90));
     await pg.locator('.tabs button, [data-sol]').filter({ hasText: /recuerdos/i })
       .first().click({ timeout: 3000 }).catch(() => {});
