@@ -19,7 +19,12 @@
    ═══════════════════════════════════════════════════════════════ */
 const { chromium } = require('playwright');
 const BASE = 'http://127.0.0.1:8099';
-const PLANTILLA = BASE + '/invitaciones/plantilla-listado/index.html';
+/* Dos plantillas: el listado de siempre y el PANEL DE LA FIESTA
+   (02/12/2026, familias y mesas). Las mismas pruebas corren contra las
+   dos (`node pruebas/panel.js` es esto con la segunda), y las del panel
+   solo contra el panel. */
+const ES_PANEL = process.argv[2] === 'panel';
+const PLANTILLA = BASE + '/invitaciones/' + (ES_PANEL ? 'plantilla-panel' : 'plantilla-listado') + '/index.html';
 
 const fallas = [];
 const mal = (m) => { fallas.push(m); console.log('  ✗ ' + m); };
@@ -546,6 +551,202 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     es(await pagC.locator('#ir-planilla').isHidden(),
        'sin ese dato, el enlace no se dibuja');
     await pagC.close();
+  }
+
+  if (ES_PANEL) {
+  /* ══════════ EL PANEL (02/12/2026): familias, mesas y comidas ══════════
+     Con una planilla que ya sabe de familias, el panel cruza cada
+     respuesta con la familia de su link; con una de antes, no ofrece lo
+     que no anda (y todo lo de siempre sigue igual). */
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('el panel con familias y mesas');
+  {
+    const CON_FAMILIAS = {
+      invitados: [
+        { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '2', Comida: 'Ninguno',
+          Familia: 'a1b2c3', 'Invitado 2': 'Rocío Benítez', 'Comida 2': 'Vegetariano' },
+        { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Comida: '', Familia: '0a0b0c' },
+        { 'Cuándo': '2026-12-02 10:00', Nombre: 'Pedro Suelto', Confirma: 'Sí', 'Cuántos': '1', Comida: 'Celíaco', Familia: '' }
+      ],
+      resumen: { total: 3, confirmados: 2, no: 1, personas: 3 },
+      columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+      familias: [
+        { id: 'a1b2c3', nombre: 'Familia Benítez', lugares: 4, tel: '341 555-1234', mesa: 'm1' },
+        { id: '0a0b0c', nombre: 'Tía Marta', lugares: 1, tel: '', mesa: '' },
+        { id: 'ffeedd', nombre: 'Familia Ortiz', lugares: 3, tel: '', mesa: '' }
+      ],
+      mesas: [ { id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true } ],
+      version: 2
+    };
+    const { pag, errores } = await abrir(ctx, { responde: CON_FAMILIAS });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    es(await txt(pag, '#stat-confirmados') === '3', 'arriba, las personas que vienen (3)');
+    es(/de 8 invitadas/.test(await txt(pag, '#res-de')), 'de las 8 invitadas (los lugares de las familias)');
+    es(/1 familia/.test(await txt(pag, '#proximo-txt')), 'y avisa que una familia todavía no respondió');
+    /* El código de la familia no se lee: en la tabla va su nombre. */
+    const tabla = await pag.locator('#tabla-body').innerText();
+    es(tabla.includes('Familia Benítez') && !tabla.includes('a1b2c3'), 'la tabla muestra la familia por su nombre, no por su código');
+
+    await pag.click('[data-ir="invitados"]');
+    const inv = await pag.locator('#inv-cuerpo').innerText();
+    const sello = async n => (await pag.locator('.fam', { hasText: n }).locator('.sello').innerText()).toLowerCase();
+    es(await sello('Benítez') === 'vienen' && await sello('Tía Marta') === 'no vienen' && await sello('Ortiz') === 'sin responder',
+       'cada familia con su sello: vienen, no vienen, sin responder');
+    es(inv.includes('Rocío Benítez'), 'con los nombres de los que confirmaron');
+    es(inv.toLowerCase().includes('pedro suelto'), 'y aparte, el que respondió con el link general');
+    const wa = await pag.locator('.fam', { hasText: 'Benítez' }).locator('a.btn').getAttribute('href');
+    es(/^https:\/\/wa\.me\/5493415551234\?text=/.test(wa) && decodeURIComponent(wa).includes('?f=a1b2c3'),
+       'su WhatsApp va al teléfono de la familia con SU link (?f=)');
+    await pag.click('.filtros button[data-f="pend"]');
+    es(await pag.locator('.fam[data-id]').count() === 1, 'el filtro "sin responder" deja solo a la que falta');
+
+    await pag.click('[data-ir="mesas"]');
+    const mesas = await pag.locator('#mesas-cuerpo').innerText();
+    es(/2 de 8/.test(mesas), 'la mesa cuenta a las personas sentadas (Ana y su acompañante Rocío, 2 de 8)');
+    es(/2 de 3/.test(await txt(pag, '#mesas-bajada')), 'de los 3 invitados, dos ya tienen mesa (Pedro no)');
+
+    await pag.click('[data-ir="comidas"]');
+    const com = await pag.locator('#comidas-cuerpo').innerText();
+    es(com.includes('Vegetariano') && com.includes('Celíaco') && !/Ninguno/.test(com),
+       'comidas: solo los que avisaron algo, sin los "Ninguno"');
+    es(com.includes('Mesa principal'), 'y con su mesa, para el salón');
+    /* La ayuda (?): abre, explica las cinco pestañas y se cierra. */
+    await pag.click('#ayuda-btn');
+    const ay = (await pag.locator('.ayuda').innerText()).toLowerCase();
+    es(['resumen', 'invitados', 'mesas', 'comidas', 'más'].every(x => ay.includes(x)),
+       'el botón ? abre la ayuda y explica las cinco pestañas');
+    await pag.click('.ayuda .cerrar');
+    es(await pag.locator('.ayuda').count() === 0, 'y se cierra con "Entendido"');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('invitados individuales: sentar, quitar, cambiar, agregar y borrar');
+  {
+    const pedidos = [];
+    const RESP = (url) => {
+      const u = new URL(url); const a = u.searchParams.get('accion');
+      if (a) pedidos.push(Object.fromEntries(u.searchParams));
+      if (a === 'sentarPersona' || a === 'borrarPersona') return { ok: true, id: 'pz' + pedidos.length };
+      if (a) return { ok: true };
+      return { invitados: [
+          { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '1', Familia: 'a1b2c3' },
+          { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Familia: '0a0b0c' },
+          { 'Cuándo': '2026-12-02 10:00', Nombre: 'Pedro Suelto', Confirma: 'Sí', 'Cuántos': '1', Familia: '' } ],
+        resumen: { total: 3, confirmados: 2, no: 1, personas: 2 },
+        columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+        familias: [
+          { id: 'a1b2c3', nombre: 'Familia Benítez', lugares: 4, tel: '', mesa: 'm1' },
+          { id: '0a0b0c', nombre: 'Tía Marta', lugares: 1, tel: '', mesa: '' }],
+        mesas: [{ id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true }, { id: 'm2', nombre: 'Mesa 2', lugares: 6, principal: false }],
+        personas: [],
+        version: 2 };
+    };
+    const { pag, errores } = await abrir(ctx, { responde: RESP });
+    pag.on('dialog', d => d.accept());
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="mesas"]');
+    const ana = 'a1b2c3|ana benítez', pedro = '|pedro suelto';
+
+    /* 1 · la mesa muestra a las PERSONAS (no a la familia) */
+    await pag.click('.mesa-cab[data-id="m1"]');
+    es(await pag.locator('.hojaop .fam-x').count() === 1, 'tocar la mesa muestra a cada persona sentada (Ana)');
+    es(await pag.locator('.hojaop [data-s]').count() === 1, 'y a los invitados sin mesa para sumar (Pedro; Marta dijo que no)');
+
+    /* 2 · sumar a Pedro: al toque, y la planilla recibe a la persona */
+    const antes = pedidos.length;
+    await pag.click(`.hojaop [data-s="${pedro}"]`);
+    await pag.waitForTimeout(200);
+    es(await pag.locator('.mesa-cab[data-id="m1"] .ocupa').innerText().then(t => /2 de 8/.test(t)), 'al sumar a Pedro la mesa pasa a 2 de 8 al instante');
+    await pag.waitForTimeout(300);
+    es(pedidos.slice(antes).some(q => q.accion === 'sentarPersona' && q.nombre === 'Pedro Suelto' && q.mesa === 'm1'),
+       'y lo manda a la planilla como PERSONA (nombre, familia y mesa)');
+
+    /* 3 · quitar a Ana con el botón Quitar */
+    await pag.click(`.hojaop [data-q="${ana}"]`);
+    await pag.waitForTimeout(300);
+    es(pedidos.some(q => q.accion === 'sentarPersona' && q.nombre === 'Ana Benítez' && q.mesa === ''), 'quitar a Ana la deja sin mesa, sola (no se lleva a toda su familia)');
+    await pag.click('.hojaop .cerrar-x');
+
+    /* 4 · cambiar de mesa tocando el NOMBRE de la persona */
+    await pag.click('[data-ir="mesas"]');
+    await pag.click('.segm [data-v="sin"]');
+    await pag.click(`.fila-fam[data-k="${ana}"]`);
+    await pag.click('.hojaop .opc[data-m="m2"]');
+    await pag.waitForTimeout(300);
+    es(pedidos.filter(q => q.nombre === 'Ana Benítez').pop().mesa === 'm2', 'tocar el nombre de Ana y elegir la Mesa 2 la pasa, sola');
+
+    /* 5 · agregar un invitado suelto desde la pestaña, y después sentarlo */
+    await pag.click('[data-act="invitado"]');
+    await pag.fill('.hojaop #inv-nom', 'Lucas Ruiz');
+    await pag.click('.hojaop .sumar-form button[type=submit]');
+    await pag.waitForTimeout(300);
+    es(pedidos.some(q => q.accion === 'sentarPersona' && q.nombre === 'Lucas Ruiz' && q.familia === ''), 'agregar un invitado suelto lo guarda como persona');
+    es(await pag.locator('.segm [data-v="sin"]').innerText().then(t => /Sin mesa \(1\)/.test(t)), 'y queda en "Sin mesa" hasta que lo ubiques');
+
+    /* 6 · agregar un invitado desde una mesa: queda sentado ahí */
+    await pag.click('[data-act="vista"][data-v="mesas"]');
+    await pag.click('.mesa-cab[data-id="m2"]');
+    await pag.fill('.hojaop #inv-nom', 'Sofía Gómez');
+    await pag.click('.hojaop .sumar-form button[type=submit]');
+    await pag.waitForTimeout(300);
+    es(pedidos.some(q => q.accion === 'sentarPersona' && q.nombre === 'Sofía Gómez' && q.mesa === 'm2'), 'agregar desde una mesa lo sienta en esa mesa');
+
+    /* 7 · borrar un invitado suelto (solo los agregados a mano se borran) */
+    await pag.click('.hojaop .cerrar-x');
+    await pag.click('.segm [data-v="sin"]');
+    await pag.click('.fila-fam[data-k="|lucas ruiz"]');
+    await pag.click('.hojaop [data-x="borrar"]');
+    await pag.waitForTimeout(300);
+    es(pedidos.some(q => q.accion === 'borrarPersona'), 'se puede borrar a un invitado agregado a mano');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('si la planilla rechaza un cambio, vuelve a como estaba');
+  {
+    const RESP = (url) => {
+      const u = new URL(url); const a = u.searchParams.get('accion');
+      if (a === 'sentarPersona') return { ok: false, error: 'ocupado' };
+      if (a) return { ok: true };
+      return { invitados: [{ 'Cuándo': '2026-12-02 10:00', Nombre: 'Pedro Suelto', Confirma: 'Sí', 'Cuántos': '1', Familia: '' }],
+        resumen: { total: 1, confirmados: 1, no: 0, personas: 1 }, columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+        familias: [], mesas: [{ id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true }], personas: [], version: 2 };
+    };
+    const { pag, errores } = await abrir(ctx, { responde: RESP });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="mesas"]');
+    await pag.click('.segm [data-v="sin"]');
+    await pag.click('.fila-fam[data-k="|pedro suelto"]');
+    await pag.click('.hojaop .opc[data-m="m1"]');
+    await pag.waitForTimeout(800);
+    es((await pag.locator('.fila-fam').count()) === 1, 'la planilla dijo que no: Pedro sigue en Sin mesa');
+    es((await pag.locator('body').innerText()).toLowerCase().includes('lo dejé como estaba'), 'y avisa que se volvió a como estaba');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('el panel con una planilla de antes (sin familias)');
+  {
+    const { pag, errores } = await abrir(ctx);
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="invitados"]');
+    es(/se activan/.test(await pag.locator('#inv-cuerpo').innerText()), 'no ofrece cargar familias: avisa que se activa al actualizar');
+    es(await pag.locator('#fam-nueva').count() === 0, 'y no hay botón de agregar que no andaría');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
   }
 
   await navegador.close();

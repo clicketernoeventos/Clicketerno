@@ -234,13 +234,19 @@ console.log('\n─── los listados salen de la plantilla ───');
                                primer ">" no lo saca entero. */
                             .replace(/<!-- PLANTILLA\.[\s\S]*?-->\n?/, '');
     const patron = sinConfig(fs.readFileSync(rutaPlantilla, 'utf8'));
+    /* El PANEL DE LA FIESTA (02/12/2026) es la otra plantilla: familias,
+       mesas y comidas. Arrancó solo en paula15, a pedido del dueño ("no
+       tocar todas las otras"). Un listado es una de las dos, entera. */
+    const rutaPanel = path.join(RAIZ, 'invitaciones', 'plantilla-panel', 'index.html');
+    const patronPanel = fs.existsSync(rutaPanel) ? sinConfig(fs.readFileSync(rutaPanel, 'utf8')) : null;
     let hubo = 0;
     for (const c of carpetas) {
       const f = path.join(RAIZ, c, 'listado', 'index.html');
       if (!fs.existsSync(f)) continue;
       hubo++;
       const txt = fs.readFileSync(f, 'utf8');
-      if (sinConfig(txt) !== patron)
+      if (patronPanel && sinConfig(txt) === patronPanel) bien(`"${c}/listado" es el panel de la fiesta`);
+      else if (sinConfig(txt) !== patron)
         mal(`"${c}/listado" se separó de la plantilla: hay dos versiones de la misma pantalla`);
       else bien(`"${c}/listado" es la plantilla`);
       /* Una plantilla copiada y no llenada se ve perfecta y no trae

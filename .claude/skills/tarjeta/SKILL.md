@@ -29,6 +29,19 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
 - **Que sea lujosa**: cada sección con su emblema.
 - **Optimizar tokens**: capturas solo para mirar lo nuevo, nada de volcar
   archivos, informe en pocas líneas.
+- **El mapa es SIEMPRE el de las calles reales** (pedido fijo del dueño,
+  02/12/2026: *"la imagen del mapa que sea exacta… ya dejalo seteado"*).
+  Nada de grillas inventadas. Se bajan las calles de OpenStreetMap UNA vez
+  (Nominatim: una grilla de consultas "¿qué calle hay acá?" alrededor de la
+  dirección; Overpass no se alcanza desde acá) y se guardan en el HTML como
+  dibujo SVG, con los nombres de las calles a máquina, las coordenadas
+  reales y la ruta que se traza al bajar **por calles de verdad** hasta el
+  pin. La página no llama a ningún servicio de mapas (la CSP no lo deja).
+  **La Mansión del Rey (Vera Mujica 68) ya está hecha**: se copian
+  `<g class="calles">` y `<g class="nombres">` de `pia18/` (o `sofi15/`),
+  el salón está en (150, 215) del `viewBox="0 0 360 374"` y las
+  coordenadas son 32.9327° S · 60.6648° O. El botón abre el enlace de
+  Maps que mande el cliente, o la búsqueda por la dirección.
 
 ## 3. El pedido
 

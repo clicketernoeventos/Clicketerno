@@ -53,8 +53,24 @@ De dónde sale el golpe, en orden de importancia:
 
 **Los datos no se inventan.** El plan de la noche y la trivia de Lola son
 de ejemplo: los de un cliente los manda el cliente, y si no los manda la
-sección no va. El mapa es un dibujo genérico, no el plano del lugar: el
-dato cierto es el botón con el enlace de Maps que mande.
+sección no va.
+
+- **El mapa es SIEMPRE el de las calles reales** (pedido fijo del dueño,
+  02/12/2026: *"la imagen del mapa que sea exacta… ya dejalo seteado"*).
+  Nada de grillas inventadas. Se bajan las calles de OpenStreetMap UNA vez
+  (Nominatim: una grilla de consultas "¿qué calle hay acá?" alrededor de la
+  dirección; Overpass no se alcanza desde acá) y se guardan en el HTML como
+  dibujo SVG, con los nombres de las calles a máquina, las coordenadas
+  reales y la ruta que se traza al bajar **por calles de verdad** hasta el
+  pin. La página no llama a ningún servicio de mapas (la CSP no lo deja).
+  **La Mansión del Rey (Vera Mujica 68) ya está hecha**: se copian
+  `<g class="calles">` y `<g class="nombres">` de `pia18/` (o `sofi15/`),
+  el salón está en (150, 215) del `viewBox="0 0 360 374"` y las
+  coordenadas son 32.9327° S · 60.6648° O. El botón abre el enlace de
+  Maps que mande el cliente, o la búsqueda por la dirección.
+- En `pia18/` el mapa además **se acuesta en 3D** al bajar, un punto de
+  luz recorre la ruta y al llegar aparece el cartel con un destello: es
+  el que más le gustó; se copia de ahí.
 
 ## 3. Cómo está hecho (para no romperlo)
 
@@ -164,9 +180,22 @@ impactos y una música acorde, así armo una publicidad"*.
 
 ## 4. Lo que este modelo NO tiene todavía
 
-- **Fotos**: no lleva. Si el cliente manda las suyas van en blanco y negro
-  con el filtro en el CSS; nunca fotos de internet, que es lo que tenía la
-  referencia.
+- **Fotos y videos**: el modelo de Lola no lleva, pero **`pia18/` es el
+  save the date "al máximo" con fotos y videos** y de ahí se copia: la
+  entrada con las fotos de chiquita cayendo con flash y la de HOY en
+  color, el 18 de puntos que se atraviesa (escena pegada con sticky), el
+  rollo de película que corre de costado, y **el cine**: videos mudos en
+  bucle (solo corren a la vista) con claqueta y código de tiempo, que se
+  abren como un televisor al bajar y se rompen con **glitch** (rojo y
+  celeste separados, cortes en tiras, chirrido) al entrar y al bajar
+  rápido. Un video lleva su excepción `!` en `.gitignore` y
+  `.assetsignore`. Nunca fotos de internet.
+  También de `pia18/`: **el 18 de partículas** (contador 01→17 mientras
+  los puntos arman el número, fogonazo, temblor y onda al completarse,
+  estallido hacia la cámara; el fogonazo solo con el dedo, no con un
+  salto) y **la bolita de espejos que acompaña la bajada** (la de
+  `catalina15`, chiquita, con halo, colgada de un hilo en el borde).
+- **El estilo "de estudio"** (blanco, cortes secos al ritmo de una canción, letras angostas, diario y placa bordó) es `piaxviii/`: de ahí se copia si piden "como el video del reloj de arena" o "el del diario".
 - **Lista de regalos con "reservar"**: es maquinaria nueva. Lo simple es
   el alias.
 - **"Subí tus fotos"**: eso es el Muro; va un botón que lleve ahí.
