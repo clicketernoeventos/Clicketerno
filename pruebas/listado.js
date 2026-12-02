@@ -19,7 +19,12 @@
    ═══════════════════════════════════════════════════════════════ */
 const { chromium } = require('playwright');
 const BASE = 'http://127.0.0.1:8099';
-const PLANTILLA = BASE + '/invitaciones/plantilla-listado/index.html';
+/* Dos plantillas: el listado de siempre y el PANEL DE LA FIESTA
+   (02/12/2026, familias y mesas). Las mismas pruebas corren contra las
+   dos (`node pruebas/panel.js` es esto con la segunda), y las del panel
+   solo contra el panel. */
+const ES_PANEL = process.argv[2] === 'panel';
+const PLANTILLA = BASE + '/invitaciones/' + (ES_PANEL ? 'plantilla-panel' : 'plantilla-listado') + '/index.html';
 
 const fallas = [];
 const mal = (m) => { fallas.push(m); console.log('  ✗ ' + m); };
@@ -548,6 +553,7 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     await pagC.close();
   }
 
+  if (ES_PANEL) {
   /* ══════════ EL PANEL (02/12/2026): familias, mesas y comidas ══════════
      Con una planilla que ya sabe de familias, el panel cruza cada
      respuesta con la familia de su link; con una de antes, no ofrece lo
@@ -622,6 +628,7 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     es(await pag.locator('#fam-nueva').count() === 0, 'y no hay botón de agregar que no andaría');
     es(errores.length === 0, 'sin errores de JavaScript');
     await pag.close();
+  }
   }
 
   await navegador.close();

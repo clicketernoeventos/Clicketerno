@@ -102,8 +102,9 @@ casi siempre falta y hay que pedirlo.
 
 ## La planilla y el tablero
 
-- **El tablero es el "panel de la fiesta"** (02/12/2026): Resumen,
-  Invitados, Mesas, Comidas y Más. Las familias (cada una con su link
+- **El "panel de la fiesta"** (02/12/2026, `invitaciones/plantilla-panel/`):
+  Resumen, Invitados, Mesas, Comidas y Más. **Hoy solo en `paula15`**
+  ("no tocar todas las otras"); las demás siguen con `plantilla-listado`. Las familias (cada una con su link
   `?f=<código>`) y las mesas se guardan en la planilla, en las pestañas
   "Familias" y "Mesas"; la invitación devuelve el código en el campo
   "Familia". Una planilla con el Apps Script de antes sigue andando, sin

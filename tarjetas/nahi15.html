@@ -2468,10 +2468,6 @@ function horaTexto(){
        campo que le llega, así que un `evento` vacío le deja al cliente
        una columna "evento" inútil en su planilla. */
     if (CONFIG.evento) fd.set('evento', CONFIG.evento);
-    /* El link de cada familia trae ?f=<código> (lo arma el panel de la
-       fiesta): vuelve en "Familia" para saber quién respondió y quién falta. */
-    try{ const fam = (new URLSearchParams(location.search).get('f') || '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
-         if (fam) fd.set('Familia', fam); }catch(e){}
     $$('select', form).forEach(se => {
       if (se.name && se.value === 'Otro'){
         const otro = document.getElementById(se.id + 'Otro');

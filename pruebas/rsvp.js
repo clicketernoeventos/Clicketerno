@@ -979,26 +979,22 @@ console.log('\n─── el panel: familias y mesas ───');
   es(api.get({ clave: 'la-clave', accion: 'cualquiera' }).error === 'accion', 'una acción que no existe se rechaza');
 }
 
-/* La invitación: el `?f=` del link vuelve como "Familia". Se mira en
-   todas las que tienen planilla propia o el formulario de siempre. */
-console.log('\n─── las invitaciones devuelven el código de la familia ───');
+/* La invitación: el `?f=` del link vuelve como "Familia". Se exige en
+   las que tienen el PANEL DE LA FIESTA como listado (las demás siguen
+   con el de siempre, a pedido del dueño: "no tocar todas las otras"). */
+console.log('\n─── las invitaciones con panel devuelven el código de la familia ───');
 {
   const raiz = path.join(__dirname, '..');
-  const sinElCampo = [];
-  let con = 0;
+  const conPanel = [], faltan = [];
   for (const c of fs.readdirSync(raiz)) {
-    const f = path.join(raiz, c, 'index.html');
-    if (!fs.existsSync(f)) continue;
-    const t = fs.readFileSync(f, 'utf8');
-    if (!/const fd = new FormData\(form\);/.test(t) || !/\bendpoint\s*:/.test(t)) continue;
-    if (/fd\.set\('Familia', fam\)/.test(t)) con++; else sinElCampo.push(c);
+    const l = path.join(raiz, c, 'listado', 'index.html'), f = path.join(raiz, c, 'index.html');
+    if (!fs.existsSync(l) || !fs.existsSync(f)) continue;
+    if (!/id="v-invitados"/.test(fs.readFileSync(l, 'utf8'))) continue;
+    conPanel.push(c);
+    if (!/fd\.set\('Familia', fam\)/.test(fs.readFileSync(f, 'utf8'))) faltan.push(c);
   }
-  /* Las tres de la planilla central (almi15, facuymaxi, mia15) arman el
-     formulario a su manera y no tienen panel de familias. */
-  const viejas = ['almi15', 'facuymaxi', 'mia15'];
-  const faltan = sinElCampo.filter(c => !viejas.includes(c));
-  es(faltan.length === 0, faltan.length ? 'no devuelven la familia: ' + faltan.join(', ')
-                                        : con + ' invitaciones devuelven la familia del link');
+  es(conPanel.length > 0 && faltan.length === 0, faltan.length ? 'tienen panel y no devuelven la familia: ' + faltan.join(', ')
+     : conPanel.length + ' con panel, y todas devuelven la familia del link (' + conPanel.join(', ') + ')');
 }
 
 console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');
