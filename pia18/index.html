@@ -411,10 +411,40 @@ html.cerrado #portada{opacity:0}
 .escena{overflow:visible;padding-bottom:0}
 @supports (overflow:clip){ .escena{overflow:clip} }
 .fijo{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-#dieciocho{height:calc(100vh * 2.4)}
-#dieciocho .fijo{align-items:stretch;text-align:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 15vh)}
+#dieciocho{height:calc(100vh * 3.2)}
+#dieciocho .fijo{align-items:stretch;text-align:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 15vh);
+  margin:0 calc(var(--m) * -1);padding-left:var(--m);padding-right:var(--m)}
+/* EL 18 CON MÁS IMPACTO (pedido del dueño, 02/12/2026): al bajar corre
+   un contador gigante del 01 al 17 mientras miles de puntos de plata
+   vuelan desde afuera y arman el 18. Cuando se completa: fogonazo, la
+   pantalla tiembla, sale una onda, golpe grave y cae "Dieciocho" con
+   "años" a mano. Al seguir bajando, el 18 estalla hacia la cámara.
+   Todo atado al dedo: si se sube, se desarma y se puede volver a ver. */
 #ocho{position:absolute;left:50%;top:44%;width:calc(var(--col) * 1.05);height:calc(var(--col) * 1.05);margin:calc(var(--col) * -.525) 0 0 calc(var(--col) * -.525);
-  pointer-events:none;will-change:transform,opacity;transform-origin:50% 50%}
+  pointer-events:none;will-change:transform;transform-origin:50% 53%}
+.halo18{position:absolute;left:50%;top:44%;width:calc(var(--col) * 1.3);height:calc(var(--col) * 1.3);margin:calc(var(--col) * -.65) 0 0 calc(var(--col) * -.65);
+  border-radius:50%;background:radial-gradient(circle,rgba(205,220,245,.34) 0,rgba(120,150,210,.14) 38%,transparent 66%);opacity:0;pointer-events:none}
+.cuenta18{position:absolute;left:0;right:0;top:44%;margin-top:calc(var(--col) * -.27);text-align:center;font-family:var(--titulos);font-stretch:125%;font-weight:900;
+  font-size:calc(var(--col) * .46);line-height:1.1;letter-spacing:-.05em;color:var(--hueso);pointer-events:none;opacity:0;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(190,210,245,.45)}
+.cuenta18.ve{opacity:1}
+.cuenta18.pop{animation:pop18 .24s cubic-bezier(.2,.9,.2,1)}
+@keyframes pop18{from{transform:scale(1.4);filter:blur(4px);opacity:.4}to{transform:none;filter:none;opacity:1}}
+.onda18{position:absolute;left:50%;top:44%;width:calc(var(--col) * .5);height:calc(var(--col) * .5);margin:calc(var(--col) * -.25) 0 0 calc(var(--col) * -.25);
+  border:2px solid #DDE4EE;border-radius:50%;opacity:0;pointer-events:none}
+.flash18{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+#fijo18.pum .onda18{animation:onda18 1s ease-out}
+#fijo18.pum .flash18{animation:flash18 .4s ease-out}
+#fijo18.pum{animation:tiembla .5s linear}
+@keyframes onda18{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(3.4)}}
+@keyframes flash18{0%{opacity:.92}100%{opacity:0}}
+@keyframes tiembla{0%,100%{transform:none}12%{transform:translate(-9px,5px)}25%{transform:translate(8px,-6px)}38%{transform:translate(-6px,-4px)}
+  52%{transform:translate(5px,4px)}66%{transform:translate(-3px,2px)}82%{transform:translate(2px,-1px)}}
+#dieciocho .anos.fr{position:absolute;z-index:1;right:calc(var(--u)*8);top:calc(44% + var(--col) * .16);font-family:var(--mano);font-size:calc(var(--u)*24);line-height:1;
+  color:#E4EAF3;transform:rotate(-9deg) translateY(20px);text-shadow:0 0 18px rgba(6,10,22,.9),0 0 4px rgba(6,10,22,.9)}
+#dieciocho .anos.fr.vis{transform:rotate(-9deg)}
+#dieciocho .tit.golpe18{transform:scale(.3);transition:opacity .2s,transform .55s cubic-bezier(.3,1.5,.5,1)}
+#dieciocho .tit.golpe18.vis{transform:none}
 #dieciocho .fr{position:relative;z-index:1;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
 #dieciocho .fr.vis{opacity:1;transform:none}
 #dieciocho .fr.mini{align-self:center;background:var(--noche);padding:6px 10px;color:var(--hueso-2)}
@@ -519,12 +549,14 @@ html.cerrado #portada{opacity:0}
 html.cerrado .guia{opacity:0}
 .guia .hilo{position:absolute;left:10.5px;top:0;width:1px;height:100%;background:linear-gradient(#DDE4EE,#8F99AB);transform-origin:0 0;transform:scaleY(0)}
 .guia .bolita{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform}
-.guia .bolita svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+/* la bola de espejos de la muestra catalina15: espejitos dibujados que
+   giran con el dedo y destellan; acá además con un halo de luz */
+.guia .bolita canvas{position:absolute;left:-21px;top:-21px;width:64px;height:64px;display:block}
 .guia .chispa{position:absolute;left:50%;top:60%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;
   background:radial-gradient(circle,#fff 0 6%,transparent 8%),linear-gradient(0deg,transparent 46%,#fff 49% 51%,transparent 54%),linear-gradient(90deg,transparent 46%,#fff 49% 51%,transparent 54%)}
 .guia .chispa.va{animation:chispa .7s ease-out}
 @keyframes chispa{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.6) rotate(45deg)}}
-.guia.llego .bolita svg{animation:llega .9s ease-out}
+.guia.llego .bolita canvas{animation:llega .9s ease-out}
 @keyframes llega{0%{transform:scale(1)}35%{transform:scale(1.5)}100%{transform:scale(1)}}
 .rotulo{position:absolute;left:28px;top:0;white-space:nowrap;background:var(--negro);color:var(--hueso);padding:4px 8px;border:1px solid #3A4766;
   visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;will-change:transform}
@@ -540,6 +572,9 @@ html.cerrado .guia{opacity:0}
   #dieciocho,#rollo{height:auto}
   .fijo{position:relative;height:auto;min-height:0;padding:calc(var(--u)*8) 0}
   #ocho{position:relative;left:auto;top:auto;margin:0 auto;width:100%;height:calc(var(--col) * .9)}
+  .cuenta18,.onda18,.flash18{display:none}
+  .halo18{opacity:.6}
+  #dieciocho .anos{position:relative;right:auto;top:auto;align-self:flex-end;margin-top:-10px}
   #dieciocho .fr{opacity:1;transform:none}
   #dieciocho .tit{margin-top:0}
   #dieciocho .dedo{display:none}
@@ -593,17 +628,7 @@ html.cerrado .guia{opacity:0}
 <!-- la bolita de espejos que baja con vos: decorativa, no se toca -->
 <div class="guia" id="guia" aria-hidden="true">
   <span class="hilo"></span>
-  <span class="bolita"><svg viewBox="0 0 40 40">
-    <defs><clipPath id="bolaC"><circle cx="20" cy="22" r="15"/></clipPath>
-      <pattern id="facetas" width="12" height="6" patternUnits="userSpaceOnUse">
-        <rect width="6" height="6" fill="#DDE4EE"/><rect x="6" width="6" height="6" fill="#8F99AB"/>
-        <rect y="0" x="0" width="12" height="6" fill="none" stroke="#1B2234" stroke-width=".8"/><path d="M6 0v6" stroke="#1B2234" stroke-width=".8"/></pattern></defs>
-    <path d="M20 0v7" stroke="#C3CAD6" stroke-width="1"/>
-    <g clip-path="url(#bolaC)"><rect id="facetasR" x="-12" y="7" width="64" height="30" fill="url(#facetas)"/>
-      <circle cx="20" cy="22" r="15" fill="url(#bolaSombra)"/></g>
-    <radialGradient id="bolaSombra" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#060A16" stop-opacity=".75"/></radialGradient>
-    <circle cx="20" cy="22" r="15" fill="none" stroke="#C3CAD6" stroke-width="1"/>
-  </svg><i class="chispa"></i></span>
+  <span class="bolita"><canvas id="bolaGuia"></canvas><i class="chispa"></i></span>
   <p class="mini rotulo" id="guiaRotulo"></p>
 </div>
 
@@ -650,13 +675,18 @@ html.cerrado .guia{opacity:0}
 
   <!-- ══════════ 2b · el 18: se acerca, se queda y se atraviesa ══════════ -->
   <section class="seccion azul escena" id="dieciocho">
-    <div class="fijo">
+    <div class="fijo" id="fijo18">
+      <span class="halo18" id="halo18" aria-hidden="true"></span>
       <canvas id="ocho" aria-hidden="true"></canvas>
-      <p class="mini fr arriba" data-de=".18">Pia cumple</p>
-      <h2 class="tit" aria-label="Dieciocho años">
+      <p class="cuenta18" id="cuenta18" aria-hidden="true">01</p>
+      <span class="onda18" aria-hidden="true"></span>
+      <span class="flash18" aria-hidden="true"></span>
+      <p class="mini fr arriba" data-de=".03">Pia cumple</p>
+      <p class="anos fr" data-de=".5" aria-hidden="true">años</p>
+      <h2 class="tit fr golpe18" data-de=".46" aria-label="Dieciocho años">
         <span class="ln" style="--f:13;--i:0"><i>Dieciocho</i></span>
       </h2>
-      <p class="mini fr abajo-f" data-de=".42">Y se festeja a lo grande</p>
+      <p class="mini fr abajo-f" data-de=".52">Y se festeja a lo grande</p>
       <p class="mini dedo" aria-hidden="true">Deslizá
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v13M3 9l5 5 5-5"/></svg></p>
     </div>
@@ -1026,7 +1056,7 @@ function ajustar(){
 }
 ajustar();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustar(); mascara = null;
-  const o = document.getElementById('ocho'); if (o && o.width && typeof tramar === 'function') tramar(o, luzOcho, 2.6); });
+  if (typeof OCHO !== 'undefined' && OCHO) OCHO.rehacer(); });
 let anchoAntes = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== anchoAntes){ anchoAntes = innerWidth; ajustar(); pintarTramas(true); } });
 
@@ -1094,7 +1124,7 @@ function luzHaces(x, y, w, h){
   }
   return Math.min(.9, v + Math.pow(y / h, 5) * .5 + .012);
 }
-const TRAMAS = [['#ocho', luzOcho, 2.6], ['#bola', luzBola, 2.3], ['#haces', luzHaces, 2.4], ['#haces2', luzHaces, 2.4]];
+const TRAMAS = [['#bola', luzBola, 2.3], ['#haces', luzHaces, 2.4], ['#haces2', luzHaces, 2.4]];
 const pintadas = new Set();
 function pintarTramas(deNuevo){
   TRAMAS.forEach(([q, luz, paso]) => { const cv = $(q); if (cv && pintadas.has(q) && (deNuevo || !cv.width)) tramar(cv, luz, paso); });
@@ -1108,6 +1138,57 @@ if ('IntersectionObserver' in window){
   }), {rootMargin:'300px'});
   TRAMAS.forEach(t => { const cv = $(t[0]); if (cv) ojo.observe(cv); });
 } else TRAMAS.forEach(t => { const cv = $(t[0]); if (cv){ pintadas.add(t[0]); tramar(cv, t[1], t[2]); } });
+
+/* ══════════ EL 18 DE PUNTOS DE PLATA ══════════
+   Cada punto sabe dónde vive dentro del 18 (sale del mismo dibujo del
+   número) y de dónde viene (afuera, en cualquier dirección). `armado` va
+   de 0 (todos afuera) a 1 (el 18 completo) y `estallido` de 0 a 1 (salen
+   disparados hacia la cámara). Los dos salen del dedo. */
+const OCHO = (function(){
+  const cv = document.getElementById('ocho'); if (!cv) return null;
+  let parts = null, W = 0, H = 0, dpr = 1, ultimo = [-1, -1, -1];
+  const TONOS = ['#7E899B', '#A9B3C2', '#CDD5E1', '#EEF2F7', '#FFFFFF'];
+  function armar(){
+    W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return false;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    mascara = null;
+    const r = azar(SEMILLA + 77), paso = 3.2, lejos = Math.max(W, H);
+    parts = [];
+    for (let y = 0; y < H; y += paso) for (let x = 0; x < W; x += paso){
+      const v = luzOcho(x, y, W, H);
+      if (v > .02 && r() < v * 1.1){
+        const ang = r() * Math.PI * 2, d = (.55 + r() * .8) * lejos;
+        parts.push({ hx: x + r() * paso, hy: y + r() * paso, ox: W / 2 + Math.cos(ang) * d, oy: H * .53 + Math.sin(ang) * d,
+                     s: paso * (.5 + r() * .55), dl: r() * .45, k: .5 + r() * 1.5, b: v, f: r() * 6.28 });
+      }
+    }
+    return true;
+  }
+  function pintar(armado, estallido, giro){
+    if (!parts && !armar()) return;
+    const clave = [armado.toFixed(3), estallido.toFixed(3), giro.toFixed(2)].join();
+    if (clave === ultimo) return; ultimo = clave;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H * .53;
+    for (const q of parts){
+      let t = Math.max(0, Math.min(1, (armado - q.dl) / (1 - q.dl)));
+      if (t <= 0) continue;
+      t = 1 - Math.pow(1 - t, 3);
+      let x = q.ox + (q.hx - q.ox) * t, y = q.oy + (q.hy - q.oy) * t, s = q.s, a = t;
+      if (estallido > 0){ const e = estallido * estallido * q.k * 2.4;
+        x += (q.hx - cx) * e; y += (q.hy - cy) * e; s *= 1 + estallido * 2.2 * q.k; a *= 1 - estallido; }
+      if (a <= .01) continue;
+      /* el brillo de plata: franjas en diagonal que corren con el giro */
+      const sh = .5 + .5 * Math.sin((q.hx * .7 - q.hy) / W * 9 + giro);
+      const nivel = Math.max(0, Math.min(4, Math.round(sh * 3 * q.b + (t < 1 ? 1 : 0) + (q.f > 6.1 ? 2 : 0))));
+      c.globalAlpha = a; c.fillStyle = TONOS[nivel]; c.fillRect(x, y, s, s);
+    }
+    c.globalAlpha = 1;
+  }
+  return { pintar, rehacer(){ parts = null; ultimo = ''; } };
+})();
+if (OCHO && menosMovimiento) addEventListener('load', () => OCHO.pintar(1, 0, 0));
 
 /* ══════════ EL SONIDO ══════════
    No hay ningún archivo: los golpes y la música los fabrica el navegador
@@ -1422,6 +1503,11 @@ const SONIDO = (function(){
     zoom(){ if (!A) return; const t = ahora(); woosh('hondo', t + .45, .9); estampido(t + .5, .45); },
     llego(){ if (!A) return; const t = ahora(); destello(t, 1.8); acierto(t + .05); },
     glitch(f){ if (A) chirrido(ahora(), f); },
+    /* el contador: un clic que sube de tono con cada año */
+    cuenta(n){ if (!A) return; const t = ahora();
+      tono(efectos, 'triangle', 500 + n * 70, 0, t, .05, .16); soplo(efectos, t, .03, .14, 'highpass', 5000, 5000, 1); },
+    /* el 18 completo: el estampido más grande, metal y chasquido */
+    impacto18(){ if (!A) return; const t = ahora(); estampido(t, 1.1); destello(t, 2); chasquido(t); woosh('oscuro', t + .05, .8); },
     brillo(fuerte){ if (!A) return; const t = ahora(), k = fuerte ? 2 : 1;
       [2093, 2637, 3136].forEach((f, i) => { tono(efectos, 'sine', f, 0, t + i * .055, .45, .035 * k); tono(sala, 'sine', f, 0, t + i * .055, .3, .02 * k); }); },
     tic(){ if (A) tic(ahora()); },
@@ -1562,6 +1648,8 @@ const CINE = (function(){
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
   const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), bola = $('#bola'), noche = $('#noche');
   const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
+  const fijo18 = $('#fijo18'), halo18 = $('#halo18'), cuenta18 = $('#cuenta18');
+  let numero = 0, pum = false, p18 = 0;
   const ocho = $('#dieciocho'), ochoCv = $('#ocho'), frases = $$('#dieciocho .fr'), dedo = $('#dieciocho .dedo'), ochoTit = $('#dieciocho .tit');
   const rollo = $('#rollo'), tira = $('#tira'), ventana = $('#ventana'), barra = $('#barra'), cuadro = $('#cuadro');
   const ant = $('#rolloAnt'), sig = $('#rolloSig');
@@ -1602,26 +1690,38 @@ const CINE = (function(){
       c.banda.style.transform = 'scaleY(' + (.03 + .97 * suave(p)).toFixed(3) + ')';
       const q = entre((H - r.top) / (H + r.height));
       c.v.style.transform = 'scale(' + (1.22 - q * .2).toFixed(3) + ')'; });
-    if (vel > 2.2) CINE.sacudon(vel);
+    if (vel > 2.2 && vel < 25) CINE.sacudon(vel);   /* más de 25 px/ms no es un dedo: es un salto */
     cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
       if (r.bottom < -40 || r.top > H + 40) return;
       c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -260) + c.k * (H - r.top) * .5) + 'px)'; });
 
-    /* EL 18: llega girando desde lejos, se queda, y al final se atraviesa */
-    if (ocho && ochoCv){ const r = ocho.getBoundingClientRect();
+    /* EL 18: el contador corre, los puntos vuelan y lo arman, golpe, y estalla */
+    if (ocho && ochoCv && OCHO){ const r = ocho.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H){
         const p = tramo(ocho, H);
-        let k, op = 1, g = 0;
-        if (p < .3){ const q = suave(p / .3); k = .35 + q * .65; g = (1 - q) * -14; op = .25 + q * .75; }
-        else if (p < .66) k = 1 + (p - .3) * .12;
-        else { const q = (p - .66) / .34; k = 1.04 + q * q * 9; op = 1 - entre(q * 1.05); }
-        ochoCv.style.transform = 'scale(' + k.toFixed(3) + ') rotate(' + g.toFixed(2) + 'deg)';
-        ochoCv.style.opacity = op.toFixed(3);
-        frases.forEach(f => f.classList.toggle('vis', p >= +f.dataset.de && p < .7));
-        if (ochoTit) ochoTit.style.opacity = p > .66 ? (1 - entre((p - .66) * 4)).toFixed(3) : '';
-        if (dedo) dedo.classList.toggle('fuera', p > .12);
-        if (p > .72 && !cruzo){ cruzo = true; SONIDO.zoom(); }
-        else if (p < .6) cruzo = false;
+        const armado = entre((p - .02) / .43), estallido = entre((p - .7) / .3);
+        OCHO.pintar(armado, estallido, p * 7);
+        ochoCv.style.transform = 'scale(' + (1 + estallido * .5).toFixed(3) + ')';
+        if (halo18) halo18.style.opacity = (p < .45 ? armado * .35 : (1 - estallido)).toFixed(3);
+        /* el contador: del 01 al 17, uno por cada tramito de dedo */
+        if (cuenta18){
+          const n = Math.max(1, Math.min(17, 1 + Math.floor(p / .42 * 17)));
+          const ve = p > .015 && p < .43;
+          cuenta18.classList.toggle('ve', ve);
+          cuenta18.style.opacity = ve ? (1 - entre((p - .36) / .07) * .85).toFixed(3) : '';
+          if (ve && n !== numero){ numero = n; cuenta18.textContent = String(n).padStart(2, '0');
+            cuenta18.classList.remove('pop'); void cuenta18.offsetWidth; cuenta18.classList.add('pop'); SONIDO.cuenta(n); }
+        }
+        /* el golpe: cuando el 18 se completa */
+        /* (solo si se llegó con el dedo: un salto de golpe —un enlace, una prueba— no dispara el fogonazo) */
+        if (p >= .45 && !pum){ pum = true; if (p - p18 < .12){ fijo18.classList.remove('pum'); void fijo18.offsetWidth; fijo18.classList.add('pum'); SONIDO.impacto18(); } }
+        else if (p < .38) pum = false;
+        p18 = p;
+        frases.forEach(f => f.classList.toggle('vis', p >= +f.dataset.de && p < .72));
+        if (ochoTit) ochoTit.style.opacity = p > .7 ? (1 - entre((p - .7) * 5)).toFixed(3) : '';
+        if (dedo) dedo.classList.toggle('fuera', p > .06);
+        if (p > .74 && !cruzo){ cruzo = true; SONIDO.zoom(); }
+        else if (p < .62) cruzo = false;
       } }
 
     /* EL ROLLO: la tira corre de costado y el cuadro del medio se revela */
@@ -1686,10 +1786,64 @@ const CINE = (function(){
   mover();
 })();
 
+/* ══════════ la bola de espejos chiquita (la que acompaña) ══════════
+   La misma de catalina15: espejitos sobre una esfera con una luz fija; el
+   giro sale del dedo. Los destellos salen de los espejos que agarran la
+   luz en ese momento. Acá va en plata y azul, con un halo alrededor. */
+const BOLA = (function(){
+  const FIL = 14, COL = 28, INCL = .24, ci = Math.cos(INCL), si = Math.sin(INCL);
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
+  const LUZ = norm([-.4, -.5, .78]), BRILLO = norm([-.18, -.3, .94]);
+  const ruido = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3 + SEMILLA % 89) * 43758.5453; return s - Math.floor(s); };
+  const punto = (la, lo, g) => { const x = Math.cos(la) * Math.sin(lo + g), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo + g);
+    return { x: x * ci - y * si, y: x * si + y * ci, z }; };
+  const ESQ = [[-.45, -.45], [-.45, .45], [.45, .45], [.45, -.45]];
+  const ESTRELLA = [[-1,0],[-.06,-.06],[0,-1],[.06,-.06],[1,0],[.06,.06],[0,1],[-.06,.06]];
+  return function(cv, giro){
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(64 * dpr);
+    if (cv.width !== W){ cv.width = W; cv.height = W; }
+    const k = cv.getContext('2d'); k.clearRect(0, 0, W, W);
+    const cx = W / 2, cy = W / 2, R = W * .19;
+    /* el halo: la bola iluminada */
+    const h0 = k.createRadialGradient(cx, cy, R * .6, cx, cy, W * .5);
+    h0.addColorStop(0, 'rgba(200,218,250,.5)'); h0.addColorStop(.45, 'rgba(150,180,235,.16)'); h0.addColorStop(1, 'rgba(150,180,235,0)');
+    k.fillStyle = h0; k.fillRect(0, 0, W, W);
+    k.fillStyle = '#141A2A'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    const dLa = Math.PI / FIL, dLo = Math.PI * 2 / COL, chispas = [];
+    for (let f = 0; f < FIL; f++) for (let c = 0; c < COL; c++){
+      const la = -Math.PI / 2 + (f + .5) * dLa, lo = (c + .5) * dLo, n = punto(la, lo, giro);
+      if (n.z < .02) continue;
+      const az = ruido(f, c);
+      const luz = Math.max(0, n.x * LUZ[0] + n.y * LUZ[1] + n.z * LUZ[2]);
+      const esp = Math.pow(Math.max(0, n.x * BRILLO[0] + n.y * BRILLO[1] + n.z * BRILLO[2]), 14);
+      const v = Math.round(Math.max(34, Math.min(255, 46 + luz * 130 + az * 55 + (((f + c) & 1) ? 14 : -10) + esp * 190)));
+      let col = 'rgb(' + v + ',' + Math.min(255, v + 4) + ',' + Math.min(255, v + 14) + ')';
+      if (az > .965) col = 'rgb(' + Math.round(v * .55) + ',' + Math.round(Math.min(255, v * .75 + 40)) + ',255)';   /* algún espejo azul */
+      k.beginPath();
+      ESQ.forEach(([a, b], q) => { const p = punto(la + a * dLa, lo + b * dLo, giro), X = cx + p.x * R, Y = cy + p.y * R;
+        if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fillStyle = col; k.fill();
+      if (esp > .3) chispas.push({ x: cx + n.x * R, y: cy + n.y * R, e: esp });
+    }
+    const g = k.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(.75, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+    k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    chispas.sort((a, b) => b.e - a.e).filter((s, q, t) => t.slice(0, q).every(o => Math.hypot(o.x - s.x, o.y - s.y) > R * .5)).slice(0, 2).forEach(s => {
+      const r = W * (.1 + .12 * s.e);
+      const h = k.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+      h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(.2, 'rgba(255,255,255,.45)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+      k.fillStyle = h; k.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+      k.fillStyle = 'rgba(255,255,255,.95)'; k.beginPath();
+      ESTRELLA.forEach(([a, b], q) => { const X = s.x + a * r * 1.3, Y = s.y + b * r * 1.3; if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fill();
+    });
+  };
+})();
+
 /* ══════════ la bolita que acompaña ══════════ */
 (function(){
   const g = $('#guia'); if (!g || menosMovimiento) { if (g) g.remove(); return; }
-  const hilo = $('.hilo', g), bola = $('.bolita', g), chispa = $('.chispa', g), rot = $('#guiaRotulo'), fac = $('#facetasR');
+  const hilo = $('.hilo', g), bola = $('.bolita', g), chispa = $('.chispa', g), rot = $('#guiaRotulo'), bcv = $('#bolaGuia');
   const NOMBRES = { portada:'Save the date', dieciocho:'18', rollo:'Rebobinemos', sFecha:'La fecha', donde:'Dónde',
                     trivia:'La trivia', plan:'El plan', dress:'Dress code', cierre:'Nos vemos' };
   const partes = Object.keys(NOMBRES).map(id => document.getElementById(id)).filter(Boolean);
@@ -1704,7 +1858,7 @@ const CINE = (function(){
     hilo.style.transform = 'scaleY(' + ((y + 2) / H).toFixed(4) + ')';
     bola.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
     rot.style.transform = 'translateY(' + (y + 1).toFixed(1) + 'px)';
-    if (fac) fac.setAttribute('x', (-12 + (scrollY * .08) % 12).toFixed(2));          /* gira con el dedo */
+    if (bcv) BOLA(bcv, scrollY * .006);                                              /* gira con el dedo */
     /* en qué parte estás: la que cruza la mitad de la pantalla */
     let ahora = null;
     for (const s of partes){ const r = s.getBoundingClientRect(); if (r.top < H * .5 && r.bottom > H * .5){ ahora = s; break; } }
