@@ -5206,3 +5206,4 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 - **No se copiaron** las fotos, la pantera ni la música compuesta de la referencia; sí su audio, por pedido expreso del dueño.
 - Las fotos van en `CONFIG.imagenes` y no en `CONFIG.fotos`: ese nombre lo usan las pruebas para la galería en pase.
 - Probado: `invitacion_mirar.js` e `invitaciones.js` sin fallas; capturas de la entrada a varios tiempos y de cada sección en 390.
+**Segunda vuelta de piaxviii (02/12/2026).** *"Hacé un diseño lindo personalizado para ella."* Lo que estaba en lugar de los tigres en la placa es ahora un emblema suyo: **la corona que lleva en todas sus fotos**, dibujada a mano sobre la P (la P coronada, sin la raya cruzada), **brillitos** como los de su top y, entre las dos ramas, **un atardecer sobre el río** como el de la terraza. Se dibuja al entrar y las joyas aparecen al final. La misma corona va en la `og.jpg`.
