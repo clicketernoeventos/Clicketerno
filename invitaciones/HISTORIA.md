@@ -5192,3 +5192,4 @@ Miércoles 10 de febrero de 2027, 21 h, La Mansión del Rey (Vera Mujica 68, Ros
 
 - **Invitados individuales (02/12/2026)**: el dueño pidió que se sienten **personas**, no solo familias. Ahora cada invitado tiene su mesa: tocar una mesa muestra a cada persona, tocar un nombre permite cambiarla de mesa o quitarla, y "+ Invitado" agrega a alguien suelto (o con familia) y lo sienta donde corresponda. Un invitado agregado a mano se puede borrar. La planilla suma la pestaña **Personas** (se crea sola). Quien ya tenía familias sentadas no pierde nada: sus personas quedan en la mesa de su familia hasta que se las mueva.
 - **Traba en el celular**: se sacó la textura de fondo que se volvía a pintar, se quitaron las transiciones que se animaban al tocar, y el panel ahora dibuja solo la pestaña que se ve (antes dibujaba las cuatro en cada toque). Medido en escritorio: cada toque tarda unos pocos milisegundos con 120 invitados.
+
