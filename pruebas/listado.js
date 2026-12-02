@@ -624,6 +624,117 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
   }
 
   await ctx.close(); ctx = await nuevoCtx();
+  titulo('mesas: tocar, sumar, quitar, cambiar y crear desde la mesa');
+  {
+    const pedidos = [];
+    const RESP = (url) => {
+      const u = new URL(url); const a = u.searchParams.get('accion');
+      if (a) pedidos.push(Object.fromEntries(u.searchParams));
+      if (a === 'familia') return { ok: true, id: 'zz9999' };
+      if (a) return { ok: true };
+      return { invitados: [
+          { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '2', Familia: 'a1b2c3' },
+          { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Familia: '0a0b0c' } ],
+        resumen: { total: 2, confirmados: 1, no: 1, personas: 2 },
+        columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+        familias: [
+          { id: 'a1b2c3', nombre: 'Familia Benítez', lugares: 4, tel: '', mesa: 'm1' },
+          { id: 'ffeedd', nombre: 'Familia Ortiz', lugares: 3, tel: '', mesa: '' },
+          { id: '0a0b0c', nombre: 'Tía Marta', lugares: 1, tel: '', mesa: '' } ],
+        mesas: [ { id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true }, { id: 'm2', nombre: 'Mesa 2', lugares: 6, principal: false } ],
+        version: 2 };
+    };
+    const { pag, errores } = await abrir(ctx, { responde: RESP });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="mesas"]');
+
+    /* 1 · tocar la mesa abre su hoja con quién está y a quién sumar */
+    await pag.click('.mesa-cab[data-id="m1"]');
+    es(await pag.locator('.hojaop').count() === 1, 'tocar una mesa abre su hoja');
+    es(await pag.locator('.hojaop .fam-x').count() === 1, 'y muestra quién está sentado (Benítez)');
+    es(await pag.locator('.hojaop [data-s]').count() === 1, 'y las familias sin mesa para sumar (solo Ortiz: Tía Marta dijo que no)');
+
+    /* 2 · sumar: un toque, se ve al instante y se manda SIN recargar la lista */
+    const antes = pedidos.length;
+    await pag.click('.hojaop [data-s="ffeedd"]');
+    await pag.waitForTimeout(150);
+    es(await pag.locator('.mesa-cab[data-id="m1"] .ocupa').innerText().then(t => /5 de 8/.test(t)),
+       'al sumar a Ortiz la mesa pasa a 5 de 8 al instante (2 de Benítez + 3 de Ortiz)');
+    await pag.waitForTimeout(400);
+    const suma = pedidos.slice(antes).find(q => q.accion === 'sentar');
+    es(suma && suma.id === 'ffeedd' && suma.mesa === 'm1', 'y lo manda a la planilla: sentar a Ortiz en la mesa principal');
+    es(pedidos.slice(antes).every(q => q.accion !== undefined), 'sin volver a bajar la lista entera');
+
+    /* 3 · quitar a una familia de la mesa (con el botón Quitar) */
+    await pag.click('.hojaop [data-q="a1b2c3"]');
+    await pag.waitForTimeout(400);
+    const quita = pedidos.find(q => q.accion === 'sentar' && q.id === 'a1b2c3');
+    es(quita && quita.mesa === '', 'quitar a Benítez de la mesa la manda sin mesa');
+
+    /* 4 · cambiar de mesa tocando el NOMBRE (la hoja de la familia) */
+    await pag.click('.hojaop .cerrar-x');
+    await pag.click('[data-ir="mesas"]');
+    await pag.click('.mesa-cab[data-id="m1"]');
+    await pag.click('.hojaop .fam-x[data-f="ffeedd"]');
+    es(await pag.locator('.hojaop .opc').count() >= 3, 'tocar el nombre abre la hoja con las mesas y "Sin mesa"');
+    await pag.click('.hojaop .opc[data-m="m2"]');
+    await pag.waitForTimeout(400);
+    const cambio = pedidos.filter(q => q.accion === 'sentar' && q.id === 'ffeedd').pop();
+    es(cambio && cambio.mesa === 'm2', 'y la pasa a la Mesa 2 con un toque');
+
+    /* 5 · pestaña "Sin mesa": tocar una familia para ponerla en una mesa */
+    await pag.click('.segm [data-v="sin"]');
+    es(await pag.locator('.fila-fam').count() === 1, 'la lista de sin mesa trae solo a Benítez (Tía Marta dijo que no, así que no cuenta)');
+    await pag.click('.fila-fam[data-id="a1b2c3"]');
+    await pag.click('.hojaop .opc[data-m="m1"]');
+    await pag.waitForTimeout(400);
+    es(pedidos.some(q => q.accion === 'sentar' && q.id === 'a1b2c3' && q.mesa === 'm1'), 'desde Sin mesa, tocar la familia y elegir la mesa la sienta');
+
+    /* 6 · crear una familia NUEVA desde la mesa: queda sentada ahí */
+    await pag.click('.segm [data-v="mesas"]');
+    await pag.click('.mesa-cab[data-id="m2"]');
+    await pag.click('.hojaop [data-x="nueva"]');
+    await pag.fill('#h-nom', 'Familia Nueva');
+    await pag.fill('#h-lug', '2');
+    await pag.click('.hoja button[type=submit]');
+    await pag.waitForTimeout(500);
+    es(pedidos.some(q => q.accion === 'familia' && q.nombre === 'Familia Nueva'), 'crear una familia la manda a la planilla');
+    es(pedidos.some(q => q.accion === 'sentar' && q.id === 'zz9999' && q.mesa === 'm2'), 'y queda sentada en la mesa desde la que se creó');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('si la planilla rechaza un cambio, vuelve a como estaba');
+  {
+    const RESP = (url) => {
+      const u = new URL(url); const a = u.searchParams.get('accion');
+      if (a === 'sentar') return { ok: false, error: 'ocupado' };
+      if (a) return { ok: true };
+      return { invitados: [{ 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '2', Familia: 'a1b2c3' }],
+        resumen: { total: 1, confirmados: 1, no: 0, personas: 2 }, columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+        familias: [{ id: 'a1b2c3', nombre: 'Familia Benítez', lugares: 4, tel: '', mesa: '' }],
+        mesas: [{ id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true }], version: 2 };
+    };
+    const { pag, errores } = await abrir(ctx, { responde: RESP });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="mesas"]');
+    await pag.click('.segm [data-v="sin"]');
+    await pag.click('.fila-fam[data-id="a1b2c3"]');
+    await pag.click('.hojaop .opc[data-m="m1"]');
+    await pag.waitForTimeout(150);
+    await pag.waitForTimeout(700);
+    es((await pag.locator('.fila-fam').count()) === 1, 'la planilla dijo que no: Benítez sigue en Sin mesa');
+    es((await pag.locator('body').innerText()).toLowerCase().includes('lo dejé como estaba'), 'y avisa que se volvió a como estaba');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
   titulo('el panel con una planilla de antes (sin familias)');
   {
     const { pag, errores } = await abrir(ctx);
