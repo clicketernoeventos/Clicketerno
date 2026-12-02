@@ -195,6 +195,7 @@ impactos y una música acorde, así armo una publicidad"*.
   estallido hacia la cámara; el fogonazo solo con el dedo, no con un
   salto) y **la bolita de espejos que acompaña la bajada** (la de
   `catalina15`, chiquita, con halo, colgada de un hilo en el borde).
+- **El estilo "de estudio"** (blanco, cortes secos al ritmo de una canción, letras angostas, diario y placa bordó) es `piaxviii/`: de ahí se copia si piden "como el video del reloj de arena" o "el del diario".
 - **Lista de regalos con "reservar"**: es maquinaria nueva. Lo simple es
   el alias.
 - **"Subí tus fotos"**: eso es el Muro; va un botón que lleve ahí.

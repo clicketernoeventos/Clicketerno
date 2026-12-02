@@ -2430,6 +2430,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **piaxviii (02/12/2026)**, el save the date "de estudio" de Pia (aparte de pia18): que el dueño **la escuche** (la entrada va cortada al ritmo del audio del video de TikTok) y diga si Pia con el reloj de arena queda bien. Para un recorte de verdad de Pia (sin la mesa de atrás) hace falta permitir instalar un recortador de fondo (rembg); hoy el reloj está dibujado delante de la foto. La trivia, si llega, se carga en las dos.
 - **pia18 (02/12/2026)**, save the date de Pia: falta **la trivia** (preguntas con la respuesta buena marcada) y que el dueño **la escuche** (sonidos de la entrada y el obturador).
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
   hay cruce con la carta". Ya fallaba en `main` el 25/11/2026; no se tocó.
