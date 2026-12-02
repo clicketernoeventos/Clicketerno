@@ -190,6 +190,11 @@ impactos y una música acorde, así armo una publicidad"*.
   celeste separados, cortes en tiras, chirrido) al entrar y al bajar
   rápido. Un video lleva su excepción `!` en `.gitignore` y
   `.assetsignore`. Nunca fotos de internet.
+  También de `pia18/`: **el 18 de partículas** (contador 01→17 mientras
+  los puntos arman el número, fogonazo, temblor y onda al completarse,
+  estallido hacia la cámara; el fogonazo solo con el dedo, no con un
+  salto) y **la bolita de espejos que acompaña la bajada** (la de
+  `catalina15`, chiquita, con halo, colgada de un hilo en el borde).
 - **Lista de regalos con "reservar"**: es maquinaria nueva. Lo simple es
   el alias.
 - **"Subí tus fotos"**: eso es el Muro; va un botón que lleve ahí.
