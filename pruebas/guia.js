@@ -120,14 +120,16 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
   titulo('explica todo lo que tiene el tablero');
   {
     const partes = [
-      ['los tres números', /vienen/i, /respuestas/i],
-      ['la diferencia entre gente y respuestas', /personas/i],
-      ['una fila por persona', /cada persona es un rengl/i],
-      ['las columnas visibles', /columnas visibles/i],
-      ['el Excel', /descargar excel/i],
-      ['imprimir', /imprimir listado/i],
+      ['el resumen', /resumen/i],
+      ['vienen, no vienen y sin responder', /vienen/i, /no vienen/i, /sin responder/i],
+      ['las familias con su link', /mandar link/i, /copiar link/i],
+      ['las mesas', /nueva mesa/i, /sin mesa/i],
+      ['cada persona sentada, no la familia', /cada persona/i],
+      ['los invitados sueltos', /invitado/i, /suelto/i],
+      ['las comidas', /comidas/i],
+      ['el Excel', /excel/i],
       ['el PDF para mandar', /pdf/i],
-      ['la comida de cada uno', /comida/i],
+      ['el botón ? con la explicación', /\?/],
       ['qué pasa si confirman dos veces', /dos veces/i],
     ];
     const faltan = partes.filter((p) => !p.slice(1).every((re) => re.test(crudo)));
