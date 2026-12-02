@@ -227,6 +227,16 @@
   .mas-lista .tarjeta{ padding:16px; }
   .mas-lista p{ color:var(--gris); font-size:15px; line-height:1.45; margin:6px 0 12px; }
 
+  /* ---------- la ayuda (?) ---------- */
+  .ayuda-btn{ width:34px; height:34px; border-radius:50%; border:1.5px solid var(--papel); color:var(--papel); font-family:var(--titulos); font-weight:900; font-size:16px; display:grid; place-items:center; }
+  .ayuda-btn:hover{ background:var(--papel); color:var(--noche); }
+  .ayuda h4{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:17px; margin:20px 0 6px; letter-spacing:-.01em; }
+  .ayuda p{ font-size:15px; line-height:1.5; color:var(--tinta); margin-bottom:6px; }
+  .ayuda ul{ margin:4px 0 6px 18px; font-size:15px; line-height:1.5; }
+  .ayuda li{ margin-bottom:4px; }
+  .ayuda .sub{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin-top:14px; }
+  .ayuda .cerrar{ width:100%; margin-top:20px; }
+
   /* ---------- la barra de abajo ---------- */
   .navegar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--tinta); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
   .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; position:relative; }
@@ -297,7 +307,7 @@
   <header class="cab">
     <div class="estrellas" aria-hidden="true"></div>
     <div class="in">
-      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span id="cab-faltan"></span></div>
+      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span style="display:flex;align-items:center;gap:10px"><span id="cab-faltan"></span><button type="button" id="ayuda-btn" class="ayuda-btn" aria-label="Ayuda: cómo funciona el panel">?</button></span></div>
       <h1 id="panel-title">Listado de invitados</h1>
       <p id="panel-subtitle" class="mini"></p>
     </div>
@@ -989,6 +999,45 @@ document.querySelectorAll('.refrescar').forEach(b => b.addEventListener('click',
   b.classList.add('gira'); await cargarDatos(CLAVE); b.classList.remove('gira'); avisar('Actualizado');
 }));
 document.getElementById('salir').addEventListener('click', () => { olvidarClave(); location.reload(); });
+
+/* ---------- AYUDA: qué hace cada cosa ---------- */
+function abrirAyuda(){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<div class="hoja ayuda" role="dialog" aria-modal="true" aria-label="Ayuda del panel">' +
+    '<h3>Cómo funciona</h3>' +
+    '<p>Este panel tiene todo lo de la fiesta en un lugar. Lo que cargues acá se guarda en la planilla de la fiesta y se actualiza solo cada vez que entrás o tocás <b>actualizar</b> (el círculo con la flecha).</p>' +
+    '<h4>Resumen</h4>' +
+    '<p>Es lo primero que ves. Arriba, las <b>personas</b> que confirmaron y de cuántas invitadas. Debajo, la barra con <b>vienen</b>, <b>no vienen</b> y <b>sin responder</b>. Si queda alguna familia sin contestar, aparece "Lo próximo" con un botón para recordársela.</p>' +
+    '<ul><li><b>Excel</b> baja la lista completa en una planilla.</li><li><b>PDF</b> abre la impresión, lista para imprimir.</li></ul>' +
+    '<h4>Invitados</h4>' +
+    '<p>Acá cargás a cada familia, con cuántos lugares tiene.</p>' +
+    '<ul><li><b>+ Agregar familia</b>: nombre, lugares y WhatsApp (opcional).</li>' +
+    '<li><b>Mandar link / Escribirles</b>: abre WhatsApp con un mensaje listo y el link de <i>su</i> familia.</li>' +
+    '<li><b>Copiar link</b>: si preferís mandarlo por otro lado.</li>' +
+    '<li><b>Editar</b>: cambiar nombre, lugares o teléfono, o borrarla.</li>' +
+    '<li>Los <b>filtros</b> y el <b>buscador</b> te muestran solo lo que buscás (por ejemplo, "Sin responder").</li></ul>' +
+    '<p>Cuando una familia confirma desde su link, su sello pasa a <b>Vienen</b>. Si alguien confirma desde el link general de la invitación, aparece aparte, abajo de todo.</p>' +
+    '<h4>Mesas</h4>' +
+    '<ul><li><b>+ Nueva mesa</b>: ponele nombre y cuántos lugares tiene. Marcá <b>la principal</b> si corresponde.</li>' +
+    '<li>En cada mesa, <b>+ Sentar una familia</b> o el selector de cada familia la ubica ahí.</li>' +
+    '<li>La barra te dice cuántos lugares quedan. Si una mesa se pasó, aparece en rojo.</li>' +
+    '<li><b>Sin mesa</b> (el botón de arriba) muestra quiénes todavía no tienen lugar.</li></ul>' +
+    '<h4>Comidas</h4>' +
+    '<p>Lo que avisó cada persona que viene, con su mesa y su familia. Por defecto muestra solo los que avisaron algo especial. <b>Descargar para el salón</b> baja esa lista para pasársela al salón.</p>' +
+    '<h4>Más</h4>' +
+    '<ul><li><b>Ver la invitación</b>: la mirás como la ven tus invitados.</li>' +
+    '<li><b>WhatsApp de Click Eterno</b>: si necesitás ayuda, escribinos.</li>' +
+    '<li><b>Salir</b>: borra la clave de este celular. La próxima vez te la pide.</li></ul>' +
+    '<p class="sub">Un consejo</p>' +
+    '<p>Probá primero con una familia de prueba: la cargás, copiás su link, confirmás desde ahí y la borrás. Así ves todo funcionando antes de mandarle nada a tus invitados.</p>' +
+    '<button type="button" class="btn lleno cerrar">Entendido</button></div>';
+  document.body.appendChild(velo);
+  const cerrar = () => velo.remove();
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  $('.cerrar', velo).addEventListener('click', cerrar);
+  $('.cerrar', velo).focus();
+}
+document.getElementById('ayuda-btn').addEventListener('click', abrirAyuda);
 if (BASE_INV) document.getElementById('ver-invitacion').href = BASE_INV;
 
 function avisar(t){

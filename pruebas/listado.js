@@ -612,6 +612,13 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     es(com.includes('Vegetariano') && com.includes('Celíaco') && !/Ninguno/.test(com),
        'comidas: solo los que avisaron algo, sin los "Ninguno"');
     es(com.includes('Mesa principal'), 'y con su mesa, para el salón');
+    /* La ayuda (?): abre, explica las cinco pestañas y se cierra. */
+    await pag.click('#ayuda-btn');
+    const ay = (await pag.locator('.ayuda').innerText()).toLowerCase();
+    es(['resumen', 'invitados', 'mesas', 'comidas', 'más'].every(x => ay.includes(x)),
+       'el botón ? abre la ayuda y explica las cinco pestañas');
+    await pag.click('.ayuda .cerrar');
+    es(await pag.locator('.ayuda').count() === 0, 'y se cierra con "Entendido"');
     es(errores.length === 0, 'sin errores de JavaScript');
     await pag.close();
   }
