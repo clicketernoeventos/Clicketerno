@@ -2,216 +2,429 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- El modo oscuro de Android invierte la página si no decimos de qué
      color es. Medido: ver ambar15 y el CLAUDE.md. -->
 <meta name="color-scheme" content="only light">
-<title>Listado de invitados</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1638">
+<title>Panel de la fiesta</title>
 <!-- PLANTILLA. Se copia a <evento>/listado/index.html y se llena CONFIG. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <!-- En el repo, no en un CDN: este panel muestra la lista de invitados. -->
 <script src="../../lib/xlsx.full.min.js"></script>
 <!-- La dirección de la planilla central, UNA para todas. -->
 <script src="../../lib/planilla.js"></script>
 <style>
-  /* EL TABLERO, estilo "panel" (pedido del dueño, 24/11/2026, con dos
-     capturas de referencia): tarjetas blancas de números grandes, botones
-     con icono y la lista de las últimas confirmaciones. Se copió el
-     recurso, no la marca: los colores son los nuestros. */
-  :root{ --wine:#6b1f36; --rose:#c2566f; --blush:#fbe9ee; --fondo:#f7f3f0; --borde:#efe3e0;
-         --ink:#1f1a1c; --gris:#6f6468; --verde:#1f9d55; --rojo:#d93a3a; }
+  /* EL PANEL DE LA FIESTA (02/12/2026). Pedido del dueño con un video de
+     otra marca: "Creá esta nueva interface de confirmación y que sea con
+     un estilo más nuestro". Se tomó el RECURSO (resumen, invitados por
+     familia con su link, mesas, comidas) y se le puso nuestra cara: la de
+     las invitaciones afiche — papel hueso con grano, azul noche, tinta
+     negra, títulos enormes, datos a máquina y sellos en vez de etiquetas.
+     Todo lo de antes sigue (clave, tabla, Excel, PDF) y con los mismos id. */
+  :root{
+    --papel:#ECE7DC; --papel-2:#F6F2EA; --tinta:#0A0A0A; --noche:#0B1638; --noche-2:#15264F;
+    --gris:#55524C; --gris-n:#A9AEBC; --linea:#CFC8BA;
+    --si:#0B1638; --no:#A52A1F; --pend:#7A5A12;
+    --titulos:'Montserrat','Arial Black',Arial,sans-serif;
+    --texto:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
   *{ box-sizing:border-box; margin:0; padding:0; }
-  body{ font-family:'Poppins', system-ui, sans-serif; background:var(--fondo); color:var(--ink); min-height:100vh; }
-  .wrap{ max-width:760px; margin:0 auto; padding:22px 16px 60px; }
-  .tarjeta{ background:#fff; border:1px solid var(--borde); border-radius:20px; box-shadow:0 10px 26px -18px rgba(60,20,30,.25); }
+  html{ background:var(--papel); }
+  body{ font-family:var(--texto); background:var(--papel); color:var(--tinta); min-height:100vh; -webkit-font-smoothing:antialiased;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E"); }
+  button,input,select{ font:inherit; color:inherit; }
+  button{ cursor:pointer; background:none; border:0; }
+  [hidden]{ display:none !important; }
+  .wrap{ max-width:720px; margin:0 auto; padding:0 16px calc(110px + env(safe-area-inset-bottom)); }
+  .mini{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:500; }
+  .tarjeta{ background:var(--papel-2); border:1.5px solid var(--tinta); border-radius:6px; }
 
   /* ---------- Portón de acceso ---------- */
-  #gate{ display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:86vh; text-align:center; padding:20px; }
-  #gate .caja-gate{ width:100%; max-width:360px; padding:34px 24px; }
-  #gate .marca{ width:52px; height:52px; border-radius:14px; margin:0 auto 16px; display:grid; place-items:center;
-    background:linear-gradient(135deg,var(--rose),var(--wine)); color:#fff; }
-  #gate h1{ font-size:22px; font-weight:700; color:var(--ink); margin-bottom:6px; }
-  #gate p{ color:var(--gris); font-size:14px; margin-bottom:22px; }
-  #gate input{ width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--borde); background:#fff;
-    font-family:inherit; font-size:16px; margin-bottom:12px; }
-  #gate input:focus{ outline:none; border-color:var(--rose); }
-  #gate button{ width:100%; background:linear-gradient(135deg,var(--rose),var(--wine)); color:#fff; border:none;
-    padding:14px; border-radius:999px; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; }
-  #gate-error{ color:var(--rojo); font-size:13px; margin-top:12px; min-height:18px; }
+  #gate{ display:flex; flex-direction:column; justify-content:center; min-height:100vh; padding:24px 18px; max-width:460px; margin:0 auto; }
+  #gate .caja-gate{ padding:30px 22px 26px; position:relative; }
+  #gate .marca{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gris); margin-bottom:18px; }
+  #gate h1{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(40px,13vw,62px); line-height:.9; letter-spacing:-.03em; margin-bottom:14px; }
+  #gate p{ color:var(--gris); font-size:15px; line-height:1.45; margin-bottom:22px; }
+  #gate input{ width:100%; padding:15px 16px; border-radius:6px; border:1.5px solid var(--tinta); background:#fff; font-size:16px; margin-bottom:12px; }
+  #gate input:focus{ outline:3px solid var(--noche); outline-offset:2px; }
+  #gate button{ width:100%; background:var(--noche); color:var(--papel); padding:16px; border-radius:999px; font-family:var(--titulos);
+    font-weight:800; font-size:14px; letter-spacing:.12em; text-transform:uppercase; }
+  #gate-error{ color:var(--no); font-size:14px; margin-top:12px; min-height:18px; }
 
   /* ---------- Panel ---------- */
   #panel{ display:none; }
   #panel.show{ display:block; }
-  header{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
-  header .marca{ flex:none; width:46px; height:46px; border-radius:13px; display:grid; place-items:center;
-    background:linear-gradient(135deg,var(--rose),var(--wine)); color:#fff; }
-  header h1{ font-size:clamp(19px,5vw,24px); font-weight:700; line-height:1.2; }
-  header p{ color:var(--gris); font-size:13px; margin-top:2px; display:flex; align-items:center; gap:7px; }
-  header p:before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--verde); box-shadow:0 0 0 3px #d9f2e3; }
+  .cab{ background:linear-gradient(165deg,var(--noche-2) 0%,var(--noche) 55%,#08122F 100%); color:var(--papel);
+    padding:calc(env(safe-area-inset-top) + 18px) 16px 26px; position:relative; overflow:hidden; }
+  .cab .in{ max-width:720px; margin:0 auto; position:relative; }
+  .cab .fila{ display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--gris-n); }
+  .cab h1{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(34px,10vw,54px); line-height:.92;
+    letter-spacing:-.03em; margin:18px 0 10px; overflow-wrap:anywhere; }
+  .cab #panel-subtitle{ display:flex; align-items:center; gap:8px; color:var(--gris-n); }
+  .cab #panel-subtitle:before{ content:""; width:8px; height:8px; border-radius:50%; background:#7BE0A6; flex:none; }
+  .cab .estrellas{ position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 51%),
+      radial-gradient(1.4px 1.4px at 88% 70%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 82%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 62% 44%,#fff 50%,transparent 51%); }
 
-  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
-  .stat{ padding:18px 18px 16px; }
-  .stat .lbl{ font-size:12px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--gris); }
-  .stat .n{ font-size:clamp(30px,9vw,40px); font-weight:700; line-height:1.15; margin-top:6px; color:var(--ink); }
-  .stat .sub{ font-size:14px; color:var(--gris); }
-  .stat.confirmados .n{ color:var(--verde); }
-  .stat.no-asisten .n{ color:var(--rojo); }
-  .total{ font-size:13px; color:var(--gris); margin:-2px 2px 16px; }
-  .total b{ color:var(--ink); font-weight:600; }
+  .vista{ padding-top:24px; }
+  .vista h2{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(28px,8.4vw,40px); line-height:.95; letter-spacing:-.02em; }
+  .vista .bajada{ color:var(--gris); font-size:15px; margin:8px 0 18px; line-height:1.45; }
+  .vista .bajada b{ color:var(--tinta); }
+  .tit-fila{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+  .refrescar{ width:44px; height:44px; border:1.5px solid var(--tinta); border-radius:50%; display:grid; place-items:center; flex:none; }
+  .refrescar svg{ width:20px; height:20px; }
+  .refrescar.gira svg{ animation:gira .8s linear infinite; }
+  @keyframes gira{ to{ transform:rotate(360deg); } }
 
-  .acciones{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px; }
-  .acciones button,.acciones a.planilla{ display:flex; align-items:center; justify-content:center; gap:10px; min-height:58px;
-    padding:12px; border-radius:16px; border:1px solid #f0d6cf; background:#fffaf8; color:var(--ink);
-    font-family:inherit; font-size:15px; font-weight:500; cursor:pointer; text-decoration:none; }
-  .acciones svg{ flex:none; width:20px; height:20px; color:var(--rose); }
-  /* Sólo aparece con la clave maestra: es el atajo al archivo de Drive
-     y a la pestaña de esta fiesta. Sin display propio, para que el
-     atributo "hidden" alcance para esconderlo. */
+  /* el número grande y la barra */
+  .grande{ padding:20px 18px 18px; margin-bottom:12px; }
+  .grande .num{ display:flex; align-items:flex-end; gap:12px; }
+  .grande #stat-confirmados{ font-family:var(--titulos); font-weight:900; font-size:clamp(64px,20vw,96px); line-height:.82; letter-spacing:-.05em; color:var(--noche); }
+  .grande .que{ font-family:var(--titulos); font-weight:800; font-size:18px; line-height:1.1; text-transform:uppercase; padding-bottom:4px; }
+  .grande .de{ color:var(--gris); font-size:14px; margin-top:8px; }
+  .barra{ display:flex; height:14px; border:1.5px solid var(--tinta); border-radius:99px; overflow:hidden; margin:16px 0 12px; background:var(--papel); }
+  .barra i{ display:block; height:100%; transform-origin:left; }
+  .barra .si{ background:var(--si); } .barra .no{ background:var(--no); }
+  .barra .pend{ background:repeating-linear-gradient(-45deg,var(--pend) 0 4px,#C9A95C 4px 8px); }
+  .leyenda{ list-style:none; display:grid; gap:6px; font-size:14px; }
+  .leyenda li{ display:flex; align-items:center; gap:10px; }
+  .leyenda li:before{ content:""; width:10px; height:10px; border-radius:50%; flex:none; }
+  .leyenda .si:before{ background:var(--si); } .leyenda .no:before{ background:var(--no); } .leyenda .pend:before{ background:var(--pend); }
+  .leyenda b{ font-family:var(--titulos); font-weight:800; min-width:2.2em; }
+
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .stat{ padding:14px 14px 12px; }
+  .stat .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); }
+  .stat .n{ font-family:var(--titulos); font-weight:900; font-size:clamp(30px,9vw,40px); line-height:1; margin-top:8px; letter-spacing:-.03em; }
+  .stat .sub{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .stat.no-asisten .n{ color:var(--no); }
+  .total{ font-size:13px; color:var(--gris); margin:4px 2px 18px; }
+  .total b{ color:var(--tinta); }
+
+  /* "Lo próximo": el bloque en azul noche que dice qué hacer */
+  .proximo{ background:var(--noche); color:var(--papel); border-radius:6px; padding:18px; margin-bottom:18px; position:relative; overflow:hidden; }
+  .proximo .mini{ color:var(--gris-n); }
+  .proximo p{ font-size:16px; line-height:1.4; margin:8px 0 14px; }
+  .proximo p b{ font-family:var(--titulos); font-weight:900; }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:12px 20px; border-radius:999px;
+    font-family:var(--titulos); font-weight:800; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+    border:1.5px solid var(--tinta); background:transparent; color:var(--tinta); }
+  .btn.lleno{ background:var(--tinta); color:var(--papel); }
+  .btn.noche{ background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .proximo .btn{ background:var(--papel); color:var(--noche); border-color:var(--papel); }
+  .btn svg{ width:18px; height:18px; flex:none; }
+  .btn.ancho{ width:100%; }
+  .dos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+
+  .acciones{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .acciones button,.acciones a.planilla{ display:flex; align-items:center; justify-content:center; gap:9px; min-height:54px; padding:12px;
+    border-radius:6px; border:1.5px solid var(--tinta); background:var(--papel-2); font-family:var(--titulos); font-weight:800;
+    font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:var(--tinta); }
+  .acciones button.filled{ background:var(--tinta); color:var(--papel); }
+  .acciones svg{ flex:none; width:19px; height:19px; }
+  /* Sólo aparece con la clave maestra: es el atajo al archivo de Drive. */
   .acciones a.planilla{ grid-column:1 / -1; border-style:dashed; }
   .acciones a.planilla[hidden]{ display:none; }
-  /* Dónde se guarda esto, en palabras. Sólo con la clave maestra: al
-     cliente el nombre del archivo interno no le dice nada. */
-  .donde{ margin:-10px 0 20px; font-size:12px; line-height:1.5; color:var(--gris); }
-  .donde b{ color:var(--wine); font-weight:600; }
+  .donde{ margin:-6px 0 18px; font-size:13px; line-height:1.5; color:var(--gris); }
+  .donde b{ color:var(--noche); }
 
-  .bloque{ padding:20px 18px; margin-bottom:18px; }
-  .bloque h2{ font-size:18px; font-weight:700; margin-bottom:6px; }
-  /* las últimas confirmaciones */
+  .bloque{ padding:18px 16px; margin-bottom:16px; }
+  .bloque h2,.bloque h3.t{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:20px; letter-spacing:-.01em; margin-bottom:6px; }
+  /* las últimas respuestas */
   .ult{ list-style:none; }
-  .ult li{ display:grid; grid-template-columns:44px 1fr auto; gap:12px; align-items:center; padding:14px 0; }
-  .ult li + li{ border-top:1px solid var(--borde); }
-  .ult .ini{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; background:var(--blush);
-    color:var(--rose); font-size:14px; font-weight:600; }
-  .ult .quien{ font-size:15px; font-weight:600; line-height:1.35; }
+  .ult li{ display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; padding:13px 0; }
+  .ult li + li{ border-top:1px dashed var(--linea); }
+  .ult .ini{ width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--noche); color:var(--papel);
+    font-family:var(--titulos); font-size:14px; font-weight:800; }
+  .ult .quien{ font-size:15px; font-weight:700; line-height:1.3; }
   .ult .quien span{ font-weight:400; color:var(--gris); }
   .ult .msj{ font-size:14px; font-style:italic; color:var(--gris); line-height:1.45; margin-top:2px;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .ult .tema{ font-size:13.5px; color:var(--gris); margin-top:3px; }
-  .ult .estado{ font-size:14px; font-weight:600; }
-  .ult .estado.si{ color:var(--verde); }
-  .ult .estado.no{ color:var(--rojo); }
+  .ult .estado{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:5px 8px; border-radius:4px; }
+  .ult .estado.si{ background:var(--si); color:var(--papel); }
+  .ult .estado.no{ color:var(--no); border:1.5px solid var(--no); }
 
   .columnas{ margin:6px 0 14px; }
-  .columnas p{ font-size:12px; font-weight:600; color:var(--gris); margin-bottom:8px; text-transform:uppercase; letter-spacing:.08em; }
-  .col-check{ display:inline-flex; align-items:center; gap:6px; margin:0 8px 8px 0; font-size:13px; padding:6px 12px;
-    border:1px solid var(--borde); border-radius:999px; background:#fffaf8; cursor:pointer; }
-  .col-check input{ accent-color:var(--rose); }
-
-  .tabla-wrap{ border:1px solid var(--borde); border-radius:14px; overflow-x:auto; }
+  .columnas p{ font-family:var(--mono); font-size:10.5px; color:var(--gris); margin-bottom:8px; text-transform:uppercase; letter-spacing:.12em; }
+  .col-check{ display:inline-flex; align-items:center; gap:6px; margin:0 6px 8px 0; font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--tinta); border-radius:999px; background:var(--papel); cursor:pointer; }
+  .col-check input{ accent-color:var(--noche); }
+  .tabla-wrap{ border:1.5px solid var(--tinta); border-radius:6px; overflow-x:auto; background:#fff; }
   table{ width:100%; border-collapse:collapse; font-size:13px; }
-  th, td{ padding:12px 14px; text-align:left; white-space:nowrap; }
-  th{ background:#fcf4f2; color:var(--gris); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
-  tr:not(:last-child) td{ border-bottom:1px solid var(--borde); }
-  td.confirma-si{ color:var(--verde); font-weight:600; }
-  td.confirma-no{ color:var(--rojo); font-weight:600; }
+  th, td{ padding:11px 13px; text-align:left; white-space:nowrap; }
+  th{ background:var(--noche); color:var(--papel); font-family:var(--mono); font-weight:500; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; }
+  tr:not(:last-child) td{ border-bottom:1px solid #E4DED2; }
+  td.confirma-si{ color:var(--si); font-weight:700; }
+  td.confirma-no{ color:var(--no); font-weight:700; }
+  #empty{ text-align:center; padding:34px 16px; color:var(--gris); font-size:15px; }
+  #loading{ text-align:center; padding:34px; color:var(--gris); font-size:14px; }
 
-  #empty{ text-align:center; padding:40px 20px; color:var(--gris); font-size:14px; }
-  #loading{ text-align:center; padding:40px; color:var(--gris); font-size:14px; }
+  /* ---------- invitados ---------- */
+  .filtros{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin:0 -2px 6px; scrollbar-width:none; }
+  .filtros button{ flex:none; min-height:42px; padding:9px 15px; border:1.5px solid var(--tinta); border-radius:999px; font-size:14px; font-weight:500; background:var(--papel-2); }
+  .filtros button b{ font-family:var(--titulos); font-weight:800; margin-left:4px; }
+  .filtros button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .buscar{ position:relative; margin-bottom:14px; }
+  .buscar input{ width:100%; min-height:48px; padding:12px 14px 12px 42px; border:1.5px solid var(--tinta); border-radius:6px; background:#fff; font-size:16px; }
+  .buscar svg{ position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--gris); }
+  .fam{ padding:16px; margin-bottom:12px; }
+  .fam-cab{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .fam h3{ font-family:var(--titulos); font-weight:800; font-size:18px; line-height:1.15; text-transform:uppercase; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .fam .datos{ color:var(--gris); font-size:14px; margin-top:4px; }
+  .sello{ flex:none; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:6px 9px; border-radius:4px;
+    transform:rotate(3deg); border:1.5px solid currentColor; white-space:nowrap; }
+  .sello.si{ background:var(--si); color:var(--papel); border-color:var(--si); }
+  .sello.no{ color:var(--no); }
+  .sello.pend{ color:var(--pend); border-style:dashed; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chips span{ font-size:13px; padding:5px 10px; border-radius:999px; background:var(--papel); border:1px solid var(--linea); }
+  .fam-acc{ display:grid; grid-template-columns:1fr auto auto; gap:8px; margin-top:14px; }
+  .fam-acc .btn{ min-height:44px; padding:10px 14px; font-size:11.5px; }
+  .vacio{ text-align:center; color:var(--gris); padding:26px 10px; font-size:15px; line-height:1.45; }
+  .aviso-v{ border:1.5px dashed var(--tinta); border-radius:6px; padding:16px; font-size:15px; line-height:1.45; margin-bottom:16px; background:var(--papel-2); }
+  .aviso-v b{ font-family:var(--titulos); font-weight:800; }
 
+  /* ---------- mesas ---------- */
+  .segm{ display:grid; grid-template-columns:1fr 1fr; border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .segm button{ min-height:42px; border-radius:999px; font-weight:500; font-size:14px; }
+  .segm button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .mesa{ padding:16px; margin-bottom:12px; position:relative; }
+  .mesa .ppal{ display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; background:var(--noche); color:var(--papel);
+    padding:4px 8px; border-radius:4px; margin-bottom:8px; }
+  .mesa .fam-cab h3{ font-size:20px; }
+  .mesa .ocupa{ font-size:14px; color:var(--gris); margin-top:4px; }
+  .mesa .ocupa b{ color:var(--tinta); }
+  .mesa .ocupa .pasada{ color:var(--no); font-weight:700; }
+  .mesa .barra{ height:10px; margin:10px 0 6px; }
+  .sentados{ list-style:none; }
+  .sentados li{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-top:1px dashed var(--linea); }
+  .sentados li b{ display:block; font-weight:700; }
+  .sentados li span{ font-size:13px; color:var(--gris); }
+  select.mover{ min-height:40px; max-width:46%; padding:8px 10px; border:1.5px solid var(--tinta); border-radius:999px; background:var(--papel); font-size:14px; }
+  .sentar{ width:100%; min-height:46px; margin-top:10px; padding:10px 14px; border:1.5px dashed var(--tinta); border-radius:999px; background:transparent; font-size:14px; }
 
-  /* ---------- MOVIMIENTO (24/11/2026): todo pasa UNA vez, al entrar ----------
-     Las piezas suben y se encienden escalonadas; el número de cada tarjeta
-     llega con un salto chico. El TEXTO del número no se anima (no "cuenta"):
-     las pruebas y quien mira leen el valor final desde el primer instante.
+  /* ---------- comidas ---------- */
+  .tipos{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .tipos span{ border:1.5px solid var(--tinta); border-radius:6px; padding:8px 12px; font-size:14px; background:var(--papel-2); }
+  .tipos b{ font-family:var(--titulos); font-weight:900; margin-right:6px; }
+  .platos{ list-style:none; }
+  .platos li{ padding:13px 0; border-top:1px dashed var(--linea); }
+  .platos li:first-child{ border-top:0; }
+  .platos .q{ font-weight:700; }
+  .platos .d{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .platos .c{ font-family:var(--titulos); font-weight:800; text-transform:uppercase; font-size:13px; margin-top:4px; color:var(--noche); }
+
+  /* ---------- más ---------- */
+  .mas-lista{ display:grid; gap:12px; }
+  .mas-lista .tarjeta{ padding:16px; }
+  .mas-lista p{ color:var(--gris); font-size:15px; line-height:1.45; margin:6px 0 12px; }
+
+  /* ---------- la barra de abajo ---------- */
+  .navegar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--tinta); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; position:relative; }
+  .navegar button{ display:flex; flex-direction:column; align-items:center; gap:3px; min-height:54px; padding:6px 2px; border-radius:10px; color:#B9B4AA;
+    font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1; transition:color .3s; }
+  .navegar button svg{ width:22px; height:22px; }
+  .navegar button[aria-selected="true"]{ color:var(--tinta); }
+  .navegar .luz{ position:absolute; top:0; bottom:0; left:0; width:calc((100% - 16px) / 5); background:var(--papel); border-radius:10px;
+    transition:transform .45s cubic-bezier(.3,1.4,.5,1); }
+
+  /* ---------- la hoja que sube (agregar / editar) ---------- */
+  .velo{ position:fixed; inset:0; z-index:40; background:rgba(10,10,10,.55); display:flex; align-items:flex-end; justify-content:center; }
+  .hoja{ width:100%; max-width:560px; background:var(--papel); border-radius:14px 14px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+    border-top:1.5px solid var(--tinta); max-height:90vh; overflow:auto; animation:sube .4s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sube{ from{ transform:translateY(100%); } }
+  .hoja h3{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:24px; margin-bottom:14px; }
+  .hoja label{ display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin:12px 0 6px; }
+  .hoja input[type=text],.hoja input[type=tel],.hoja input[type=number]{ width:100%; min-height:48px; padding:12px 14px; border:1.5px solid var(--tinta); border-radius:6px; background:#fff; font-size:16px; }
+  .hoja .check{ display:flex; gap:10px; align-items:center; font-family:var(--texto); font-size:15px; text-transform:none; letter-spacing:0; color:var(--tinta); }
+  .hoja .check input{ width:20px; height:20px; accent-color:var(--noche); }
+  .hoja .pie-h{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+  .hoja .borrar{ grid-column:1 / -1; color:var(--no); border-color:var(--no); }
+  .hoja .err{ color:var(--no); font-size:14px; min-height:18px; margin-top:10px; }
+  .aviso-flota{ position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:50; transform:translateX(-50%);
+    background:var(--noche); color:var(--papel); padding:12px 18px; border-radius:999px; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+
+  /* ---------- MOVIMIENTO: todo pasa UNA vez ----------
+     Las piezas suben escalonadas al entrar y al cambiar de pestaña; la
+     barra se llena; el número llega con un golpe. El TEXTO del número no
+     "cuenta": las pruebas y quien mira leen el valor final de entrada.
      Con "menos movimiento" y al imprimir, nada se mueve. */
   @keyframes subir{ from{ opacity:0; transform:translateY(14px); } }
-  @keyframes saltar{ 0%{ opacity:0; transform:scale(.6); } 70%{ transform:scale(1.06); } 100%{ opacity:1; transform:none; } }
-  @keyframes latido{ 0%{ box-shadow:0 0 0 0 rgba(31,157,85,.45); } 100%{ box-shadow:0 0 0 9px rgba(31,157,85,0); } }
+  @keyframes golpe{ 0%{ opacity:0; transform:scale(1.5) rotate(-4deg); } 60%{ transform:scale(.96); } 100%{ opacity:1; transform:none; } }
+  @keyframes llenar{ from{ transform:scaleX(0); } }
   #gate .caja-gate{ animation:subir .6s cubic-bezier(.22,.7,.24,1) both; }
-  #panel.show .anim{ animation:subir .55s cubic-bezier(.22,.7,.24,1) both; animation-delay:var(--d,0s); }
-  #panel.show .stat .n{ display:inline-block; animation:saltar .6s cubic-bezier(.3,.9,.3,1) both; animation-delay:calc(var(--d,0s) + .18s); }
-  #panel.show header p:before{ animation:latido 1.6s ease-out .4s 3; }
-  .ult li.anim{ animation-duration:.45s; }
-  .acciones button,.acciones a.planilla,.tarjeta{ transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
-  @media (hover:hover){
-    .acciones button:hover,.acciones a.planilla:hover{ transform:translateY(-2px); border-color:#e8bfc9; box-shadow:0 10px 20px -14px rgba(107,31,54,.45); }
-    .stat.tarjeta:hover{ transform:translateY(-2px); box-shadow:0 16px 30px -20px rgba(60,20,30,.35); }
-    #gate button:hover{ filter:brightness(1.06); }
-  }
-  .acciones button:active,#gate button:active{ transform:scale(.98); }
+  #panel.show .anim{ animation:subir .5s cubic-bezier(.22,.7,.24,1) both; animation-delay:var(--d,0s); }
+  #panel.show .grande #stat-confirmados{ display:inline-block; transform-origin:left bottom; animation:golpe .7s cubic-bezier(.3,.9,.3,1) .15s both; }
+  #panel.show .barra i{ animation:llenar 1s cubic-bezier(.6,0,.2,1) .3s both; }
+  .acciones button:active,.btn:active,#gate button:active{ transform:scale(.97); }
   @media (prefers-reduced-motion:reduce){
-    *,*:before{ animation:none !important; transition:none !important; }
+    *,*:before,*:after{ animation:none !important; transition:none !important; }
   }
   @media print{
-    *,*:before{ animation:none !important; transition:none !important; }
-    #gate, .acciones, .columnas, #ultimas, header .marca{ display:none !important; }
+    *,*:before,*:after{ animation:none !important; transition:none !important; }
+    #gate, .acciones, .columnas, #ultimas, .navegar, .proximo, .refrescar, .vista:not(#v-resumen), .velo, .cab .estrellas{ display:none !important; }
     body{ background:#fff; }
-    .tarjeta{ box-shadow:none; }
+    .cab{ background:none; color:#000; padding:0 0 10px; }
+    .vista{ display:block !important; }
+    .wrap{ padding-bottom:0; }
   }
 </style>
 </head>
 <body>
 
-<!-- El portón de antes comparaba el correo contra uno escrito en esta
-     misma página: cualquiera lo leía en el código y entraba. Y aunque no
-     entrara, la dirección de la planilla también estaba acá y devolvía la
-     lista entera a quien la pidiera. Ahora la clave no está en ninguna
-     página: la comprueba el Apps Script (ver apps-script/listado.gs.txt). -->
+<!-- La clave no está en ninguna página: la comprueba el Apps Script. -->
 <div id="gate">
   <div class="caja-gate tarjeta">
-    <div class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></div>
-    <h1>Listado de invitados</h1>
-    <p>Ingresá la clave del listado para ver quiénes confirmaron.</p>
-    <input type="password" id="clave-input" placeholder="Clave" autocomplete="current-password">
+    <p class="marca">Click Eterno · Panel de la fiesta</p>
+    <h1>Tu lista de invitados</h1>
+    <p>Escribí la clave para ver quién confirma, armar las mesas y pasarle las comidas al salón.</p>
+    <input type="password" id="clave-input" placeholder="Clave" autocomplete="current-password" aria-label="Clave">
     <button id="gate-btn">Ver listado</button>
-    <div id="gate-error"></div>
+    <div id="gate-error" role="alert"></div>
   </div>
 </div>
 
 <div id="panel">
+  <header class="cab">
+    <div class="estrellas" aria-hidden="true"></div>
+    <div class="in">
+      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span id="cab-faltan"></span></div>
+      <h1 id="panel-title">Listado de invitados</h1>
+      <p id="panel-subtitle" class="mini"></p>
+    </div>
+  </header>
+
   <div class="wrap">
-    <header class="anim">
-      <div class="marca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg></div>
-      <div>
-        <h1 id="panel-title">Listado de invitados</h1>
-        <p id="panel-subtitle"></p>
+
+    <!-- ══════════ RESUMEN ══════════ -->
+    <section class="vista" id="v-resumen" data-vista="resumen" aria-label="Resumen">
+      <div class="tit-fila anim"><h2>¿Cómo viene la fiesta?</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada anim" style="--d:.04s">Lo que va llegando, en vivo.</p>
+
+      <!-- El número grande son PERSONAS, no respuestas. Una fila que dice
+           "Cuántos: 4" es una familia de cuatro. -->
+      <div class="grande tarjeta anim" style="--d:.08s">
+        <div class="num"><span id="stat-confirmados">–</span><span class="que">personas<br>confirmadas</span></div>
+        <p class="de" id="res-de"></p>
+        <div class="barra" id="res-barra" aria-hidden="true"></div>
+        <ul class="leyenda" id="res-leyenda"></ul>
       </div>
-    </header>
+      <div class="stats">
+        <div class="stat no-asisten tarjeta anim" style="--d:.12s"><div class="lbl">No asisten</div><div class="n" id="stat-no">–</div><div class="sub">respuestas</div></div>
+        <div class="stat tarjeta anim" style="--d:.16s"><div class="lbl">Familias</div><div class="n" id="stat-familias">–</div><div class="sub" id="stat-familias-sub">cargadas</div></div>
+        <div class="stat tarjeta anim" style="--d:.2s"><div class="lbl">Mensajes</div><div class="n" id="stat-mensajes">–</div><div class="sub">para leer</div></div>
+        <div class="stat tarjeta anim" style="--d:.24s"><div class="lbl">Canciones</div><div class="n" id="stat-canciones">–</div><div class="sub">pedidas</div></div>
+      </div>
+      <p class="total anim" style="--d:.28s"><b id="stat-total">–</b> respuestas en total</p>
 
-    <!-- El número grande son PERSONAS, no respuestas. Una fila que dice
-         "Cuántos: 4" es una familia de cuatro: contada como 1, el que
-         arma las mesas encarga comida para menos gente de la que va. -->
-    <div class="stats">
-      <div class="stat confirmados tarjeta anim" style="--d:.06s"><div class="lbl">Asisten</div><div class="n" id="stat-confirmados">–</div><div class="sub">personas</div></div>
-      <div class="stat no-asisten tarjeta anim" style="--d:.12s"><div class="lbl">No asisten</div><div class="n" id="stat-no">–</div><div class="sub">respuestas</div></div>
-      <div class="stat tarjeta anim" style="--d:.18s"><div class="lbl">Mensajes</div><div class="n" id="stat-mensajes">–</div><div class="sub">de tus invitados</div></div>
-      <div class="stat tarjeta anim" style="--d:.24s"><div class="lbl">Canciones</div><div class="n" id="stat-canciones">–</div><div class="sub">sugeridas</div></div>
-    </div>
-    <p class="total anim" style="--d:.3s"><b id="stat-total">–</b> respuestas en total</p>
+      <div class="proximo anim" id="proximo" style="--d:.3s" hidden>
+        <p class="mini">Lo próximo</p>
+        <p id="proximo-txt"></p>
+        <button class="btn" type="button" id="proximo-btn"></button>
+      </div>
 
-    <div class="acciones anim" style="--d:.34s">
-      <button id="btn-excel" class="filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Exportar Excel</button>
-      <button id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></svg>Descargar PDF</button>
-      <a id="ir-planilla" class="planilla" target="_blank" rel="noopener" hidden>Abrir la planilla</a>
-    </div>
+      <div class="acciones anim" style="--d:.34s">
+        <button id="btn-excel" class="filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Excel</button>
+        <button id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></svg>PDF</button>
+        <a id="ir-planilla" class="planilla" target="_blank" rel="noopener" hidden>Abrir la planilla</a>
+      </div>
+      <p id="donde" class="donde" hidden></p>
 
-    <p id="donde" class="donde" hidden></p>
+      <!-- Las últimas respuestas: quién, cuántos, su mensaje, su tema y si viene. -->
+      <section class="bloque tarjeta anim" id="ultimas" style="--d:.4s" hidden>
+        <h2>Últimas respuestas</h2>
+        <ul class="ult" id="ult-lista"></ul>
+      </section>
 
-    <!-- Las últimas respuestas, como tarjetas: quién, cuántos, su mensaje,
-         su tema y si viene. Es lo que se mira todos los días; la tabla
-         de abajo es la que se imprime y se le pasa al salón. -->
-    <section class="bloque tarjeta anim" id="ultimas" style="--d:.4s" hidden>
-      <h2>Últimas confirmaciones</h2>
-      <ul class="ult" id="ult-lista"></ul>
+      <section class="bloque tarjeta anim" style="--d:.46s">
+        <h2>Listado completo</h2>
+        <div class="columnas">
+          <p>Columnas visibles</p>
+          <div id="col-checks"></div>
+        </div>
+        <div id="loading">Cargando confirmaciones...</div>
+        <div id="empty" style="display:none;">Todavía no confirmó nadie. Apenas llegue la primera respuesta, aparece acá.</div>
+        <div class="tabla-wrap" id="tabla-wrap" style="display:none;">
+          <table id="tabla">
+            <thead><tr id="tabla-head"></tr></thead>
+            <tbody id="tabla-body"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <section class="bloque tarjeta anim" style="--d:.46s">
-      <h2>Listado completo</h2>
-      <div class="columnas">
-        <p>Columnas visibles</p>
-        <div id="col-checks"></div>
-      </div>
-      <div id="loading">Cargando confirmaciones...</div>
-      <div id="empty" style="display:none;">Todavía no hay confirmaciones cargadas.</div>
-      <div class="tabla-wrap" id="tabla-wrap" style="display:none;">
-        <table id="tabla">
-          <thead><tr id="tabla-head"></tr></thead>
-          <tbody id="tabla-body"></tbody>
-        </table>
+    <!-- ══════════ INVITADOS ══════════ -->
+    <section class="vista" id="v-invitados" data-vista="invitados" aria-label="Invitados" hidden>
+      <div class="tit-fila"><h2>Invitados</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="inv-bajada">Cada familia con sus lugares y su propio link.</p>
+      <div id="inv-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MESAS ══════════ -->
+    <section class="vista" id="v-mesas" data-vista="mesas" aria-label="Mesas" hidden>
+      <div class="tit-fila"><h2>Mesas</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="mesas-bajada">Ubicá a cada familia y mirá cuántos lugares quedan.</p>
+      <div id="mesas-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ COMIDAS ══════════ -->
+    <section class="vista" id="v-comidas" data-vista="comidas" aria-label="Comidas" hidden>
+      <div class="tit-fila"><h2>Comidas</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Lo que avisó cada persona, con su mesa: listo para el salón.</p>
+      <div id="comidas-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MÁS ══════════ -->
+    <section class="vista" id="v-mas" data-vista="mas" aria-label="Más" hidden>
+      <h2>Más</h2>
+      <p class="bajada">Todo lo demás, a mano.</p>
+      <div class="mas-lista">
+        <div class="tarjeta">
+          <h3 class="t">El link de cada familia</h3>
+          <p>En Invitados, cada familia tiene su propio link a la invitación. Cuando responden desde ahí, el panel sabe quiénes son y cuántos lugares tenían. El link general de la invitación sigue andando: esas respuestas aparecen aparte.</p>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">La invitación</h3>
+          <p>Para mirarla como la ven tus invitados.</p>
+          <a class="btn ancho" id="ver-invitacion" target="_blank" rel="noopener">Ver la invitación</a>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">¿Necesitás ayuda?</h3>
+          <p>Escribinos y lo vemos juntos.</p>
+          <a class="btn noche ancho" href="https://wa.me/5493412506451" target="_blank" rel="noopener">WhatsApp de Click Eterno</a>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">Salir de este teléfono</h3>
+          <p>Borra la clave guardada en este aparato. La próxima vez te la vuelve a pedir.</p>
+          <button class="btn ancho" type="button" id="salir">Salir</button>
+        </div>
       </div>
     </section>
   </div>
+
+  <nav class="navegar" aria-label="Secciones">
+    <div class="in" role="tablist">
+      <span class="luz" aria-hidden="true"></span>
+      <button type="button" role="tab" data-ir="resumen" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Resumen</button>
+      <button type="button" role="tab" data-ir="invitados" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.4.1 4 1.6 4.6 4.3"/></svg>Invitados</button>
+      <button type="button" role="tab" data-ir="mesas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="3.2"/><path d="M12 13.2V20M8 20h8"/></svg>Mesas</button>
+      <button type="button" role="tab" data-ir="comidas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.2-3 3.6-3 7h3"/></svg>Comidas</button>
+      <button type="button" role="tab" data-ir="mas" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Más</button>
+    </div>
+  </nav>
 </div>
 
 <script>
@@ -267,7 +480,7 @@ const esc = v => String(v == null ? '' : v)
 let TODAS_LAS_COLUMNAS = [];
 
 document.getElementById('panel-title').textContent = CONFIG.nombreEvento;
-document.getElementById('panel-subtitle').textContent = "Listado en tiempo real";
+document.getElementById('panel-subtitle').textContent = "En vivo · se actualiza al entrar";
 
 /* `respuestas` es lo que mandó la planilla —una por respuesta— e
    `invitados` es lo que se DIBUJA: una por persona. Los dos números de
@@ -280,6 +493,10 @@ let resumen = null;
 let COL_CONFIRMA = 'Confirma';
 let COL_NOMBRE = 'Nombre';
 let columnasActivas = new Set();
+/* Lo del panel: las familias y las mesas que manda la planilla (null =
+   Apps Script de antes, sin familias), la clave con la que se entró y
+   la columna donde la invitación devuelve el código de cada familia. */
+let FAM = null, MESAS = [], CLAVE = '', COL_FAM = '';
 
 /* ---------- Portón de acceso ---------- */
 const campoClave = document.getElementById('clave-input');
@@ -292,6 +509,7 @@ async function entrar(clave) {
   const r = await cargarDatos(clave);
   btn.disabled = false; btn.textContent = 'Ver listado';
   if (r === true) {
+    CLAVE = clave;
     guardarClave(clave);
     document.getElementById('gate').style.display = 'none';
     document.getElementById('panel').classList.add('show');
@@ -452,6 +670,9 @@ function porPersona(filas){
          quien lo anotó: "(sin nombre)" solo no le dice a nadie a quién sentar. */
       fila[COL_NOMBRE] = nom || (k === 1 ? (quien || SIN_NOMBRE)
                                          : (quien ? 'Acompañante de ' + quien : SIN_NOMBRE));
+      /* De qué respuesta salió esta persona (para saber su familia y su
+         mesa). No enumerable: no es una columna y no va a la tabla. */
+      Object.defineProperty(fila, '_resp', { value: f });
       fuera.push(fila);
     }
   });
@@ -523,6 +744,8 @@ async function cargarDatos(clave){
      que la columna se llame distinto esta pantalla diría "0
      confirmaron" con la planilla llena y no habría ningún error. */
   resumen = data.resumen || null;
+  FAM = Array.isArray(data.familias) ? data.familias : null;
+  MESAS = Array.isArray(data.mesas) ? data.mesas : [];
   /* Con la clave maestra la planilla dice dónde está, parada en la
      pestaña de esta fiesta. Con la del cliente no viene, y ahí el
      enlace no se dibuja: no la puede abrir. */
@@ -559,6 +782,7 @@ async function cargarDatos(clave){
   const claves = respuestas.length ? Object.keys(respuestas[0]) : [];
   if (!claves.includes(COL_CONFIRMA)) COL_CONFIRMA = buscarCol(claves, 'confirma') || COL_CONFIRMA;
   if (!claves.includes(COL_NOMBRE))   COL_NOMBRE   = buscarCol(claves, 'nombre')   || COL_NOMBRE;
+  COL_FAM = buscarCol(columnasDe(respuestas), 'familia') || '';
   /* Se abre DESPUÉS de saber cómo se llama la columna del nombre: sin
      eso no se sabe dónde poner el nombre de cada acompañante. */
   const abierto = respuestas.length ? porPersona(respuestas) : { filas: respuestas, explotado: false };
@@ -582,6 +806,7 @@ async function cargarDatos(clave){
     actualizarStats();
     renderTabla();
   }
+  pintarPanel();
   return true;
 }
 
@@ -672,6 +897,7 @@ function renderTabla(){
     return '<tr>' + cols.map(c => {
       let val = String(inv[c] == null ? '' : inv[c]);
       let cls = '';
+      if (c === COL_FAM) val = nombreFamilia(val);
       if (c === COL_CONFIRMA) cls = esSi(val) ? 'confirma-si' : 'confirma-no';
       return `<td class="${cls}">${esc(val)}</td>`;
     }).join('') + '</tr>';
@@ -683,7 +909,7 @@ document.getElementById('btn-excel').addEventListener('click', () => {
   const cols = TODAS_LAS_COLUMNAS.filter(c => columnasActivas.has(c));
   const filas = invitados.map(inv => {
     const fila = {};
-    cols.forEach(c => { fila[c] = inv[c] || ''; });
+    cols.forEach(c => { fila[c] = c === COL_FAM ? nombreFamilia(inv[c]) : (inv[c] || ''); });
     return fila;
   });
   const ws = XLSX.utils.json_to_sheet(filas);
@@ -694,6 +920,321 @@ document.getElementById('btn-excel').addEventListener('click', () => {
 
 /* ---------- Imprimir ---------- */
 document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+/* ══════════════════════════════════════════════════════════════
+   EL PANEL (02/12/2026): pestañas, familias, mesas y comidas.
+   Las familias y las mesas viven en la planilla (pestañas "Familias"
+   y "Mesas") y se escriben con la misma clave. Una planilla con el
+   Apps Script de antes no manda `familias`: el panel lo nota (FAM
+   queda en null) y muestra lo de siempre, sin ofrecer lo que no anda.
+   ══════════════════════════════════════════════════════════════ */
+const $ = (s, d) => (d || document).querySelector(s);
+const BASE_INV = (() => { try { return new URL('../', location.href).href; } catch (e) { return ''; } })();
+const LIMPIO = t => String(t == null ? '' : t).trim();
+const NADA = /^(ninguno|ninguna|ningun|no|nada|-|—|sin requerimientos?|normal)$/i;
+
+function famPorId(id){ return (FAM || []).find(f => String(f.id) === String(id)); }
+function nombreFamilia(v){ const f = v ? famPorId(v) : null; return f ? f.nombre : LIMPIO(v); }
+function mesaPorId(id){ return MESAS.find(m => String(m.id) === String(id)); }
+function respDe(fila){ return fila && fila._resp ? fila._resp : fila; }
+function cuantosDe(r){
+  const col = buscarCol(columnasDe(respuestas), 'cuantos');
+  const n = col ? parseInt(LIMPIO(r[col]).replace(/[^0-9]/g, ''), 10) : 0;
+  return n > 0 ? n : 1;
+}
+/* La última respuesta de cada familia (si contestó dos veces, vale la última). */
+function respuestasPorFamilia(){
+  const m = {};
+  if (!COL_FAM) return m;
+  respuestas.forEach(r => { const id = LIMPIO(r[COL_FAM]); if (id) m[id] = r; });
+  return m;
+}
+function estadoDe(f, rpf){
+  const r = rpf[f.id];
+  if (!r) return 'pend';
+  return esSi(r[COL_CONFIRMA]) ? 'si' : 'no';
+}
+/* Cuánta gente ocupa una familia en una mesa: la que confirmó, o sus
+   lugares si todavía no respondió; la que dijo que no, ninguna. */
+function ocupaDe(f, rpf){
+  const e = estadoDe(f, rpf);
+  return e === 'si' ? cuantosDe(rpf[f.id]) : e === 'pend' ? (f.lugares || 1) : 0;
+}
+const ROT = { si: 'Vienen', no: 'No vienen', pend: 'Sin responder' };
+const linkDe = f => BASE_INV + '?f=' + encodeURIComponent(f.id);
+function waDe(f){
+  let t = LIMPIO(f.tel).replace(/\D/g, '');
+  if (t && !t.startsWith('54')){ t = t.replace(/^0/, ''); if (t.length === 10) t = '549' + t; }
+  const txt = '¡Hola, ' + f.nombre + '! ✨ Les mandamos la invitación a ' + (CONFIG.nombreEvento || 'la fiesta') + '. ' +
+    'Tienen ' + f.lugares + (f.lugares === 1 ? ' lugar reservado' : ' lugares reservados') + '. Para confirmar, entren acá: ' + linkDe(f);
+  return 'https://wa.me/' + t + '?text=' + encodeURIComponent(txt);
+}
+
+/* ---------- las pestañas ---------- */
+let VISTA = 'resumen';
+function ir(v){
+  VISTA = v;
+  document.querySelectorAll('.vista').forEach(s => { s.hidden = s.dataset.vista !== v; });
+  const bs = [...document.querySelectorAll('.navegar [data-ir]')];
+  bs.forEach((b, i) => {
+    const on = b.dataset.ir === v; b.setAttribute('aria-selected', String(on));
+    if (on) $('.navegar .luz').style.transform = 'translateX(calc(' + i + ' * (100% + 4px)))';
+  });
+  const s = document.getElementById('v-' + v);
+  if (s) s.querySelectorAll(':scope > *').forEach((n, i) => { n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); n.style.setProperty('--d', (i * .05).toFixed(2) + 's'); });
+  scrollTo(0, 0);
+}
+document.querySelectorAll('.navegar [data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+document.querySelectorAll('.refrescar').forEach(b => b.addEventListener('click', async () => {
+  b.classList.add('gira'); await cargarDatos(CLAVE); b.classList.remove('gira'); avisar('Actualizado');
+}));
+document.getElementById('salir').addEventListener('click', () => { olvidarClave(); location.reload(); });
+if (BASE_INV) document.getElementById('ver-invitacion').href = BASE_INV;
+
+function avisar(t){
+  const a = document.createElement('div'); a.className = 'aviso-flota'; a.setAttribute('role', 'status'); a.textContent = t;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 2200);
+}
+
+/* ---------- escribir en la planilla ---------- */
+async function accion(p){
+  const q = Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k] == null ? '' : p[k])).join('&');
+  const r = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(CLAVE) + '&' + q + PARAM_EVENTO, { cache: 'no-store' });
+  const d = await r.json();
+  if (!d || !d.ok) throw new Error((d && (d.error || d.mensaje)) || 'error');
+  await cargarDatos(CLAVE);
+  return d;
+}
+
+/* ---------- la hoja que sube ---------- */
+function hoja(titulo, campos, alGuardar, alBorrar){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<form class="hoja" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + '</h3>' + campos +
+    '<p class="err" role="alert"></p><div class="pie-h"><button type="button" class="btn cancelar">Cancelar</button>' +
+    '<button type="submit" class="btn lleno">Guardar</button>' + (alBorrar ? '<button type="button" class="btn borrar">Borrar</button>' : '') + '</div></form>';
+  document.body.appendChild(velo);
+  const form = $('form', velo), err = $('.err', velo);
+  const cerrar = () => velo.remove();
+  $('.cancelar', velo).addEventListener('click', cerrar);
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  const correr = async fn => {
+    form.querySelectorAll('button').forEach(b => b.disabled = true); err.textContent = '';
+    try { await fn(new FormData(form)); cerrar(); avisar('Guardado'); }
+    catch (e2) { err.textContent = 'No se pudo guardar. Revisá la conexión y probá de nuevo.'; form.querySelectorAll('button').forEach(b => b.disabled = false); }
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); correr(alGuardar); });
+  if (alBorrar) $('.borrar', velo).addEventListener('click', () => { if (confirm('¿Seguro? Esto no se puede deshacer.')) correr(alBorrar); });
+  const pri = $('input', velo); if (pri) setTimeout(() => pri.focus(), 50);
+}
+function hojaFamilia(f){
+  hoja(f ? 'Editar familia' : 'Nueva familia',
+    '<label for="h-nom">Nombre</label><input type="text" id="h-nom" name="nombre" maxlength="80" required placeholder="Familia Pérez" value="' + esc(f ? f.nombre : '') + '">' +
+    '<label for="h-lug">Lugares</label><input type="number" id="h-lug" name="lugares" min="1" max="30" inputmode="numeric" value="' + (f ? f.lugares : 2) + '">' +
+    '<label for="h-tel">WhatsApp (opcional)</label><input type="tel" id="h-tel" name="tel" maxlength="30" placeholder="341 555-1234" value="' + esc(f ? f.tel : '') + '">',
+    fd => accion({ accion: 'familia', id: f ? f.id : '', nombre: fd.get('nombre'), lugares: fd.get('lugares'), tel: fd.get('tel') }),
+    f ? () => accion({ accion: 'borrarFamilia', id: f.id }) : null);
+}
+function hojaMesa(m){
+  hoja(m ? 'Editar mesa' : 'Nueva mesa',
+    '<label for="h-mnom">Nombre</label><input type="text" id="h-mnom" name="nombre" maxlength="60" required placeholder="Mesa 1" value="' + esc(m ? m.nombre : 'Mesa ' + (MESAS.length + 1)) + '">' +
+    '<label for="h-mlug">Lugares</label><input type="number" id="h-mlug" name="lugares" min="1" max="60" inputmode="numeric" value="' + (m ? m.lugares : 10) + '">' +
+    '<label class="check"><input type="checkbox" name="principal"' + (m && m.principal ? ' checked' : '') + '> Es la mesa principal</label>',
+    fd => accion({ accion: 'mesa', id: m ? m.id : '', nombre: fd.get('nombre'), lugares: fd.get('lugares'), principal: fd.get('principal') ? '1' : '' }),
+    m ? () => accion({ accion: 'borrarMesa', id: m.id }) : null);
+}
+
+/* ---------- el resumen ---------- */
+function pintarResumen(rpf){
+  const si = vienen();
+  const barra = document.getElementById('res-barra'), ley = document.getElementById('res-leyenda'), de = document.getElementById('res-de');
+  let no = 0, pend = 0, inv = 0;
+  if (FAM && FAM.length){
+    FAM.forEach(f => { const e = estadoDe(f, rpf); inv += f.lugares || 0; if (e === 'no') no += f.lugares || 1; if (e === 'pend') pend += f.lugares || 1; });
+    /* los "no" que llegaron por el link general */
+    respuestas.forEach(r => { if (!LIMPIO(r[COL_FAM]) && !esSi(r[COL_CONFIRMA])) no += 1; });
+    de.textContent = 'de ' + Math.max(inv, si) + ' invitadas';
+  } else {
+    no = respuestas.filter(r => !esSi(r[COL_CONFIRMA])).length;
+    de.textContent = respuestas.length ? 'de ' + respuestas.length + ' respuestas' : '';
+  }
+  const tot = si + no + pend || 1;
+  barra.innerHTML = [['si', si], ['no', no], ['pend', pend]].filter(x => x[1] > 0)
+    .map(x => '<i class="' + x[0] + '" style="width:' + (x[1] / tot * 100).toFixed(2) + '%"></i>').join('');
+  ley.innerHTML = '<li class="si"><b>' + si + '</b> vienen</li><li class="no"><b>' + no + '</b> no vienen</li>' +
+    (FAM && FAM.length ? '<li class="pend"><b>' + pend + '</b> sin responder</li>' : '');
+  document.getElementById('stat-familias').textContent = FAM ? FAM.length : '–';
+  document.getElementById('stat-familias-sub').textContent = FAM ? (FAM.length === 1 ? 'cargada' : 'cargadas') : 'sin cargar';
+
+  const px = document.getElementById('proximo'), pt = document.getElementById('proximo-txt'), pb = document.getElementById('proximo-btn');
+  const faltan = (FAM || []).filter(f => estadoDe(f, rpf) === 'pend');
+  if (FAM && !FAM.length){
+    pt.innerHTML = 'Cargá a tus invitados <b>por familia</b> y mandale a cada una su link: así sabés quién falta.';
+    pb.textContent = 'Cargar familias'; pb.onclick = () => ir('invitados'); px.hidden = false;
+  } else if (faltan.length){
+    pt.innerHTML = '<b>' + faltan.length + (faltan.length === 1 ? ' familia</b> todavía no respondió.' : ' familias</b> todavía no respondieron.') + ' Mandales su link de nuevo.';
+    pb.textContent = faltan.length === 1 ? 'Recordale' : 'Recordales a ' + faltan.length; pb.onclick = () => { FILTRO = 'pend'; ir('invitados'); };
+    px.hidden = false;
+  } else px.hidden = true;
+}
+
+/* ---------- invitados ---------- */
+let FILTRO = 'todos', BUSCA = '';
+function pintarInvitados(rpf){
+  const caja = document.getElementById('inv-cuerpo'), baj = document.getElementById('inv-bajada');
+  const sueltas = respuestas.filter(r => !LIMPIO(COL_FAM ? r[COL_FAM] : '') || !famPorId(r[COL_FAM]));
+  const tarjetaSuelta = r => {
+    const si = esSi(r[COL_CONFIRMA]), n = si ? cuantosDe(r) : 0;
+    return '<article class="fam tarjeta"><div class="fam-cab"><h3>' + esc(LIMPIO(r[COL_NOMBRE]) || SIN_NOMBRE) + '</h3><span class="sello ' + (si ? 'si' : 'no') + '">' +
+      (si ? 'Viene' + (n > 1 ? 'n' : '') : 'No viene') + '</span></div><p class="datos">' + (si ? n + (n === 1 ? ' persona' : ' personas') : 'Avisó que no puede') + '</p></article>';
+  };
+  if (FAM === null){
+    baj.textContent = 'Las respuestas que llegaron por el link de la invitación.';
+    caja.innerHTML = '<div class="aviso-v"><b>Familias, links propios y mesas</b> se activan cuando actualicemos tu planilla. Escribinos por WhatsApp y lo dejamos andando.</div>' +
+      (respuestas.length ? respuestas.slice().reverse().map(tarjetaSuelta).join('') : '<p class="vacio">Todavía no respondió nadie.</p>');
+    return;
+  }
+  const inv = FAM.reduce((s, f) => s + (f.lugares || 0), 0);
+  const conf = FAM.reduce((s, f) => s + (estadoDe(f, rpf) === 'si' ? cuantosDe(rpf[f.id]) : 0), 0);
+  baj.innerHTML = FAM.length ? 'Invitaste a <b>' + inv + ' personas</b> · ' + conf + ' confirmaron' : 'Cada familia con sus lugares y su propio link.';
+  const cuenta = { todos: FAM.length, pend: 0, si: 0, no: 0 };
+  FAM.forEach(f => cuenta[estadoDe(f, rpf)]++);
+  const b = BUSCA.toLowerCase();
+  const lista = FAM.filter(f => (FILTRO === 'todos' || estadoDe(f, rpf) === FILTRO) &&
+    (!b || f.nombre.toLowerCase().includes(b) || LIMPIO(f.tel).includes(b)));
+  const nombresDe = f => {
+    const r = rpf[f.id]; if (!r) return [];
+    return invitados.filter(i => respDe(i) === r).map(i => LIMPIO(i[COL_NOMBRE])).filter(Boolean);
+  };
+  caja.innerHTML =
+    '<div class="dos"><button class="btn lleno" type="button" id="fam-nueva">+ Agregar familia</button><button class="btn" type="button" id="fam-bajar">Descargar lista</button></div>' +
+    '<div class="filtros" role="group" aria-label="Filtrar">' + [['todos', 'Todos'], ['pend', 'Sin responder'], ['si', 'Vienen'], ['no', 'No vienen']]
+      .map(x => '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (FILTRO === x[0]) + '">' + x[1] + '<b>' + cuenta[x[0]] + '</b></button>').join('') + '</div>' +
+    '<div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+      '<input type="search" id="fam-busca" placeholder="Nombre o teléfono" aria-label="Buscar familia" value="' + esc(BUSCA) + '"></div>' +
+    (lista.length ? lista.map(f => {
+      const e = estadoDe(f, rpf), m = mesaPorId(f.mesa), nom = nombresDe(f);
+      return '<article class="fam tarjeta" data-id="' + esc(f.id) + '"><div class="fam-cab"><h3>' + esc(f.nombre) + '</h3><span class="sello ' + e + '">' + ROT[e] + '</span></div>' +
+        '<p class="datos">' + f.lugares + (f.lugares === 1 ? ' lugar' : ' lugares') + (e === 'si' ? ' · vienen ' + cuantosDe(rpf[f.id]) : '') + ' · ' + (m ? esc(m.nombre) : 'sin mesa') + '</p>' +
+        (nom.length ? '<div class="chips">' + nom.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
+        '<div class="fam-acc"><a class="btn noche" target="_blank" rel="noopener" href="' + esc(waDe(f)) + '">' + (e === 'pend' ? 'Mandar link' : 'Escribirles') + '</a>' +
+        '<button class="btn copiar" type="button">Copiar link</button><button class="btn editar" type="button" aria-label="Editar ' + esc(f.nombre) + '">Editar</button></div></article>';
+    }).join('') : '<p class="vacio">' + (FAM.length ? 'Nadie en este filtro.' : 'Todavía no cargaste ninguna familia. Tocá <b>Agregar familia</b> para empezar.') + '</p>') +
+    (sueltas.length ? '<h3 class="mini" style="margin:22px 0 10px;color:var(--gris)">Respondieron con el link general</h3>' + sueltas.slice().reverse().map(tarjetaSuelta).join('') : '');
+
+  $('#fam-nueva').addEventListener('click', () => hojaFamilia(null));
+  $('#fam-bajar').addEventListener('click', () => bajar('familias', FAM.map(f => {
+    const e = estadoDe(f, rpf), m = mesaPorId(f.mesa);
+    return { Familia: f.nombre, Lugares: f.lugares, 'Teléfono': f.tel, Estado: ROT[e], Vienen: e === 'si' ? cuantosDe(rpf[f.id]) : '', Mesa: m ? m.nombre : '', Link: linkDe(f) };
+  })));
+  caja.querySelectorAll('.filtros button').forEach(bt => bt.addEventListener('click', () => { FILTRO = bt.dataset.f; pintarInvitados(rpf); }));
+  const bus = $('#fam-busca');
+  bus.addEventListener('input', () => { BUSCA = bus.value; const pos = bus.selectionStart; pintarInvitados(rpf); const n = $('#fam-busca'); n.focus(); n.setSelectionRange(pos, pos); });
+  caja.querySelectorAll('.fam[data-id]').forEach(a => {
+    const f = famPorId(a.dataset.id);
+    $('.editar', a).addEventListener('click', () => hojaFamilia(f));
+    $('.copiar', a).addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(linkDe(f)); avisar('Link copiado'); } catch (e) { prompt('Copiá el link:', linkDe(f)); }
+    });
+  });
+}
+
+/* ---------- mesas ---------- */
+let VER_MESAS = 'mesas';
+function pintarMesas(rpf){
+  const caja = document.getElementById('mesas-cuerpo'), baj = document.getElementById('mesas-bajada');
+  if (FAM === null){ caja.innerHTML = '<div class="aviso-v"><b>Las mesas</b> se activan cuando actualicemos tu planilla. Escribinos por WhatsApp y lo dejamos andando.</div>'; return; }
+  const activas = FAM.filter(f => estadoDe(f, rpf) !== 'no');
+  const sinMesa = activas.filter(f => !mesaPorId(f.mesa));
+  const confirmadas = FAM.filter(f => estadoDe(f, rpf) === 'si');
+  const ubicados = confirmadas.filter(f => mesaPorId(f.mesa)).reduce((s, f) => s + ocupaDe(f, rpf), 0);
+  const totalConf = confirmadas.reduce((s, f) => s + ocupaDe(f, rpf), 0);
+  baj.innerHTML = '<b>' + ubicados + ' de ' + totalConf + '</b> personas confirmadas ya tienen mesa.';
+  const opciones = (sel) => '<option value="">Sin mesa</option>' + MESAS.map(m => '<option value="' + esc(m.id) + '"' + (String(sel) === String(m.id) ? ' selected' : '') + '>' + esc(m.nombre) + '</option>').join('');
+  const filaFam = f => '<li><div><b>' + esc(f.nombre) + '</b><span>' + ocupaDe(f, rpf) + (ocupaDe(f, rpf) === 1 ? ' persona' : ' personas') + ' · ' + ROT[estadoDe(f, rpf)].toLowerCase() + '</span></div>' +
+    '<select class="mover" data-fam="' + esc(f.id) + '" aria-label="Mesa de ' + esc(f.nombre) + '">' + opciones(f.mesa) + '</select></li>';
+  const orden = MESAS.slice().sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0));
+  caja.innerHTML =
+    '<div class="segm" role="group"><button type="button" data-v="mesas" aria-pressed="' + (VER_MESAS === 'mesas') + '">Mesas (' + MESAS.length + ')</button>' +
+    '<button type="button" data-v="sin" aria-pressed="' + (VER_MESAS === 'sin') + '">Sin mesa (' + sinMesa.length + ')</button></div>' +
+    '<div class="dos"><button class="btn lleno" type="button" id="mesa-nueva">+ Nueva mesa</button><button class="btn" type="button" id="mesa-bajar">Descargar mesas</button></div>' +
+    (VER_MESAS === 'mesas'
+      ? (orden.length ? orden.map(m => {
+          const sent = activas.filter(f => String(f.mesa) === String(m.id));
+          const oc = sent.reduce((s, f) => s + ocupaDe(f, rpf), 0), resta = m.lugares - oc;
+          const libres = sinMesa;
+          return '<article class="mesa tarjeta" data-id="' + esc(m.id) + '">' + (m.principal ? '<span class="ppal">★ Mesa principal</span>' : '') +
+            '<div class="fam-cab"><h3>' + esc(m.nombre) + '</h3><button class="btn editar" type="button" style="min-height:40px;padding:8px 14px">Editar</button></div>' +
+            '<p class="ocupa"><b>' + oc + ' de ' + m.lugares + '</b> lugares · ' + (resta === 0 ? 'Completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
+            '<div class="barra"><i class="' + (resta < 0 ? 'no' : 'si') + '" style="width:' + Math.min(100, oc / (m.lugares || 1) * 100).toFixed(1) + '%"></i></div>' +
+            (sent.length ? '<ul class="sentados">' + sent.map(filaFam).join('') + '</ul>' : '') +
+            (libres.length ? '<select class="sentar" data-mesa="' + esc(m.id) + '" aria-label="Sentar una familia en ' + esc(m.nombre) + '"><option value="">+ Sentar una familia…</option>' +
+              libres.map(f => '<option value="' + esc(f.id) + '">' + esc(f.nombre) + ' (' + ocupaDe(f, rpf) + ')</option>').join('') + '</select>' : '') +
+            '</article>';
+        }).join('') : '<p class="vacio">Todavía no hay mesas. Tocá <b>Nueva mesa</b> y empezá por la principal.</p>')
+      : (sinMesa.length ? '<div class="tarjeta" style="padding:4px 16px"><ul class="sentados">' + sinMesa.map(filaFam).join('').replace(/<li>/, '<li style="border-top:0">') + '</ul></div>'
+                        : '<p class="vacio">Todas las familias tienen mesa. 🎉</p>'));
+
+  caja.querySelectorAll('.segm button').forEach(b => b.addEventListener('click', () => { VER_MESAS = b.dataset.v; pintarMesas(rpf); }));
+  $('#mesa-nueva').addEventListener('click', () => hojaMesa(null));
+  $('#mesa-bajar').addEventListener('click', () => {
+    const filas = [];
+    orden.forEach(m => activas.filter(f => String(f.mesa) === String(m.id)).forEach(f => filas.push({ Mesa: m.nombre, Familia: f.nombre, Personas: ocupaDe(f, rpf), Estado: ROT[estadoDe(f, rpf)] })));
+    sinMesa.forEach(f => filas.push({ Mesa: 'Sin mesa', Familia: f.nombre, Personas: ocupaDe(f, rpf), Estado: ROT[estadoDe(f, rpf)] }));
+    bajar('mesas', filas);
+  });
+  caja.querySelectorAll('.mesa .editar').forEach(b => b.addEventListener('click', () => hojaMesa(mesaPorId(b.closest('.mesa').dataset.id))));
+  const mover = async (fam, mesa, el) => {
+    el.disabled = true;
+    try { await accion({ accion: 'sentar', id: fam, mesa: mesa }); avisar(mesa ? 'Familia ubicada' : 'Quedó sin mesa'); }
+    catch (e) { el.disabled = false; avisar('No se pudo guardar'); }
+  };
+  caja.querySelectorAll('select.mover').forEach(s => s.addEventListener('change', () => mover(s.dataset.fam, s.value, s)));
+  caja.querySelectorAll('select.sentar').forEach(s => s.addEventListener('change', () => { if (s.value) mover(s.value, s.dataset.mesa, s); }));
+}
+
+/* ---------- comidas ---------- */
+let VER_COMIDAS = 'avisaron';
+function pintarComidas(rpf){
+  const caja = document.getElementById('comidas-cuerpo');
+  const col = buscarCol(TODAS_LAS_COLUMNAS, 'comida');
+  if (!col){ caja.innerHTML = '<p class="vacio">Esta invitación no pregunta por la comida.</p>'; return; }
+  const gente = invitados.filter(i => esSi(i[COL_CONFIRMA])).map(i => {
+    const r = respDe(i), f = COL_FAM ? famPorId(r[COL_FAM]) : null, m = f ? mesaPorId(f.mesa) : null;
+    return { quien: LIMPIO(i[COL_NOMBRE]) || SIN_NOMBRE, comida: LIMPIO(i[col]), mesa: m ? m.nombre : '', familia: f ? f.nombre : '' };
+  });
+  const especiales = gente.filter(g => g.comida && !NADA.test(g.comida));
+  const tipos = {};
+  especiales.forEach(g => { tipos[g.comida] = (tipos[g.comida] || 0) + 1; });
+  const lista = VER_COMIDAS === 'avisaron' ? especiales : gente;
+  caja.innerHTML =
+    '<button class="btn lleno ancho" type="button" id="comida-bajar" style="margin-bottom:12px">Descargar para el salón</button>' +
+    '<div class="segm" role="group"><button type="button" data-v="avisaron" aria-pressed="' + (VER_COMIDAS === 'avisaron') + '">Avisaron algo (' + especiales.length + ')</button>' +
+    '<button type="button" data-v="todas" aria-pressed="' + (VER_COMIDAS === 'todas') + '">Todas (' + gente.length + ')</button></div>' +
+    (Object.keys(tipos).length ? '<div class="tipos">' + Object.keys(tipos).sort((a, b) => tipos[b] - tipos[a]).map(t => '<span><b>' + tipos[t] + '</b>' + esc(t) + '</span>').join('') + '</div>' : '') +
+    (lista.length ? '<div class="tarjeta" style="padding:4px 16px"><ul class="platos">' + lista.map(g =>
+      '<li><p class="q">' + esc(g.quien) + '</p><p class="d">' + [g.mesa || (FAM ? 'Sin mesa' : ''), g.familia].filter(Boolean).map(esc).join(' · ') + '</p>' +
+      '<p class="c">' + esc(g.comida || 'Sin requerimiento') + '</p></li>').join('') + '</ul></div>'
+      : '<p class="vacio">' + (VER_COMIDAS === 'avisaron' ? 'Nadie avisó nada especial todavía.' : 'Todavía no confirmó nadie.') + '</p>');
+  caja.querySelectorAll('.segm button').forEach(b => b.addEventListener('click', () => { VER_COMIDAS = b.dataset.v; pintarComidas(rpf); }));
+  $('#comida-bajar').addEventListener('click', () => bajar('comidas', especiales.map(g => ({ Nombre: g.quien, Comida: g.comida, Mesa: g.mesa, Familia: g.familia }))));
+}
+
+/* ---------- descargar (Excel) ---------- */
+function bajar(que, filas){
+  if (!filas.length){ avisar('No hay nada para descargar todavía'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), que.slice(0, 30));
+  XLSX.writeFile(wb, que + '-' + (CONFIG.nombreEvento || 'fiesta').replace(/\s+/g, '-') + '.xlsx');
+}
+
+/* ---------- todo junto, cada vez que llegan datos ---------- */
+function pintarPanel(){
+  const rpf = respuestasPorFamilia();
+  if (!respuestas.length){
+    ['stat-confirmados', 'stat-no', 'stat-total'].forEach(id => { document.getElementById(id).textContent = '0'; });
+  }
+  pintarResumen(rpf); pintarInvitados(rpf); pintarMesas(rpf); pintarComidas(rpf);
+}
 </script>
 
 </body>

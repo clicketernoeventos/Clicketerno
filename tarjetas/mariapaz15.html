@@ -2622,6 +2622,17 @@ function horaTexto(){
       return;
     }
 
+    /* CADA PERSONA QUE VIENE, CON SU NOMBRE (pedido del dueño, 24/11/2026).
+       Con "Cuántos: 4" y los acompañantes en blanco, el tablero mostraba
+       tres "(sin nombre)" y nadie sabía a quién sentar. */
+    const faltaNombre = Array.from(document.querySelectorAll('#acomp input[name^="Invitado "]'))
+      .find(i => !i.disabled && (i.value || '').trim().length < 2);
+    if ($('input[name="Confirma"]:checked').value === 'Sí' && faltaNombre){
+      decir('Escribí el nombre y apellido de cada persona que viene con vos.', 'mal');
+      faltaNombre.focus();
+      return;
+    }
+
     if (!CONFIG.endpoint){
       /* Es una muestra. Se dice, no se simula un "listo" que sería falso. */
       decir('Esto todavía es una muestra: la confirmación no se manda a ningún lado. ' +
@@ -2643,6 +2654,10 @@ function horaTexto(){
        campo que le llega, así que un `evento` vacío le deja al cliente
        una columna "evento" inútil en su planilla. */
     if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    /* El link de cada familia trae ?f=<código> (lo arma el panel de la
+       fiesta): vuelve en "Familia" para saber quién respondió y quién falta. */
+    try{ const fam = (new URLSearchParams(location.search).get('f') || '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
+         if (fam) fd.set('Familia', fam); }catch(e){}
     $$('select', form).forEach(se => {
       if (se.name && se.value === 'Otro'){
         const otro = document.getElementById(se.id + 'Otro');

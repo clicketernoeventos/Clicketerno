@@ -102,6 +102,13 @@ casi siempre falta y hay que pedirlo.
 
 ## La planilla y el tablero
 
+- **El tablero es el "panel de la fiesta"** (02/12/2026): Resumen,
+  Invitados, Mesas, Comidas y Más. Las familias (cada una con su link
+  `?f=<código>`) y las mesas se guardan en la planilla, en las pestañas
+  "Familias" y "Mesas"; la invitación devuelve el código en el campo
+  "Familia". Una planilla con el Apps Script de antes sigue andando, sin
+  familias ni mesas: para activarlas, pegar el `evento-nuevo.gs.txt` nuevo
+  y *Versión nueva* (la dirección no cambia).
 - **Una planilla por fiesta** (decisión del 01/11/2026). `CONFIG.evento`
   vacío y `CONFIG.endpoint` con el `/exec` de esa fiesta. `almi15` y
   `facuymaxi` siguen en la planilla central y no se mueven.

@@ -248,6 +248,11 @@ function doGet(e) {
   }
   acerto_();
 
+  /* Lo que ESCRIBE el panel (familias y mesas). Va por acá, con la
+     misma clave y el mismo freno que la lectura: el panel es la única
+     pantalla que la tiene. */
+  if (p.accion) return accion_(p);
+
   var lista = filas_();
   /* El resumen lo cuenta la PLANILLA, no la página.
      Contado de los dos lados, el día que una columna se llame
@@ -271,8 +276,137 @@ function doGet(e) {
     invitados: lista,
     resumen: { total: lista.length, confirmados: si, no: lista.length - si,
                personas: personas },
-    columnas: { nombre: COL_NOMBRE, confirma: COL_CONFIRMA, cuantos: colCuantos || '' }
+    columnas: { nombre: COL_NOMBRE, confirma: COL_CONFIRMA, cuantos: colCuantos || '' },
+    /* Lo del panel (02/12/2026). Un panel que no ve `familias` sabe
+       que la planilla tiene el código de antes y no ofrece cargarlas. */
+    familias: tabla_(HOJA_FAMILIAS, COLS_FAMILIAS),
+    mesas: tabla_(HOJA_MESAS, COLS_MESAS),
+    version: 2
   });
+}
+
+
+/* ══════════ EL PANEL: familias y mesas (02/12/2026) ══════════
+
+   Quien organiza carga cada familia con sus lugares y le manda SU link
+   (el de la invitación con `?f=` y el código de la familia). La
+   invitación devuelve ese código en el campo "Familia", así el panel
+   sabe quién respondió y quién falta. Las mesas también viven acá.
+
+   Cada cosa en su pestaña, que se crea sola la primera vez:
+     Familias: Código · Familia · Lugares · Teléfono · Mesa
+     Mesas:    Código · Mesa · Lugares · Principal
+   La primera pestaña sigue siendo la de las respuestas. */
+var HOJA_FAMILIAS = 'Familias';
+var HOJA_MESAS    = 'Mesas';
+var COLS_FAMILIAS = ['Código', 'Familia', 'Lugares', 'Teléfono', 'Mesa'];
+var COLS_MESAS    = ['Código', 'Mesa', 'Lugares', 'Principal'];
+
+/* La pestaña, o null si todavía no existe (y con `crear`, la crea). */
+function hoja_(nombre, cols, crear) {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  if (!libro || !libro.getSheetByName) return null;
+  var h = libro.getSheetByName(nombre);
+  if (!h && crear && libro.insertSheet) {
+    h = libro.insertSheet(nombre);
+    h.appendRow(cols);
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+
+/* Las filas de una pestaña como objetos con nombres cortos. */
+function tabla_(nombre, cols) {
+  var h = hoja_(nombre, cols, false);
+  if (!h || h.getLastRow() < 2) return [];
+  var datos = h.getRange(2, 1, h.getLastRow() - 1, cols.length).getDisplayValues();
+  var corto = { 'Código': 'id', 'Familia': 'nombre', 'Mesa': nombre === HOJA_MESAS ? 'nombre' : 'mesa',
+                'Lugares': 'lugares', 'Teléfono': 'tel', 'Principal': 'principal' };
+  var salida = [];
+  for (var i = 0; i < datos.length; i++) {
+    if (!String(datos[i][0] || '').trim()) continue;
+    var o = {};
+    for (var j = 0; j < cols.length; j++) o[corto[cols[j]]] = datos[i][j];
+    o.lugares = parseInt(o.lugares, 10) || 0;
+    if ('principal' in o) o.principal = esSi_(o.principal) || o.principal === 'TRUE';
+    salida.push(o);
+  }
+  return salida;
+}
+
+/* Lo que llega se recorta: es texto que escribió una persona y va a
+   parar a una planilla. Un "=" adelante lo volvería una fórmula. */
+function limpio_(v, largo) {
+  var t = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, largo);
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+function numero_(v, min, max) {
+  var n = parseInt(v, 10);
+  if (!(n >= min)) n = min;
+  return n > max ? max : n;
+}
+function codigo_() {
+  return Utilities.getUuid().replace(/[^0-9a-f]/gi, '').toLowerCase().slice(0, 6);
+}
+function filaPorCodigo_(h, id) {
+  if (!id || h.getLastRow() < 2) return 0;
+  var v = h.getRange(2, 1, h.getLastRow() - 1, 1).getDisplayValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) return i + 2;
+  return 0;
+}
+
+function accion_(p) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(25000); } catch (e) { return json({ ok: false, error: 'ocupado' }); }
+  try {
+    var a = String(p.accion);
+    if (a === 'familia' || a === 'borrarFamilia' || a === 'sentar') {
+      var hf = hoja_(HOJA_FAMILIAS, COLS_FAMILIAS, true);
+      if (!hf) return json({ ok: false, error: 'sin_hojas' });
+      var fila = filaPorCodigo_(hf, p.id);
+      if (a === 'borrarFamilia') { if (fila) hf.deleteRow(fila); return json({ ok: true }); }
+      if (a === 'sentar') {
+        if (!fila) return json({ ok: false, error: 'no_existe' });
+        hf.getRange(fila, 5).setValue(limpio_(p.mesa, 12));
+        return json({ ok: true });
+      }
+      var nombre = limpio_(p.nombre, 80);
+      if (!nombre) return json({ ok: false, error: 'sin_nombre' });
+      var datos = [nombre, numero_(p.lugares, 1, 30), limpio_(p.tel, 30)];
+      if (fila) { hf.getRange(fila, 2, 1, 3).setValues([datos]); return json({ ok: true, id: String(p.id) }); }
+      var id = codigo_();
+      hf.appendRow([id].concat(datos).concat(['']));
+      return json({ ok: true, id: id });
+    }
+    if (a === 'mesa' || a === 'borrarMesa') {
+      var hm = hoja_(HOJA_MESAS, COLS_MESAS, true);
+      if (!hm) return json({ ok: false, error: 'sin_hojas' });
+      var fm = filaPorCodigo_(hm, p.id);
+      if (a === 'borrarMesa') {
+        if (fm) hm.deleteRow(fm);
+        /* Las familias que estaban en esa mesa quedan sin mesa. */
+        var hf2 = hoja_(HOJA_FAMILIAS, COLS_FAMILIAS, false);
+        if (hf2 && hf2.getLastRow() > 1) {
+          var col = hf2.getRange(2, 5, hf2.getLastRow() - 1, 1).getDisplayValues();
+          for (var i = 0; i < col.length; i++)
+            if (String(col[i][0]) === String(p.id)) hf2.getRange(i + 2, 5).setValue('');
+        }
+        return json({ ok: true });
+      }
+      var nom = limpio_(p.nombre, 60);
+      if (!nom) return json({ ok: false, error: 'sin_nombre' });
+      var dm = [nom, numero_(p.lugares, 1, 60), p.principal === '1' ? 'Sí' : ''];
+      if (fm) { hm.getRange(fm, 2, 1, 3).setValues([dm]); return json({ ok: true, id: String(p.id) }); }
+      var idm = codigo_();
+      hm.appendRow([idm].concat(dm));
+      return json({ ok: true, id: idm });
+    }
+    return json({ ok: false, error: 'accion' });
+  } catch (err) {
+    return json({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 
