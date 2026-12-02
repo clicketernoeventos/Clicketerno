@@ -2470,12 +2470,16 @@ menores).
   del juego y el plan de la noche; y si quiere su foto (iría en la
   polaroid). Con eso va en carpeta propia, con planilla y tablero.
   Detalle en `invitaciones/HISTORIA.md`.
-- **El panel de la familia, de PRUEBA (01/12/2026)**, en `/panelprueba`
-  (datos inventados, claro y con los colores de Click Eterno). Falta que
-  el dueño diga si lo quiere de verdad: necesita familias cargadas con un
-  link cada una y mesas guardadas en la planilla (hoy no existe). La
-  invitación de muestra `renata15` se BORRÓ a pedido del dueño. Detalle en
-  `invitaciones/HISTORIA.md`.
+- **El panel de la fiesta es REAL desde el 02/12/2026, y arrancó SOLO
+  en `paula15`** (`invitaciones/plantilla-panel/`): familias con su link,
+  mesas y comidas, guardadas en la planilla. Del dueño: pegar en la
+  planilla de Paula el `evento-nuevo.gs.txt` nuevo y *Versión nueva*
+  (sin eso el panel anda pero sin familias ni mesas); cuando se quiera en
+  otra, se copia la plantilla del panel a su `listado/` y se le suma el
+  `?f=` a su invitación; y decir si se borra
+  `/panelprueba` (la maqueta con datos inventados, ya no hace falta).
+  Probar de verdad en una planilla: agregar una familia, mandarse su link,
+  confirmar, y ver que aparezca "Vienen". Detalle en `invitaciones/HISTORIA.md`.
 - **lola15, la muestra modelo "afiche" (16/11/2026).** Es de ejemplo
   (Lola no existe). Falta que el dueño diga: si el amigo la quiere, sus
   datos reales (va en carpeta propia, con planilla y tablero); si entra a
