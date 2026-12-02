@@ -2430,6 +2430,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **pia18 (02/12/2026)**, save the date de Pia: falta **la trivia** (preguntas con la respuesta buena marcada) y que el dueño **la escuche** (sonidos de la entrada y el obturador).
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
   hay cruce con la carta". Ya fallaba en `main` el 25/11/2026; no se tocó.
 - **index.html**: `servicios` falla ("7 cuadraditos se salen de la pantalla
@@ -2442,6 +2443,9 @@ menores).
   de prueba (la /exec ya está; tablero en `/sofi15/listado`) y borrarla.
 - **nahi15 (27/11/2026)**, lo tiene que mandar la clienta: hasta cuándo se **confirma**
   y el **alias** con su titular (ya hay valor de la tarjeta, falta dónde pagarlo).
+- **paula15 (01/12/2026)**, de la clienta: el **titular** del alias, **hasta cuándo** se confirma, la hora
+  de fin si la hay, y confirmar **Media Agua (San Juan)** y el año **2027**. Del dueño: ver entrar una confirmación de
+  prueba (la /exec ya está; tablero en `/paula15/listado`) y borrarla.
 - **La Mansión del Rey (19/11/2026)**, del lado del dueño: la **lista de
   servicios y paquetes con precios** (los de la app son de ejemplo), cómo
   se cobra (seña, cuotas, medios, recibo), los nombres y roles de quienes
@@ -2466,6 +2470,12 @@ menores).
   del juego y el plan de la noche; y si quiere su foto (iría en la
   polaroid). Con eso va en carpeta propia, con planilla y tablero.
   Detalle en `invitaciones/HISTORIA.md`.
+- **El panel de la familia, de PRUEBA (01/12/2026)**, en `/panelprueba`
+  (datos inventados, claro y con los colores de Click Eterno). Falta que
+  el dueño diga si lo quiere de verdad: necesita familias cargadas con un
+  link cada una y mesas guardadas en la planilla (hoy no existe). La
+  invitación de muestra `renata15` se BORRÓ a pedido del dueño. Detalle en
+  `invitaciones/HISTORIA.md`.
 - **lola15, la muestra modelo "afiche" (16/11/2026).** Es de ejemplo
   (Lola no existe). Falta que el dueño diga: si el amigo la quiere, sus
   datos reales (va en carpeta propia, con planilla y tablero); si entra a

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>@media (prefers-color-scheme: dark){:root{color-scheme:light dark}}</style>
+<title>Panel de Renata · Mis XV</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F6FB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   EL PANEL DE LA FAMILIA — PRUEBA
+   Todo lo de la fiesta en un lugar: cómo viene, los
+   invitados, las mesas, las comidas para el salón y
+   lo que le dejaron a la quinceañera. Los datos son
+   INVENTADOS y viven solo en esta pestaña: nada se
+   guarda ni se manda.
+   Claro y legible, con los colores de Click Eterno
+   (azul noche y crema). Contrastes medidos sobre blanco.
+   ════════════════════════════════════════════════ */
+:root{
+  --fondo:#F2F6FB; --caja:#FFFFFF; --caja-2:#EAF0F7; --linea:#D9E2EE;
+  --tinta:#07101E;      /* 18:1 */
+  --gris:#4F5F74;       /* 6,6:1 */
+  --azul:#2C5C96;       /* 6,9:1; blanco encima 6,9:1 */
+  --azul-claro:#E3ECF6;
+  --verde:#1B7346;      /* vienen · 5,9:1 */
+  --rojo:#B3261E;       /* no vienen · 6,5:1 */
+  --ambar:#7A5A00;      /* sin responder · 6,3:1 */
+  --letra:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;
+  --col:min(100vw,480px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--fondo);-webkit-text-size-adjust:100%}
+body{min-height:100svh;background:var(--fondo);color:var(--tinta);font:400 16px/1.5 var(--letra);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit}
+svg{display:block}
+.app{width:var(--col);margin:0 auto;min-height:100svh;position:relative;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+
+.prueba{padding:9px 14px;background:#F7EFC6;color:#5A4A10;font:600 13px/1.3 var(--letra);text-align:center}
+
+.cab{position:sticky;top:0;z-index:20;padding:14px 18px 14px;background:rgba(242,246,251,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea)}
+.cab .fila{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marca{font:800 14px/1 var(--letra);letter-spacing:.16em;color:var(--azul)}
+.marca b{font-weight:800;color:var(--gris)}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 18px/1 var(--letra);color:#fff;background:var(--azul)}
+.quien{margin-top:10px}
+.quien h1{font:800 26px/1.15 var(--letra);letter-spacing:-.01em}
+.quien p{margin-top:2px;color:var(--gris);font-size:14px}
+
+.vista{padding:20px 18px 10px;display:none}
+.vista.activa{display:block}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vt h2{font:800 23px/1.15 var(--letra);letter-spacing:-.01em}
+.rec{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--gris)}
+.rec svg{width:20px;height:20px}
+.rec.gira svg{animation:girar .7s ease}
+@keyframes girar{to{transform:rotate(360deg)}}
+.nota{margin-top:4px;color:var(--gris);font-size:14px}
+.nota b{color:var(--tinta);font-weight:700}
+
+.tarjeta{margin-top:14px;padding:18px;border-radius:18px;background:var(--caja);border:1px solid var(--linea);box-shadow:0 1px 2px rgba(7,16,30,.04)}
+.tarjeta.brilla{border-color:var(--linea)}
+
+.grande{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grande b{font:800 56px/1 var(--letra);letter-spacing:-.02em;color:var(--tinta)}
+.grande span{font:600 16px/1.25 var(--letra)}
+.barra3{display:flex;height:12px;border-radius:12px;overflow:hidden;margin:16px 0 14px;background:var(--caja-2);gap:2px}
+.barra3 i{display:block;height:100%;transition:flex-basis 1s cubic-bezier(.2,.8,.2,1);flex:0 0 0}
+.barra3 .v{background:var(--verde)}
+.barra3 .n{background:var(--rojo)}
+.barra3 .p{background:#C9A227}
+.leyenda{list-style:none;display:grid;gap:6px;font-size:15px}
+.leyenda li{display:flex;align-items:center;gap:10px}
+.leyenda i{width:10px;height:10px;border-radius:50%}
+.leyenda li:nth-child(1) i{background:var(--verde)}
+.leyenda li:nth-child(2) i{background:var(--rojo)}
+.leyenda li:nth-child(3) i{background:#C9A227}
+.leyenda b{min-width:2.2em;font-weight:700}
+.cuatro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dato{padding:16px;border-radius:16px;background:var(--caja);border:1px solid var(--linea)}
+.dato b{display:block;font:800 32px/1 var(--letra)}
+.dato span{display:block;margin-top:6px;font-size:13px;color:var(--gris)}
+.dato.c b{color:var(--azul)}
+.dato.a b{color:var(--ambar)}
+.subt{margin-top:24px;font:700 13px/1.2 var(--letra);letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 18px;border-radius:999px;
+  background:var(--azul);color:#fff;font:700 15px/1 var(--letra);text-decoration:none;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn.hueco{background:var(--caja);color:var(--azul);border:1.5px solid var(--azul)}
+.btn.chico{width:auto;min-height:46px;padding:0 16px;font-size:14px}
+
+.lista{list-style:none;margin-top:10px}
+.lista li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea)}
+.lista li:last-child{border-bottom:0}
+.ini{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:700 14px/1 var(--letra);background:var(--azul-claro);color:var(--azul)}
+.lista .t{flex:1;min-width:0}
+.lista .t b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .t span{display:block;font-size:13px;color:var(--gris)}
+.pild{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font:700 12px/1 var(--letra)}
+.pild::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.pild.si{color:var(--verde);background:#E3F3EA}
+.pild.no{color:var(--rojo);background:#FBE6E4}
+.pild.pend{color:var(--ambar);background:#FAF1D3}
+
+.chips{display:flex;gap:8px;overflow-x:auto;margin:16px -18px 0;padding:2px 18px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--linea);background:var(--caja);color:var(--tinta);font:600 14px/1 var(--letra);white-space:nowrap}
+.chip b{font-weight:700;margin-left:4px;color:var(--gris)}
+.chip[aria-pressed="true"]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.chip[aria-pressed="true"] b{color:#C9D6E6}
+.buscar{position:relative;margin-top:12px}
+.buscar svg{position:absolute;left:14px;top:50%;width:18px;height:18px;translate:0 -50%;color:var(--gris)}
+.buscar input{width:100%;min-height:50px;padding:0 14px 0 42px;border-radius:14px;border:1px solid var(--linea);background:var(--caja);color:var(--tinta);font-size:16px}
+.buscar input::placeholder{color:#6B7A8E}
+.buscar input:focus, .campo input:focus, .campo select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(44,92,150,.18)}
+.fam .arriba{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fam h3{font:700 17px/1.3 var(--letra)}
+.fam .det{margin-top:2px;font-size:14px;color:var(--gris)}
+.fam .pers{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.fam .pers span{padding:5px 10px;border-radius:8px;background:var(--caja-2);font-size:13px;color:var(--tinta)}
+.fam .acc{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:14px}
+.vacio{margin-top:18px;padding:24px;text-align:center;color:var(--gris);border:1px dashed var(--linea);border-radius:16px;background:var(--caja)}
+
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--caja-2)}
+.dos button{min-height:44px;border-radius:10px;font:700 14px/1 var(--letra);color:var(--gris)}
+.dos button[aria-pressed="true"]{background:var(--caja);color:var(--tinta);box-shadow:0 1px 3px rgba(7,16,30,.12)}
+.botones2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mesa .arriba{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mesa h3{font:800 19px/1.2 var(--letra)}
+.mesa .princ{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 10px;border-radius:999px;font:700 12px/1 var(--letra);color:var(--azul);background:var(--azul-claro)}
+.mesa .cupo{margin-top:4px;font-size:14px;color:var(--gris)}
+.mesa .cupo b{color:var(--tinta);font-weight:700}
+.mesa .cupo .ok{color:var(--verde);font-weight:700}
+.mesa .cupo .mas{color:var(--rojo);font-weight:700}
+.mini-barra{height:6px;border-radius:6px;background:var(--caja-2);margin-top:10px;overflow:hidden}
+.mini-barra i{display:block;height:100%;border-radius:6px;background:var(--azul);transform-origin:0 50%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mini-barra i.lleno{background:var(--verde)}
+.mesa .lista li{padding:10px 0}
+.mini-btn{flex:none;min-height:42px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:var(--caja);font:700 13px/1 var(--letra);color:var(--tinta)}
+.mini-btn.c{border-color:var(--azul);color:var(--azul)}
+
+.lista .t .tag{display:inline-block;width:auto;margin-top:5px;padding:4px 10px;border-radius:8px;font:700 12px/1.2 var(--letra);background:#FAF1D3;color:var(--ambar)}
+.resumen-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.resumen-c span{padding:7px 12px;border-radius:999px;background:var(--caja);border:1px solid var(--linea);font-size:14px}
+.resumen-c b{color:var(--ambar);font-weight:800}
+
+.opcion{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;margin-top:10px;border-radius:16px;background:var(--caja);border:1px solid var(--linea);text-align:left;text-decoration:none}
+.opcion .ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--azul-claro);color:var(--azul)}
+.opcion .ico svg{width:20px;height:20px}
+.opcion .t{flex:1}
+.opcion .t b{display:block;font-weight:700}
+.opcion .t span{font-size:13px;color:var(--gris)}
+.opcion > svg{width:18px;height:18px;color:var(--gris)}
+.msj{margin-top:10px;padding:14px 16px;border-radius:16px;background:var(--fondo);border:1px solid var(--linea)}
+.msj p{font-size:15px}
+.msj span{display:block;margin-top:6px;font-size:13px;color:var(--gris)}
+
+.nav{position:fixed;left:50%;bottom:0;z-index:30;width:var(--col);translate:-50% 0;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--linea)}
+.nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border-radius:14px;color:var(--gris);font:600 12px/1 var(--letra)}
+.nav svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--azul);background:var(--azul-claro)}
+.nav .luz{display:none}
+
+.velo{position:fixed;inset:0;z-index:50;background:rgba(7,16,30,.45);display:none;align-items:flex-end;justify-content:center}
+.velo.abierto{display:flex}
+.hoja{width:var(--col);max-height:86svh;overflow:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--caja)}
+.hoja .asa{width:44px;height:5px;border-radius:5px;background:var(--linea);margin:0 auto 12px}
+.hoja h3{font:800 21px/1.25 var(--letra)}
+.hoja .nota{margin-bottom:6px}
+.campo{margin-top:14px}
+.campo label{display:block;margin-bottom:6px;font:700 14px/1.2 var(--letra);color:var(--tinta)}
+.campo input,.campo select{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #B9C6D6;background:#fff;color:var(--tinta);font-size:16px;color-scheme:light}
+.hoja .btn{margin-top:18px}
+.cerrar{display:block;width:100%;min-height:48px;margin-top:8px;color:var(--gris);font-weight:700}
+.elegir{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:58px;padding:10px 14px;margin-top:8px;border-radius:14px;border:1px solid var(--linea);background:var(--caja);text-align:left}
+.elegir b{font-weight:700}
+.elegir span{font-size:13px;color:var(--gris)}
+.elegir:disabled{opacity:.5;cursor:default}
+.elegir.aca{border-color:var(--azul);background:var(--azul-claro)}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;translate:-50% 0;max-width:calc(var(--col) - 36px);padding:12px 18px;border-radius:14px;
+  background:var(--tinta);color:#fff;font:600 14px/1.35 var(--letra);box-shadow:0 10px 30px rgba(7,16,30,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;transform:translateY(10px)}
+.toast.ve{opacity:1;transform:none}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (prefers-reduced-motion: no-preference){
+  .vista.activa > *{animation:entra .35s ease both}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .velo.abierto .hoja{animation:hoja .3s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes hoja{from{transform:translateY(100%)}}
+  .lista li.nueva, .tarjeta.nueva{animation:nueva 1.4s ease}
+  @keyframes nueva{0%{background:#E3ECF6}100%{background:#fff}}
+}
+@media (prefers-reduced-motion: reduce){
+  .barra3 i,.mini-barra i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <p class="prueba">Panel de PRUEBA · los datos son inventados y nada se guarda</p>
+
+  <header class="cab">
+    <div class="fila">
+      <span class="marca">CLICK<b>·</b>ETERNO</span>
+      <span class="avatar" aria-hidden="true">R</span>
+    </div>
+    <div class="quien">
+      <h1>Renata · Mis XV</h1>
+      <p id="cuando"></p>
+    </div>
+  </header>
+
+  <!-- ══════════ RESUMEN ══════════ -->
+  <section class="vista activa" id="v-resumen" aria-labelledby="h-resumen">
+    <div class="vt"><h2 id="h-resumen">¿Cómo viene la fiesta?</h2>
+      <button class="rec" type="button" data-recargar aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
+    <p class="nota">Confirman hasta el <b>1 de septiembre</b></p>
+    <div class="tarjeta brilla">
+      <div class="grande"><b id="rConf">0</b><span>personas<br>confirmadas</span></div>
+      <p class="nota" id="rDe"></p>
+      <div class="barra3" aria-hidden="true"><i class="v" id="bV"></i><i class="n" id="bN"></i><i class="p" id="bP"></i></div>
+      <ul class="leyenda">
+        <li><i></i><b id="lV">0</b> vienen</li>
+        <li><i></i><b id="lN">0</b> no vienen</li>
+        <li><i></i><b id="lP">0</b> sin responder</li>
+      </ul>
+    </div>
+    <div class="cuatro">
+      <div class="dato c"><b id="dMesas">0</b><span>sin mesa todavía</span></div>
+      <div class="dato a"><b id="dComidas">0</b><span>con comida especial</span></div>
+      <div class="dato"><b id="dMsj">0</b><span>mensajes para Renata</span></div>
+      <div class="dato"><b id="dCanc">0</b><span>canciones pedidas</span></div>
+    </div>
+    <div>
+      <p class="subt">Lo próximo</p>
+      <div class="tarjeta">
+        <p id="proxTxt"></p>
+        <button class="btn" type="button" id="recordarTodas" style="margin-top:14px"></button>
+      </div>
+    </div>
+    <div>
+      <p class="subt">Últimas respuestas</p>
+      <ul class="lista tarjeta" id="ultimas" style="padding:4px 16px"></ul>
+    </div>
+  </section>
+
+  <!-- ══════════ INVITADOS ══════════ -->
+  <section class="vista" id="v-invitados" aria-labelledby="h-invitados">
+    <div class="vt"><h2 id="h-invitados">Invitados</h2>
+      <button class="rec" type="button" data-recargar aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
+    <p class="nota" id="iNota"></p>
+    <div class="botones2">
+      <button class="btn chico" type="button" id="agregar">+ Agregar familia</button>
+      <button class="btn chico hueco" type="button" data-bajar="invitados">Descargar lista</button>
+    </div>
+    <div class="chips" role="group" aria-label="Filtrar" id="filtros"></div>
+    <div class="buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="oculto" for="q">Buscar</label>
+      <input id="q" type="search" placeholder="Nombre o contacto" autocomplete="off">
+    </div>
+    <div id="familias"></div>
+  </section>
+
+  <!-- ══════════ MESAS ══════════ -->
+  <section class="vista" id="v-mesas" aria-labelledby="h-mesas">
+    <div class="vt"><h2 id="h-mesas">Mesas</h2>
+      <button class="rec" type="button" data-recargar aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
+    <p class="nota" id="mNota"></p>
+    <div class="dos" role="group" aria-label="Ver">
+      <button type="button" aria-pressed="true" data-mver="mesas" id="mTabMesas"></button>
+      <button type="button" aria-pressed="false" data-mver="sin" id="mTabSin"></button>
+    </div>
+    <div class="botones2">
+      <button class="btn chico" type="button" id="nuevaMesa">+ Nueva mesa</button>
+      <button class="btn chico hueco" type="button" data-bajar="mesas">Descargar mesas</button>
+    </div>
+    <div id="mesas"></div>
+  </section>
+
+  <!-- ══════════ COMIDAS ══════════ -->
+  <section class="vista" id="v-comidas" aria-labelledby="h-comidas">
+    <div class="vt"><h2 id="h-comidas">Comidas</h2>
+      <button class="rec" type="button" data-recargar aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button></div>
+    <p class="nota">Lo que avisó cada invitado, con su mesa. Listo para pasarle al salón.</p>
+    <button class="btn" type="button" data-bajar="comidas" style="margin-top:14px">Descargar para el salón</button>
+    <div class="resumen-c" id="cResumen"></div>
+    <div class="dos" role="group" aria-label="Ver">
+      <button type="button" aria-pressed="true" data-cver="algo" id="cTabAlgo"></button>
+      <button type="button" aria-pressed="false" data-cver="todas" id="cTabTodas"></button>
+    </div>
+    <ul class="lista tarjeta" id="comidas" style="padding:4px 16px"></ul>
+  </section>
+
+  <!-- ══════════ MÁS ══════════ -->
+  <section class="vista" id="v-mas" aria-labelledby="h-mas">
+    <div class="vt"><h2 id="h-mas">Más</h2></div>
+    <p class="nota">Lo que le dejaron a Renata.</p>
+    <button class="opcion" type="button" data-abrir="canciones">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <span class="t"><b>Canciones</b><span id="masCanc"></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="opcion" type="button" data-abrir="mensajes">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+      <span class="t"><b>Mensajes</b><span id="masMsj"></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <a class="opcion" id="ayuda" target="_blank" rel="noopener" href="https://clicketerno.com.ar">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2"/></svg></span>
+      <span class="t"><b>¿Necesitás ayuda?</b><span>Escribinos por WhatsApp</span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+  </section>
+</div>
+
+<nav class="nav" aria-label="Secciones del panel">
+  <span class="luz" aria-hidden="true" id="luz"></span>
+  <button type="button" data-ir="resumen" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Resumen</button>
+  <button type="button" data-ir="invitados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.6 3.3-5.5 6.5-5.5s5.8 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.6 0 4.2 1.6 4.7 4.5"/></svg>Invitados</button>
+  <button type="button" data-ir="mesas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="10" rx="8" ry="3.5"/><path d="M12 13.5V21M8 21h8"/></svg>Mesas</button>
+  <button type="button" data-ir="comidas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5a2 2 0 0 0 2 2M9 3v5a2 2 0 0 1-2 2M17 21V3c-2.2 1-3.5 3.4-3.5 7 0 2 1 3 3.5 3"/></svg>Comidas</button>
+  <button type="button" data-ir="mas"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Más</button>
+</nav>
+
+<div class="velo" id="velo"><div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTit" id="hoja"></div></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATOS DE MUESTRA. Se arman con una semilla fija (siempre salen
+   los mismos) y viven solo en memoria: recargar la página vuelve
+   todo a como estaba. Nada viaja a ningún lado.
+   ═══════════════════════════════════════════════════════════════ */
+const FIESTA = { quien:"Renata", fiesta:"2027-09-18T22:00:00-03:00", hasta:"1 de septiembre", link:"(acá va el link de la invitación)" };
+const $ = (s, d) => (d || document).querySelector(s);
+const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
+  let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const r = azar(20270918);
+const elegir = a => a[Math.floor(r() * a.length)];
+
+const APELLIDOS = ['Benítez','Cabrera','Domínguez','Escobar','Figueroa','Godoy','Herrera','Ibáñez','Juárez','Ledesma','Medina','Navarro','Ojeda','Paz','Quiroga','Romero','Sosa','Torres','Urquiza','Vega','Acosta','Bustos','Castro','Díaz','Ferreyra','Giménez','Luna','Molina','Peralta','Ríos','Suárez','Villalba'];
+const NOMBRES = ['Lourdes','Martín','Rocío','Joaquín','Agustina','Tomás','Camila','Ezequiel','Florencia','Benjamín','Emma','Lautaro','Milagros','Thiago','Bianca','Iván','Olivia','Santino','Abril','Felipe','Martina','Esteban','Carla','Nicolás','Ana','Diego','Romina','Ramiro','Marcela','Gustavo','Silvia','Jorge'];
+const COMIDAS = ['Vegetariano','Celíaco','Diabético','Hipertenso','No tolerante a la lactosa'];
+const OTRAS = ['Alérgica a los frutos secos','Sin mariscos','No come carne de cerdo'];
+const TEMAS = ['Quevedo — Bzrp Music Sessions #52','Tusa','Despechá','La Bachata','Ella baila sola','Flowers','Provenza','Corazón partío','Me porto bonito','Vivir mi vida','Dákiti','Un x100to'];
+const MENSAJES = ['¡Feliz cumple, Reni! Te queremos mucho, vamos a bailar hasta que nos echen.','Qué orgullo verte crecer. Que esta noche sea inolvidable.','¡Allá vamos con las zapatillas en la cartera!','Gracias por invitarnos, Renata. ¡Va a ser la mejor fiesta!','Tu madrina te espera en la pista. Te amo.','Que se repita todos los años. ¡Feliz XV!','Contá con nosotros para el carnaval carioca.','Que la vida te sonría tanto como vos sonreís siempre.'];
+const HACE = ['hace 10 min','hace 1 h','hace 3 h','hace 5 h','ayer','hace 2 días','hace 3 días','hace 4 días','hace 6 días'];
+
+/* las mesas */
+let MESAS = [{ id:1, nombre:'Mesa de Renata', cap:10, principal:true }];
+for (let i = 2; i <= 11; i++) MESAS.push({ id:i, nombre:'Mesa ' + (i - 1), cap:10 });
+
+/* las familias */
+let FAM = APELLIDOS.map((ap, i) => {
+  const lugares = 2 + Math.floor(r() * 4), x = r();
+  const estado = i < 4 ? 'si' : x < .55 ? 'si' : x < .68 ? 'no' : 'pend';
+  const pers = [];
+  for (let k = 0; k < lugares; k++){
+    const y = r();
+    pers.push({ nombre: elegir(NOMBRES) + ' ' + ap, comida: y < .08 ? elegir(COMIDAS) : y < .11 ? elegir(OTRAS) : '' });
+  }
+  return { id:i + 1, nombre:'Familia ' + ap, contacto: pers[0].nombre, lugares, estado, pers,
+           hace: estado === 'pend' ? '' : HACE[Math.min(HACE.length - 1, Math.floor(i / 4))], mesa:null,
+           cancion: estado === 'si' && r() < .5 ? elegir(TEMAS) : '', mensaje: estado !== 'pend' && r() < .35 ? elegir(MENSAJES) : '' };
+});
+/* las de los primeros días, ya ubicadas */
+(function(){
+  const libre = m => m.cap - FAM.filter(f => f.mesa === m.id && f.estado === 'si').reduce((s, f) => s + f.lugares, 0);
+  FAM.filter(f => f.estado === 'si').forEach((f, i) => {
+    if (i > 15) return;
+    const m = MESAS.find(m => libre(m) >= f.lugares); if (m) f.mesa = m.id;
+  });
+})();
+
+/* ══════════ las cuentas ══════════ */
+const suma = (a) => a.reduce((s, f) => s + f.lugares, 0);
+function cuentas(){
+  const si = FAM.filter(f => f.estado === 'si'), no = FAM.filter(f => f.estado === 'no'), pend = FAM.filter(f => f.estado === 'pend');
+  const ubic = si.filter(f => f.mesa);
+  const especiales = si.flatMap(f => f.pers).filter(p => p.comida);
+  return { si, no, pend, V:suma(si), N:suma(no), P:suma(pend), T:suma(FAM), ubicados:suma(ubic), sinMesa:si.filter(f => !f.mesa), especiales,
+           msj:FAM.filter(f => f.mensaje), canc:FAM.filter(f => f.cancion) };
+}
+const ocupado = m => suma(FAM.filter(f => f.mesa === m.id && f.estado === 'si'));
+const mesaDe = f => MESAS.find(m => m.id === f.mesa);
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b);
+
+/* ══════════ lo que se ve arriba ══════════ */
+(function(){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(FIESTA.fiesta);
+  const dias = ['dom','lun','mar','mié','jue','vie','sáb'], meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const d = new Date(+m[1], m[2] - 1, +m[3]);
+  const falta = Math.max(0, Math.ceil((new Date(FIESTA.fiesta).getTime() - Date.now()) / 864e5));
+  $('#cuando').textContent = dias[d.getDay()] + ' ' + (+m[3]) + ' ' + meses[m[2] - 1] + ' ' + m[1] + ' · faltan ' + falta + ' días';
+})();
+
+/* ══════════ números que suben ══════════ */
+function contar(el, hasta){
+  const desde = +el.dataset.v || 0; el.dataset.v = hasta;
+  if (menos || desde === hasta){ el.textContent = hasta; return; }
+  const t0 = performance.now();
+  (function paso(t){ const q = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - q, 3);
+    el.textContent = Math.round(desde + (hasta - desde) * e); if (q < 1) requestAnimationFrame(paso); })(t0);
+}
+const wsp = (txt, tel) => 'https://wa.me/' + (tel || '') + '?text=' + encodeURIComponent(txt);
+const textoInv = f => '¡Hola, ' + f.nombre.replace('Familia ', 'familia ') + '! Me encantaría que estén en mis XV. Acá está la invitación, con todo y para confirmar: ' + FIESTA.link + '\n\nTe espero, Renata ✨';
+const textoRec = f => '¡Hola! Les recuerdo que se puede confirmar hasta el ' + FIESTA.hasta + '. Me encantaría saber si vienen: ' + FIESTA.link + '\nRenata ✨';
+
+/* ══════════ RESUMEN ══════════ */
+function pintarResumen(){
+  const c = cuentas();
+  contar($('#rConf'), c.V);
+  $('#rDe').textContent = 'de ' + c.T + ' invitadas';
+  requestAnimationFrame(() => {
+    $('#bV').style.flexBasis = (c.V / c.T * 100) + '%';
+    $('#bN').style.flexBasis = (c.N / c.T * 100) + '%';
+    $('#bP').style.flexBasis = (c.P / c.T * 100) + '%';
+  });
+  contar($('#lV'), c.V); contar($('#lN'), c.N); contar($('#lP'), c.P);
+  contar($('#dMesas'), suma(c.sinMesa)); contar($('#dComidas'), c.especiales.length);
+  contar($('#dMsj'), c.msj.length); contar($('#dCanc'), c.canc.length);
+  $('#proxTxt').innerHTML = c.pend.length
+    ? 'Mandales de nuevo el link a quienes todavía <b>no respondieron</b>: ' + plural(c.pend.length, 'familia', 'familias') + ', ' + plural(c.P, 'persona', 'personas') + '.'
+    : '¡Respondieron todos! Ahora podés <b>armar las mesas</b>.';
+  const b = $('#recordarTodas');
+  b.textContent = c.pend.length ? 'Recordárselo a ' + plural(c.pend.length, 'familia', 'familias') : 'Ir a las mesas';
+  b.onclick = () => c.pend.length ? hojaRecordar() : ir('mesas');
+  const ult = FAM.filter(f => f.estado !== 'pend').slice(0, 6);
+  $('#ultimas').innerHTML = ult.map(f => '<li><span class="ini">' + esc(f.nombre.replace('Familia ', '').slice(0, 2).toUpperCase()) + '</span>' +
+    '<span class="t"><b>' + esc(f.nombre) + '</b><span>' + plural(f.lugares, 'persona', 'personas') + ' · ' + esc(f.hace) + '</span></span>' +
+    '<span class="pild ' + f.estado + '">' + (f.estado === 'si' ? 'Vienen' : 'No vienen') + '</span></li>').join('');
+}
+
+/* ══════════ INVITADOS ══════════ */
+let filtro = 'todos';
+const FILTROS = [['todos','Todos'],['pend','Sin responder'],['si','Vienen'],['no','No vienen']];
+function pintarInvitados(nueva){
+  const c = cuentas();
+  $('#iNota').innerHTML = 'Invitaste a <b>' + c.T + ' personas</b> · ' + c.V + ' confirmaron';
+  const cuantos = { todos:FAM.length, pend:c.pend.length, si:c.si.length, no:c.no.length };
+  $('#filtros').innerHTML = FILTROS.map(([k, t]) => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (filtro === k) + '">' + t + '<b>' + cuantos[k] + '</b></button>').join('');
+  const q = ($('#q').value || '').trim().toLowerCase();
+  const ver = FAM.filter(f => (filtro === 'todos' || f.estado === filtro) &&
+    (!q || (f.nombre + ' ' + f.contacto + ' ' + f.pers.map(p => p.nombre).join(' ')).toLowerCase().includes(q)));
+  $('#familias').innerHTML = ver.length ? ver.map(f => {
+    const est = f.estado === 'si' ? 'Vienen' : f.estado === 'no' ? 'No vienen' : 'Sin responder';
+    const m = mesaDe(f);
+    return '<article class="tarjeta fam' + (f.id === nueva ? ' nueva' : '') + '"><div class="arriba"><div><h3>' + esc(f.nombre) + '</h3>' +
+      '<p class="det">' + plural(f.lugares, 'lugar', 'lugares') + (f.estado === 'si' ? ' · ' + (m ? esc(m.nombre) : 'sin mesa') : '') + '</p></div>' +
+      '<span class="pild ' + f.estado + '">' + est + '</span></div>' +
+      (f.estado === 'si' ? '<div class="pers">' + f.pers.map(p => '<span>' + esc(p.nombre.split(' ')[0]) + (p.comida ? ' · ' + esc(p.comida) : '') + '</span>').join('') + '</div>' : '') +
+      '<div class="acc">' +
+        (f.estado === 'pend'
+          ? '<a class="btn chico" style="width:100%" target="_blank" rel="noopener" href="' + esc(wsp(f.hace ? textoRec(f) : textoInv(f))) + '">' + (f.hace ? 'Recordar' : 'Enviar invitación') + '</a>'
+          : '<a class="btn chico hueco" style="width:100%" target="_blank" rel="noopener" href="' + esc(wsp('¡Hola! ' + FIESTA.link)) + '">Escribirles</a>') +
+        '<button class="mini-btn c" type="button" data-copiar="' + f.id + '">Copiar link</button>' +
+      '</div></article>';
+  }).join('') : '<p class="vacio">No hay familias con ese filtro.</p>';
+}
+
+/* ══════════ MESAS ══════════ */
+let mver = 'mesas';
+function pintarMesas(){
+  const c = cuentas();
+  $('#mNota').innerHTML = '<b>' + c.ubicados + ' de ' + c.V + '</b> personas confirmadas ya tienen mesa';
+  $('#mTabMesas').textContent = 'Mesas (' + MESAS.length + ')';
+  $('#mTabSin').textContent = 'Sin mesa (' + c.sinMesa.length + ')';
+  $$('[data-mver]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mver === mver)));
+  if (mver === 'sin'){
+    $('#mesas').innerHTML = c.sinMesa.length ? '<ul class="lista tarjeta" style="padding:4px 16px">' + c.sinMesa.map(f =>
+      '<li><span class="t"><b>' + esc(f.nombre) + '</b><span>' + plural(f.lugares, 'persona', 'personas') + '</span></span>' +
+      '<button class="mini-btn c" type="button" data-mover="' + f.id + '">Ubicar</button></li>').join('') + '</ul>'
+      : '<p class="vacio">Todas las familias que vienen ya tienen mesa. ✨</p>';
+    return;
+  }
+  $('#mesas').innerHTML = MESAS.map(m => {
+    const oc = ocupado(m), fs = FAM.filter(f => f.mesa === m.id && f.estado === 'si');
+    const est = oc === m.cap ? '<span class="ok">Completa</span>' : oc > m.cap ? '<span class="mas">Pasada por ' + (oc - m.cap) + '</span>' : 'quedan ' + (m.cap - oc);
+    return '<article class="tarjeta mesa">' + (m.principal ? '<span class="princ">★ Mesa principal</span>' : '') +
+      '<div class="arriba"><h3>' + esc(m.nombre) + '</h3><button class="mini-btn" type="button" data-editar="' + m.id + '">Editar</button></div>' +
+      '<p class="cupo"><b>' + oc + ' de ' + m.cap + '</b> lugares · ' + est + '</p>' +
+      '<div class="mini-barra"><i class="' + (oc >= m.cap ? 'lleno' : '') + '" style="transform:scaleX(' + Math.min(1, oc / m.cap) + ')"></i></div>' +
+      (fs.length ? '<ul class="lista">' + fs.map(f => '<li><span class="t"><b>' + esc(f.nombre) + '</b><span>' + plural(f.lugares, 'persona', 'personas') + '</span></span>' +
+        '<button class="mini-btn" type="button" data-mover="' + f.id + '">Cambiar</button></li>').join('') + '</ul>' : '<p class="nota" style="margin-top:10px">Todavía vacía.</p>') +
+      (oc < m.cap && c.sinMesa.length ? '<button class="mini-btn c" type="button" data-sumar="' + m.id + '" style="margin-top:10px;width:100%">+ Agregar familia</button>' : '') +
+      '</article>';
+  }).join('');
+}
+
+/* ══════════ COMIDAS ══════════ */
+let cver = 'algo';
+function pintarComidas(){
+  const c = cuentas();
+  const todas = c.si.flatMap(f => f.pers.map(p => ({ p, f })));
+  const algo = todas.filter(x => x.p.comida);
+  $('#cTabAlgo').textContent = 'Avisaron algo (' + algo.length + ')';
+  $('#cTabTodas').textContent = 'Todas las personas (' + todas.length + ')';
+  $$('[data-cver]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cver === cver)));
+  const cuenta = {}; algo.forEach(x => cuenta[x.p.comida] = (cuenta[x.p.comida] || 0) + 1);
+  $('#cResumen').innerHTML = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([k, n]) => '<span><b>' + n + '</b> ' + esc(k) + '</span>').join('');
+  const ver = cver === 'algo' ? algo : todas;
+  $('#comidas').innerHTML = ver.map(({ p, f }) => { const m = mesaDe(f);
+    return '<li class="comida"><span class="t"><b>' + esc(p.nombre) + '</b><span>' + (m ? esc(m.nombre) : 'Sin mesa') + ' · ' + esc(f.nombre) + '</span>' +
+      (p.comida ? '<span class="tag">' + esc(p.comida) + '</span>' : '') + '</span></li>'; }).join('') ||
+    '<li><span class="t"><span>Nadie avisó nada especial.</span></span></li>';
+}
+
+/* ══════════ MÁS ══════════ */
+function pintarMas(){
+  const c = cuentas();
+  $('#masCanc').textContent = plural(c.canc.length, 'canción pedida por los invitados', 'canciones pedidas por los invitados');
+  $('#masMsj').textContent = plural(c.msj.length, 'mensaje para Renata', 'mensajes para Renata');
+  const a = $('#ayuda');
+  a.href = wsp('Hola Click Eterno! Estoy mirando el panel de prueba de Renata y quiero consultar por el panel para mi fiesta.', '5493412506451');
+}
+
+/* ══════════ la hoja que sube ══════════ */
+const velo = $('#velo'), hoja = $('#hoja');
+let antes = null;
+function abrirHoja(html){
+  antes = document.activeElement;
+  hoja.innerHTML = '<div class="asa" aria-hidden="true"></div>' + html + '<button class="cerrar" type="button" data-cerrar>Cerrar</button>';
+  velo.classList.add('abierto'); document.body.style.overflow = 'hidden';
+  const f = hoja.querySelector('input,button:not([data-cerrar]),a'); if (f) f.focus();
+}
+function cerrarHoja(){ velo.classList.remove('abierto'); document.body.style.overflow = ''; if (antes) antes.focus(); }
+velo.addEventListener('click', e => { if (e.target === velo || e.target.closest('[data-cerrar]')) cerrarHoja(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && velo.classList.contains('abierto')) cerrarHoja(); });
+
+function hojaRecordar(){
+  const c = cuentas();
+  abrirHoja('<h3 id="hojaTit">Recordar por WhatsApp</h3><p class="nota">Cada botón abre WhatsApp con el mensaje listo. Elegís el contacto y lo mandás.</p>' +
+    c.pend.map(f => '<a class="elegir" target="_blank" rel="noopener" href="' + esc(wsp(f.hace ? textoRec(f) : textoInv(f))) + '"><span><b>' + esc(f.nombre) + '</b><br><span>' +
+      plural(f.lugares, 'lugar', 'lugares') + '</span></span><span style="color:var(--verde);font-weight:600">Enviar →</span></a>').join(''));
+}
+function hojaMover(fid){
+  const f = FAM.find(x => x.id === fid);
+  abrirHoja('<h3 id="hojaTit">¿A qué mesa va ' + esc(f.nombre) + '?</h3><p class="nota">Son ' + plural(f.lugares, 'persona', 'personas') + '.</p>' +
+    MESAS.map(m => { const libre = m.cap - ocupado(m) + (f.mesa === m.id ? f.lugares : 0);
+      return '<button class="elegir' + (f.mesa === m.id ? ' aca' : '') + '" type="button" data-a="' + m.id + '"' + (libre < f.lugares ? ' disabled' : '') + '><b>' + esc(m.nombre) + '</b><span>' +
+        (f.mesa === m.id ? 'Está acá' : libre < f.lugares ? 'No entran (quedan ' + libre + ')' : 'Quedan ' + libre) + '</span></button>'; }).join('') +
+    (f.mesa ? '<button class="elegir" type="button" data-a="0"><b>Sacarla de la mesa</b><span>Queda sin mesa</span></button>' : ''));
+  $$('[data-a]', hoja).forEach(b => b.addEventListener('click', () => {
+    const id = +b.dataset.a; f.mesa = id || null; cerrarHoja(); todo();
+    aviso(id ? f.nombre + ' → ' + mesaDe(f).nombre : f.nombre + ' quedó sin mesa');
+  }));
+}
+function hojaSumar(mid){
+  const m = MESAS.find(x => x.id === mid), libre = m.cap - ocupado(m), c = cuentas();
+  abrirHoja('<h3 id="hojaTit">Sumar a ' + esc(m.nombre) + '</h3><p class="nota">Quedan ' + libre + ' lugares.</p>' +
+    c.sinMesa.map(f => '<button class="elegir" type="button" data-f="' + f.id + '"' + (f.lugares > libre ? ' disabled' : '') + '><b>' + esc(f.nombre) + '</b><span>' +
+      plural(f.lugares, 'persona', 'personas') + '</span></button>').join(''));
+  $$('[data-f]', hoja).forEach(b => b.addEventListener('click', () => {
+    const f = FAM.find(x => x.id === +b.dataset.f); f.mesa = mid; cerrarHoja(); todo(); aviso(f.nombre + ' → ' + m.nombre);
+  }));
+}
+function hojaMesa(mid){
+  const m = mid ? MESAS.find(x => x.id === mid) : null;
+  abrirHoja('<h3 id="hojaTit">' + (m ? 'Editar mesa' : 'Nueva mesa') + '</h3>' +
+    '<form id="fMesa"><div class="campo"><label for="mNom">Nombre</label><input id="mNom" required maxlength="40" value="' + esc(m ? m.nombre : 'Mesa ' + MESAS.length) + '"></div>' +
+    '<div class="campo"><label for="mCap">Lugares</label><input id="mCap" type="number" inputmode="numeric" min="2" max="30" value="' + (m ? m.cap : 10) + '"></div>' +
+    '<button class="btn" type="submit">' + (m ? 'Guardar' : 'Crear mesa') + '</button></form>');
+  $('#fMesa').addEventListener('submit', e => { e.preventDefault();
+    const nom = $('#mNom').value.trim() || 'Mesa', cap = Math.max(2, Math.min(30, +$('#mCap').value || 10));
+    if (m){ m.nombre = nom; m.cap = cap; } else MESAS.push({ id: Math.max(...MESAS.map(x => x.id)) + 1, nombre:nom, cap });
+    cerrarHoja(); todo(); aviso(m ? 'Mesa guardada' : 'Mesa creada');
+  });
+}
+function hojaAgregar(){
+  abrirHoja('<h3 id="hojaTit">Agregar familia</h3><p class="nota">Después le mandás la invitación por WhatsApp desde su tarjeta.</p>' +
+    '<form id="fFam"><div class="campo"><label for="aNom">Familia o nombre</label><input id="aNom" required maxlength="50" placeholder="Familia Pérez"></div>' +
+    '<div class="campo"><label for="aLug">Lugares</label><select id="aLug">' + [1,2,3,4,5,6,7,8].map(n => '<option' + (n === 2 ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' +
+    '<button class="btn" type="submit">Agregar</button></form>');
+  $('#fFam').addEventListener('submit', e => { e.preventDefault();
+    let nom = $('#aNom').value.trim(); if (nom.length < 2){ $('#aNom').focus(); return; }
+    if (!/^familia /i.test(nom) && nom.split(' ').length === 1) nom = 'Familia ' + nom;
+    const id = Math.max(...FAM.map(f => f.id)) + 1, lug = +$('#aLug').value;
+    FAM.unshift({ id, nombre:nom, contacto:nom, lugares:lug, estado:'pend', pers:[], hace:'', mesa:null, cancion:'', mensaje:'' });
+    filtro = 'todos'; $('#q').value = ''; cerrarHoja(); todo(id); aviso(nom + ' agregada · falta mandarle la invitación');
+  });
+}
+function hojaLista(tipo){
+  const c = cuentas();
+  const items = tipo === 'canciones'
+    ? c.canc.map(f => '<div class="msj"><p>♪ ' + esc(f.cancion) + '</p><span>' + esc(f.nombre) + '</span></div>')
+    : c.msj.map(f => '<div class="msj"><p>“' + esc(f.mensaje) + '”</p><span>' + esc(f.contacto) + ' · ' + esc(f.nombre) + '</span></div>');
+  abrirHoja('<h3 id="hojaTit">' + (tipo === 'canciones' ? 'Canciones pedidas' : 'Mensajes para Renata') + '</h3>' + items.join(''));
+}
+
+/* ══════════ descargas (CSV que abre Excel) ══════════ */
+function bajar(tipo){
+  const c = cuentas(), filas = [];
+  if (tipo === 'invitados'){
+    filas.push(['Familia','Lugares','Estado','Mesa','Personas']);
+    FAM.forEach(f => filas.push([f.nombre, f.lugares, f.estado === 'si' ? 'Vienen' : f.estado === 'no' ? 'No vienen' : 'Sin responder', mesaDe(f) ? mesaDe(f).nombre : '', f.pers.map(p => p.nombre).join(', ')]));
+  } else if (tipo === 'mesas'){
+    filas.push(['Mesa','Familia','Personas','Nombres']);
+    MESAS.forEach(m => FAM.filter(f => f.mesa === m.id && f.estado === 'si').forEach(f => filas.push([m.nombre, f.nombre, f.lugares, f.pers.map(p => p.nombre).join(', ')])));
+  } else {
+    filas.push(['Persona','Mesa','Familia','Comida']);
+    c.si.forEach(f => f.pers.forEach(p => filas.push([p.nombre, mesaDe(f) ? mesaDe(f).nombre : 'Sin mesa', f.nombre, p.comida || 'Ninguno'])));
+  }
+  const csv = '﻿' + filas.map(f => f.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'panel-' + tipo + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  aviso('Descargado: ' + tipo + ' (se abre con Excel)');
+}
+
+/* ══════════ el aviso de abajo ══════════ */
+let tt = 0;
+function aviso(t){ const n = $('#toast'); n.textContent = t; n.classList.add('ve'); clearTimeout(tt); tt = setTimeout(() => n.classList.remove('ve'), 2600); }
+
+/* ══════════ navegar ══════════ */
+const VISTAS = ['resumen','invitados','mesas','comidas','mas'];
+function luz(){
+  const b = $('.nav [aria-current="page"]'), l = $('#luz'); if (!b) return;
+  const w = b.offsetWidth * .5;
+  l.style.width = w + 'px'; l.style.transform = 'translateX(' + (b.offsetLeft + (b.offsetWidth - w) / 2) + 'px)';
+}
+function ir(v){
+  if (!VISTAS.includes(v)) v = 'resumen';
+  $$('.vista').forEach(s => s.classList.toggle('activa', s.id === 'v-' + v));
+  $$('.nav button').forEach(b => b.toggleAttribute('aria-current', false));
+  $('.nav [data-ir="' + v + '"]').setAttribute('aria-current', 'page');
+  luz(); todo();
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  scrollTo({ top:0, behavior: menos ? 'auto' : 'smooth' });
+}
+function todo(nueva){ pintarResumen(); pintarInvitados(nueva); pintarMesas(); pintarComidas(); pintarMas(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  if (t.dataset.ir) ir(t.dataset.ir);
+  else if (t.dataset.f && t.closest('#filtros')){ filtro = t.dataset.f; pintarInvitados(); }
+  else if (t.dataset.mver){ mver = t.dataset.mver; pintarMesas(); }
+  else if (t.dataset.cver){ cver = t.dataset.cver; pintarComidas(); }
+  else if (t.dataset.mover && !t.closest('#hoja')) hojaMover(+t.dataset.mover);
+  else if (t.dataset.sumar) hojaSumar(+t.dataset.sumar);
+  else if (t.dataset.editar) hojaMesa(+t.dataset.editar);
+  else if (t.id === 'nuevaMesa') hojaMesa(0);
+  else if (t.id === 'agregar') hojaAgregar();
+  else if (t.dataset.abrir) hojaLista(t.dataset.abrir);
+  else if (t.dataset.bajar) bajar(t.dataset.bajar);
+  else if (t.dataset.copiar){
+    (navigator.clipboard ? navigator.clipboard.writeText(FIESTA.link) : Promise.reject()).then(() => aviso('Link copiado'), () => aviso(FIESTA.link));
+  }
+  else if (t.hasAttribute('data-recargar')){ t.classList.remove('gira'); void t.offsetWidth; t.classList.add('gira'); todo(); aviso('Actualizado'); }
+});
+$('#q').addEventListener('input', () => pintarInvitados());
+addEventListener('resize', luz);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(luz);
+ir(location.hash.slice(1) || 'resumen');
+</script>
+</body>
+</html>

@@ -5083,3 +5083,85 @@ El dueño confirmó que **las dos familias dieron permiso** para mostrar sus inv
 6. **Stickers que reaccionan al toque**: la carita gira, lo cromado destella, lo dibujado salta. Los stickers siguen sin poder tocarse (no tapan nada): se mira si el toque cayó adentro.
 7. **La polaroid se revela** como una instantánea al llegar.
 Todo pasa una vez o va atado al scroll o al toque, y con "menos movimiento" se apaga.
+
+## renata15 — Los XV de Renata, MUESTRA modelo "neón de noche" (01/12/2026)
+
+**Pidió** (el dueño): *"Necesito que crees otra tarjeta con mucho impacto visual y distinta a las que venimos haciendo. Un estilo más cargado de animaciones, transiciones y sfx."* Se le ofrecieron tres estilos (estreno de cine, neón de noche, viaje espacial) y eligió **neón de noche**, como **muestra de XV** con datos inventados.
+
+**Es una muestra**: Renata no existe; fecha (sábado 18/09/2027, 22:00), salón, "confirmá antes del 1 de septiembre", plan y preguntas son de ejemplo. Sin alias, sin planilla ni tablero (`endpoint` vacío). La canción es la misma de lola15/catalina15. El pie dice "Invitación de muestra".
+
+**Lo que la hace distinta**: noche violeta con tubos de neón rosa, cian y amarillo (Neonderthaw para el nombre, Tilt Neon para los títulos, VT323 de tablero de LED, Sora para leer).
+- **La entrada**: un cartel de neón APAGADO con el nombre y una llave de luz "Prendé la noche". El toque hace "clac", el cartel se prende titilando con su zumbido y la puerta se apaga como una tele vieja mientras la portada se enciende por debajo.
+- **Portada**: cuatro láseres que barren (solo mientras se ve), sol retro a rayas, piso de grilla que corre con el scroll, el nombre que se prende **letra por letra** como tubos, "MIS XV" con tirón de color, íconos de neón (estrella, rayo, nota) en capas.
+- **Cuenta regresiva** en tablero de LED; **cintas de LED** que corren con el scroll.
+- **Títulos** que entran con un tirón de neón (cortes de color) y un "zzt".
+- **La fecha** en una marquesina con foquitos que titilan; el día marcado con un aro de neón en el calendario.
+- **El lugar** con una flecha de motel con bombitas que corren.
+- **El plan**: un tubo que se llena con el scroll y prende cada horario cuando la luz llega (con un "tic").
+- **La canción**: disco de vinilo que gira con el segundo de la canción, brazo que baja al sonar y ecualizador que baila.
+- **Dress code** con un vestido y un traje de neón que se dibujan.
+- **El juego** en una máquina de arcade: puntaje que suma, moneda al acertar, pantalla que tiembla al errar, "HIGH SCORE" con fuegos artificiales.
+- **"Ahí voy"**: abanico de láseres, papel picado neón, fanfarria y el sello "¡Te espero!". **"No puedo"**: un "uh" corto.
+- **El cierre**: tres fuegos artificiales con silbido y estallido al llegar al final.
+- Un toque en cualquier lado deja una onda de luz; barra de avance de neón arriba.
+
+**Los sonidos** no son archivos: se arman en el navegador (Web Audio), arrancan con el toque de la entrada y tienen su botón (el rayo, arriba del de la canción) que se recuerda. La canción **no** pasa por ahí a propósito: en el iPhone lo que suena por Web Audio respeta la llave de silencio, y la canción no tiene que depender de eso. Por eso el ecualizador es dibujado (sigue a la canción, no la "escucha").
+
+**Reglas que se estiraron a pedido**: el dueño pidió más carga, así que láseres, foquitos, la luz que da vueltas en los marcos y la flecha **se mueven en bucle**, pero solo mientras su sección está a la vista. Con "menos movimiento" todo queda quieto y prendido.
+
+**Fallas que no se veían**: el número del día marcado era tinta oscura sobre el círculo y la prueba lo medía contra la caja (1,06:1): ahora es un aro de neón con el número en amarillo. El tirón de los títulos dejaba un recorte que cortaba el brillo (se veía una caja oscura): termina sin recorte.
+
+**Ojo con la letra**: desde acá no se pueden bajar las letras de Google, así que las capturas salieron con letra de respaldo. El nombre se mide en el teléfono y se achica solo si no entra; igual conviene mirarla en un celular.
+
+**Para usarla con una clienta**: copiar `renata15/` a su carpeta, cambiar el `CONFIG` (nombre, bajada, frase, plan, preguntas; vacíos no se dibujan), su canción, y sumar planilla y tablero.
+
+**Segunda vuelta de renata15 (01/12/2026): el panel de la familia, de PRUEBA.** El dueño mandó una grabación del "panel familiar" de otra marca: *"Hacer algo así con el sistema de confirmación. Hacer una interface de prueba así la puedo ver con esta de Renata. La idea es que sea parecida a la del video pero con nuestro toque."*
+Vive en `renata15/panel/` (no en `listado/`: los tableros de verdad tienen que ser la plantilla, y este no lee ninguna planilla). **Datos inventados con semilla fija, solo en memoria**: recargar lo deja como estaba; nada se guarda ni se manda. Arriba dice que es de prueba.
+- **Qué se tomó del video (el recurso)**: barra de abajo con cinco secciones; **Resumen** ("¿Cómo viene la fiesta?", personas confirmadas de las invitadas, barra de vienen / no vienen / sin responder, "Lo próximo" con recordar a los que no respondieron, últimas respuestas); **Invitados** (agregar familia, descargar lista, filtros con números, buscador, cada familia con sus lugares, enviar invitación por WhatsApp y copiar link); **Mesas** (cuántos ya tienen mesa, mesa principal, lugares con barra, "Completa", cambiar de mesa, nueva mesa, descargar); **Comidas** (lo que avisó cada persona con su mesa y familia, descargar para el salón); **Más**.
+- **Nuestro toque**: la noche y el neón de la invitación, números que suben, barras que se llenan, una luz que sigue a la sección elegida, hojas que suben desde abajo; un resumen de comidas por tipo ("3 Vegetariano"); los **mensajes y canciones** que ya junta nuestro formulario; WhatsApp del negocio en "¿Necesitás ayuda?"; mesas que no dejan sentar a una familia que no entra (y avisan si una quedó pasada); descargas en CSV que abre Excel.
+- **Lo que el video tiene y nuestro sistema hoy NO**: cargar las familias antes y mandarle a cada una su link, y las mesas. Hoy la invitación es un link abierto y la planilla recibe respuestas sueltas. Para que esto sea de verdad hace falta: la lista de familias en la planilla, un link por familia (para saber quién respondió) y guardar las mesas. Es trabajo de Apps Script y del tablero; queda para cuando el dueño diga que sí.
+
+**Tercera vuelta de renata15 (01/12/2026): la película al deslizar.** El dueño: *"La invitación está bien pensada pero no tiene el impacto de la Dresscode por ej. Tiene que ser algo fuera de lo común."* ("la Dresscode" = la sección del dress code de esta misma invitación: los dibujos de neón grandes que se trazan). Eligió, de tres caminos, **"película al deslizar"**.
+- **Cómo funciona**: cada parte es una **escena de pantalla completa** que se queda quieta mientras el dedo la arma (la escena mide varias pantallas y su escenario se pega arriba). Todo va y vuelve con el dedo; no hay animaciones sueltas. Al entrar a cada escena hay un **corte de cine** (un destello con rayas y un "zzt").
+- **Las escenas**: (1) **portada**: un túnel de marcos de neón por el que se viaja, el nombre que se escribe como un tubo (trazo y después se llena), "MIS XV", el **XV que nace y se rompe en vidrios** con estallido, y la bajada con el botón; (2) **la frase** se prende **palabra por palabra** (lo que va entre `*asteriscos*` en el CONFIG, en cian) y firma; (3) **la fecha golpea**: el 18 cae con golpe y la marquesina tiembla, SEP y 2027 entran de los costados con su golpe, la hora titila y los **foquitos se prenden de a uno** con el dedo; (4) **el mapa**: la ruta se traza de "VOS" al pin, el pin cae con un "pop" y late; (5) **dress code**: la ropa se dibuja grande, se prende titilando con zumbido y tiene su reflejo en el piso; (6) **el plan pasa de costado**, con una barra de luz que se llena; (7) **el cierre**: "Te espero" se escribe en neón, "en la pista" titila, el sello y tres fuegos artificiales.
+- Canción, juego y confirmación quedaron como estaban (secciones comunes).
+- **Sin JS o con "menos movimiento"** (sin la clase `cine`) es una página quieta y entera: se probó.
+- **Falla que no se veía**: los números de la fecha, antes de caer, están agrandados y se salen de la pantalla, y la prueba lo marcaba como desborde: el bloque de la fecha es decorado para el dedo (no se toca) y la fecha se lee por su `aria-label`.
+- **Ojo**: el nombre y "Te espero" son texto de SVG con la letra de neón; si la letra llega más ancha, se aprieta sola (`textLength`). Desde acá se vio con letra de respaldo: mirarla en el celular.
+
+**Cuarta vuelta de renata15 (01/12/2026): BORRADA.** El dueño, al ver la película: *"Malísimo. Elimínala."* Se sacaron la invitación, su imagen para compartir, su canción y la copia de `tarjetas/`. Lo que se aprende: la película al deslizar (escenas pegadas que se arman con el dedo, túnel, XV que se rompe) **no le gustó**; no volver a ofrecerla como está. Lo que sí le gustó de esta tanda fue **el panel** y, antes, el impacto del **dress code** (dibujos de neón grandes que se trazan).
+El panel quedó, a su pedido, **"sin el motivo neón, algo más legible"**: fondo claro, letra Hanken Grotesk y los azules de la página. Como una carpeta sin `index.html` hace fallar la prueba, se mudó de `renata15/panel` a **`/panelprueba`**; se le sacó "Ver la invitación" y en los WhatsApp de ejemplo el link dice "(acá va el link de la invitación)". Los nombres de ejemplo se cambiaron porque cuatro coincidían con clientas reales (la prueba lo marcó).
+
+## paula15 — Los XV de Paula (01/12/2026)
+
+**Pidió** (el dueño, con las respuestas de la clienta): *"1- Mis xv Paula · 2- 30 de enero · 3- La torre disco (enlace de Maps) · 4- pauzabala.mp · 5- Let's go - Jaden Bojsen · 7- paletas de colores: azul noche, blanco hueso, negro · 8- dresscode: elegante, colores prohibidos: blanco y azul · 9- (su mail) · 10- sí quiero formulario · 11- me gustaría agregar esta frase "Todo lo que soñé, en una sola noche" y el horario de la fiesta empieza a las 21:00 hrs."* Después mandó la canción (un video de 20 s).
+
+**Base**: copia de `sofi15/` (modelo afiche con mapa de calles reales, tarjeta del recital, colores que no van y la foto del final) con un tema nuevo **"noche"**: secciones oscuras en azul noche, lo claro en hueso, tinta y recuadros chicos en negro; el acento es el hueso.
+**Su frase manda**: la entrada golpea con *"Todo / lo que / soñé"* antes del nombre, y la frase entera va en la portada ("Todo lo que soñé, en una sola noche") y en la imagen para compartir.
+**Sin fotos** (no mandaron): no va "Primera plana"; el bloque del final lleva la **trama de haces** en lugar de la foto, con "21:00" encima y el lugar. Sin juego ni plan.
+**El lugar**: su enlace de Maps, tal cual, en el botón. El enlace apunta a **Media Agua (Sarmiento, San Juan)**, Av. Uruguay al 200: el mapa dibuja esas calles (San Martín, Av. Uruguay, Joaquín Torrent, Intendente Barboza, Dr. Oviedo) y la ciudad sale de ahí (A CONFIRMAR). No se puso dirección.
+**La canción**: "Let's Go" de Jaden Bojsen, los 20 s del video tal cual; la tarjeta del recital dice "Suena · Let's Go · Jaden Bojsen".
+**Dress code**: "Elegante" y no van blanco ni azul.
+**Año**: 2027 (el próximo 30 de enero; sábado). Sin hora de fin.
+**El mail es la contraseña del tablero** (como en Guada y Sofi): solo en la copia del Apps Script.
+**De paso**: `panelprueba/` usaba "Paula" como invitado inventado y la prueba de nombres cruzados saltó; pasó a "Carla".
+**Faltan**: el **titular** del alias, **hasta cuándo** se confirma, la **hora de fin** si la hay, confirmar la ciudad y el año, y la **/exec** de su planilla.
+**El juego de paula15 (01/12/2026).** Mandaron tres preguntas con la buena marcada: la respuesta más frecuente de Paula (**No sé**), uno de sus cantantes favoritos (**Anuel AA**) y lo que más la hace enojar (**Que la hagan esperar.**). Van tal cual; la sección "¿Quién conoce más a Paula?" aparece entre el mapa y la música.
+**Las fotos de paula15 (01/12/2026).** El dueño mandó cinco, ya en blanco y negro: *"Foto 1 portada, foto 2 cierre. Las otras 3 son para poner en la invitación. La idea es que queden armónicas y cancheras con algún destaque."*
+- **Portada**: Paula de chiquita llena el bloque de la noche (en lugar de la bola de espejos), con la hora abajo para no taparle la cara y se mueve un poco al bajar. Sobre la foto se sacó el renglón vertical "Música · Gente · Brillo" (no se leía; está en el cierre).
+- **Cierre**: la del vestido de satén, a todo el ancho, con "21:00" y el lugar encima; tapa la trama de haces, que queda solo si la foto falta.
+- **El tríptico** (nuevo, distinto al de Sofi): la del encaje **grande y destacada**, con un **sello negro que gira al bajar** ("PAULA · MIS XV · 30.01.2027" alrededor de un XV), y debajo la selfie y la de la campera, más chicas, torcidas para cada lado y pisando a la grande. Epígrafes **a mano y nuestros** ("la de siempre", "esa sonrisa", "de noche"). Se revelan como en Sofi (obturador).
+**Planilla de paula15 (02/12/2026).** El dueño creó la planilla e implementó; la `/exec` está en `CONFIG.endpoint` y el tablero en `paula15/listado` ("Los XV de Paula"), copia de la plantilla con sus dos líneas. La contraseña es su mail (solo en la copia del editor). Desde acá no se llega a Google: falta ver entrar una confirmación de prueba y borrarla.
+
+## pia18 — Save the date de los 18 de Pia (02/12/2026)
+
+Miércoles 10 de febrero de 2027, 21 h, La Mansión del Rey (Vera Mujica 68, Rosario). Es la **hermana del dueño** (la misma Pia de `pia/`, misma fecha y salón). Pedido: *"una invitación estilo save the date pero llevada al máximo… la transición del principio con fotos y textos, súper llamativa… mucho efecto, muchas transiciones, mucho sfx y al deslizar que haga cosas copadas"*. Colores: **azul noche, blanco, negro y plateado**. Dress code tal cual: *"Venite con ropa cómoda para bailar toda la noche"*. Mandó 9 fotos de chiquita y la canción en un video (`.mov`, 60 s).
+
+- **Sale de `lola15/`** (modelo afiche), con otra cara: Archivo expandido 900 en los títulos (no Montserrat), Mrs Saint Delafield para la palabra a mano, papel blanco plateado, secciones en negro azulado y en azul noche, acento plata.
+- **La entrada** ya no son tres palabras: "Ayer" → **las siete primeras fotos caen de a una con su flash** (marco blanco, blanco y negro, quemadas de luz y se asientan torcidas) dentro de un visor de cámara con REC → la pila se va para atrás → "Hoy" → "cumple" → **"18"** con la pantalla dada vuelta → el nombre y "Dieciocho". Flashes cada 0,4 s: nunca más de 3 por segundo. Cada foto lleva su **obturador** (sonido nuevo: cortina que abre y cierra y el silbido del flash), y por debajo el riser de metal que cierra con el estampido en el 18.
+- **Escenas atadas al dedo** (nuevas, con `position:sticky`; por eso el `main` va con `overflow:clip`): un **18 hecho de puntos plata** que llega girando, se queda y se atraviesa (con woosh hondo); **el rollo**, una tira de película con las 9 fotos que corre de costado al bajar y revela en color la del medio (obturador en cada cuadro); el **mapa se acuesta** en 3D, las cuadras se prenden, un punto de luz recorre la ruta y al llegar aparece el cartel con un destello. Las palabras del dress code se cruzan y la zapatilla (dibujada a mano) salta; en el cierre, dos polaroids que llegan torcidas y se enderezan.
+- **La canción** es la del video, entera (60 s, con fundido al final). Entra el bajo a los 1,77 s (medido): ahí salta al tocar "Entrar a la fiesta".
+- **Sin confirmación, sin alias, sin plan ni playlist** (pedido: "nada de eso"). **La trivia la manda después**: la sección está apagada (`trivia: []`) y aparece sola al llenarla.
+- El mapa es un dibujo; los botones "Cómo llegar" y "Ver en Maps" buscan "La Mansión del Rey, Vera Mujica 68, Rosario". Sin coordenadas (no se inventan).
+- Se le sumó `quien: "Pia"` al `CONFIG` de `pia/` para que la prueba del "nombre de otra clienta" sepa que es la misma persona.
+- Probado en 390 de ancho: `invitacion_mirar.js` sin fallas. Pico de sonido de la entrada 0,93.
