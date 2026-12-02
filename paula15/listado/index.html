@@ -35,9 +35,9 @@
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html{ background:var(--papel); }
-  body{ font-family:var(--texto); background:var(--papel); color:var(--tinta); min-height:100vh; -webkit-font-smoothing:antialiased;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.35'/%3E%3C/svg%3E"); }
+  body{ font-family:var(--texto); background:var(--papel); color:var(--tinta); min-height:100vh; -webkit-font-smoothing:antialiased; }
   button,input,select{ font:inherit; color:inherit; }
+  button,a{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   button{ cursor:pointer; background:none; border:0; }
   [hidden]{ display:none !important; }
   .wrap{ max-width:720px; margin:0 auto; padding:0 16px calc(110px + env(safe-area-inset-bottom)); }
@@ -227,11 +227,49 @@
   .mas-lista .tarjeta{ padding:16px; }
   .mas-lista p{ color:var(--gris); font-size:15px; line-height:1.45; margin:6px 0 12px; }
 
+  /* ---------- mesas: filas y hojas tocables ---------- */
+  .mesa-cab{ width:100%; text-align:left; display:block; padding:0; margin-bottom:4px; }
+  .mesa-cab h3{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:20px; letter-spacing:-.01em; margin:4px 0 2px; }
+  .fila-fam{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; padding:10px 4px; text-align:left; }
+  .fila-fam b{ display:block; font-weight:700; }
+  .fila-fam small{ font-size:13px; color:var(--gris); }
+  .fila-fam i{ font-style:normal; font-size:22px; color:var(--gris); }
+  .fila-fam:active{ background:var(--papel); }
+  .sumar{ width:100%; min-height:46px; margin-top:8px; padding:10px 14px; border:1.5px dashed var(--tinta); border-radius:999px; background:transparent; font-size:14px; }
+  .ayuda-sin{ font-size:14px; color:var(--gris); margin:4px 2px 10px; }
+  .hojaop .sec{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin:16px 0 8px; }
+  .hojaop .sub2{ font-size:15px; color:var(--gris); margin-bottom:4px; line-height:1.45; }
+  .hojaop .sub2 b{ color:var(--tinta); }
+  .opc{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:56px; padding:10px 14px; margin-bottom:8px;
+    border:1.5px solid var(--tinta); border-radius:6px; background:#fff; text-align:left; font-size:15px; }
+  .opc b{ display:block; font-weight:700; }
+  .opc small{ font-size:13px; color:var(--gris); }
+  .opc i{ font-style:normal; font-family:var(--titulos); font-weight:900; font-size:18px; flex:none; }
+  .opc.on{ background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .opc.on small{ color:var(--gris-n); }
+  .fila-op{ display:flex; align-items:center; gap:8px; border-bottom:1px dashed var(--linea); padding-right:0; }
+  .fila-op .fam-x{ flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:56px; padding:8px 4px; text-align:left; }
+  .fila-op .fam-x b{ display:block; font-weight:700; }
+  .fila-op .fam-x small{ font-size:13px; color:var(--gris); }
+  .fila-op .fam-x i{ font-style:normal; color:var(--gris); font-size:20px; }
+  .fila-op .quitar{ flex:none; min-height:40px; padding:8px 12px; border:1.5px solid var(--no); color:var(--no); border-radius:999px; font-size:13px; font-weight:600; }
+  .hojaop .vacio{ padding:10px 0; font-size:14px; }
+
+  /* ---------- la ayuda (?) ---------- */
+  .ayuda-btn{ width:34px; height:34px; border-radius:50%; border:1.5px solid var(--papel); color:var(--papel); font-family:var(--titulos); font-weight:900; font-size:16px; display:grid; place-items:center; }
+  .ayuda-btn:hover{ background:var(--papel); color:var(--noche); }
+  .ayuda h4{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:17px; margin:20px 0 6px; letter-spacing:-.01em; }
+  .ayuda p{ font-size:15px; line-height:1.5; color:var(--tinta); margin-bottom:6px; }
+  .ayuda ul{ margin:4px 0 6px 18px; font-size:15px; line-height:1.5; }
+  .ayuda li{ margin-bottom:4px; }
+  .ayuda .sub{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin-top:14px; }
+  .ayuda .cerrar{ width:100%; margin-top:20px; }
+
   /* ---------- la barra de abajo ---------- */
   .navegar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--tinta); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
   .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; position:relative; }
   .navegar button{ display:flex; flex-direction:column; align-items:center; gap:3px; min-height:54px; padding:6px 2px; border-radius:10px; color:#B9B4AA;
-    font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1; transition:color .3s; }
+    font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1;  }
   .navegar button svg{ width:22px; height:22px; }
   .navegar button[aria-selected="true"]{ color:var(--tinta); }
   .navegar .luz{ position:absolute; top:0; bottom:0; left:0; width:calc((100% - 16px) / 5); background:var(--papel); border-radius:10px;
@@ -267,10 +305,10 @@
   #panel.show .barra i{ animation:llenar 1s cubic-bezier(.6,0,.2,1) .3s both; }
   .acciones button:active,.btn:active,#gate button:active{ transform:scale(.97); }
   @media (prefers-reduced-motion:reduce){
-    *,*:before,*:after{ animation:none !important; transition:none !important; }
+    *,*:before,*:after{ animation:none !important;  }
   }
   @media print{
-    *,*:before,*:after{ animation:none !important; transition:none !important; }
+    *,*:before,*:after{ animation:none !important;  }
     #gate, .acciones, .columnas, #ultimas, .navegar, .proximo, .refrescar, .vista:not(#v-resumen), .velo, .cab .estrellas{ display:none !important; }
     body{ background:#fff; }
     .cab{ background:none; color:#000; padding:0 0 10px; }
@@ -297,7 +335,7 @@
   <header class="cab">
     <div class="estrellas" aria-hidden="true"></div>
     <div class="in">
-      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span id="cab-faltan"></span></div>
+      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span style="display:flex;align-items:center;gap:10px"><span id="cab-faltan"></span><button type="button" id="ayuda-btn" class="ayuda-btn" aria-label="Ayuda: cómo funciona el panel">?</button></span></div>
       <h1 id="panel-title">Listado de invitados</h1>
       <p id="panel-subtitle" class="mini"></p>
     </div>
@@ -436,7 +474,7 @@ const CONFIG = {
   nombreEvento: "Los XV de Paula",
   evento: "",                // la pestaña en la planilla CENTRAL ("almi15").
                              // Las invitaciones nuevas usan esto y nada más.
-  appsScriptUrl: "https://script.google.com/macros/s/AKfycbyPaaj2YaGvzT7XBgZ-HVaNg1yG09IM2MryUg6-vb3mEraAE4BFm9Mlz7dvgKG_u2mv/exec",  // va con SU planilla, no con la central
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbwfOOJQB36aKSuWOtYj-S87jLOPtnzLZToSJMDNmzt3YPY3x7uvf0sTa7fDowm7xcOtDw/exec",  // va con SU planilla, no con la central
                              // (decisión del dueño, 01/11/2026)
   // ↑↑↑ y nada más ↑↑↑
   // La clave NO va acá: esta página es pública. La guarda el Apps Script en
@@ -497,6 +535,10 @@ let columnasActivas = new Set();
    Apps Script de antes, sin familias), la clave con la que se entró y
    la columna donde la invitación devuelve el código de cada familia. */
 let FAM = null, MESAS = [], CLAVE = '', COL_FAM = '';
+/* PERS: las personas guardadas en la planilla. SEDE: lo que se cambió en
+   pantalla y todavía no se confirmó (o ya se confirmó desde la última carga),
+   por clave de persona. Al volver a cargar, SEDE se vacía: manda la planilla. */
+let PERS = [], SEDE = {};
 
 /* ---------- Portón de acceso ---------- */
 const campoClave = document.getElementById('clave-input');
@@ -746,6 +788,8 @@ async function cargarDatos(clave){
   resumen = data.resumen || null;
   FAM = Array.isArray(data.familias) ? data.familias : null;
   MESAS = Array.isArray(data.mesas) ? data.mesas : [];
+  PERS = Array.isArray(data.personas) ? data.personas : [];
+  SEDE = {};
   /* Con la clave maestra la planilla dice dónde está, parada en la
      pestaña de esta fiesta. Con la del cliente no viene, y ahí el
      enlace no se dibuja: no la puede abrir. */
@@ -982,6 +1026,7 @@ function ir(v){
   });
   const s = document.getElementById('v-' + v);
   if (s) s.querySelectorAll(':scope > *').forEach((n, i) => { n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); n.style.setProperty('--d', (i * .05).toFixed(2) + 's'); });
+  renderVista(v);
   scrollTo(0, 0);
 }
 document.querySelectorAll('.navegar [data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
@@ -989,6 +1034,45 @@ document.querySelectorAll('.refrescar').forEach(b => b.addEventListener('click',
   b.classList.add('gira'); await cargarDatos(CLAVE); b.classList.remove('gira'); avisar('Actualizado');
 }));
 document.getElementById('salir').addEventListener('click', () => { olvidarClave(); location.reload(); });
+
+/* ---------- AYUDA: qué hace cada cosa ---------- */
+function abrirAyuda(){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<div class="hoja ayuda" role="dialog" aria-modal="true" aria-label="Ayuda del panel">' +
+    '<h3>Cómo funciona</h3>' +
+    '<p>Este panel tiene todo lo de la fiesta en un lugar. Lo que cargues acá se guarda en la planilla de la fiesta y se actualiza solo cada vez que entrás o tocás <b>actualizar</b> (el círculo con la flecha).</p>' +
+    '<h4>Resumen</h4>' +
+    '<p>Es lo primero que ves. Arriba, las <b>personas</b> que confirmaron y de cuántas invitadas. Debajo, la barra con <b>vienen</b>, <b>no vienen</b> y <b>sin responder</b>. Si queda alguna familia sin contestar, aparece "Lo próximo" con un botón para recordársela.</p>' +
+    '<ul><li><b>Excel</b> baja la lista completa en una planilla.</li><li><b>PDF</b> abre la impresión, lista para imprimir.</li></ul>' +
+    '<h4>Invitados</h4>' +
+    '<p>Acá cargás a cada familia, con cuántos lugares tiene.</p>' +
+    '<ul><li><b>+ Agregar familia</b>: nombre, lugares y WhatsApp (opcional).</li>' +
+    '<li><b>Mandar link / Escribirles</b>: abre WhatsApp con un mensaje listo y el link de <i>su</i> familia.</li>' +
+    '<li><b>Copiar link</b>: si preferís mandarlo por otro lado.</li>' +
+    '<li><b>Editar</b>: cambiar nombre, lugares o teléfono, o borrarla.</li>' +
+    '<li>Los <b>filtros</b> y el <b>buscador</b> te muestran solo lo que buscás (por ejemplo, "Sin responder").</li></ul>' +
+    '<p>Cuando una familia confirma desde su link, su sello pasa a <b>Vienen</b>. Si alguien confirma desde el link general de la invitación, aparece aparte, abajo de todo.</p>' +
+    '<h4>Mesas</h4>' +
+    '<ul><li><b>+ Nueva mesa</b>: ponele nombre y cuántos lugares tiene. Marcá <b>la principal</b> si corresponde.</li>' +
+    '<li>En cada mesa, <b>+ Sentar una familia</b> o el selector de cada familia la ubica ahí.</li>' +
+    '<li>La barra te dice cuántos lugares quedan. Si una mesa se pasó, aparece en rojo.</li>' +
+    '<li><b>Sin mesa</b> (el botón de arriba) muestra quiénes todavía no tienen lugar.</li></ul>' +
+    '<h4>Comidas</h4>' +
+    '<p>Lo que avisó cada persona que viene, con su mesa y su familia. Por defecto muestra solo los que avisaron algo especial. <b>Descargar para el salón</b> baja esa lista para pasársela al salón.</p>' +
+    '<h4>Más</h4>' +
+    '<ul><li><b>Ver la invitación</b>: la mirás como la ven tus invitados.</li>' +
+    '<li><b>WhatsApp de Click Eterno</b>: si necesitás ayuda, escribinos.</li>' +
+    '<li><b>Salir</b>: borra la clave de este celular. La próxima vez te la pide.</li></ul>' +
+    '<p class="sub">Un consejo</p>' +
+    '<p>Probá primero con una familia de prueba: la cargás, copiás su link, confirmás desde ahí y la borrás. Así ves todo funcionando antes de mandarle nada a tus invitados.</p>' +
+    '<button type="button" class="btn lleno cerrar">Entendido</button></div>';
+  document.body.appendChild(velo);
+  const cerrar = () => velo.remove();
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  $('.cerrar', velo).addEventListener('click', cerrar);
+  $('.cerrar', velo).focus();
+}
+document.getElementById('ayuda-btn').addEventListener('click', abrirAyuda);
 if (BASE_INV) document.getElementById('ver-invitacion').href = BASE_INV;
 
 function avisar(t){
@@ -996,14 +1080,33 @@ function avisar(t){
   document.body.appendChild(a); setTimeout(() => a.remove(), 2200);
 }
 
-/* ---------- escribir en la planilla ---------- */
+/* ---------- escribir en la planilla ----------
+   Cada cambio se muestra al toque y se manda a la planilla de fondo. Si la
+   planilla lo rechaza, vuelve a como estaba y avisa. Así no hay que bajar
+   la lista entera por cada invitado que se sienta. */
 async function accion(p){
   const q = Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k] == null ? '' : p[k])).join('&');
   const r = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(CLAVE) + '&' + q + PARAM_EVENTO, { cache: 'no-store' });
   const d = await r.json();
   if (!d || !d.ok) throw new Error((d && (d.error || d.mensaje)) || 'error');
-  await cargarDatos(CLAVE);
   return d;
+}
+function conDeshacer(aplicar, deshacer, pedido, msgOk){
+  aplicar(); pintarPanel();
+  return accion(pedido).then(d => { if (msgOk) avisar(msgOk); return d; })
+    .catch(e => { deshacer(); pintarPanel(); avisar('No se pudo guardar. Lo dejé como estaba.'); throw e; });
+}
+function borrarFamiliaLocal(f){
+  const idx = FAM.indexOf(f);
+  return conDeshacer(() => { FAM.splice(idx, 1); }, () => { FAM.splice(idx, 0, f); },
+    { accion: 'borrarFamilia', id: f.id }, null).catch(() => {});
+}
+function borrarMesaLocal(m){
+  const idx = MESAS.indexOf(m);
+  const afectadas = FAM.filter(f => String(f.mesa) === String(m.id)).map(f => [f, f.mesa]);
+  return conDeshacer(() => { MESAS.splice(idx, 1); afectadas.forEach(([f]) => { f.mesa = ''; }); },
+    () => { MESAS.splice(idx, 0, m); afectadas.forEach(([f, v]) => { f.mesa = v; }); },
+    { accion: 'borrarMesa', id: m.id }, null).catch(() => {});
 }
 
 /* ---------- la hoja que sube ---------- */
@@ -1026,21 +1129,44 @@ function hoja(titulo, campos, alGuardar, alBorrar){
   if (alBorrar) $('.borrar', velo).addEventListener('click', () => { if (confirm('¿Seguro? Esto no se puede deshacer.')) correr(alBorrar); });
   const pri = $('input', velo); if (pri) setTimeout(() => pri.focus(), 50);
 }
-function hojaFamilia(f){
+/* opts.mesa: si se crea desde una mesa, la sienta ahí al guardar. */
+function hojaFamilia(f, opts){
+  const mesaNueva = (opts && opts.mesa) || '';
   hoja(f ? 'Editar familia' : 'Nueva familia',
     '<label for="h-nom">Nombre</label><input type="text" id="h-nom" name="nombre" maxlength="80" required placeholder="Familia Pérez" value="' + esc(f ? f.nombre : '') + '">' +
     '<label for="h-lug">Lugares</label><input type="number" id="h-lug" name="lugares" min="1" max="30" inputmode="numeric" value="' + (f ? f.lugares : 2) + '">' +
     '<label for="h-tel">WhatsApp (opcional)</label><input type="tel" id="h-tel" name="tel" maxlength="30" placeholder="341 555-1234" value="' + esc(f ? f.tel : '') + '">',
-    fd => accion({ accion: 'familia', id: f ? f.id : '', nombre: fd.get('nombre'), lugares: fd.get('lugares'), tel: fd.get('tel') }),
-    f ? () => accion({ accion: 'borrarFamilia', id: f.id }) : null);
+    fd => {
+      const datos = { nombre: LIMPIO(fd.get('nombre')), lugares: +fd.get('lugares') || 1, tel: LIMPIO(fd.get('tel')) };
+      if (f){
+        const prev = Object.assign({}, f);
+        return conDeshacer(() => Object.assign(f, datos), () => Object.assign(f, prev),
+          Object.assign({ accion: 'familia', id: f.id }, datos), null);
+      }
+      return accion(Object.assign({ accion: 'familia', id: '' }, datos)).then(d => {
+        const nueva = Object.assign({ id: d.id, mesa: '' }, datos);
+        FAM.push(nueva); pintarPanel();
+        if (mesaNueva) return accion({ accion: 'sentar', id: d.id, mesa: mesaNueva }).then(() => { nueva.mesa = mesaNueva; pintarPanel(); });
+      });
+    },
+    f ? () => borrarFamiliaLocal(f) : null);
 }
 function hojaMesa(m){
   hoja(m ? 'Editar mesa' : 'Nueva mesa',
     '<label for="h-mnom">Nombre</label><input type="text" id="h-mnom" name="nombre" maxlength="60" required placeholder="Mesa 1" value="' + esc(m ? m.nombre : 'Mesa ' + (MESAS.length + 1)) + '">' +
     '<label for="h-mlug">Lugares</label><input type="number" id="h-mlug" name="lugares" min="1" max="60" inputmode="numeric" value="' + (m ? m.lugares : 10) + '">' +
     '<label class="check"><input type="checkbox" name="principal"' + (m && m.principal ? ' checked' : '') + '> Es la mesa principal</label>',
-    fd => accion({ accion: 'mesa', id: m ? m.id : '', nombre: fd.get('nombre'), lugares: fd.get('lugares'), principal: fd.get('principal') ? '1' : '' }),
-    m ? () => accion({ accion: 'borrarMesa', id: m.id }) : null);
+    fd => {
+      const datos = { nombre: LIMPIO(fd.get('nombre')), lugares: +fd.get('lugares') || 1, principal: !!fd.get('principal') };
+      if (m){
+        const prev = Object.assign({}, m);
+        return conDeshacer(() => Object.assign(m, datos), () => Object.assign(m, prev),
+          { accion: 'mesa', id: m.id, nombre: datos.nombre, lugares: datos.lugares, principal: datos.principal ? '1' : '' }, null);
+      }
+      return accion({ accion: 'mesa', id: '', nombre: datos.nombre, lugares: datos.lugares, principal: datos.principal ? '1' : '' })
+        .then(d => { MESAS.push(Object.assign({ id: d.id }, datos)); pintarPanel(); });
+    },
+    m ? () => borrarMesaLocal(m) : null);
 }
 
 /* ---------- el resumen ---------- */
@@ -1112,9 +1238,10 @@ function pintarInvitados(rpf){
     '<div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
       '<input type="search" id="fam-busca" placeholder="Nombre o teléfono" aria-label="Buscar familia" value="' + esc(BUSCA) + '"></div>' +
     (lista.length ? lista.map(f => {
-      const e = estadoDe(f, rpf), m = mesaPorId(f.mesa), nom = nombresDe(f);
+      const e = estadoDe(f, rpf), nom = nombresDe(f);
+      const ubicadas = personasDelPanel(rpf).filter(p => p.familia === f.id && mesaDe(p)).length;
       return '<article class="fam tarjeta" data-id="' + esc(f.id) + '"><div class="fam-cab"><h3>' + esc(f.nombre) + '</h3><span class="sello ' + e + '">' + ROT[e] + '</span></div>' +
-        '<p class="datos">' + f.lugares + (f.lugares === 1 ? ' lugar' : ' lugares') + (e === 'si' ? ' · vienen ' + cuantosDe(rpf[f.id]) : '') + ' · ' + (m ? esc(m.nombre) : 'sin mesa') + '</p>' +
+        '<p class="datos">' + f.lugares + (f.lugares === 1 ? ' lugar' : ' lugares') + (e === 'si' ? ' · vienen ' + cuantosDe(rpf[f.id]) : '') + ' · ' + (ubicadas ? ubicadas + ' con mesa' : 'sin mesa') + '</p>' +
         (nom.length ? '<div class="chips">' + nom.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
         '<div class="fam-acc"><a class="btn noche" target="_blank" rel="noopener" href="' + esc(waDe(f)) + '">' + (e === 'pend' ? 'Mandar link' : 'Escribirles') + '</a>' +
         '<button class="btn copiar" type="button">Copiar link</button><button class="btn editar" type="button" aria-label="Editar ' + esc(f.nombre) + '">Editar</button></div></article>';
@@ -1138,58 +1265,216 @@ function pintarInvitados(rpf){
   });
 }
 
-/* ---------- mesas ---------- */
+/* ---------- personas y mesas ----------
+   Lo que se sienta es la PERSONA. Son personas: las que confirmaron (una por
+   cada nombre de cada respuesta) y las que se agregaron a mano. Cada una tiene
+   su mesa. Un cambio se ve al toque y se manda de fondo (conDeshacer). */
+const claveDe = (nombre, familia) => LIMPIO(familia) + '|' + LIMPIO(nombre).toLowerCase();
 let VER_MESAS = 'mesas';
+const personasTxt = n => n + (n === 1 ? ' persona' : ' personas');
+
+function personasDelPanel(rpf){
+  const out = new Map();
+  const famNombre = c => { const f = c ? famPorId(c) : null; return f ? f.nombre : ''; };
+  const guardadas = new Map(PERS.map(p => [claveDe(p.nombre, p.familia), p]));
+  const agregar = (k, base) => {
+    const c = SEDE[k];
+    out.set(k, Object.assign({ key: k }, base, c ? { mesa: c.mesa, id: c.id || base.id } : {}));
+  };
+  invitados.forEach(i => {
+    if (!esSi(i[COL_CONFIRMA])) return;
+    const nombre = LIMPIO(i[COL_NOMBRE]); if (!nombre || nombre === SIN_NOMBRE) return;
+    const fam = LIMPIO(COL_FAM ? respDe(i)[COL_FAM] : '');
+    const k = claveDe(nombre, fam);
+    if (out.has(k)) return;
+    const g = guardadas.get(k), f = fam ? famPorId(fam) : null;
+    /* Si nunca se tocó, queda en la mesa que tenía su familia (no se pierde lo ya hecho). */
+    agregar(k, { nombre, familia: fam, famNombre: famNombre(fam), id: g ? g.id : '',
+                 mesa: g ? LIMPIO(g.mesa) : (f ? LIMPIO(f.mesa) : ''), manual: false });
+  });
+  PERS.forEach(p => {
+    const k = claveDe(p.nombre, p.familia);
+    if (out.has(k)) return;
+    agregar(k, { nombre: LIMPIO(p.nombre), familia: LIMPIO(p.familia), famNombre: famNombre(LIMPIO(p.familia)),
+                 id: p.id, mesa: LIMPIO(p.mesa), manual: true });
+  });
+  Object.keys(SEDE).forEach(k => {
+    if (out.has(k)) return;
+    const c = SEDE[k];
+    agregar(k, { nombre: c.nombre, familia: c.familia, famNombre: famNombre(c.familia), id: c.id || '', mesa: c.mesa, manual: true });
+  });
+  return [...out.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+const mesaDe = p => mesaPorId(p.mesa);
+
+/* Sienta (o quita, con mesaId vacío) a una persona. */
+function sentarPersona(p, mesaId, msgOk){
+  const k = p.key, prev = SEDE[k] ? Object.assign({}, SEDE[k]) : null;
+  const base = { nombre: p.nombre, familia: p.familia, id: p.id || '' };
+  return conDeshacer(
+    () => { SEDE[k] = Object.assign({}, base, { mesa: mesaId || '' }); },
+    () => { if (prev) SEDE[k] = prev; else delete SEDE[k]; },
+    { accion: 'sentarPersona', id: base.id, nombre: base.nombre, familia: base.familia, mesa: mesaId || '' }, msgOk)
+    .then(d => { if (d && d.id && SEDE[k]) SEDE[k].id = d.id; }).catch(() => {});
+}
+/* Quita a una persona suelta del listado (solo las que se agregaron a mano). */
+function borrarPersona(p){
+  const k = p.key, prev = SEDE[k] ? Object.assign({}, SEDE[k]) : null;
+  const idx = PERS.findIndex(x => claveDe(x.nombre, x.familia) === k), prevPers = idx >= 0 ? PERS[idx] : null;
+  return conDeshacer(
+    () => { delete SEDE[k]; if (idx >= 0) PERS.splice(idx, 1); },
+    () => { if (prev) SEDE[k] = prev; if (prevPers) PERS.splice(idx, 0, prevPers); },
+    { accion: 'borrarPersona', id: p.id || '' }, 'Invitado borrado').catch(() => {});
+}
+
+function abrirSheet(titulo, cuerpo, bind){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<div class="hoja hojaop" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + '</h3>' + cuerpo +
+    '<button type="button" class="btn ancho cerrar-x" style="margin-top:16px">Cerrar</button></div>';
+  document.body.appendChild(velo);
+  const cerrar = () => velo.remove();
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  $('.cerrar-x', velo).addEventListener('click', cerrar);
+  bind(velo.querySelector('.hoja'), cerrar);
+}
+
+/* Formulario para agregar un invitado (con su familia, o suelto), y a una mesa si hay. */
+const formInvitado = () => '<form class="sumar-form" autocomplete="off"><label class="mini" for="inv-nom">Agregar invitado</label>' +
+  '<input type="text" id="inv-nom" name="nombre" maxlength="80" required placeholder="Nombre y apellido">' +
+  '<label class="mini" for="inv-fam">Familia (opcional)</label><select id="inv-fam" name="familia"><option value="">Suelto, sin familia</option>' +
+  (FAM || []).map(f => '<option value="' + esc(f.id) + '">' + esc(f.nombre) + '</option>').join('') + '</select>' +
+  '<button type="submit" class="btn lleno ancho" style="margin-top:10px">Agregar</button></form>';
+function bindInvitado(el, mesaId, alHacer){
+  const f = el.querySelector('.sumar-form'); if (!f) return;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = LIMPIO(f.nombre.value), fam = f.familia.value;
+    if (!nombre) { f.nombre.focus(); return; }
+    const p = { key: claveDe(nombre, fam), nombre, familia: fam, id: '' };
+    sentarPersona(p, mesaId || '', 'Invitado agregado');
+    alHacer();
+  });
+}
+
+/* La hoja de UNA PERSONA: en qué mesa está y a cuál la cambiás. */
+function personaSheet(k){
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf), p = lista.find(x => x.key === k); if (!p) return;
+  const ocupados = id => lista.filter(x => String(x.mesa) === String(id) && x.key !== k).length;
+  const mm = mesaDe(p);
+  const opciones = MESAS.map(m => {
+    const libres = m.lugares - ocupados(m.id), en = String(p.mesa) === String(m.id);
+    return '<button type="button" class="opc' + (en ? ' on' : '') + '" data-m="' + esc(m.id) + '"><span><b>' + esc(m.nombre) + '</b>' +
+      '<small>' + (libres > 0 ? 'quedan ' + libres + (libres === 1 ? ' lugar' : ' lugares') : 'llena: se pasa de los lugares') + '</small></span><i>' + (en ? '✓' : '›') + '</i></button>';
+  }).join('');
+  abrirSheet(p.nombre,
+    '<p class="sub2">' + (p.famNombre ? esc(p.famNombre) : 'Invitado suelto') + ' · ' + (mm ? 'en <b>' + esc(mm.nombre) + '</b>' : '<b>sin mesa</b>') + '</p>' +
+    '<div class="sec">Ubicarlo en</div>' + (opciones || '<p class="vacio">Todavía no hay mesas. Creá una desde la pestaña Mesas.</p>') +
+    '<button type="button" class="opc' + (p.mesa ? '' : ' on') + '" data-m=""><span><b>Sin mesa</b><small>quitarlo de la mesa</small></span><i>' + (p.mesa ? '›' : '✓') + '</i></button>' +
+    (p.manual ? '<div class="sec">Acciones</div><button type="button" class="btn borrar ancho" data-x="borrar">Borrar invitado</button>' : ''),
+    (el, cerrar) => {
+      el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+        const nueva = b.dataset.m; cerrar();
+        if (String(nueva) !== String(p.mesa || '')) sentarPersona(p, nueva, nueva ? 'Ubicado' : 'Quedó sin mesa');
+      }));
+      const bb = el.querySelector('[data-x="borrar"]');
+      if (bb) bb.addEventListener('click', () => { if (confirm('¿Borrar a ' + p.nombre + ' del listado?')){ cerrar(); borrarPersona(p); } });
+    });
+}
+
+/* La hoja de UNA MESA: quién está, a quién sumar, a quién quitar, y agregar invitados. */
+function mesaSheet(id){
+  const m = mesaPorId(id); if (!m) return;
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf);
+  const sent = lista.filter(p => String(p.mesa) === String(id));
+  const sin = lista.filter(p => !mesaDe(p));
+  const resta = m.lugares - sent.length;
+  const filaSent = p => '<div class="fila-op"><button type="button" class="fam-x" data-k="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i>›</i></button><button type="button" class="quitar" data-q="' + esc(p.key) + '">Quitar</button></div>';
+  const filaLibre = p => '<button type="button" class="opc" data-s="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i>+</i></button>';
+  abrirSheet(m.nombre,
+    '<p class="sub2">' + (m.principal ? '★ Mesa principal · ' : '') + '<b>' + sent.length + ' de ' + m.lugares + '</b> lugares · ' +
+      (resta === 0 ? 'completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
+    '<div class="sec">Sentados (' + sent.length + ')</div>' + (sent.length ? sent.map(filaSent).join('') : '<p class="vacio">Todavía nadie en esta mesa.</p>') +
+    '<div class="sec">Sumar a esta mesa</div>' + (sin.length ? sin.map(filaLibre).join('') : '<p class="vacio">No hay invitados sin mesa.</p>') +
+    formInvitado() +
+    '<div class="dos" style="margin-top:14px"><button type="button" class="btn" data-x="editar">Editar mesa</button><button type="button" class="btn borrar" data-x="borrar">Borrar mesa</button></div>',
+    (el, cerrar) => {
+      const reabrir = () => { cerrar(); mesaSheet(id); };
+      el.querySelectorAll('.fam-x').forEach(b => b.addEventListener('click', () => { cerrar(); personaSheet(b.dataset.k); }));
+      el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+        const p = lista.find(x => x.key === b.dataset.q); if (p) sentarPersona(p, '', 'Quedó sin mesa'); reabrir();
+      }));
+      el.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+        const p = lista.find(x => x.key === b.dataset.s); if (p) sentarPersona(p, id, 'Ubicado'); reabrir();
+      }));
+      bindInvitado(el, id, reabrir);
+      el.querySelector('[data-x="editar"]').addEventListener('click', () => { cerrar(); hojaMesa(m); });
+      el.querySelector('[data-x="borrar"]').addEventListener('click', () => {
+        if (confirm('¿Borrar "' + m.nombre + '"? Los que estaban acá quedan sin mesa.')){ cerrar(); borrarMesaLocal(m); }
+      });
+    });
+}
+
+/* Agregar un invitado suelto (sin mesa), desde la pestaña. */
+function agregarSheet(){
+  abrirSheet('Agregar invitado', formInvitado() + '<p class="sub2" style="margin-top:10px">Queda en "Sin mesa" hasta que lo ubiques.</p>',
+    (el, cerrar) => bindInvitado(el, '', cerrar));
+}
+
 function pintarMesas(rpf){
   const caja = document.getElementById('mesas-cuerpo'), baj = document.getElementById('mesas-bajada');
   if (FAM === null){ caja.innerHTML = '<div class="aviso-v"><b>Las mesas</b> se activan cuando actualicemos tu planilla. Escribinos por WhatsApp y lo dejamos andando.</div>'; return; }
-  const activas = FAM.filter(f => estadoDe(f, rpf) !== 'no');
-  const sinMesa = activas.filter(f => !mesaPorId(f.mesa));
-  const confirmadas = FAM.filter(f => estadoDe(f, rpf) === 'si');
-  const ubicados = confirmadas.filter(f => mesaPorId(f.mesa)).reduce((s, f) => s + ocupaDe(f, rpf), 0);
-  const totalConf = confirmadas.reduce((s, f) => s + ocupaDe(f, rpf), 0);
-  baj.innerHTML = '<b>' + ubicados + ' de ' + totalConf + '</b> personas confirmadas ya tienen mesa.';
-  const opciones = (sel) => '<option value="">Sin mesa</option>' + MESAS.map(m => '<option value="' + esc(m.id) + '"' + (String(sel) === String(m.id) ? ' selected' : '') + '>' + esc(m.nombre) + '</option>').join('');
-  const filaFam = f => '<li><div><b>' + esc(f.nombre) + '</b><span>' + ocupaDe(f, rpf) + (ocupaDe(f, rpf) === 1 ? ' persona' : ' personas') + ' · ' + ROT[estadoDe(f, rpf)].toLowerCase() + '</span></div>' +
-    '<select class="mover" data-fam="' + esc(f.id) + '" aria-label="Mesa de ' + esc(f.nombre) + '">' + opciones(f.mesa) + '</select></li>';
+  const lista = personasDelPanel(rpf);
+  const sinMesa = lista.filter(p => !mesaDe(p));
+  const cuenta = new Map(); lista.forEach(p => { if (mesaDe(p)) cuenta.set(String(p.mesa), (cuenta.get(String(p.mesa)) || 0) + 1); });
+  const ubicadas = lista.length - sinMesa.length;
+  baj.innerHTML = '<b>' + ubicadas + ' de ' + lista.length + '</b> invitados ya tienen mesa.';
+  const fila = p => '<li><button type="button" class="fila-fam" data-act="persona" data-k="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i aria-hidden="true">›</i></button></li>';
   const orden = MESAS.slice().sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0));
-  caja.innerHTML =
-    '<div class="segm" role="group"><button type="button" data-v="mesas" aria-pressed="' + (VER_MESAS === 'mesas') + '">Mesas (' + MESAS.length + ')</button>' +
-    '<button type="button" data-v="sin" aria-pressed="' + (VER_MESAS === 'sin') + '">Sin mesa (' + sinMesa.length + ')</button></div>' +
-    '<div class="dos"><button class="btn lleno" type="button" id="mesa-nueva">+ Nueva mesa</button><button class="btn" type="button" id="mesa-bajar">Descargar mesas</button></div>' +
-    (VER_MESAS === 'mesas'
-      ? (orden.length ? orden.map(m => {
-          const sent = activas.filter(f => String(f.mesa) === String(m.id));
-          const oc = sent.reduce((s, f) => s + ocupaDe(f, rpf), 0), resta = m.lugares - oc;
-          const libres = sinMesa;
-          return '<article class="mesa tarjeta" data-id="' + esc(m.id) + '">' + (m.principal ? '<span class="ppal">★ Mesa principal</span>' : '') +
-            '<div class="fam-cab"><h3>' + esc(m.nombre) + '</h3><button class="btn editar" type="button" style="min-height:40px;padding:8px 14px">Editar</button></div>' +
-            '<p class="ocupa"><b>' + oc + ' de ' + m.lugares + '</b> lugares · ' + (resta === 0 ? 'Completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
-            '<div class="barra"><i class="' + (resta < 0 ? 'no' : 'si') + '" style="width:' + Math.min(100, oc / (m.lugares || 1) * 100).toFixed(1) + '%"></i></div>' +
-            (sent.length ? '<ul class="sentados">' + sent.map(filaFam).join('') + '</ul>' : '') +
-            (libres.length ? '<select class="sentar" data-mesa="' + esc(m.id) + '" aria-label="Sentar una familia en ' + esc(m.nombre) + '"><option value="">+ Sentar una familia…</option>' +
-              libres.map(f => '<option value="' + esc(f.id) + '">' + esc(f.nombre) + ' (' + ocupaDe(f, rpf) + ')</option>').join('') + '</select>' : '') +
-            '</article>';
-        }).join('') : '<p class="vacio">Todavía no hay mesas. Tocá <b>Nueva mesa</b> y empezá por la principal.</p>')
-      : (sinMesa.length ? '<div class="tarjeta" style="padding:4px 16px"><ul class="sentados">' + sinMesa.map(filaFam).join('').replace(/<li>/, '<li style="border-top:0">') + '</ul></div>'
-                        : '<p class="vacio">Todas las familias tienen mesa. 🎉</p>'));
-
-  caja.querySelectorAll('.segm button').forEach(b => b.addEventListener('click', () => { VER_MESAS = b.dataset.v; pintarMesas(rpf); }));
-  $('#mesa-nueva').addEventListener('click', () => hojaMesa(null));
-  $('#mesa-bajar').addEventListener('click', () => {
-    const filas = [];
-    orden.forEach(m => activas.filter(f => String(f.mesa) === String(m.id)).forEach(f => filas.push({ Mesa: m.nombre, Familia: f.nombre, Personas: ocupaDe(f, rpf), Estado: ROT[estadoDe(f, rpf)] })));
-    sinMesa.forEach(f => filas.push({ Mesa: 'Sin mesa', Familia: f.nombre, Personas: ocupaDe(f, rpf), Estado: ROT[estadoDe(f, rpf)] }));
-    bajar('mesas', filas);
-  });
-  caja.querySelectorAll('.mesa .editar').forEach(b => b.addEventListener('click', () => hojaMesa(mesaPorId(b.closest('.mesa').dataset.id))));
-  const mover = async (fam, mesa, el) => {
-    el.disabled = true;
-    try { await accion({ accion: 'sentar', id: fam, mesa: mesa }); avisar(mesa ? 'Familia ubicada' : 'Quedó sin mesa'); }
-    catch (e) { el.disabled = false; avisar('No se pudo guardar'); }
+  const tarjetaMesa = m => {
+    const sent = lista.filter(p => String(p.mesa) === String(m.id));
+    const oc = cuenta.get(String(m.id)) || 0, resta = m.lugares - oc;
+    return '<article class="mesa tarjeta">' +
+      '<button type="button" class="mesa-cab" data-act="mesa" data-id="' + esc(m.id) + '">' +
+        (m.principal ? '<span class="ppal">★ Mesa principal</span>' : '') +
+        '<h3>' + esc(m.nombre) + '</h3>' +
+        '<p class="ocupa"><b>' + oc + ' de ' + m.lugares + '</b> lugares · ' + (resta === 0 ? 'Completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
+        '<div class="barra"><i class="' + (resta < 0 ? 'no' : 'si') + '" style="width:' + Math.min(100, oc / (m.lugares || 1) * 100).toFixed(1) + '%"></i></div>' +
+      '</button>' +
+      (sent.length ? '<ul class="sentados">' + sent.map(fila).join('') + '</ul>' : '') +
+      '<button type="button" class="sumar" data-act="mesa" data-id="' + esc(m.id) + '">+ Sumar o agregar invitados</button>' +
+      '</article>';
   };
-  caja.querySelectorAll('select.mover').forEach(s => s.addEventListener('change', () => mover(s.dataset.fam, s.value, s)));
-  caja.querySelectorAll('select.sentar').forEach(s => s.addEventListener('change', () => { if (s.value) mover(s.value, s.dataset.mesa, s); }));
+  caja.innerHTML =
+    '<div class="segm" role="group"><button type="button" data-act="vista" data-v="mesas" aria-pressed="' + (VER_MESAS === 'mesas') + '">Mesas (' + MESAS.length + ')</button>' +
+    '<button type="button" data-act="vista" data-v="sin" aria-pressed="' + (VER_MESAS === 'sin') + '">Sin mesa (' + sinMesa.length + ')</button></div>' +
+    '<div class="dos"><button class="btn lleno" type="button" data-act="nueva">+ Nueva mesa</button><button class="btn" type="button" data-act="invitado">+ Invitado</button></div>' +
+    '<button class="btn ancho" type="button" data-act="bajar" style="margin-bottom:12px">Descargar mesas</button>' +
+    (VER_MESAS === 'mesas'
+      ? (orden.length ? orden.map(tarjetaMesa).join('') : '<p class="vacio">Todavía no hay mesas. Tocá <b>Nueva mesa</b> y empezá por la principal.</p>')
+      : (sinMesa.length
+          ? '<p class="ayuda-sin">Tocá un invitado para ponerlo en una mesa.</p><div class="tarjeta" style="padding:4px 16px"><ul class="sentados">' + sinMesa.map(fila).join('') + '</ul></div>'
+          : '<p class="vacio">Todos tienen mesa. 🎉</p>'));
+}
+
+/* una sola escucha para toda la pestaña (no una por cada mesa ni por cada fila) */
+document.getElementById('mesas-cuerpo').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'persona') personaSheet(t.dataset.k);
+  else if (a === 'mesa') mesaSheet(t.dataset.id);
+  else if (a === 'vista'){ VER_MESAS = t.dataset.v; pintarMesas(respuestasPorFamilia()); }
+  else if (a === 'nueva') hojaMesa(null);
+  else if (a === 'invitado') agregarSheet();
+  else if (a === 'bajar') bajarMesas();
+});
+function bajarMesas(){
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf), filas = [];
+  lista.forEach(p => filas.push({ Mesa: mesaDe(p) ? mesaDe(p).nombre : 'Sin mesa', Invitado: p.nombre, Familia: p.famNombre || '' }));
+  filas.sort((a, b) => a.Mesa.localeCompare(b.Mesa, 'es') || a.Invitado.localeCompare(b.Invitado, 'es'));
+  bajar('mesas', filas);
 }
 
 /* ---------- comidas ---------- */
@@ -1198,9 +1483,11 @@ function pintarComidas(rpf){
   const caja = document.getElementById('comidas-cuerpo');
   const col = buscarCol(TODAS_LAS_COLUMNAS, 'comida');
   if (!col){ caja.innerHTML = '<p class="vacio">Esta invitación no pregunta por la comida.</p>'; return; }
+  const mapa = new Map(personasDelPanel(rpf).map(p => [p.key, p]));
   const gente = invitados.filter(i => esSi(i[COL_CONFIRMA])).map(i => {
-    const r = respDe(i), f = COL_FAM ? famPorId(r[COL_FAM]) : null, m = f ? mesaPorId(f.mesa) : null;
-    return { quien: LIMPIO(i[COL_NOMBRE]) || SIN_NOMBRE, comida: LIMPIO(i[col]), mesa: m ? m.nombre : '', familia: f ? f.nombre : '' };
+    const quien = LIMPIO(i[COL_NOMBRE]) || SIN_NOMBRE, fam = LIMPIO(COL_FAM ? respDe(i)[COL_FAM] : '');
+    const p = mapa.get(claveDe(quien, fam)), m = p ? mesaDe(p) : null;
+    return { quien, comida: LIMPIO(i[col]), mesa: m ? m.nombre : '', familia: p ? p.famNombre : '' };
   });
   const especiales = gente.filter(g => g.comida && !NADA.test(g.comida));
   const tipos = {};
@@ -1228,12 +1515,18 @@ function bajar(que, filas){
 }
 
 /* ---------- todo junto, cada vez que llegan datos ---------- */
+function renderVista(v, rpf){
+  rpf = rpf || respuestasPorFamilia();
+  if (v === 'invitados') pintarInvitados(rpf);
+  else if (v === 'mesas') pintarMesas(rpf);
+  else if (v === 'comidas') pintarComidas(rpf);
+}
 function pintarPanel(){
   const rpf = respuestasPorFamilia();
   if (!respuestas.length){
     ['stat-confirmados', 'stat-no', 'stat-total'].forEach(id => { document.getElementById(id).textContent = '0'; });
   }
-  pintarResumen(rpf); pintarInvitados(rpf); pintarMesas(rpf); pintarComidas(rpf);
+  pintarResumen(rpf); renderVista(VISTA, rpf);
 }
 </script>
 

@@ -471,119 +471,40 @@ function juzgar(nombre, e, { salidaObligatoria = true, sinClave = false,
     await p.close(); await ctx4.close();
   }
 
-  /* ══ EL MURO ANDANDO EN EL INICIO ══
-     Decisión del dueño: el marco de la prueba del muro puede proyectar una fiesta de verdad en
-     vez de la demostración inventada. Se controla con una sola constante,
-     MUESTRA_MURO. Lo que se mide es que esa constante mande de verdad —en
-     las dos direcciones— y que lo que se VE y lo que se ABRE al tocar sean
-     la misma fiesta: si no, el cliente toca lo que le gustó y le abre otra
-     cosa. */
-  titulo('el muro andando en el inicio');
-  {
-    /* Las DOS ramas se fuerzan interceptando el HTML. Leer el valor que hoy
-       está publicado sería atar la prueba a una decisión comercial: el día
-       que se cambia la fiesta de la vitrina, la prueba fallaría sin que
-       nada se haya roto. */
-    const conCodigo = async (codigo) => {
-      const ctx = await browser.newContext({ viewport: TELEFONO });
-      const p = await ctx.newPage();
-      await p.route(BASE + '/', async (r) => {
-        const res = await r.fetch();
-        const html = (await res.text())
-          .replace(/const MUESTRA_MURO='[^']*';/, `const MUESTRA_MURO='${codigo}';`);
-        await r.fulfill({ response: res, body: html });
-      });
-      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-      await p.waitForTimeout(1200);
-      const v = await p.evaluate(() => {
-        /* La vitrina se fundió con los servicios: el marco que proyecta la
-           fiesta de verdad es el de la PRUEBA del muro, y lo que se abre al
-           tocar es su botón "Probarlo entero". */
-        const n = document.querySelector('#pr-muro .vivo');
-        const b = document.querySelector('#pr-muro [data-abrir-demo]');
-        /* Por id: el eyebrow también es un <p> hijo directo de .pr-texto y
-           es el primero, así que `.pr-texto>p` medía el rótulo. */
-        const t = document.getElementById('txtMuroPrueba');
-        return n ? { vivo: n.dataset.vivo, abre: b ? b.dataset.abrirDemo : '',
-                     texto: t ? t.textContent : '' } : null;
-      });
-      await ctx.close();
-      return v;
-    };
-
-    const solo = await conCodigo('');
-    if (!solo) mal('no encontré el marco del muro en la prueba del servicio');
-    else if (!/demo=1/.test(solo.vivo))
-      mal(`sin código, el marco no cae en la demostración: "${solo.vivo}"`);
-    else bien('sin código puesto, el marco muestra la demostración');
-    if (solo && !/inventada/i.test(solo.texto || ''))
-      mal('sin código, el texto dejó de avisar que la fiesta es inventada');
-    else if (solo) bien('y el texto avisa que la fiesta es inventada');
-
-    /* ── que el visor se pueda cerrar ──
-       Apenas la vitrina pasó a proyectar una fiesta de verdad, el foco se
-       fue al <iframe> y la tecla Escape dejó de llegarle al visor: quedaba
-       abierto y el body con el scroll bloqueado. La X seguía andando, pero
-       el que aprieta Escape se queda encerrado.
-       Se mide con las DOS: la tecla y la X, y que el scroll vuelva. */
-    for (const cod of ['', 'QUI-MUESTRA']) {
-      const ctx = await browser.newContext({ viewport: TELEFONO });
-      const p = await ctx.newPage();
-      await p.route(BASE + '/', async (r) => {
-        const res = await r.fetch();
-        const html = (await res.text())
-          .replace(/const MUESTRA_MURO='[^']*';/, `const MUESTRA_MURO='${cod}';`);
-        await r.fulfill({ response: res, body: html });
-      });
-      await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
-      await p.waitForTimeout(1800);
-      const como = cod ? 'con una fiesta de verdad' : 'con la demostración';
-      await p.evaluate(() =>
-        document.querySelector('.pastilla[data-prueba="muro"]').click()).catch(() => {});
-      await p.waitForTimeout(600);
-      await p.click('#pr-muro [data-abrir-demo]').catch(() => {});
-      await p.waitForTimeout(2600);
-      const abrio = await p.evaluate(() =>
-        document.getElementById('visor').classList.contains('abierto'));
-      if (!abrio) mal(`${como}: el visor no abrió`);
-      else {
-        await p.keyboard.press('Escape');
-        await p.waitForTimeout(800);
-        const est = await p.evaluate(() => ({
-          abierto: document.getElementById('visor').classList.contains('abierto'),
-          overflow: document.body.style.overflow || '',
-        }));
-        if (est.abierto) mal(`${como}: Escape no cierra el visor`);
-        else if (est.overflow === 'hidden')
-          mal(`${como}: cerró pero el scroll de la página quedó bloqueado`);
-        else bien(`${como}: Escape cierra el visor y devuelve el scroll`);
-      }
-      await p.close(); await ctx.close();
-    }
-
-    const real = await conCodigo('QUI-MUESTRA');
-    if (!real) mal('no encontré el marco con el código puesto');
-    else {
-      if (!/pantalla\/QUI-MUESTRA/.test(real.vivo) || /demo=1/.test(real.vivo))
-        mal(`con el código puesto el marco no proyecta esa fiesta: "${real.vivo}"`);
-      else bien('con el código puesto, el marco proyecta esa fiesta');
-      if (!/marco=1/.test(real.vivo))
-        mal('el marco no va en modo marco=1: le van a aparecer los botones de la sala');
-      else bien('y va en modo marco, sin los botones de la sala');
-      /* El toque abre la DEMOSTRACIÓN aunque el marco muestre una fiesta de
-         verdad: la lupa dice "Probar el muro" y en una fiesta real no hay
-         nada que probar. Y a pantalla completa expondría fotos de
-         invitados reales. */
-      if (!/demo=1/.test(real.abre || ''))
-        mal(`al tocarla no abre la demostración: "${real.abre}"`);
-      else bien('y al tocarla abre la demostración, que es donde se prueba');
-      /* "No son capturas, es una fiesta inventada" deja de ser cierto en
-         cuanto se proyecta una de verdad — y es justo la frase que promete
-         que lo que se ve es real. */
-      if (/inventada/i.test(real.texto || ''))
-        mal('con una fiesta de verdad, el texto sigue diciendo "inventada"');
-      else bien('y el texto no dice "inventada"');
-    }
+  /* ══ LA DEMOSTRACIÓN DEL MURO EN EL INICIO ══
+     02/12/2026: con la página nueva ya no hay un marco chico proyectando
+     una fiesta de verdad (MUESTRA_MURO): el muro se prueba con "Probar la
+     demostración", que abre la DEMOSTRACIÓN en el visor. Lo que sigue
+     valiendo de antes: al tocar abre la demostración (en una fiesta real
+     no hay nada que probar y expondría fotos de invitados reales), y el
+     visor se cierra con Escape y con la X, devolviendo el scroll —el foco
+     se va al <iframe> y la tecla dejaba de llegarle al visor—. */
+  titulo('la demostración del muro en el inicio');
+  for (const como of ['con Escape', 'con la X']) {
+    const ctx = await browser.newContext({ viewport: TELEFONO });
+    const p = await ctx.newPage();
+    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    await p.waitForTimeout(1800);
+    const b = '#muro [data-abrir-demo]';
+    const abre = await p.$eval(b, (e) => e.dataset.abrirDemo).catch(() => '');
+    if (!/demo=1/.test(abre)) { mal(`el botón del muro no abre la demostración: "${abre}"`); await ctx.close(); continue; }
+    await p.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'center' }), b);
+    await p.waitForTimeout(900);
+    await p.click(b).catch(() => {});
+    await p.waitForTimeout(2600);
+    const abrio = await p.evaluate(() => document.getElementById('visor').classList.contains('abierto'));
+    if (!abrio) { mal(`${como}: el visor no abrió`); await ctx.close(); continue; }
+    if (como === 'con Escape') await p.keyboard.press('Escape');
+    else await p.click('#cerrarV');
+    await p.waitForTimeout(800);
+    const est = await p.evaluate(() => ({
+      abierto: document.getElementById('visor').classList.contains('abierto'),
+      overflow: document.body.style.overflow || '',
+    }));
+    if (est.abierto) mal(`${como} no se cierra el visor`);
+    else if (est.overflow === 'hidden') mal(`${como}: cerró pero el scroll de la página quedó bloqueado`);
+    else bien(`${como} se cierra el visor y vuelve el scroll`);
+    await ctx.close();
   }
 
   await browser.close();

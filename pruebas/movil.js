@@ -150,11 +150,13 @@ const dentro=(c,v)=>!!(c&&c.x>=-1&&c.y>=-1&&c.x2<=v.width+1&&c.y2<=v.height+1);
   }
 
   // ═══ 2. por dónde entra el que ya contrató ═══
-  // ═══ 1b. la presentación: los tres andando, arriba de todo ═══
-  /* Decisión del dueño: lo primero que tiene que ver el que entra son los
-     tres servicios funcionando de verdad, no una lista de lo que hacemos.
-     Si alguna vez esa sección se va abajo, esto avisa. */
-  console.log('\n─── los tres, andando, arriba de todo ───');
+  // ═══ 1b. la muestra que se abre sola y los tres servicios ═══
+  /* 02/12/2026: la página nueva (el dueño: "quiero que así sea la web").
+     Arriba va la entrada; después, la invitación de Lola abriéndose sola
+     (#muestra) y los tres servicios sobre la línea (#invitaciones, #muro,
+     #rollo), cada uno con su demostración de verdad. Si alguno se pierde
+     o su demostración da 404, esto avisa. */
+  console.log('\n─── la muestra y los tres servicios ───');
   {
     const ctx=await browser.newContext({viewport:TELEFONO});
     const p=await ctx.newPage();
@@ -162,50 +164,33 @@ const dentro=(c,v)=>!!(c&&c.x>=-1&&c.y>=-1&&c.x2<=v.width+1&&c.y2<=v.height+1);
     await p.goto(BASE+'/',{waitUntil:'domcontentloaded'});
     await p.waitForTimeout(1200);
     const orden=await p.$$eval('section[id]',ns=>ns.map(n=>n.id));
-    /* 28/11/2026: el dueño puso ARRIBA de todo la invitación de Lola
-       abriéndose sola (#presentacion), por las conversiones del anuncio;
-       los tres servicios andando van inmediatamente después. */
-    if(orden[0]!=='presentacion' || orden[1]!=='app')
-      mal('la presentación no es lo primero: '+orden.slice(0,3).join(' · '));
-    else bien('los tres andando son la primera sección');
-    const tarjetas=await p.$$eval('.servicios .pastilla[data-prueba]',
-      ns=>ns.map(n=>n.dataset.prueba));
-    if(tarjetas.length!==3) mal(`la presentación tiene ${tarjetas.length} pastillas, no 3`);
-    else bien('están las tres: '+tarjetas.join(' · '));
-    /* Que cada tarjeta tenga su panel con el servicio ANDANDO. Una tarjeta
-       que abre un panel de texto no es la prueba del servicio. */
+    if(orden.indexOf('muestra')<0 || orden.indexOf('muestra')>1)
+      mal('la invitación de muestra no está arriba: '+orden.slice(0,3).join(' · '));
+    else bien('la invitación de muestra está arriba ('+orden.slice(0,3).join(' · ')+')');
+    const lola=await p.$eval('#pzMarco',m=>m.dataset.src||m.getAttribute('src')).catch(()=>null);
+    if(!lola) mal('la muestra no tiene la invitación adentro');
+    else{ const r=await p.request.get(BASE+'/'+lola); if(!r.ok()) mal(`la muestra (${lola}) da ${r.status()}`); else bien(`la muestra abre ${lola}`); }
+    const tarjetas=['invitaciones','muro','rollo'].filter(()=>true);
     for(const cual of tarjetas){
-      const hay=await p.locator('#pr-'+cual+' .vivo[data-vivo]').count();
-      if(!hay) mal(`la tarjeta de ${cual} no tiene su prueba andando`);
-      else bien(`${cual} abre su prueba`);
+      if(!(await p.locator('#'+cual).count())) mal(`no está el servicio #${cual}`);
+      else bien(`está #${cual}`);
     }
-    /* Y que lo que cada prueba carga exista: un marco que da 404 se queda
-       en la portada dibujada y el cliente ve un dibujo, sin ningún error. */
-    const abren=await p.$$eval('.prueba .vivo[data-vivo]',ns=>ns.map(n=>n.dataset.vivo));
+    const abren=await p.$$eval('[data-abrir-demo]',ns=>ns.map(n=>n.dataset.abrirDemo));
+    for(const d of ['muro?demo=1','rollo?demo=1']) if(!abren.includes(d)) mal(`falta el botón que abre ${d}`);
     for(const d of abren){
       const r=await p.request.get(BASE+'/'+d.split('?')[0]);
       if(!r.ok()) mal(`${d} da ${r.status()}`);
       else bien(`${d} abre (${r.status()})`);
     }
-    /* Y que en un teléfono no se salga ninguna de la pantalla. */
     const anchoDoc=await p.evaluate(()=>document.documentElement.scrollWidth);
     if(anchoDoc>TELEFONO.width+1)
       mal(`la página se va de ancho: ${anchoDoc}px en ${TELEFONO.width}`);
     else bien('nada se sale de ancho');
-    for(const cual of tarjetas){
-      const c=await caja(p,'.servicios .pastilla[data-prueba="'+cual+'"]');
-      if(!dentro({...c,y:0,y2:1},TELEFONO)) mal(`la tarjeta de ${cual} se sale de la pantalla`);
-      else bien(`la tarjeta de ${cual} entra a lo ancho`);
-    }
-    /* ── y al tocarlas, que se vean ──
-       El visor abría la demostración adentro de una maqueta apaisada de
-       367x206 en un iPhone: la app de adentro creía que ESE era el tamaño
-       de la pantalla y se le apilaba todo encima, ilegible. En un teléfono
-       el visor tiene que ser la pantalla entera. */
-    await p.evaluate(()=>document.querySelector('.pastilla[data-prueba="muro"]').click());
-    await p.waitForTimeout(500);
-    await p.locator('#pr-muro [data-abrir-demo]').click();
+    await p.evaluate(()=>document.querySelector('#muro [data-abrir-demo]').scrollIntoView({block:'center'}));
+    await p.waitForTimeout(1200);
+    await p.locator('#muro [data-abrir-demo]').click();
     await p.waitForTimeout(2500);
+
     /* No se llama "caja": así se llama la función que mide, y el nombre la
        tapaba entera ("Cannot access 'caja' before initialization"). */
     const cajaV=await caja2(p,'#visor .caja');

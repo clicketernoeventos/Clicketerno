@@ -90,14 +90,24 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
     const p2 = await ctx2.newPage();
     await p2.goto(BASE + '/', { waitUntil: 'load' });
     await p2.waitForTimeout(600);
-    /* En el inicio la galería dejó de ser seis celulares: es UN teléfono
-       y un cuadradito por invitación. Lo que hay que contar para saber si
-       las dos páginas muestran lo mismo son los cuadraditos. */
-    const enInicio = await p2.evaluate(() =>
-      document.querySelectorAll('#cuadritos .cuadrito').length);
-    if (enInicio !== cuantas)
-      mal(`el inicio muestra ${enInicio} invitaciones y /invitaciones ${cuantas}: una de las dos se quedó atrás`);
-    else bien(`el inicio muestra las mismas ${enInicio}`);
+    /* 02/12/2026: el inicio ya no muestra TODAS. Muestra las que eligió
+       el dueño, separadas por fiesta (VITRINA en index.html), y el resto
+       vive en /invitaciones. Lo que no se puede romper: que cada elegida
+       exista en la lista compartida (si no, su tarjeta no se dibuja) y que
+       el inicio dibuje exactamente las de la fiesta que está a la vista. */
+    const v = await p2.evaluate(() => {
+      const elegidas = typeof VITRINA === 'undefined' ? [] : Object.values(VITRINA).flat();
+      const lista = (window.TRABAJOS || []).map((t) => t.url);
+      /* las que trabajos.js oculta hasta una fecha (una fiesta sorpresa) no faltan: esperan */
+      const ocultas = window.TRABAJOS_OCULTOS || [];
+      return { elegidas, faltan: elegidas.filter((u) => !lista.includes(u) && !ocultas.includes(u)),
+        xv: (VITRINA.xv || []).length, dibujadas: document.querySelectorAll('#tendal .tarjeta').length };
+    });
+    if (!v.elegidas.length) mal('el inicio no tiene ninguna invitación elegida');
+    else if (v.faltan.length) mal(`el inicio elige invitaciones que no están en la lista: ${v.faltan.join(', ')}`);
+    else bien(`las ${v.elegidas.length} elegidas del inicio están en la lista de ${cuantas}`);
+    if (v.dibujadas !== v.xv) mal(`el inicio dibuja ${v.dibujadas} tarjetas de XV y elige ${v.xv}`);
+    else bien(`dibuja las ${v.dibujadas} de XV`);
     await ctx2.close();
   }
 

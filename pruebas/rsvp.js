@@ -979,6 +979,46 @@ console.log('\n─── el panel: familias y mesas ───');
   es(api.get({ clave: 'la-clave', accion: 'cualquiera' }).error === 'accion', 'una acción que no existe se rechaza');
 }
 
+/* ══════════ PERSONAS sentadas (invitados individuales) ══════════
+   La planilla guarda a cada persona con su mesa. Una persona se busca por
+   código, o por nombre y familia si el panel todavía no lo conoce: así no
+   se duplica nadie aunque se toque dos veces. */
+console.log('\n─── personas: invitados individuales ───');
+{
+  const api = cargar([['Cuándo', 'Nombre', 'Confirma']]);
+  const pestañas = {};
+  const libro = { getSheets: () => [api.hoja], getSheetByName: n => pestañas[n] || null,
+                  insertSheet: n => (pestañas[n] = hojaFalsa([], n)) };
+  api.caja.SpreadsheetApp.getActiveSpreadsheet = () => libro;
+  api.caja.PropertiesService.getScriptProperties().setProperty('CLAVE_LISTADO', 'la-clave');
+  const k = { clave: 'la-clave' };
+
+  let r = api.get(Object.assign({ accion: 'sentarPersona', id: '', nombre: 'Ana Benítez', familia: 'a1b2c3', mesa: 'm1' }, k));
+  es(r.ok && /^[0-9a-f]{6}$/.test(r.id), 'sentar a una persona la crea en la pestaña Personas con su código');
+  const id = r.id;
+  let lista = api.get(k).personas;
+  es(lista.length === 1 && lista[0].nombre === 'Ana Benítez' && lista[0].familia === 'a1b2c3' && lista[0].mesa === 'm1',
+     'y la lectura la trae con nombre, familia y mesa');
+
+  api.get(Object.assign({ accion: 'sentarPersona', id: '', nombre: 'ana benítez', familia: 'a1b2c3', mesa: 'm2' }, k));
+  lista = api.get(k).personas;
+  es(lista.length === 1 && lista[0].mesa === 'm2', 'sin código, la busca por nombre y familia: cambia la mesa y no se duplica');
+
+  api.get(Object.assign({ accion: 'sentarPersona', id, nombre: 'Ana Benítez', familia: 'a1b2c3', mesa: '' }, k));
+  lista = api.get(k).personas;
+  es(lista.length === 1 && lista[0].mesa === '', 'con su código, la quita de la mesa sin tocar el resto');
+
+  api.get(Object.assign({ accion: 'persona', id: '', nombre: 'Lucas Ruiz', familia: '' }, k));
+  api.get(Object.assign({ accion: 'sentarPersona', id: '', nombre: 'Pedro, Suelto', familia: '', mesa: 'm1' }, k));
+  lista = api.get(k).personas;
+  es(lista.length === 3, 'un invitado suelto (sin familia) se guarda igual');
+
+  r = api.get(Object.assign({ accion: 'borrarPersona', id }, k));
+  es(r.ok && api.get(k).personas.length === 2, 'borrar a una persona la saca de la lista y no toca a las demás');
+  es(api.get(Object.assign({ accion: 'sentarPersona', id: '', nombre: 'x', familia: '', mesa: '' }, { clave: 'mala' })).error === 'clave',
+     'sin la clave no se puede sentar a nadie');
+}
+
 /* La invitación: el `?f=` del link vuelve como "Familia". Se exige en
    las que tienen el PANEL DE LA FIESTA como listado (las demás siguen
    con el de siempre, a pedido del dueño: "no tocar todas las otras"). */
