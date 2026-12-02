@@ -93,19 +93,17 @@ async function recorrer(p) {
     const { ctx, p, errs } = await abrir(browser);
     const m = await p.evaluate(() => {
       const pant = (n) => +(n.getBoundingClientRect().height / 844).toFixed(2);
-      const inc = document.querySelector('.incluye');
-      /* Antes acá se exigían DOS columnas, porque veinte tarjetas en una
-         sola se llevaban 5,8 pantallas. El problema se arregló por el otro
-         lado: son catorce y cada una dice una línea, así que entran en una
-         columna ancha y legible. Lo que se mide ahora es eso — el tamaño
-         de la letra — porque dos columnas de 144px con el texto en 12px
-         era exactamente la queja del dueño: "no se lee ni a palos". */
-      const chico = inc ? Math.min(...[...inc.querySelectorAll('p')]
-        .map((e) => parseFloat(getComputedStyle(e).fontSize))) : 0;
+      /* 02/12/2026: el "qué incluye" de la página vieja ya no existe.
+         Lo que se cuida sigue siendo lo mismo —que en un teléfono se lea
+         sin hacer zoom— sobre lo que hoy describe cada producto: las
+         listas de precios y los globitos de los servicios. */
+      const inc = document.querySelector('.planes');
+      const chico = Math.min(...[...document.querySelectorAll('.plan li, .plan p, .parada .globo, .faq .resp')]
+        .map((e) => parseFloat(getComputedStyle(e).fontSize)));
       return {
         total: +(document.body.scrollHeight / 844).toFixed(1),
         letraInc: chico,
-        tarjetas: inc ? document.querySelectorAll('.inc').length : 0,
+        tarjetas: document.querySelectorAll('.plan, .parada').length,
         anchoDeMas: Math.round(document.documentElement.scrollWidth - 390),
         secciones: [...document.querySelectorAll('section')].map((s) => s.id + '=' + pant(s)),
       };
@@ -114,126 +112,46 @@ async function recorrer(p) {
       mal(`la página creció a ${m.total} pantallas de scroll (el tope es ${TOPE_PANTALLAS})`);
     else bien(`${m.total} pantallas de scroll`);
     if (m.letraInc < 14)
-      mal(`el "qué incluye" tiene el texto en ${m.letraInc}px en un teléfono: no se lee`);
-    else bien(`el "qué incluye" se lee: ${m.letraInc}px en ${m.tarjetas} tarjetas`);
+      mal(`lo que describe cada producto tiene texto en ${m.letraInc}px en un teléfono: no se lee`);
+    else bien(`lo que describe cada producto se lee: ${m.letraInc}px en ${m.tarjetas} bloques`);
     if (m.anchoDeMas > 1) mal(`algo se sale ${m.anchoDeMas}px por el costado`);
     else bien('y nada se sale por el costado');
     if (errs.length) mal('errores JS: ' + errs[0]);
     await ctx.close();
   }
 
-  titulo('el escaparate: UN teléfono y un cuadradito por invitación');
+  titulo('el tendedero: las tarjetas son fotos, no marcos, y entran en la pantalla');
   {
-    /* La galería era un carrusel de seis celulares. Mostraba una
-       invitación y media por vez —el que quería comparar deslizó seis
-       veces— y, peor, bajaba los marcos de todas aunque el visitante
-       mirara sólo el primero. Ahora es un teléfono y abajo las portadas
-       en chiquito: se ven las seis de un saque y baja UN marco. */
-    const { ctx, p } = await abrir(browser);
-    await p.evaluate(() => document.getElementById('trabajos')
-      .scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await p.waitForTimeout(3000);
-    const g = await p.evaluate(() => {
-      const esc = document.querySelector('.escaparate');
-      if (!esc) return null;
-      const cs = [...document.querySelectorAll('.cuadrito')];
-      const r = esc.getBoundingClientRect();
-      return {
-        telefonos: document.querySelectorAll('#fonoTrabajo .trabajo').length,
-        cuadros: cs.length,
-        declaradas: (window.TRABAJOS || []).length,
-        chico: cs.length ? Math.min(...cs.map((c) => {
-          const b = c.getBoundingClientRect();
-          return Math.min(Math.round(b.width), Math.round(b.height));
-        })) : 0,
-        /* Desde el 12/11/2026 los cuadraditos van en una tira que se
-           desliza: uno que queda a la derecha NO está perdido si la tira
-           llega hasta él. Perdido es el que queda afuera de la pantalla y
-           además afuera de lo que la tira puede traer. */
-        salido: (() => {
-          const tira = document.getElementById('cuadritos');
-          const t = tira.getBoundingClientRect();
-          const desliza = /auto|scroll/.test(getComputedStyle(tira).overflowX);
-          if (t.x < -1 || t.right > innerWidth + 1) return cs.length;
-          return cs.filter((c) => {
-            const b = c.getBoundingClientRect();
-            const fuera = b.x < -1 || b.right > innerWidth + 1;
-            return fuera && !(desliza && b.right - t.x + tira.scrollLeft <= tira.scrollWidth + 1);
-          }).length;
-        })(),
-        alto: Math.round(r.height),
-        /* Lo que de verdad se ganó: un marco a la vez. Contra el
-           carrusel acá hay cuatro (las que viven en el repo). */
-        marcos: document.querySelectorAll('#trabajos iframe').length,
-      };
-    });
-    if (!g) mal('no se dibujó el escaparate: no se puede medir');
-    else {
-      if (g.telefonos !== 1) mal(`hay ${g.telefonos} teléfonos dibujados y tiene que haber uno`);
-      else bien('un solo teléfono');
-      if (!g.declaradas || g.cuadros !== g.declaradas)
-        mal(`se declaran ${g.declaradas} invitaciones y hay ${g.cuadros} cuadraditos`);
-      else bien(`un cuadradito por invitación: ${g.cuadros}`);
-      if (g.chico < 44) mal(`el cuadradito más chico mide ${g.chico}px: no se acierta con el pulgar`);
-      else bien(`el más chico mide ${g.chico}px`);
-      if (g.salido) mal(`${g.salido} cuadraditos se salen por el costado`);
-      else bien('y ninguno se sale por el costado');
-      if (g.marcos > 1)
-        mal(`la galería tiene ${g.marcos} invitaciones bajando a la vez: en 4G se estorban entre ellas`);
-      else bien(`baja un marco a la vez (${g.marcos})`);
-      if (g.alto > 844 * 1.2) mal(`el escaparate mide ${(g.alto / 844).toFixed(1)} pantallas`);
-      else bien(`mide ${(g.alto / 844).toFixed(1)} pantallas`);
-    }
-    await ctx.close();
-  }
-
-  titulo('y el teléfono CON los cuadraditos entra en la pantalla');
-  {
-    /* En un iPhone la barra del navegador se come unos 145px, así que la
-       pantalla útil no es 844 sino ~700. Con el ancho fijo en 78% la
-       tarjeta medía 633 y el nombre de la fiesta quedaba abajo del borde:
-       se veía medio teléfono cortado. El dueño lo reportó dos veces con
-       la misma palabra.
-       Ahora abajo del teléfono hay DOS cosas más —el pie y la fila de
-       cuadraditos—, así que lo que tiene que entrar es el escaparate
-       entero: si entra el teléfono pero los cuadraditos quedan abajo del
-       borde, nadie se entera de que hay seis invitaciones, que es
-       justamente lo que vinieron a mostrar.
-       Se mide a 700 y a 667 (un iPhone SE), que es donde pasa; a 844
-       nunca se habría visto. */
-    for (const alto of [700, 667]) {
-      const ctx = await browser.newContext({
-        viewport: { width: 390, height: alto }, isMobile: true, hasTouch: true,
-      });
+    /* 02/12/2026: la galería es el tendedero. Lo que se ganó con el
+       escaparate se cuida igual: el frente de cada tarjeta es una
+       captura liviana, así que la galería NO baja ninguna invitación
+       hasta que alguien toca "Verla andando" (en 4G, varios marcos a la
+       vez se estorban y no termina ninguno). Y cada tarjeta tiene que
+       entrar entera en la pantalla útil de un iPhone (~700px, o 667 en
+       un SE): una tarjeta cortada se ve rota. */
+    for (const alto of [844, 700, 667]) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: alto }, isMobile: true, hasTouch: true });
       const p = await ctx.newPage();
       await p.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
       await p.waitForTimeout(3000);
-      /* Con `?.`: si el escaparate no está, lo que hay que ver es la
-         falla, no una excepción que corta la suite entera. */
-      await p.evaluate(() => document.querySelector('.escaparate')
-        ?.scrollIntoView({ block: 'center', behavior: 'instant' }));
-      await p.waitForTimeout(700);
-      const m = await p.evaluate(() => {
-        const esc = document.querySelector('.escaparate');
-        const t = document.querySelector('#fonoTrabajo .trabajo');
-        const cs = [...document.querySelectorAll('.cuadrito')];
-        if (!esc || !t || !cs.length) return null;
-        const re = esc.getBoundingClientRect();
-        return {
-          escaparate: Math.round(re.height),
-          telefono: Math.round(t.getBoundingClientRect().height),
-          cuadro: Math.round(cs[0].getBoundingClientRect().width),
-        };
+      await p.evaluate(() => document.querySelector('#tendal .tarjeta')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await p.waitForTimeout(2500);
+      const g = await p.evaluate(() => {
+        const t = document.querySelector('#tendal .tarjeta');
+        if (!t) return null;
+        const r = t.getBoundingClientRect();
+        return { alto: Math.round(r.height), marcos: document.querySelectorAll('#tendal iframe').length,
+          imgs: document.querySelectorAll('#tendal .ventana img').length, n: document.querySelectorAll('#tendal .tarjeta').length };
       });
-      if (!m) { mal('no se dibujó el escaparate'); await ctx.close(); continue; }
-      /* 92% y no 100%: entrar justo justo no sirve, porque arriba va el
-         título de la sección y abajo la pista de qué hay que tocar. */
-      if (m.escaparate > alto * 0.92)
-        mal(`en ${alto}px de alto el escaparate mide ${m.escaparate}: el teléfono o los cuadraditos quedan cortados`);
-      else bien(`en ${alto}px entra entero: ${m.escaparate}px (${Math.round(m.escaparate / alto * 100)}%)`);
-      /* Achicar el teléfono no puede costarle el dedo a los cuadraditos. */
-      if (m.cuadro < 44) mal(`a ${alto}px el cuadradito quedó en ${m.cuadro}px`);
-      else bien(`y el cuadradito sigue en ${m.cuadro}px`);
+      if (!g) { mal('no se dibujó el tendedero'); await ctx.close(); continue; }
+      if (alto === 844) {
+        if (g.marcos) mal(`el tendedero tiene ${g.marcos} invitaciones bajando a la vez`);
+        else bien('el tendedero no baja ninguna invitación hasta que se toca');
+        if (g.imgs !== g.n) mal(`hay ${g.n} tarjetas y ${g.imgs} portadas`);
+        else bien(`cada tarjeta tiene su portada (${g.n})`);
+      }
+      if (g.alto > alto * 0.92) mal(`en ${alto}px de alto la tarjeta mide ${g.alto}: queda cortada`);
+      else bien(`en ${alto}px la tarjeta entra entera: ${g.alto}px (${Math.round(g.alto / alto * 100)}%)`);
       await ctx.close();
     }
   }
