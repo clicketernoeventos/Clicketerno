@@ -36,6 +36,7 @@ function hojaFalsa(filas = [], nombre = 'Hoja 1') {
     getLastColumn: () => d.reduce((m, f) => Math.max(m, f.length), 0),
     setFrozenRows: () => h,
     appendRow(f) { d.push(f.slice()); return h; },
+    deleteRow(r) { d.splice(r - 1, 1); return h; },
     getDataRange: () => h.getRange(1, 1, Math.max(1, d.length), Math.max(1, h.getLastColumn())),
     getRange(fila, col, nf = 1, nc = 1) {
       const caja = {
@@ -913,6 +914,87 @@ console.log('\n─── la clave que elige el cliente ───');
       es(api.get({ evento: otra, clave: MAESTRA_PRUEBA }).invitados.length === 0,
          `y en "${otra}" no figura ni una de sus filas`);
   }
+}
+
+/* ══════════ EL PANEL: familias y mesas (02/12/2026) ══════════
+   El panel nuevo escribe en la planilla (agregar familia, armar mesas,
+   sentar). Escribir es abrir otra puerta: tiene que pedir la clave igual
+   que la lectura, y una planilla de antes —sin pestañas de familias— no
+   se puede romper por recibir lo nuevo. */
+console.log('\n─── el panel: familias y mesas ───');
+{
+  const api = cargar([['Cuándo', 'Nombre', 'Confirma']]);
+  /* El libro de verdad tiene getSheetByName e insertSheet; el de
+     `cargar` no, a propósito: así se probó arriba que el código de
+     antes no las necesita. Acá se las damos. */
+  const pestañas = {};
+  const libro = { getSheets: () => [api.hoja], getSheetByName: n => pestañas[n] || null,
+                  insertSheet: n => (pestañas[n] = hojaFalsa([], n)) };
+  api.caja.SpreadsheetApp.getActiveSpreadsheet = () => libro;
+  api.caja.PropertiesService.getScriptProperties().setProperty('CLAVE_LISTADO', 'la-clave');
+
+  const sinClave = api.get({ accion: 'familia', nombre: 'Familia Intrusa', lugares: '3' });
+  es(sinClave.error === 'clave' && !pestañas.Familias, 'sin la clave no se puede cargar una familia');
+  let r = api.get({ clave: 'la-clave' });
+  es(Array.isArray(r.familias) && r.familias.length === 0 && Array.isArray(r.mesas) && r.version === 2,
+     'la lectura avisa que sabe de familias (lista vacía y versión 2)');
+
+  r = api.get({ clave: 'la-clave', accion: 'familia', nombre: 'Familia Benítez', lugares: '4', tel: '341 555-1234' });
+  es(r.ok && /^[0-9a-f]{6}$/.test(r.id), 'agrega una familia y le da un código de seis letras: ' + r.id);
+  const idB = r.id;
+  const idC = api.get({ clave: 'la-clave', accion: 'familia', nombre: '=HYPERLINK("x")', lugares: '99' }).id;
+  let fams = api.get({ clave: 'la-clave' }).familias;
+  es(fams.length === 2 && fams[0].nombre === 'Familia Benítez' && fams[0].lugares === 4 && fams[0].tel === '341 555-1234',
+     'la vuelve a leer con su nombre, sus lugares y su teléfono');
+  const c = fams.find(f => f.id === idC);
+  es(c && c.nombre.startsWith("'=") && c.lugares === 30,
+     'un nombre que empieza con "=" no se vuelve fórmula, y los lugares tienen tope (30)');
+
+  r = api.get({ clave: 'la-clave', accion: 'mesa', nombre: 'Mesa principal', lugares: '8', principal: '1' });
+  const idM = r.id;
+  api.get({ clave: 'la-clave', accion: 'sentar', id: idB, mesa: idM });
+  let todo = api.get({ clave: 'la-clave' });
+  es(todo.mesas.length === 1 && todo.mesas[0].principal === true && todo.mesas[0].lugares === 8,
+     'crea la mesa principal con sus lugares');
+  es(todo.familias.find(f => f.id === idB).mesa === idM, 'y sienta a la familia en esa mesa');
+
+  api.get({ clave: 'la-clave', accion: 'familia', id: idB, nombre: 'Familia Benítez Ruiz', lugares: '5', tel: '' });
+  todo = api.get({ clave: 'la-clave' });
+  const b = todo.familias.find(f => f.id === idB);
+  es(todo.familias.length === 2 && b.nombre === 'Familia Benítez Ruiz' && b.lugares === 5 && b.mesa === idM,
+     'editarla cambia sus datos sin duplicarla ni sacarla de su mesa');
+
+  api.get({ clave: 'la-clave', accion: 'borrarMesa', id: idM });
+  todo = api.get({ clave: 'la-clave' });
+  es(todo.mesas.length === 0 && todo.familias.find(f => f.id === idB).mesa === '',
+     'borrar la mesa deja a sus familias sin mesa (no las borra)');
+  api.get({ clave: 'la-clave', accion: 'borrarFamilia', id: idC });
+  es(api.get({ clave: 'la-clave' }).familias.length === 1, 'y borrar una familia la saca de la lista');
+
+  /* La invitación devuelve el código en "Familia": la planilla lo guarda
+     como cualquier otra columna. */
+  api.post({ Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '3', Familia: idB });
+  const fila = api.get({ clave: 'la-clave' }).invitados.find(i => i.Nombre === 'Ana Benítez');
+  es(fila && fila.Familia === idB, 'la confirmación que llega con el link de la familia guarda su código');
+  es(api.get({ clave: 'la-clave', accion: 'cualquiera' }).error === 'accion', 'una acción que no existe se rechaza');
+}
+
+/* La invitación: el `?f=` del link vuelve como "Familia". Se exige en
+   las que tienen el PANEL DE LA FIESTA como listado (las demás siguen
+   con el de siempre, a pedido del dueño: "no tocar todas las otras"). */
+console.log('\n─── las invitaciones con panel devuelven el código de la familia ───');
+{
+  const raiz = path.join(__dirname, '..');
+  const conPanel = [], faltan = [];
+  for (const c of fs.readdirSync(raiz)) {
+    const l = path.join(raiz, c, 'listado', 'index.html'), f = path.join(raiz, c, 'index.html');
+    if (!fs.existsSync(l) || !fs.existsSync(f)) continue;
+    if (!/id="v-invitados"/.test(fs.readFileSync(l, 'utf8'))) continue;
+    conPanel.push(c);
+    if (!/fd\.set\('Familia', fam\)/.test(fs.readFileSync(f, 'utf8'))) faltan.push(c);
+  }
+  es(conPanel.length > 0 && faltan.length === 0, faltan.length ? 'tienen panel y no devuelven la familia: ' + faltan.join(', ')
+     : conPanel.length + ' con panel, y todas devuelven la familia del link (' + conPanel.join(', ') + ')');
 }
 
 console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');

@@ -19,7 +19,12 @@
    ═══════════════════════════════════════════════════════════════ */
 const { chromium } = require('playwright');
 const BASE = 'http://127.0.0.1:8099';
-const PLANTILLA = BASE + '/invitaciones/plantilla-listado/index.html';
+/* Dos plantillas: el listado de siempre y el PANEL DE LA FIESTA
+   (02/12/2026, familias y mesas). Las mismas pruebas corren contra las
+   dos (`node pruebas/panel.js` es esto con la segunda), y las del panel
+   solo contra el panel. */
+const ES_PANEL = process.argv[2] === 'panel';
+const PLANTILLA = BASE + '/invitaciones/' + (ES_PANEL ? 'plantilla-panel' : 'plantilla-listado') + '/index.html';
 
 const fallas = [];
 const mal = (m) => { fallas.push(m); console.log('  ✗ ' + m); };
@@ -546,6 +551,84 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     es(await pagC.locator('#ir-planilla').isHidden(),
        'sin ese dato, el enlace no se dibuja');
     await pagC.close();
+  }
+
+  if (ES_PANEL) {
+  /* ══════════ EL PANEL (02/12/2026): familias, mesas y comidas ══════════
+     Con una planilla que ya sabe de familias, el panel cruza cada
+     respuesta con la familia de su link; con una de antes, no ofrece lo
+     que no anda (y todo lo de siempre sigue igual). */
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('el panel con familias y mesas');
+  {
+    const CON_FAMILIAS = {
+      invitados: [
+        { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '2', Comida: 'Ninguno',
+          Familia: 'a1b2c3', 'Invitado 2': 'Rocío Benítez', 'Comida 2': 'Vegetariano' },
+        { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Comida: '', Familia: '0a0b0c' },
+        { 'Cuándo': '2026-12-02 10:00', Nombre: 'Pedro Suelto', Confirma: 'Sí', 'Cuántos': '1', Comida: 'Celíaco', Familia: '' }
+      ],
+      resumen: { total: 3, confirmados: 2, no: 1, personas: 3 },
+      columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+      familias: [
+        { id: 'a1b2c3', nombre: 'Familia Benítez', lugares: 4, tel: '341 555-1234', mesa: 'm1' },
+        { id: '0a0b0c', nombre: 'Tía Marta', lugares: 1, tel: '', mesa: '' },
+        { id: 'ffeedd', nombre: 'Familia Ortiz', lugares: 3, tel: '', mesa: '' }
+      ],
+      mesas: [ { id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true } ],
+      version: 2
+    };
+    const { pag, errores } = await abrir(ctx, { responde: CON_FAMILIAS });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    es(await txt(pag, '#stat-confirmados') === '3', 'arriba, las personas que vienen (3)');
+    es(/de 8 invitadas/.test(await txt(pag, '#res-de')), 'de las 8 invitadas (los lugares de las familias)');
+    es(/1 familia/.test(await txt(pag, '#proximo-txt')), 'y avisa que una familia todavía no respondió');
+    /* El código de la familia no se lee: en la tabla va su nombre. */
+    const tabla = await pag.locator('#tabla-body').innerText();
+    es(tabla.includes('Familia Benítez') && !tabla.includes('a1b2c3'), 'la tabla muestra la familia por su nombre, no por su código');
+
+    await pag.click('[data-ir="invitados"]');
+    const inv = await pag.locator('#inv-cuerpo').innerText();
+    const sello = async n => (await pag.locator('.fam', { hasText: n }).locator('.sello').innerText()).toLowerCase();
+    es(await sello('Benítez') === 'vienen' && await sello('Tía Marta') === 'no vienen' && await sello('Ortiz') === 'sin responder',
+       'cada familia con su sello: vienen, no vienen, sin responder');
+    es(inv.includes('Rocío Benítez'), 'con los nombres de los que confirmaron');
+    es(inv.toLowerCase().includes('pedro suelto'), 'y aparte, el que respondió con el link general');
+    const wa = await pag.locator('.fam', { hasText: 'Benítez' }).locator('a.btn').getAttribute('href');
+    es(/^https:\/\/wa\.me\/5493415551234\?text=/.test(wa) && decodeURIComponent(wa).includes('?f=a1b2c3'),
+       'su WhatsApp va al teléfono de la familia con SU link (?f=)');
+    await pag.click('.filtros button[data-f="pend"]');
+    es(await pag.locator('.fam[data-id]').count() === 1, 'el filtro "sin responder" deja solo a la que falta');
+
+    await pag.click('[data-ir="mesas"]');
+    const mesas = await pag.locator('#mesas-cuerpo').innerText();
+    es(/2 de 8/.test(mesas), 'la mesa cuenta a los que confirmaron (2 de 8 lugares)');
+    es(/2 de 2/.test(await txt(pag, '#mesas-bajada')), 'y las personas confirmadas ya ubicadas');
+
+    await pag.click('[data-ir="comidas"]');
+    const com = await pag.locator('#comidas-cuerpo').innerText();
+    es(com.includes('Vegetariano') && com.includes('Celíaco') && !/Ninguno/.test(com),
+       'comidas: solo los que avisaron algo, sin los "Ninguno"');
+    es(com.includes('Mesa principal'), 'y con su mesa, para el salón');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
+  titulo('el panel con una planilla de antes (sin familias)');
+  {
+    const { pag, errores } = await abrir(ctx);
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    await pag.click('[data-ir="invitados"]');
+    es(/se activan/.test(await pag.locator('#inv-cuerpo').innerText()), 'no ofrece cargar familias: avisa que se activa al actualizar');
+    es(await pag.locator('#fam-nueva').count() === 0, 'y no hay botón de agregar que no andaría');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
   }
 
   await navegador.close();
