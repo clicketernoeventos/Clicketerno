@@ -302,74 +302,44 @@ async function abrir(ctx) {
     });
     await pg.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded' });
     await pg.waitForTimeout(800);
-    /* La vitrina ya no existe: mostraba los mismos tres productos que
-       abren las tarjetas de servicio, con 1,7 pantallas de distancia. Lo
-       que se mide sigue siendo lo mismo —que los tres marcos traigan la
-       app de verdad y no un 404— pero ahora hay que ABRIR cada tarjeta,
-       porque sus marcos nacen apagados a propósito. */
-    await pg.evaluate(() => document.querySelector('.servicios').scrollIntoView({ block: 'center' }));
-    await pg.waitForTimeout(600);
-    for (const cual of ['muro', 'rollo', 'invitaciones']) {
-      await pg.evaluate((c) => document.querySelector(`.pastilla[data-prueba="${c}"]`).click(), cual);
-      await pg.waitForTimeout(300);
-    }
-    await pg.evaluate(() => document.querySelectorAll('.prueba').forEach((x) => { x.hidden = false; }));
-    await pg.evaluate(() => document.querySelectorAll('.prueba .vivo')
-      .forEach((c) => window.prenderVivo && window.prenderVivo(c)));
-    await pg.waitForTimeout(14000);
-
-    const marcos = await pg.evaluate(() => ['muro', 'rollo', 'invitaciones']
-      .map((c) => document.querySelector('#pr-' + c + ' .vivo'))
-      .map(v => {
-      if (!v) return { falta: true };
-      const f = v.querySelector('iframe');
-      if (!f) return { falta: true };
-      let dentro = '';
-      try { dentro = (f.contentDocument.body.innerText || '').replace(/\s+/g, ' '); } catch (e) {}
-      let cinta = -1;
-      try { cinta = f.contentDocument.querySelectorAll('#cinta-demo').length; } catch (e) {}
-      return { src: f.getAttribute('src'), listo: v.classList.contains('listo'), dentro, cinta,
-               alto: Math.round(f.getBoundingClientRect().height) };
-    }));
-    afirmar(marcos.length === 3 && marcos.every(m => !m.falta && m.listo),
-      'los tres marcos de las pruebas se encienden (muro, rollo e invitación)',
-      JSON.stringify(marcos.map(m => m.src)));
-    afirmar(marcos.every(m => !/404|File not found|Error code/i.test(m.dentro)),
-      'y traen la app, no un 404',
-      'ojo: /muro y /rollo son direcciones limpias; el servidor de pruebas tiene que resolverlas como Cloudflare');
-    afirmar((marcos[0] || {}).dentro && /delfina|15 de/i.test(marcos[0].dentro),
-      'en la prueba del muro se ve la pantalla del salón proyectando', (marcos[0] || {}).dentro);
-    afirmar((marcos[1] || {}).dentro && /revel/i.test(marcos[1].dentro),
-      'en la del rollo, el álbum', (marcos[1] || {}).dentro);
-    afirmar((marcos[2] || {}).dentro && /invitad/i.test(marcos[2].dentro),
-      'y en la de invitaciones, una invitación', (marcos[2] || {}).dentro);
-    afirmar(marcos.every(m => m.cinta === 0),
-      'adentro del marco no va la cinta de demostración: es una vidriera, no algo para tocar');
-
-    /* Al tocar se agranda ACÁ, no en otra pestaña: el visitante prueba y
-       vuelve con la X sin perderse del sitio. */
-    await pg.locator('#pr-muro [data-abrir-demo]').click();
-    await pg.waitForTimeout(4000);
-    const visor = await pg.evaluate(() => {
-      const v = document.getElementById('visor');
-      const f = document.getElementById('marcoV');
-      let dentro = '';
-      try { dentro = (f.contentDocument.body.innerText || '').replace(/\s+/g, ' '); } catch (e) {}
-      let salir = -1;
-      try { salir = f.contentDocument.querySelectorAll('#cinta-demo a').length; } catch (e) {}
-      return { clases: v.className, src: f.getAttribute('src'), dentro, salir };
-    });
-    afirmar(/abierto/.test(visor.clases) && /ancho/.test(visor.clases),
-      'la pantalla del salón se agranda en el visor apaisado, sin salir de la web', visor.clases);
-    afirmar(/delfina/i.test(visor.dentro), 'y adentro corre la demostración de verdad',
-      visor.dentro.slice(0, 80));
-    afirmar(visor.salir === 0,
-      'sin el "Salir" de la cinta, que metería el sitio adentro de sí mismo',
-      String(visor.salir));
-    await pg.locator('#cerrarV').click();
-    await pg.waitForTimeout(600);
-    afirmar(marcos.every(m => m.alto > 200), 'y tienen alto de verdad, no cero',
-      JSON.stringify(marcos.map(m => m.alto)));
+    /* 02/12/2026: la página nueva no tiene marcos chiquitos de vidriera:
+       cada servicio tiene "Probar la demostración", que abre la app de
+       verdad en el visor, sin salir de la web. Lo que se mide es lo mismo
+       de siempre: que traiga la app y no un 404, que el muro se vea
+       apaisado y que adentro no esté el "Salir" de la cinta. */
+    const probar = async (d) => {
+      await pg.evaluate((s) => document.querySelector(`[data-abrir-demo="${s}"]`).scrollIntoView({ block: 'center' }), d);
+      await pg.waitForTimeout(900);
+      await pg.locator(`[data-abrir-demo="${d}"]`).first().click();
+      await pg.waitForTimeout(4500);
+      const v = await pg.evaluate(() => {
+        const f = document.getElementById('marcoV');
+        let dentro = '', salir = -1;
+        try { dentro = (f.contentDocument.body.innerText || '').replace(/\s+/g, ' '); } catch (e) {}
+        try { salir = f.contentDocument.querySelectorAll('#cinta-demo a').length; } catch (e) {}
+        return { clases: document.getElementById('visor').className, src: f.getAttribute('src'), dentro, salir,
+                 alto: Math.round(f.getBoundingClientRect().height) };
+      });
+      await pg.locator('#cerrarV').click();
+      await pg.waitForTimeout(700);
+      return v;
+    };
+    const muro = await probar('muro?demo=1');
+    afirmar(/abierto/.test(muro.clases) && /ancho/.test(muro.clases),
+      'la pantalla del salón se agranda en el visor apaisado, sin salir de la web', muro.clases);
+    afirmar(!/404|File not found|Error code/i.test(muro.dentro) && /delfina|15 de/i.test(muro.dentro),
+      'y adentro corre la demostración del muro de verdad', muro.dentro.slice(0, 80));
+    afirmar(muro.salir === 0,
+      'sin el "Salir" de la cinta, que metería el sitio adentro de sí mismo', String(muro.salir));
+    const rollo = await probar('rollo?demo=1');
+    afirmar(/abierto/.test(rollo.clases) && /revel/i.test(rollo.dentro),
+      'el rollo abre su demostración, con el álbum', rollo.dentro.slice(0, 80));
+    afirmar(rollo.salir === 0, 'y sin el "Salir" de la cinta', String(rollo.salir));
+    const lola = await probar('lola15/');
+    afirmar(/abierto/.test(lola.clases) && /lola|est[aá]s/i.test(lola.dentro),
+      'y la invitación de muestra se abre entera', lola.dentro.slice(0, 80));
+    afirmar([muro, rollo, lola].every(m => m.alto > 200), 'y tienen alto de verdad, no cero',
+      JSON.stringify([muro.alto, rollo.alto, lola.alto]));
     afirmar(espia.errores.length === 0, 'la página de inicio no tira errores de JavaScript',
       espia.errores.slice(0, 2).join(' · '));
     await ctx.close();
@@ -378,11 +348,14 @@ async function abrir(ctx) {
   /* ── 4 quater · lo que incluye cada servicio, en la web ── */
   {
     const html = fs.readFileSync(path.join(RAIZ_WEB, 'index.html'), 'utf8');
-    const listas = (html.match(/class="incluye tres"/g) || []).length;
-    afirmar(listas === 2,
-      'el muro y el rollo dicen qué incluyen, como las invitaciones', String(listas));
-    afirmar(/id="app"/.test(html) && /href="#app"/.test(html),
-      'y el apartado de la app tiene su lugar en el menú');
+    /* 02/12/2026: cada servicio dice qué es en su globito, y el que ya
+       contrató tiene su entrada en el menú. */
+    for (const s of ['invitaciones', 'muro', 'rollo']) {
+      const m = html.match(new RegExp(`id="${s}"[\\s\\S]*?class="globo">([^<]{20,})`));
+      afirmar(!!m, `el servicio ${s} dice qué es`, m ? m[1].slice(0, 40) : 'sin globito');
+    }
+    afirmar(/id="entrar"/.test(html) && /href="#entrar"/.test(html),
+      'y el apartado del que ya contrató tiene su lugar en el menú');
   }
 
   /* ── 5 · los botones de la web apuntan a la demostración ── */

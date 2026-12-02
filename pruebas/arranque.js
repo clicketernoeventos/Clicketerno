@@ -165,7 +165,12 @@ const pidio = (pedidos, que) => pedidos.some((u) => u.includes(que));
 
     const dibujar = async (ruta, auto) => {
       const ctx = await browser.newContext({ viewport: { width: 412, height: 915 },
-                                             isMobile: true, hasTouch: true, colorScheme: 'dark' });
+                                             isMobile: true, hasTouch: true, colorScheme: 'dark',
+                                             /* 02/12/2026: la página pública tiene cintas que corren solas y
+                                                una invitación que se abre sola; dos fotos sacadas en momentos
+                                                distintos difieren aunque el tema oscuro no toque nada. Con
+                                                "menos movimiento" las dos fotos son comparables. */
+                                             reducedMotion: 'reduce' });
       const pag = await ctx.newPage();
       const cdp = await ctx.newCDPSession(pag);
       await cdp.send('Emulation.setAutoDarkModeOverride', { enabled: auto });

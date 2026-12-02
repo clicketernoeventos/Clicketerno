@@ -418,26 +418,21 @@ async function landing(browser) {
   await page.waitForTimeout(900);
 
   const secc = await page.evaluate(() => {
-    /* La galería dejó de ser una sección aparte: vive adentro de
-       #invitaciones, pegada a la promesa. Lo que hay que cuidar cambió con
-       eso — ya no tiene cabecera ni .wrap propios, los hereda— así que
-       ahora se comprueba que SIGA ADENTRO de invitaciones, que es lo que
-       se acaba de decidir, y que no se pierda ni la pista ni una tarjeta. */
-    const s = document.querySelector('#trabajos');
+    /* 02/12/2026: la galería del inicio es el tendedero de #modelos, con
+       las invitaciones que eligió el dueño por fiesta (VITRINA). Se cuida
+       lo mismo que antes: que la sección tenga su título y su .wrap, que
+       no se pierda la pista de qué hacer y que no se pierda ninguna
+       tarjeta de las elegidas. */
+    const s = document.querySelector('#modelos');
+    const elegidas = (typeof VITRINA !== 'undefined' && VITRINA.xv) ? VITRINA.xv.length : 0;
     return {
-      hayCabeza: !!document.querySelector('#invitaciones .cabeza'),
-      hayWrap: !!(s && s.closest('.wrap')),
-      enInvitaciones: !!(s && s.closest('#invitaciones')),
-      hayPista: !!(s && s.querySelector('.pista-toque')),
-      /* La galería es UN teléfono y un cuadradito por invitación: lo que
-         dice si no se perdió ninguna son los cuadraditos. */
-      tarjetas: s ? s.querySelectorAll('.cuadrito').length : 0,
-      telefonos: s ? s.querySelectorAll('#fonoTrabajo .trabajo').length : 0,
-      /* Cuántas DECLARA el código, para comparar contra cuántas dibujó.
-         Antes acá había un 3 escrito a mano y falló el día que entró la
-         cuarta invitación: no midió la galería, midió que siguieran
-         siendo tres. Lo que importa es que no se pierda ninguna. */
-      declaradas: (typeof TRABAJOS !== 'undefined' && TRABAJOS.length) || 0,
+      hayCabeza: !!(s && s.querySelector('h2')),
+      hayWrap: !!(s && s.querySelector('#tendal') && s.querySelector('#tendal').closest('.wrap')),
+      enInvitaciones: !!(s && s.querySelector('#tendal')),
+      hayPista: !!(s && s.querySelector('.ayuda')),
+      tarjetas: s ? s.querySelectorAll('#tendal .tarjeta').length : 0,
+      telefonos: 1,
+      declaradas: elegidas,
       idsDuplicados: [...document.querySelectorAll('[id]')]
         .map((e) => e.id)
         .filter((id, i, a) => a.indexOf(id) !== i),
@@ -446,14 +441,12 @@ async function landing(browser) {
   if (!secc.hayCabeza) anota('landing', 'trabajos', 'se perdió el título de la sección');
   if (!secc.hayWrap) anota('landing', 'trabajos', 'se perdió el contenedor .wrap');
   if (!secc.enInvitaciones)
-    anota('landing', 'trabajos', 'la galería se fue de la sección de invitaciones: la prueba volvió a quedar lejos de la promesa');
-  if (!secc.hayPista) anota('landing', 'trabajos', 'se perdió el texto "Tocá cualquiera…"');
+    anota('landing', 'trabajos', 'la galería se fue de la sección de modelos');
+  if (!secc.hayPista) anota('landing', 'trabajos', 'se perdió la pista de qué hacer con las tarjetas');
   if (secc.declaradas && secc.tarjetas !== secc.declaradas)
-    anota('landing', 'trabajos', `se declaran ${secc.declaradas} invitaciones y se dibujaron ${secc.tarjetas}`);
-  else if (secc.tarjetas < 3)
+    anota('landing', 'trabajos', `se eligen ${secc.declaradas} invitaciones de XV y se dibujaron ${secc.tarjetas}`);
+  else if (secc.tarjetas < 2)
     anota('landing', 'trabajos', `la galería quedó con ${secc.tarjetas} tarjetas`);
-  if (secc.telefonos !== 1)
-    anota('landing', 'trabajos', `el escaparate tiene ${secc.telefonos} teléfonos y tiene que tener uno`);
   if (secc.idsDuplicados.length) anota('landing', 'ids', 'ids duplicados: ' + secc.idsDuplicados.join(','));
 
   const meta = await page.evaluate(() => ({
@@ -469,15 +462,21 @@ async function landing(browser) {
   // menú móvil y visor
   await page.click('#burger');
   await page.waitForTimeout(400);
-  const abierto = await page.evaluate(() => document.querySelector('#menuMovil').classList.contains('abierto'));
+  const abierto = await page.evaluate(() => document.body.classList.contains('menu'));
   if (!abierto) anota('landing', 'menu', 'el menú móvil no abre');
   await page.click('#menuMovil a');
   await page.waitForTimeout(400);
+  if (await page.evaluate(() => document.body.classList.contains('menu')))
+    anota('landing', 'menu', 'tocar una opción no cierra el menú');
 
-  await page.evaluate(() => document.querySelector('#fonoTrabajo .trabajo')?.click());
+  /* el visor se abre desde el dorso de una tarjeta: "Verla andando" */
+  await page.evaluate(() => { const t = document.querySelector('#tendal .tarjeta');
+    t.scrollIntoView({ block: 'center' }); t.querySelector('.cara').click(); });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.querySelector('#tendal .tarjeta .ver-vivo')?.click());
   await page.waitForTimeout(600);
   const visor = await page.evaluate(() => document.querySelector('#visor').classList.contains('abierto'));
-  if (!visor) anota('landing', 'visor', 'el visor no abre al tocar el teléfono del escaparate');
+  if (!visor) anota('landing', 'visor', 'el visor no abre con "Verla andando"');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
   const cerrado = await page.evaluate(() => !document.querySelector('#visor').classList.contains('abierto'));
