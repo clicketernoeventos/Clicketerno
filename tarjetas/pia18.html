@@ -425,12 +425,12 @@ html.cerrado #portada{opacity:0}
 #dieciocho .dedo.fuera{opacity:0}
 #dieciocho .dedo svg{display:block;width:16px;height:16px;margin:6px auto 0}
 
-#rollo{height:calc(100vh * 3.2)}
+#rollo{height:calc(100vh * 2.8)}
 #rollo .fijo{justify-content:center;padding-top:calc(env(safe-area-inset-top) + 10px)}
 #rollo .tit{margin-top:10px}
 .ventana{position:relative;margin:calc(var(--u)*7) calc(var(--m) * -1) 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ventana::-webkit-scrollbar{display:none}
-.js.mueve .ventana{overflow:hidden}
+.ventana{overscroll-behavior-x:contain}
 /* la tira de película: negra, con sus agujeritos arriba y abajo */
 .tira{pointer-events:none;display:flex;gap:calc(var(--u)*3);width:max-content;padding:calc(var(--u)*7) calc(var(--col) * .2);background:#000;position:relative;will-change:transform;
   background-image:radial-gradient(circle at 50% 50%,#1B2234 0 34%,transparent 36%),radial-gradient(circle at 50% 50%,#1B2234 0 34%,transparent 36%);
@@ -442,6 +442,16 @@ html.cerrado #portada{opacity:0}
 .tira figure.foco img{filter:none}
 .tira figcaption{position:absolute;left:0;right:0;top:calc(var(--u) * -5.6);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#8F99AB;
   display:flex;justify-content:space-between}
+/* los mandos del rollo: flechas para tocar, el contador y la salida
+   (pedido del dueño: "por si alguna persona grande no se da cuenta que
+   hay que deslizar para arriba") */
+.mando{display:flex;align-items:center;gap:10px;margin-top:calc(var(--u)*5)}
+.mando .contador{flex:1;margin:0}
+.flecha{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--hueso-2);color:var(--hueso);display:grid;place-items:center;background:var(--negro)}
+.flecha svg{width:18px;height:18px}
+.flecha:disabled{opacity:.35;cursor:default}
+.seguir{align-self:center;margin-top:calc(var(--u)*5);background:var(--negro)}
+.pista{text-align:center;margin-top:10px;color:var(--gris-n)}
 .contador{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--u)*6)}
 .contador .barra{flex:1;height:1px;background:#2A3350;margin:0 14px;position:relative}
 .contador .barra i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleX(0)}
@@ -500,6 +510,26 @@ html.cerrado #portada{opacity:0}
 .ico-wsp{width:18px;height:18px}
 .muestra{margin-top:6px;letter-spacing:.16em;text-transform:uppercase;font-size:10px}
 
+/* ══════════ la bolita que acompaña toda la bajada ══════════
+   Cuelga de un hilo plateado en el borde izquierdo y baja a medida que
+   se baja la invitación; gira con el dedo, y al entrar en cada parte
+   brilla y dice dónde estás. Al final llega con un destello. */
+.guia{position:fixed;top:0;bottom:0;left:max(2px,calc((100vw - var(--col)) / 2 - 40px));width:22px;z-index:55;pointer-events:none;opacity:0;transition:opacity .8s}
+.guia.ve{opacity:1}
+html.cerrado .guia{opacity:0}
+.guia .hilo{position:absolute;left:10.5px;top:0;width:1px;height:100%;background:linear-gradient(#DDE4EE,#8F99AB);transform-origin:0 0;transform:scaleY(0)}
+.guia .bolita{position:absolute;left:0;top:0;width:22px;height:22px;will-change:transform}
+.guia .bolita svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.guia .chispa{position:absolute;left:50%;top:60%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;
+  background:radial-gradient(circle,#fff 0 6%,transparent 8%),linear-gradient(0deg,transparent 46%,#fff 49% 51%,transparent 54%),linear-gradient(90deg,transparent 46%,#fff 49% 51%,transparent 54%)}
+.guia .chispa.va{animation:chispa .7s ease-out}
+@keyframes chispa{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:1}100%{opacity:0;transform:scale(1.6) rotate(45deg)}}
+.guia.llego .bolita svg{animation:llega .9s ease-out}
+@keyframes llega{0%{transform:scale(1)}35%{transform:scale(1.5)}100%{transform:scale(1)}}
+.rotulo{position:absolute;left:28px;top:0;white-space:nowrap;background:var(--negro);color:var(--hueso);padding:4px 8px;border:1px solid #3A4766;
+  visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s;will-change:transform}
+.rotulo.ve{visibility:visible;opacity:1;transition:opacity .35s}
+
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -513,8 +543,8 @@ html.cerrado #portada{opacity:0}
   #dieciocho .fr{opacity:1;transform:none}
   #dieciocho .tit{margin-top:0}
   #dieciocho .dedo{display:none}
-  .js.mueve .ventana{overflow-x:auto}
   .hoy{display:none}
+  .guia{display:none}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -558,6 +588,23 @@ html.cerrado #portada{opacity:0}
       <p class="mini" id="tapaCiudad"></p>
     </div>
   </div>
+</div>
+
+<!-- la bolita de espejos que baja con vos: decorativa, no se toca -->
+<div class="guia" id="guia" aria-hidden="true">
+  <span class="hilo"></span>
+  <span class="bolita"><svg viewBox="0 0 40 40">
+    <defs><clipPath id="bolaC"><circle cx="20" cy="22" r="15"/></clipPath>
+      <pattern id="facetas" width="12" height="6" patternUnits="userSpaceOnUse">
+        <rect width="6" height="6" fill="#DDE4EE"/><rect x="6" width="6" height="6" fill="#8F99AB"/>
+        <rect y="0" x="0" width="12" height="6" fill="none" stroke="#1B2234" stroke-width=".8"/><path d="M6 0v6" stroke="#1B2234" stroke-width=".8"/></pattern></defs>
+    <path d="M20 0v7" stroke="#C3CAD6" stroke-width="1"/>
+    <g clip-path="url(#bolaC)"><rect id="facetasR" x="-12" y="7" width="64" height="30" fill="url(#facetas)"/>
+      <circle cx="20" cy="22" r="15" fill="url(#bolaSombra)"/></g>
+    <radialGradient id="bolaSombra" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#060A16" stop-opacity=".75"/></radialGradient>
+    <circle cx="20" cy="22" r="15" fill="none" stroke="#C3CAD6" stroke-width="1"/>
+  </svg><i class="chispa"></i></span>
+  <p class="mini rotulo" id="guiaRotulo"></p>
 </div>
 
 <div class="repro"><button id="sonido" class="play" type="button" hidden aria-label="Pausar la música" aria-pressed="false">
@@ -621,7 +668,14 @@ html.cerrado #portada{opacity:0}
       <div class="fila ap"><p class="mini">Rollo 01 · Archivo familiar</p><p class="mini der">Revelado<br>para la ocasión</p></div>
       <h2 class="tit"><span class="ln" style="--f:14"><i>Rebobinemos</i></span></h2>
       <div class="ventana" id="ventana"><div class="tira" id="tira"></div></div>
-      <div class="contador mini" aria-hidden="true"><span id="cuadro">01</span><span class="barra"><i id="barra"></i></span><span id="cuadros">09</span></div>
+      <p class="mini pista">Deslizá de costado o seguí bajando</p>
+      <div class="mando">
+        <button type="button" class="flecha" id="rolloAnt" aria-label="Foto anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5"/></svg></button>
+        <div class="contador mini" aria-hidden="true"><span id="cuadro">01</span><span class="barra"><i id="barra"></i></span><span id="cuadros">09</span></div>
+        <button type="button" class="flecha" id="rolloSig" aria-label="Foto siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button>
+      </div>
+      <button type="button" class="pildora seguir" id="rolloSeguir">Seguir bajando
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1v13M3 9l5 5 5-5"/></svg></button>
     </div>
   </section>
 
@@ -1368,6 +1422,8 @@ const SONIDO = (function(){
     zoom(){ if (!A) return; const t = ahora(); woosh('hondo', t + .45, .9); estampido(t + .5, .45); },
     llego(){ if (!A) return; const t = ahora(); destello(t, 1.8); acierto(t + .05); },
     glitch(f){ if (A) chirrido(ahora(), f); },
+    brillo(fuerte){ if (!A) return; const t = ahora(), k = fuerte ? 2 : 1;
+      [2093, 2637, 3136].forEach((f, i) => { tono(efectos, 'sine', f, 0, t + i * .055, .45, .035 * k); tono(sala, 'sine', f, 0, t + i * .055, .3, .02 * k); }); },
     tic(){ if (A) tic(ahora()); },
     acierto(){ if (A) acierto(ahora()); },
     error(){ if (A) error(ahora()); },
@@ -1508,6 +1564,19 @@ const CINE = (function(){
   const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
   const ocho = $('#dieciocho'), ochoCv = $('#ocho'), frases = $$('#dieciocho .fr'), dedo = $('#dieciocho .dedo'), ochoTit = $('#dieciocho .tit');
   const rollo = $('#rollo'), tira = $('#tira'), ventana = $('#ventana'), barra = $('#barra'), cuadro = $('#cuadro');
+  const ant = $('#rolloAnt'), sig = $('#rolloSig');
+  let manoHasta = 0, autoHasta = 0;
+  /* DE COSTADO CON EL DEDO: la tira se mueve sola y la PÁGINA la
+     acompaña hasta el mismo punto, así al terminar las fotos se sigue
+     bajando como si nada. */
+  if (ventana && rollo) ventana.addEventListener('scroll', () => {
+    if (performance.now() < autoHasta) return;
+    manoHasta = performance.now() + 220;
+    const r = rollo.getBoundingClientRect(), H = innerHeight, sobra = ventana.scrollWidth - ventana.clientWidth;
+    if (sobra > 0 && r.top <= 1 && r.bottom >= H - 1)
+      scrollTo(0, scrollY + r.top + (ventana.scrollLeft / sobra) * (r.height - H));
+    if (!pedido){ pedido = true; requestAnimationFrame(mover); }
+  }, {passive:true});
   const corren = $$('[data-corre]'), zapa = $('#zapa'), dress = $('#dress');
   const rec = $$('#recuerdos figure'), recCaja = $('#recuerdos');
   let largo = 0, foco = -1, cruzo = false, llego = false;
@@ -1558,9 +1627,15 @@ const CINE = (function(){
     /* EL ROLLO: la tira corre de costado y el cuadro del medio se revela */
     if (rollo && tira && ventana){ const r = rollo.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H){
-        const p = tramo(rollo, H), sobra = Math.max(0, tira.scrollWidth - ventana.clientWidth);
-        tira.style.transform = 'translateX(' + (-p * sobra).toFixed(1) + 'px)';
+        const sobra = Math.max(0, ventana.scrollWidth - ventana.clientWidth);
+        /* bajando, la tira corre sola; si el dedo la está moviendo de
+           costado, manda el dedo (y la página lo sigue, ver más abajo) */
+        let p = tramo(rollo, H);
+        if (performance.now() > manoHasta){ autoHasta = performance.now() + 80; ventana.scrollLeft = p * sobra; }
+        else p = sobra ? ventana.scrollLeft / sobra : 0;
         if (barra) barra.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+        if (ant) ant.disabled = p < .01;
+        if (sig) sig.disabled = p > .99;
         const figs = tira.children, mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
         let mejor = 0, dist = 1e9;
         for (let i = 0; i < figs.length; i++){ const b = figs[i].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad);
@@ -1609,6 +1684,74 @@ const CINE = (function(){
   addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } }, {passive:true});
   addEventListener('resize', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } });
   mover();
+})();
+
+/* ══════════ la bolita que acompaña ══════════ */
+(function(){
+  const g = $('#guia'); if (!g || menosMovimiento) { if (g) g.remove(); return; }
+  const hilo = $('.hilo', g), bola = $('.bolita', g), chispa = $('.chispa', g), rot = $('#guiaRotulo'), fac = $('#facetasR');
+  const NOMBRES = { portada:'Save the date', dieciocho:'18', rollo:'Rebobinemos', sFecha:'La fecha', donde:'Dónde',
+                    trivia:'La trivia', plan:'El plan', dress:'Dress code', cierre:'Nos vemos' };
+  const partes = Object.keys(NOMBRES).map(id => document.getElementById(id)).filter(Boolean);
+  let actual = null, hastaRot = null, pedido = false, llego = false;
+  function poner(){
+    pedido = false;
+    if (document.documentElement.classList.contains('cerrado')) return;
+    g.classList.add('ve');
+    const H = innerHeight, alto = document.documentElement.scrollHeight - H;
+    const p = alto > 0 ? Math.max(0, Math.min(1, scrollY / alto)) : 0;
+    const y = H * .1 + p * H * .76;
+    hilo.style.transform = 'scaleY(' + ((y + 2) / H).toFixed(4) + ')';
+    bola.style.transform = 'translateY(' + y.toFixed(1) + 'px)';
+    rot.style.transform = 'translateY(' + (y + 1).toFixed(1) + 'px)';
+    if (fac) fac.setAttribute('x', (-12 + (scrollY * .08) % 12).toFixed(2));          /* gira con el dedo */
+    /* en qué parte estás: la que cruza la mitad de la pantalla */
+    let ahora = null;
+    for (const s of partes){ const r = s.getBoundingClientRect(); if (r.top < H * .5 && r.bottom > H * .5){ ahora = s; break; } }
+    if (ahora && ahora !== actual){
+      actual = ahora; rot.textContent = NOMBRES[ahora.id];
+      rot.classList.add('ve'); clearTimeout(hastaRot); hastaRot = setTimeout(() => rot.classList.remove('ve'), 1500);
+      chispa.classList.remove('va'); void chispa.offsetWidth; chispa.classList.add('va');
+      SONIDO.brillo();
+    }
+    if (p > .995 && !llego){ llego = true; g.classList.add('llego'); SONIDO.brillo(true); }
+    else if (p < .95 && llego){ llego = false; g.classList.remove('llego'); }
+  }
+  addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(poner); } }, {passive:true});
+  addEventListener('resize', () => { if (!pedido){ pedido = true; requestAnimationFrame(poner); } });
+  const ab = $('#abrir'); if (ab) ab.addEventListener('click', () => setTimeout(poner, 500));
+  if (!$('#sobre')) poner();
+})();
+
+/* ══════════ los mandos del rollo ══════════
+   Una flecha = una foto. Con la escena pegada, mover la tira es bajar la
+   página hasta donde esa foto queda en el medio. "Seguir bajando" salta
+   a la sección siguiente. */
+(function(){
+  const rollo = $('#rollo'), ventana = $('#ventana'), tira = $('#tira');
+  if (!rollo || !ventana || !tira) return;
+  const suave = menosMovimiento ? 'auto' : 'smooth';
+  function ir(paso){
+    const figs = tira.children; if (!figs.length) return;
+    const mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
+    let i = 0, dist = 1e9;
+    for (let k = 0; k < figs.length; k++){ const b = figs[k].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad); if (d < dist){ dist = d; i = k; } }
+    const j = Math.max(0, Math.min(figs.length - 1, i + paso)), f = figs[j];
+    const objetivo = ventana.scrollLeft + (f.getBoundingClientRect().left + f.offsetWidth / 2 - mitad);
+    const sobra = ventana.scrollWidth - ventana.clientWidth, H = innerHeight, r = rollo.getBoundingClientRect();
+    const pegada = document.documentElement.classList.contains('mueve') && r.height > H * 1.5;
+    if (pegada && sobra > 0){
+      const k = Math.max(0, Math.min(1, objetivo / sobra));
+      scrollTo({top: scrollY + r.top + k * (r.height - H), behavior: suave});
+    } else ventana.scrollTo({left: objetivo, behavior: suave});
+  }
+  const a = $('#rolloAnt'), b = $('#rolloSig'), seguir = $('#rolloSeguir');
+  if (a) a.addEventListener('click', () => ir(-1));
+  if (b) b.addEventListener('click', () => ir(1));
+  if (seguir) seguir.addEventListener('click', () => {
+    const sig = rollo.nextElementSibling; if (!sig) return;
+    scrollTo({top: scrollY + sig.getBoundingClientRect().top + 2, behavior: suave});
+  });
 })();
 
 /* ══════════ la cuenta regresiva ══════════
