@@ -5215,3 +5215,19 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 - **La confirmación** es la de siempre, copiada entera (de `lola15`, que viene de `lucia15`), con "Quiero que estés en mis 18", entre el dress code y el regalo. **Planilla propia**; la de `pia/` no se toca. Mientras no esté la `/exec`, el formulario avisa que no se manda.
 **Planilla de pia18 (02/12/2026).** El dueño creó la planilla e implementó; la `/exec` está en `CONFIG.endpoint` y el tablero en `pia18/listado` ("Los 18 de Pia"), copia de la plantilla con sus dos líneas. La clave del tablero y la maestra van solo en su copia del editor. Desde acá no se llega a Google: falta ver entrar una confirmación de prueba y borrarla después.
 **El panel nuevo en pia18 (02/12/2026).** El dueño avisó que faltaba: se había puesto el tablero viejo. `pia18/listado` ahora es la copia de `plantilla-panel` (Resumen, Invitados, Mesas, Comidas y Más, con familias y su link `?f=`), y la invitación devuelve el código en "Familia". La copia del Apps Script que se le dio ya traía las pestañas Familias y Mesas: no hay que volver a pegar nada.
+
+## trinidadyhernan — Boda de Trinidad y Hernán (03/12/2026)
+
+**El pedido.** *"Una invitación de boda al estilo de Julia y Franco"*, con sus datos: 17 de abril de 2027, *"de 9 a 4am"* (se puso 21:00 a 04:00), en La Mansión del Rey con la ceremonia en el mismo lugar, *"el mapa que me gusta a mí"*, alias `BODA.TRINIHER`, la canción *"Te regalo"* de Carla Morrison, paleta **blanco y dorado**, dress code *"Traje y vestido"*, su frase (*"El amor y el compromiso es nuestro, pero la promesa es para Dios y donde está Dios no falta nada"*, copiada tal cual) y el valor de la tarjeta. **Sin confirmación**: *"solamente quiero una invitación digital"* — así que no lleva formulario ni planilla.
+
+**Qué se copió y qué no.** De `juliayfranco/` se tomó la maquinaria: el telón con el monograma calado (acá "T&H") que se agranda hasta que la foto ocupa todo, los nombres letra por letra, el calendario que se levanta con el corazón, el tablero de aeropuerto, la foto que se abre al bajar con la frase, la marquesina. La cara es otra: marfil y oro, con dos bandas de noche (la cuenta y el cierre) para que el oro tenga fondo. El oro que es texto es el oscuro (`#7E5F22`, 5,6:1); el brillante es solo de dibujo. Cada sección con su emblema dorado que se dibuja una vez (anillos, reloj de arena, nota, percha, corona por "del Rey", ticket, regalo). Se sacó lo que en Julia pasaba infinito (el grano, los goteos, el latido).
+
+**La portada no es a sangre** como en Julia: con la foto a pantalla completa, en un teléfono las dos caras no entran a lo ancho. La foto ocupa el 76 % de arriba y se funde en marfil, con los nombres en tinta debajo; el velo se mide con el texto. Fotos en blanco y negro por CSS.
+
+**El telón hace de `#sobre`** (con `#abrir` adentro) para que lo midan las pruebas, y eso pidió dos arreglos: la portada arranca a 0,45 debajo del telón y se enciende mientras el telón se va (el cruce), y el corazón del calendario es dorado claro con el número en tinta (blanco sobre el papel se medía 1,00:1).
+
+**La canción** salió del video que mandaron (un TikTok con "Te regalo"): se sacó solo el audio, 59 s con fundido, en AAC y Opus. Reproductor con disco que gira atado al tiempo de la canción, tres mandos (−10 s, escuchar/pausa, +10 s), la línea para ir a un punto y el botón fijo arriba. Arranca con el toque que abre el telón, suena una vez y se rebobina.
+
+**El mapa**: las calles reales de Vera Mujica 68 copiadas de `pia18/`, en papel claro con la ruta en oro por Salta y Vera Mujica hasta el pin.
+
+**Falta**: el titular de la cuenta del alias (sin él, ese renglón no se dibuja) y confirmar "Hernán" con acento (lo mandaron sin). El valor de la tarjeta va como lo escribieron, sin calcular los meses.
