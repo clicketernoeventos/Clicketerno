@@ -2430,6 +2430,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **trinidadyhernan (03/12/2026)**, boda de Trinidad y Hernán: falta el **titular de la cuenta** del alias `BODA.TRINIHER` y confirmar si "Hernán" va con acento. Sin confirmación (lo pidieron así): no lleva planilla.
 - **piaxviii (02/12/2026)**, el save the date "de estudio" de Pia (aparte de pia18): que el dueño **la escuche** (la entrada va cortada al ritmo del audio del video de TikTok) y diga si Pia con el reloj de arena queda bien. Para un recorte de verdad de Pia (sin la mesa de atrás) hace falta permitir instalar un recortador de fondo (rembg); hoy el reloj está dibujado delante de la foto. La trivia, si llega, se carga en las dos.
 - **pia18 (02/12/2026)**: la confirmación ya está conectada (tablero en `/pia18/listado`); falta ver entrar una confirmación de prueba y borrarla, el **titular** del alias, y que el dueño la escuche.
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
