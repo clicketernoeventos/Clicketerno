@@ -103,8 +103,9 @@ casi siempre falta y hay que pedirlo.
 ## La planilla y el tablero
 
 - **El "panel de la fiesta"** (02/12/2026, `invitaciones/plantilla-panel/`):
-  Resumen, Invitados, Mesas, Comidas y Más. **Hoy solo en `paula15`**
-  ("no tocar todas las otras"); las demás siguen con `plantilla-listado`. Las familias (cada una con su link
+  Resumen, Invitados, Mesas, Comidas y Más. **Toda tarjeta
+  nueva lleva este panel** (pedido fijo, 04/12/2026); las viejas
+  ("no tocar todas las otras") siguen con `plantilla-listado`. Las familias (cada una con su link
   `?f=<código>`) y las mesas se guardan en la planilla, en las pestañas
   "Familias" y "Mesas"; la invitación devuelve el código en el campo
   "Familia". Una planilla con el Apps Script de antes sigue andando, sin
@@ -124,8 +125,8 @@ casi siempre falta y hay que pedirlo.
   cambia la dirección), y sin correr `preparar()` el cliente no entra a su
   tablero.
 - Con la `/exec` en la mano: `CONFIG.endpoint`, la copia de
-  `invitaciones/plantilla-listado/index.html` en `<carpeta>/listado/` con
-  sus dos líneas de `CONFIG` (sin cambiarle el estilo), y publicar.
+  `invitaciones/plantilla-panel/index.html` en `<carpeta>/listado/` con
+  sus líneas de `CONFIG` (sin cambiarle el estilo), y publicar.
 - El instructivo genérico del tablero sale con `bash flyer/armar.sh`.
 - **Ninguna clave va al repo** (ni la maestra ni la de un cliente): hay una
   prueba que falla si lo versionado deja de estar vacío. Sacarla después
