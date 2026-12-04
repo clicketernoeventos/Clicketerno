@@ -518,7 +518,44 @@ function sugerirCancion_(p) {
   }
 }
 
+/* Los temas que la gente escribió en la CONFIRMACIÓN ("Un tema que no puede
+   faltar", la columna "Canción" de la primera pestaña) también son canciones
+   para la lista. Se copian a la pestaña Canciones como pendientes, UNA vez
+   cada una (se compara sin mayúsculas, acentos ni signos contra TODAS las
+   que ya están, aunque estén rechazadas), con el nombre de quien la mandó.
+   Las respuestas no se tocan: solo se leen. */
+function traerTemasDeConfirmaciones_() {
+  var lista = filas_();
+  if (!lista.length) return;
+  var colTema = '', claves = Object.keys(lista[0]);
+  for (var k = 0; k < claves.length; k++)
+    if (normalCancion_(claves[k]) === 'cancion' || normalCancion_(claves[k]) === 'tema') { colTema = claves[k]; break; }
+  if (!colTema) return;
+  var h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, false);
+  var hay = {}, total = 0;
+  if (h && h.getLastRow() > 1) {
+    var d = h.getRange(2, 3, h.getLastRow() - 1, 2).getValues();
+    total = d.length;
+    for (var i = 0; i < d.length; i++) hay[normalCancion_(d[i][0]) + '|' + normalCancion_(d[i][1])] = true;
+  }
+  var nuevas = [];
+  for (var j = 0; j < lista.length; j++) {
+    var tema = textoCancion_(lista[j][colTema], MAX_CANCION);
+    if (!normalCancion_(tema)) continue;
+    var k2 = normalCancion_(tema) + '|';
+    if (hay[k2]) continue;
+    hay[k2] = true;
+    var quien = textoCancion_(String(lista[j][COL_NOMBRE] || '').split(' ')[0], MAX_QUIEN);
+    nuevas.push([codigo_() + codigo_(), lista[j][COL_CUANDO] || '', tema, '', quien, 'pendiente']);
+  }
+  if (!nuevas.length) return;
+  h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, true);
+  if (!h) return;
+  for (var n = 0; n < nuevas.length && total + n < MAX_CANCIONES; n++) h.appendRow(nuevas[n]);
+}
+
 function listarCanciones_() {
+  traerTemasDeConfirmaciones_();
   var h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, false);
   var lista = [], cuenta = { pendiente: 0, aprobada: 0, rechazada: 0 };
   if (h && h.getLastRow() > 1) {
