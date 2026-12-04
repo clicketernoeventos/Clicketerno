@@ -5269,3 +5269,5 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 - **Lo que se veía bien y estaba mal**: los nombres de las calles se medían contra el papel claro de la sección (1,57:1) porque el medidor toma `aria-hidden` del propio texto: van marcados como adorno, igual que en el mapa de Pia.
 
 **Quinta vuelta de chiara15 (04/12/2026).** El dueño pidió cambiar "el redondel de la fecha en el calendario". El anillo de baldosas que venía de lucia15 se cambió por un lirio: seis pétalos en degradé violeta-lila que se abren de a uno cuando el calendario entra en pantalla, con el centro oscuro detrás del 8 y seis estambres. El número va en su propio `<span>` para que la flor, más grande que la casilla, no cuente como texto desbordado. Con "menos movimiento" la flor aparece abierta.
+
+**Sexta vuelta de chiara15 (04/12/2026).** Llegó la `/exec` de su planilla propia: va en `CONFIG.endpoint` y se armó `chiara15/listado/` desde la plantilla-listado (solo sus dos líneas de `CONFIG`). La contraseña del tablero es la que pidió la familia y vive solo en el Apps Script.
