@@ -1086,6 +1086,25 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
 .bebida{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px!important}
 .bebida svg{width:22px;height:22px;flex:none;color:var(--acento-t)}
 .regalo-txt{font-size:14.5px;line-height:1.8;color:var(--gris);margin:4px auto 14px;max-width:30em}
+/* ══════════ la flor que acompaña al bajar ══════════
+   Un lirio lila y violeta que baja por un tallo al costado, lo que vos
+   bajás: gira despacio como una flor que cae, el tallo le va dejando
+   hojas, y al llegar al final se abre una vez. Atado al scroll. */
+#tallo{position:fixed;left:calc(9px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));bottom:calc(40px + env(safe-area-inset-bottom));
+  width:24px;z-index:40;pointer-events:none;opacity:0;transition:opacity .8s}
+#tallo.ver{opacity:1}
+#tallo .riel{position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:linear-gradient(transparent,rgba(158,131,194,.35) 6%,rgba(158,131,194,.35) 94%,transparent)}
+#tallo .hecho{position:absolute;left:50%;top:0;width:1.5px;margin-left:-.75px;height:var(--fp,0px);background:linear-gradient(rgba(123,63,196,0),#8E62C9 30%,#6A3FA6)}
+#tallo .hoja{position:absolute;left:50%;width:11px;height:6px;margin-top:-3px;border-radius:100% 0;background:linear-gradient(135deg,#B99BDF,#6A3FA6);
+  transform-origin:0 50%;transform:rotate(var(--hr)) scale(0);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+#tallo .hoja.si{transform:rotate(var(--hr)) scale(1)}
+#tallo .flor-baja{position:absolute;left:50%;top:var(--fp,0px);width:44px;height:44px;margin:-22px 0 0 -22px}
+#tallo .flor-baja:before{content:'';position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,168,236,.55),transparent)}
+#tallo .flor-baja svg{width:100%;height:100%;overflow:visible;transform:rotate(var(--fr,0deg));filter:drop-shadow(0 3px 5px rgba(40,16,62,.35))}
+#tallo.llego .flor-baja svg{animation:abre 1.3s cubic-bezier(.3,1.5,.5,1) 1}
+@keyframes abre{0%{transform:rotate(var(--fr,0deg)) scale(1)}45%{transform:rotate(calc(var(--fr,0deg) + 40deg)) scale(1.5)}100%{transform:rotate(var(--fr,0deg)) scale(1.15)}}
+#tallo.llego .flor-baja svg{scale:1.15}
+@media (prefers-reduced-motion:reduce){#tallo{display:none}}
 @media (prefers-reduced-motion:reduce){
   .js .no-van i:after{transition:none}
   .js .hito .izq,.js .hito .der{opacity:1;transform:none}
@@ -1126,6 +1145,8 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
     <p class="sobre-pie">Tocá el sello <b>para abrir</b></p>
   </div>
 </div>
+
+<div id="tallo" aria-hidden="true" style="pointer-events:none"><i class="riel"></i><i class="hecho"></i><span class="flor-baja" id="florBaja"></span></div>
 
 <main id="papel">
 
@@ -2661,6 +2682,46 @@ function horaTexto(){
     d.style.setProperty('--o', (.25 + r()*.6).toFixed(2));
     port.insertBefore(d, port.firstChild);
   }
+})();
+
+/* ══════════ la flor que acompaña al bajar ══════════ */
+(function(){
+  const t = document.getElementById('tallo'), f = document.getElementById('florBaja');
+  if (!t || !f || menosMovimiento){ if (t) t.remove(); return; }
+  /* el lirio PINTADO: pétalos de lila a violeta, nervio claro, estambres oscuros */
+  let o = '<defs><radialGradient id="petG" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#F2EFF5"/>' +
+          '<stop offset=".35" stop-color="#C9A8EC"/><stop offset="1" stop-color="#7B3FC4"/></radialGradient></defs>';
+  for (let k = 0; k < 6; k++){
+    const L = k % 2 ? 42 : 54, w = k % 2 ? 13 : 15;
+    o += '<g transform="rotate(' + (k * 60 + (k % 2 ? 0 : 0)) + ' 60 60)"><path d="M60 60C' + (60 - w) + ' ' + (60 - L * .45) + ' ' + (60 - w * .7) + ' ' + (60 - L * .85) +
+      ' 60 ' + (60 - L) + 'C' + (60 + w * .7) + ' ' + (60 - L * .85) + ' ' + (60 + w) + ' ' + (60 - L * .45) + ' 60 60Z" fill="url(#petG)" stroke="#5B2A9A" stroke-width="2"/>' +
+      '<path d="M60 52V' + (60 - L * .7) + '" stroke="#F2EFF5" stroke-width="2" stroke-linecap="round" opacity=".8"/></g>';
+  }
+  for (let k = 0; k < 6; k++){
+    const a = (k * 60 + 30) * Math.PI / 180, r = 22;
+    o += '<path d="M60 60L' + (60 + Math.sin(a) * r).toFixed(1) + ' ' + (60 - Math.cos(a) * r).toFixed(1) + '" stroke="#4F2A7A" stroke-width="2"/>' +
+         '<circle cx="' + (60 + Math.sin(a) * r).toFixed(1) + '" cy="' + (60 - Math.cos(a) * r).toFixed(1) + '" r="3.4" fill="#4F2A7A"/>';
+  }
+  f.innerHTML = '<svg viewBox="0 0 120 120">' + o + '</svg>';
+  /* las hojas del tallo, a los costados, alternadas */
+  const HOJAS = [.1, .22, .35, .48, .61, .74, .87];
+  HOJAS.forEach((y, i) => { const h = document.createElement('i'); h.className = 'hoja';
+    h.style.top = (y * 100) + '%'; h.style.setProperty('--hr', i % 2 ? '-155deg' : '-25deg'); t.appendChild(h); });
+  const hojas = [...t.querySelectorAll('.hoja')];
+  let pend = false;
+  const mover = () => {
+    pend = false;
+    const H = innerHeight, max = Math.max(1, document.documentElement.scrollHeight - H);
+    const prog = Math.max(0, Math.min(1, scrollY / max)), alto = t.clientHeight;
+    t.classList.toggle('ver', scrollY > H * .5);
+    t.style.setProperty('--fp', (prog * alto).toFixed(1) + 'px');
+    t.style.setProperty('--fr', (scrollY / 5).toFixed(1) + 'deg');
+    hojas.forEach((h, i) => h.classList.toggle('si', prog > HOJAS[i]));
+    if (prog > .985) t.classList.add('llego');
+  };
+  addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mover); } }, { passive: true });
+  addEventListener('resize', mover);
+  mover();
 })();
 
 /* ══════════ los lirios de la portada y del sello, y los pétalos ══════════ */
