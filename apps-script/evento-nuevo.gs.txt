@@ -225,6 +225,12 @@ function doGet(e) {
     return json({ ok: estaConfirmado_(p.confirmado) });
   }
 
+  /* Puerta 1b · "¡Vos elegís la música!": un invitado sugiere una canción.
+     Sin clave (como confirmar), y por GET para que la invitación pueda
+     LEER la respuesta y decir "anotada" solo cuando de verdad lo está.
+     Solo escribe una fila en la pestaña Canciones, con topes. */
+  if (p.accion === 'sugerir') return sugerirCancion_(p);
+
   /* Puerta 2 · la lista entera, con la clave. La usa el listado. */
   var esperada = PropertiesService.getScriptProperties().getProperty('CLAVE_LISTADO');
   if (!esperada) {
@@ -432,12 +438,111 @@ function accion_(p) {
       hp.appendRow([idP, nombreP, famP, '']);
       return json({ ok: true, id: idP });
     }
+    if (a === 'canciones') return json(listarCanciones_());
+    if (a === 'cancionEstado') return cambiarEstadoCancion_(p);
     return json({ ok: false, error: 'accion' });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally {
     lock.releaseLock();
   }
+}
+
+
+/* ══════════ LAS CANCIONES: "¡Vos elegís la música!" (04/12/2026) ══════════
+
+   Los invitados mandan canciones desde la invitación y quien organiza las
+   aprueba o las rechaza desde el panel (pestaña Música). Todo vive en la
+   MISMA planilla de la fiesta, en una pestaña que se crea sola la primera
+   vez que llega una canción:
+     Canciones: ID · Cuándo · Canción · Artista · Quién · Estado
+   No toca las respuestas ni las demás pestañas. Aprobar no agrega nada a
+   Spotify solo: el panel abre la canción y se suma a mano.
+
+     ?accion=sugerir&cancion=…&artista=…&quien=…            (sin clave)
+     ?clave=…&accion=canciones                              (con clave)
+     ?clave=…&accion=cancionEstado&id=…&valor=aprobada      (con clave) */
+var HOJA_CANCIONES = 'Canciones';
+var COLS_CANCIONES = ['ID', 'Cuándo', 'Canción', 'Artista', 'Quién', 'Estado'];
+var ESTADOS_CANCION = ['pendiente', 'aprobada', 'rechazada'];
+var MAX_CANCION = 80, MAX_ARTISTA = 60, MAX_QUIEN = 40;
+var MAX_CANCIONES = 500;       // en total
+var MAX_CANCIONES_MIN = 40;    // por minuto, entre todos
+
+function textoCancion_(v, max) {
+  return limpio_(String(v == null ? '' : v).replace(/\s+/g, ' '), max);
+}
+/* Para comparar: minúsculas, sin acentos ni signos. "De música ligera" y
+   "de musica ligera!" son la misma canción. */
+function normalCancion_(t) {
+  return String(t).toLowerCase()
+    .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+    .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u')
+    .replace(/[^a-z0-9ñ ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function sugerirCancion_(p) {
+  /* El campo trampa: una persona no lo ve; un programa que rellena todo,
+     sí. Se contesta "ok" igual para que no sepa que lo descubrieron. */
+  if (p.web) return json({ ok: true });
+  var cancion = textoCancion_(p.cancion, MAX_CANCION);
+  var artista = textoCancion_(p.artista, MAX_ARTISTA);
+  var quien   = textoCancion_(p.quien, MAX_QUIEN);
+  if (!cancion || !artista) return json({ ok: false, error: 'faltan', mensaje: 'Falta el nombre de la canción o el artista.' });
+
+  var cache = CacheService.getScriptCache();
+  var n = Number(cache.get('SUG_MIN') || 0) + 1;
+  if (n > MAX_CANCIONES_MIN) return json({ ok: false, error: 'ritmo', mensaje: 'Muchas canciones juntas. Probá de nuevo en un minuto.' });
+  cache.put('SUG_MIN', String(n), 60);
+
+  /* Candado: dos canciones en el mismo segundo leerían la misma última
+     fila y una pisaría a la otra. */
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return json({ ok: false, error: 'ocupado', mensaje: 'Está ocupado. Probá de nuevo.' });
+  try {
+    var h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, true);
+    if (!h) return json({ ok: false, error: 'sin_hojas', mensaje: 'No se pudo anotar. Probá de nuevo.' });
+    var ult = h.getLastRow();
+    if (ult - 1 >= MAX_CANCIONES) return json({ ok: false, error: 'lleno', mensaje: 'La lista ya está completa.' });
+    var clave = normalCancion_(cancion) + '|' + normalCancion_(artista);
+    if (ult > 1) {
+      var datos = h.getRange(2, 3, ult - 1, 2).getValues();
+      for (var i = 0; i < datos.length; i++)
+        if (normalCancion_(datos[i][0]) + '|' + normalCancion_(datos[i][1]) === clave) return json({ ok: true, duplicada: true });
+    }
+    var id = codigo_() + codigo_();
+    h.appendRow([id, Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd HH:mm:ss'), cancion, artista, quien, 'pendiente']);
+    return json({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function listarCanciones_() {
+  var h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, false);
+  var lista = [], cuenta = { pendiente: 0, aprobada: 0, rechazada: 0 };
+  if (h && h.getLastRow() > 1) {
+    var d = h.getRange(2, 1, h.getLastRow() - 1, COLS_CANCIONES.length).getDisplayValues();
+    for (var i = 0; i < d.length; i++) {
+      if (!String(d[i][0] || '').trim()) continue;
+      var est = ESTADOS_CANCION.indexOf(String(d[i][5])) >= 0 ? String(d[i][5]) : 'pendiente';
+      cuenta[est]++;
+      lista.push({ id: String(d[i][0]), cuando: String(d[i][1]), cancion: String(d[i][2]),
+                   artista: String(d[i][3]), quien: String(d[i][4]), estado: est });
+    }
+  }
+  return { ok: true, canciones: lista,
+           resumen: { total: lista.length, aprobadas: cuenta.aprobada, pendientes: cuenta.pendiente, rechazadas: cuenta.rechazada } };
+}
+
+function cambiarEstadoCancion_(p) {
+  var valor = String(p.valor || '');
+  if (ESTADOS_CANCION.indexOf(valor) < 0) return json({ ok: false, error: 'valor', mensaje: 'Estado inválido.' });
+  var h = hoja_(HOJA_CANCIONES, COLS_CANCIONES, false);
+  var fila = h ? filaPorCodigo_(h, p.id) : 0;
+  if (!fila) return json({ ok: false, error: 'no_existe', mensaje: 'Esa canción no está.' });
+  h.getRange(fila, 6).setValue(valor);
+  return json({ ok: true });
 }
 
 

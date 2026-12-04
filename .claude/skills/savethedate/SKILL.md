@@ -195,6 +195,10 @@ impactos y una música acorde, así armo una publicidad"*.
   estallido hacia la cámara; el fogonazo solo con el dedo, no con un
   salto) y **la bolita de espejos que acompaña la bajada** (la de
   `catalina15`, chiquita, con halo, colgada de un hilo en el borde).
+  **"¡Vos elegís la música!"** (formulario de canciones de `julieta/`) va
+  en la misma planilla de la fiesta: `CONFIG.canciones: true` en la
+  invitación y en su `listado/` (el panel suma la pestaña Música). El
+  Apps Script es `evento-nuevo.gs.txt`, que ya trae la pestaña Canciones.
 - **El estilo "de estudio"** (blanco, cortes secos al ritmo de una canción, letras angostas, diario y placa bordó) es `piaxviii/`: de ahí se copia si piden "como el video del reloj de arena" o "el del diario".
 - **Lista de regalos con "reservar"**: es maquinaria nueva. Lo simple es
   el alias.
