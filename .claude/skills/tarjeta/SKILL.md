@@ -42,6 +42,25 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   el salón está en (150, 215) del `viewBox="0 0 360 374"` y las
   coordenadas son 32.9327° S · 60.6648° O. El botón abre el enlace de
   Maps que mande el cliente, o la búsqueda por la dirección.
+  **Es el mapa DIBUJADO "como le gusta al dueño"** (pedido fijo,
+  04/12/2026): el de `pia18/` y `chiara15/`, nunca un recuadro de Google
+  ni una ilustración. Lleva: calles finas y avenidas, nombres a máquina
+  (cada `<text>` con `aria-hidden="true"`), la rosa de los vientos, las
+  coordenadas, el plano que se inclina al bajar, la ruta que se dibuja por
+  calles reales con el auto que la recorre, y al llegar los aros sobre el
+  pin y "La fiesta es acá · <salón>". Las coordenadas exactas salen de
+  `maps.google.com/maps?q=<dirección>&output=embed`. Hechos: La Mansión
+  del Rey (arriba) y Malibú Eventos de Pico Truncado (`chiara15/`, entre
+  `<!--PLANO-->` y `<!--/PLANO-->`).
+- **Siempre hay algo que BAJA con vos mientras deslizás** (pedido fijo,
+  04/12/2026: *"que haya algo que acompañe el movimiento"*). Un adorno
+  fijo al costado, atado al scroll, que avanza a medida que se baja y
+  remata al llegar al final. Modelo: `#tallo` de `chiara15/` (un tallo
+  que crece, hojas que brotan y un lirio que baja girando y se abre
+  abajo). Cada tarjeta lleva su propio motivo, sacado de su paleta o de
+  su tema (no el mismo lirio). Va con `aria-hidden`, no ataja el dedo, no
+  tapa texto en el celular más chico y con "menos movimiento" queda
+  quieto.
 
 ## 3. El pedido
 
@@ -106,6 +125,13 @@ lo hace verdadero o una formalidad que miente.
 ## 6. La planilla, en la práctica
 
 Lo fijo está en CLAUDE.md. Lo que suma esto:
+
+- **El tablero es SIEMPRE el panel nuevo** (pedido fijo, 04/12/2026):
+  `<carpeta>/listado/` se copia de `invitaciones/plantilla-panel/` (no de
+  `plantilla-listado`), con `nombreEvento` y `appsScriptUrl` (y
+  `canciones: true` si la fiesta tiene panel de canciones). La invitación
+  suma el `?f=` de las familias: las tres líneas de `paula15/index.html`
+  que ponen "Familia" en el envío. Las tarjetas viejas siguen como están.
 
 - **El tablero no se crea antes de tener la `/exec`**: vacío no trae nada.
 - **Si el cliente manda un correo para usar de contraseña**, se le dice el
