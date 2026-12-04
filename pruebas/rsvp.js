@@ -1074,9 +1074,22 @@ console.log('\n─── las canciones: sugerir, aprobar y no perder asistencias
      api.get({ clave: 'la-clave', accion: 'canciones' }).resumen.aprobadas === 1, 'aprobar una canción cambia su estado');
   es(api.get({ clave: 'la-clave', accion: 'cancionEstado', id, valor: 'cualquiera' }).error === 'valor', 'un estado inventado se rechaza');
   es(api.get({ clave: 'la-clave', accion: 'cancionEstado', id: 'nadie', valor: 'aprobada' }).error === 'no_existe', 'una canción que no existe se avisa');
+  /* los temas de la confirmación ("Canción") también entran, una sola vez */
+  api.post({ Nombre: 'Marta Gómez', Confirma: 'Sí', 'Canción': 'Cupido - Tini' });
+  api.post({ Nombre: 'Juan López', Confirma: 'No', 'Canción': 'cupido  tini!' });
+  api.post({ Nombre: 'Sin Tema', Confirma: 'Sí' });
+  let lst = api.get({ clave: 'la-clave', accion: 'canciones' });
+  const deConf = lst.canciones.filter(c => c.cancion === 'Cupido - Tini');
+  es(deConf.length === 1 && deConf[0].quien === 'Marta' && deConf[0].estado === 'pendiente' && lst.canciones.length === 3,
+     'el tema escrito en la confirmación aparece como pendiente, con quien lo mandó, y sin repetirse');
+  lst = api.get({ clave: 'la-clave', accion: 'canciones' });
+  es(lst.canciones.length === 3, 'listar de nuevo no la vuelve a copiar');
+  api.get({ clave: 'la-clave', accion: 'cancionEstado', id: deConf[0].id, valor: 'rechazada' });
+  es(api.get({ clave: 'la-clave', accion: 'canciones' }).canciones.length === 3, 'si se rechaza, tampoco vuelve');
+  es(api.get({ clave: 'la-clave' }).invitados.length === 4, 'y las respuestas de asistencia no se tocaron');
   /* y la lectura de siempre sigue idéntica */
   const todo = api.get({ clave: 'la-clave' });
-  es(todo.invitados.length === 1 && todo.version === 2, 'la lista de asistencia sigue saliendo igual');
+  es(todo.invitados.length === 4 && todo.version === 2, 'la lista de asistencia sigue saliendo igual');
 }
 
 console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');
