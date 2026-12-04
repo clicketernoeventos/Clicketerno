@@ -555,7 +555,7 @@ const CONFIG = {
   linkMaps: "https://www.google.com/maps/search/?api=1&query=La%20Mansi%C3%B3n%20del%20Rey%2C%20Vera%20Mujica%2068%2C%20Rosario",
   linkWaze: "https://waze.com/ul?q=Vera%20Mujica%2068%2C%20Rosario",
   frase: "El amor y el compromiso es nuestro, pero la promesa es para Dios y donde está Dios no falta nada",
-  dress: "Traje y vestido",
+  dress: "",           // lo sacaron los novios (04/12/2026): vacío = la sección no va
   tarjeta: {
     precio: "$65.000",
     hasta: "hasta el 31 de enero",
@@ -597,7 +597,7 @@ texto('mismo', CONFIG.mismoLugar); if (!CONFIG.mismoLugar) $('#mismo').remove();
 texto('h-ini', horaDe(tIni)); texto('h-fin', horaDe(tFin));
 texto('rotulo', CONFIG.lugar);
 $('#ir-maps').href = CONFIG.linkMaps; $('#ir-waze').href = CONFIG.linkWaze;
-texto('dress-que', CONFIG.dress);
+if (CONFIG.dress) texto('dress-que', CONFIG.dress); else $('#dress').remove();
 const T = CONFIG.tarjeta;
 if (T && T.precio){
   texto('precio', T.precio); texto('hasta', T.hasta || '');
