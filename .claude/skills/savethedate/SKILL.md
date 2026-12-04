@@ -199,6 +199,7 @@ impactos y una música acorde, así armo una publicidad"*.
   en la misma planilla de la fiesta: `CONFIG.canciones: true` en la
   invitación y en su `listado/` (el panel suma la pestaña Música). El
   Apps Script es `evento-nuevo.gs.txt`, que ya trae la pestaña Canciones.
+  El panel trae además **Mensajes** (libro de firmas) en toda invitación: `CONFIG.mensajes: true` por defecto en `plantilla-panel`.
 - **El estilo "de estudio"** (blanco, cortes secos al ritmo de una canción, letras angostas, diario y placa bordó) es `piaxviii/`: de ahí se copia si piden "como el video del reloj de arena" o "el del diario".
 - **Lista de regalos con "reservar"**: es maquinaria nueva. Lo simple es
   el alias.

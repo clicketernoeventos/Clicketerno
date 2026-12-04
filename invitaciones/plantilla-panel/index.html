@@ -227,6 +227,17 @@
     font-size:10px; line-height:18px; text-align:center; font-family:var(--mono); letter-spacing:0; }
   .navegar button[aria-selected="true"] .ins{ background:var(--tinta); }
 
+  /* ---------- mensajes (el libro de firmas) ---------- */
+  .navegar.apretada button{ font-size:9px; letter-spacing:0; }
+  .navegar.apretada button svg{ width:20px; height:20px; }
+  .firma{ padding:16px 18px; margin-bottom:12px; }
+  .firma .m{ font-family:var(--titulos); font-weight:900; font-size:19px; line-height:1.3; letter-spacing:-.01em; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .firma .m:before{ content:"“"; }
+  .firma .m:after{ content:"”"; }
+  .firma .de{ margin-top:10px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+  .firma .de b{ color:var(--tinta); font-weight:700; }
+  .msj-acc{ display:grid; gap:8px; margin-bottom:14px; }
+
   /* ---------- comidas ---------- */
   .tipos{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .tipos span{ border:1.5px solid var(--tinta); border-radius:6px; padding:8px 12px; font-size:14px; background:var(--papel-2); }
@@ -327,6 +338,9 @@
     *,*:before,*:after{ animation:none !important;  }
     #gate, .acciones, .columnas, #ultimas, .navegar, .proximo, .refrescar, .vista:not(#v-resumen), .velo, .cab .estrellas{ display:none !important; }
     body{ background:#fff; }
+    body.pr-msj #v-resumen, body.pr-msj .vista:not(#v-mensajes), body.pr-msj .msj-acc{ display:none !important; }
+    body.pr-msj #v-mensajes{ display:block !important; }
+    .firma{ break-inside:avoid; }
     .cab{ background:none; color:#000; padding:0 0 10px; }
     .vista{ display:block !important; }
     .wrap{ padding-bottom:0; }
@@ -449,6 +463,14 @@
       <div id="musica-cuerpo"></div>
     </section>
 
+    <!-- ══════════ MENSAJES (CONFIG.mensajes) ══════════ -->
+    <section class="vista" id="v-mensajes" data-vista="mensajes" aria-label="Mensajes" hidden>
+      <div class="tit-fila"><h2>Mensajes</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="msj-bajada">Lo que te dejaron tus invitados. Un recuerdo para guardar.</p>
+      <div id="mensajes-cuerpo"></div>
+    </section>
+
     <!-- ══════════ MÁS ══════════ -->
     <section class="vista" id="v-mas" data-vista="mas" aria-label="Más" hidden>
       <h2>Más</h2>
@@ -485,6 +507,7 @@
       <button type="button" role="tab" data-ir="mesas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="3.2"/><path d="M12 13.2V20M8 20h8"/></svg>Mesas</button>
       <button type="button" role="tab" data-ir="comidas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.2-3 3.6-3 7h3"/></svg>Comidas</button>
       <button type="button" role="tab" data-ir="musica" aria-selected="false" id="nav-musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Música<span class="ins" id="ins-musica" hidden></span></button>
+      <button type="button" role="tab" data-ir="mensajes" aria-selected="false" id="nav-mensajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Mensajes</button>
       <button type="button" role="tab" data-ir="mas" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Más</button>
     </div>
   </nav>
@@ -501,6 +524,7 @@ const CONFIG = {
                              // Las invitaciones nuevas usan esto y nada más.
   appsScriptUrl: "",         // SÓLO las viejas (pia, mia15), que tienen su
                              // propio Apps Script. Vacío = se usa la central.
+  mensajes: true,            // la pestaña Mensajes (el libro de firmas). Va en toda invitación nueva; false la saca.
   canciones: false,          // true = la fiesta tiene "¡Vos elegís la música!" y el panel suma la pestaña Música
   // ↑↑↑ y nada más ↑↑↑
   // La clave NO va acá: esta página es pública. La guarda el Apps Script en
@@ -1086,6 +1110,8 @@ function abrirAyuda(){
     '<li><b>Sin mesa</b> (el botón de arriba) muestra quiénes todavía no tienen lugar.</li></ul>' +
     '<h4>Comidas</h4>' +
     '<p>Lo que avisó cada persona que viene, con su mesa y su familia. Por defecto muestra solo los que avisaron algo especial. <b>Descargar para el salón</b> baja esa lista para pasársela al salón.</p>' +
+    (CONFIG.mensajes ? '<h4>Mensajes</h4>' +
+    '<p>Todo lo que te escribieron tus invitados al confirmar, con su nombre. <b>Copiar todos</b>, <b>Descargar en Excel</b> o <b>Imprimir / guardar PDF</b> te lo dejan listo para guardar.</p>' : '') +
     (CONFIG.canciones ? '<h4>Música</h4>' +
     '<p>Las canciones que sugieren tus invitados desde la invitación ("¡Vos elegís la música!").</p>' +
     '<ul><li><b>Aprobar</b> la deja en la lista de la noche; <b>Rechazar</b> la saca.</li>' +
@@ -1608,9 +1634,54 @@ function pintarMusica(){
 }
 /* Sin canciones activadas, no hay pestaña: la barra vuelve a ser de cinco. */
 (function(){
-  if (CONFIG.canciones) { document.querySelector('.navegar .in').style.setProperty('--n', '6'); return; }
+  if (CONFIG.canciones) return;
   const b = document.getElementById('nav-musica'), v = document.getElementById('v-musica');
   if (b) b.remove(); if (v) v.remove();
+})();
+
+
+/* ---------- mensajes: el libro de firmas ----------
+   Sale de lo que la gente escribió en "Un mensaje para…" al confirmar (una
+   columna de las respuestas): no hace falta tocar la planilla. Los más
+   nuevos arriba. Todo pasa por esc(): lo escribió un invitado. */
+function mensajesDeLasRespuestas(){
+  const claves = columnasDe(respuestas), colMsj = buscarCol(claves, 'mensaje'), colCuando = buscarCol(claves, 'cuando');
+  if (!colMsj) return null;
+  const txt = (f, c) => c ? String(f[c] == null ? '' : f[c]).trim() : '';
+  return respuestas.map(f => ({ msj: txt(f, colMsj), quien: txt(f, COL_NOMBRE) || SIN_NOMBRE, cuando: txt(f, colCuando) }))
+    .filter(m => m.msj).reverse();
+}
+function pintarMensajes(){
+  const caja = document.getElementById('mensajes-cuerpo'); if (!caja) return;
+  const lista = mensajesDeLasRespuestas();
+  if (lista === null){ caja.innerHTML = '<p class="vacio">Esta invitación no deja escribir un mensaje.</p>'; return; }
+  document.getElementById('msj-bajada').textContent = lista.length
+    ? lista.length + (lista.length === 1 ? ' mensaje' : ' mensajes') + ' para leer. Un recuerdo para guardar.'
+    : 'Lo que te dejaron tus invitados. Un recuerdo para guardar.';
+  if (!lista.length){ caja.innerHTML = '<p class="vacio">Todavía nadie dejó un mensaje. Van a aparecer acá cuando confirmen.</p>'; return; }
+  caja.innerHTML =
+    '<div class="msj-acc"><button class="btn lleno ancho" type="button" id="msj-copiar">Copiar todos</button>' +
+    '<button class="btn ancho" type="button" id="msj-bajar">Descargar en Excel</button>' +
+    '<button class="btn ancho" type="button" id="msj-imprimir">Imprimir / guardar PDF</button></div>' +
+    lista.map(m => '<div class="tarjeta firma"><p class="m">' + esc(m.msj) + '</p><p class="de">— <b>' + esc(m.quien) + '</b>' +
+      (m.cuando ? ' · ' + esc(m.cuando.slice(0, 10)) : '') + '</p></div>').join('');
+  document.getElementById('msj-copiar').addEventListener('click', async () => {
+    const t = lista.map(m => '“' + m.msj + '”\n— ' + m.quien).join('\n\n');
+    try { await navigator.clipboard.writeText(t); avisar('Mensajes copiados'); } catch (e) { avisar('No se pudo copiar'); }
+  });
+  document.getElementById('msj-bajar').addEventListener('click', () => bajar('mensajes', lista.map(m => ({ Quién: m.quien, Mensaje: m.msj, Cuándo: m.cuando }))));
+  document.getElementById('msj-imprimir').addEventListener('click', () => {
+    document.body.classList.add('pr-msj');
+    const sacar = () => { document.body.classList.remove('pr-msj'); removeEventListener('afterprint', sacar); };
+    addEventListener('afterprint', sacar); window.print();
+  });
+}
+/* La barra: con más de cinco pestañas se aprieta un poco para que entren. */
+(function(){
+  const nav = document.querySelector('.navegar'), dentro = nav.querySelector('.in');
+  if (!CONFIG.mensajes){ const b = document.getElementById('nav-mensajes'), v = document.getElementById('v-mensajes'); if (b) b.remove(); if (v) v.remove(); }
+  const n = dentro.querySelectorAll('[data-ir]').length;
+  dentro.style.setProperty('--n', String(n)); nav.classList.toggle('apretada', n > 5);
 })();
 
 /* ---------- todo junto, cada vez que llegan datos ---------- */
@@ -1620,6 +1691,7 @@ function renderVista(v, rpf){
   else if (v === 'mesas') pintarMesas(rpf);
   else if (v === 'comidas') pintarComidas(rpf);
   else if (v === 'musica') pintarMusica();
+  else if (v === 'mensajes') pintarMensajes();
 }
 function pintarPanel(){
   const rpf = respuestasPorFamilia();

@@ -111,6 +111,12 @@ casi siempre falta y hay que pedirlo.
   "Familia". Una planilla con el Apps Script de antes sigue andando, sin
   familias ni mesas: para activarlas, pegar el `evento-nuevo.gs.txt` nuevo
   y *Versión nueva* (la dirección no cambia).
+  **El panel trae Mensajes** (el libro de firmas con lo que la gente
+  escribió al confirmar: copiar, Excel, PDF) **en toda invitación**
+  (pedido fijo, 04/12/2026): `CONFIG.mensajes: true` por defecto, sin
+  tocar la planilla. **Música** (canciones de los invitados) es aparte:
+  solo con `CONFIG.canciones: true` y el formulario en la invitación
+  (ver `pia18/`).
 - **Una planilla por fiesta** (decisión del 01/11/2026). `CONFIG.evento`
   vacío y `CONFIG.endpoint` con el `/exec` de esa fiesta. `almi15` y
   `facuymaxi` siguen en la planilla central y no se mueven.
