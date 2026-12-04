@@ -2430,7 +2430,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
-- **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: faltan las **fotos** (la sesión es el jueves 10/12), el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma y la **/exec** de su planilla (contraseña: su mail, solo en la copia del editor). El mapa dibujado ya está.
+- **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: faltan las **fotos** (la sesión es el jueves 10/12), el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma. La planilla ya está conectada (04/12) y su listado en `chiara15/listado`. El mapa dibujado ya está.
 - **trinidadyhernan (03/12/2026)**, boda de Trinidad y Hernán: falta el **titular de la cuenta** del alias `BODA.TRINIHER` y confirmar si "Hernán" va con acento. Sin confirmación (lo pidieron así): no lleva planilla.
 - **piaxviii (02/12/2026)**, el save the date "de estudio" de Pia (aparte de pia18): que el dueño **la escuche** (la entrada va cortada al ritmo del audio del video de TikTok) y diga si Pia con el reloj de arena queda bien. Para un recorte de verdad de Pia (sin la mesa de atrás) hace falta permitir instalar un recortador de fondo (rembg); hoy el reloj está dibujado delante de la foto. La trivia, si llega, se carga en las dos.
 - **pia18 (04/12/2026)**: el dueño tiene que pegar el Apps Script nuevo (pestaña Canciones) en el de Pia y elegir *Versión nueva*; después probar una canción desde la invitación y aprobarla en la pestaña Música del panel. Falta el **titular** del alias y que la escuche.
