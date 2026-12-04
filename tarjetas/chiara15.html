@@ -838,11 +838,6 @@ h2{font-family:var(--titulos);font-weight:400;line-height:1.14;
 .oscura#sFecha .arriba{color:#F4F2F8}
 .oscura#confirmar{background-image:linear-gradient(rgba(37,20,55,.68),rgba(37,20,55,.8)),radial-gradient(120% 80% at 50% 0,#5A4278,#3E2656 62%,#321D47);
   background-size:cover;background-position:center}
-/* ── la tarjeta del dress code lleva las bolas de espejos a la derecha ── */
-.capsula{background-image:none;background-repeat:repeat-y;
-  background-size:min(68%,320px) auto;background-position:right top;
-  padding-right:clamp(86px,31%,150px)}
-.capsula .orla{left:calc(50% - 34px);width:min(210px,60%)}
 .capsula .btn{max-width:100%}
 /* ── las bolas que cuelgan en la portada ── */
 .bolas{position:absolute;inset:0 0 auto 0;height:48%;z-index:0;pointer-events:none;overflow:hidden}
@@ -1048,19 +1043,37 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
 @media (prefers-reduced-motion:reduce){.petalos{display:none}}
 
 /* ══════════ el horario de la noche ══════════ */
-.horario{list-style:none;max-width:340px;margin:clamp(22px,4vh,32px) auto 0;position:relative;text-align:left}
-.horario:before{content:'';position:absolute;left:92px;top:10px;bottom:10px;width:1px;background:var(--acento);opacity:.45;
-  transform-origin:50% 0}
-.js .horario:before{transform:scaleY(0)}
-.js .horario.entro:before{transform:none;transition:transform 1.6s var(--e) .2s}
-.horario li{display:grid;grid-template-columns:72px 1fr;gap:42px;padding:12px 0;position:relative;align-items:baseline}
-.horario li:after{content:'';position:absolute;left:88px;top:21px;width:9px;height:9px;transform:rotate(45deg);
-  background:var(--marron-noche);border:1px solid var(--acento-c)}
-.horario time{font-family:var(--titulos);font-size:clamp(21px,5.6vw,25px);line-height:1.1;color:#FDFCFF;text-align:right;white-space:nowrap}
-.horario time small{display:block;font-size:.62em;color:var(--acento-c)}
-.horario b{font-weight:400;font-size:clamp(14.5px,3.9vw,16px);line-height:1.5;color:#EEEBF3}
-.cal-horario{margin-top:clamp(30px,5vh,44px)}
-.cal-horario h3{font-family:var(--mano);font-weight:400;font-size:clamp(34px,9vw,44px);line-height:1.1;color:#F8F7FA;margin-top:16px}
+/* EL ITINERARIO, como la referencia que mandó el dueño: la hora enorme
+   de un lado del eje y del otro su dibujo y el nombre, alternando. El
+   eje se llena ATADO AL SCROLL y cada momento se enciende una vez
+   cuando la línea llega a su rombo. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cal-horario{margin-top:clamp(34px,6vh,52px)}
+.itin-tit{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--acento)}
+.itin-tit svg{width:46px;height:28px;flex:none}
+.itin-tit svg.der{transform:scaleX(-1)}
+.itin-tit b{font-family:var(--rotulos);font-weight:400;font-size:clamp(25px,7.4vw,36px);letter-spacing:.14em;color:#F8F7FA;line-height:1}
+.itin-sub{font-family:var(--mano);font-size:clamp(25px,6.8vw,32px);color:var(--acento-c);margin-top:4px;line-height:1.2}
+.itin{list-style:none;position:relative;max-width:440px;margin:clamp(22px,4vh,34px) auto 0}
+.itin .eje-linea{position:absolute;left:50%;top:22px;bottom:22px;width:1px;margin-left:-.5px;background:rgba(224,212,240,.2)}
+.itin .eje-linea i{position:absolute;inset:0;background:linear-gradient(#F2EFF5,#C9B3E6);transform-origin:50% 0;transform:scaleY(var(--p,1))}
+.hito{display:grid;grid-template-columns:1fr 34px 1fr;align-items:center;min-height:clamp(104px,27vw,128px);position:relative}
+.hito .rombo{justify-self:center;width:11px;height:11px;transform:rotate(45deg);background:var(--marron-noche);
+  border:1px solid var(--acento-c);transition:background .5s,box-shadow .5s}
+.hito.paso .rombo{background:var(--acento-c);box-shadow:0 0 12px 2px rgba(224,212,240,.55)}
+.hito time{font-family:var(--titulos);font-weight:400;font-size:clamp(42px,13vw,64px);line-height:.95;color:#FDFCFF;
+  letter-spacing:-.01em;font-variant-numeric:lining-nums;white-space:nowrap}
+.hito time small{display:block;font-size:.3em;letter-spacing:.12em;color:var(--acento-c);margin-top:6px}
+.hito .izq{text-align:right;padding-right:6px}
+.hito .der{text-align:left;padding-left:6px}
+.hito .que{display:flex;align-items:center;gap:10px;font-size:clamp(13.5px,3.7vw,15.5px);line-height:1.35;color:#EEEBF3}
+.hito .izq.que{justify-content:flex-end;text-align:right}
+.hito .que svg{width:38px;height:38px;flex:none;color:var(--acento-c);fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.js .hito .izq,.js .hito .der{opacity:0;transition:opacity .9s var(--e),transform 1s var(--e)}
+.js .hito .izq{transform:translateX(22px)}
+.js .hito .der{transform:translateX(-22px)}
+.js .hito.paso .izq,.js .hito.paso .der{opacity:1;transform:none}
+.js .hito.paso .que{transition-delay:.15s}
 
 /* ══════════ los colores que no van, y la bebida ══════════ */
 .no-van{list-style:none;display:flex;justify-content:center;gap:22px;margin:16px 0 4px}
@@ -1074,7 +1087,8 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
 .bebida svg{width:22px;height:22px;flex:none;color:var(--acento-t)}
 .regalo-txt{font-size:14.5px;line-height:1.8;color:var(--gris);margin:4px auto 14px;max-width:30em}
 @media (prefers-reduced-motion:reduce){
-  .js .horario:before,.js .no-van i:after{transform:none;transition:none}
+  .js .no-van i:after{transition:none}
+  .js .hito .izq,.js .hito .der{opacity:1;transform:none}
   .js .no-van i:after{transform:rotate(-45deg)}
   .js .lirio-port .tr{stroke-dashoffset:0}.js .lirio-port .ant{opacity:1}
 }
@@ -1165,9 +1179,14 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
       <h2 class="ap d1">Guardá<br><em class="cursiva">la fecha</em></h2>
       <div class="calen ap d2" id="calendario"></div>
       <div class="cal-horario" id="calHorario">
-        <div class="filete ap"><i></i><b></b><i></i></div>
-        <h3 class="ap d1">La noche</h3>
-        <ol class="horario ap d2" id="horario"></ol>
+        <div class="itin-tit ap" aria-hidden="true">
+          <svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M2 20C12 18 22 12 34 3"/><path d="M10 18.5c-1-3 0-5.5 3-6.5.8 3-.4 5.4-3 6.5zM18 14.6c-.6-3.2.8-5.6 4-6.2.4 3.2-1.2 5.4-4 6.2zM26 9.4c-.2-3 1.4-5 4.4-5.2 0 3-1.8 4.8-4.4 5.2zM12 18c2.6-1.6 5.4-1.4 7.4.6-2.6 1.6-5.4 1.4-7.4-.6zM20 13.6c2.6-1.4 5.2-1 7 1-2.6 1.4-5.2 1-7-1z"/></svg>
+          <b>Itinerario</b>
+          <svg class="der" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M2 20C12 18 22 12 34 3"/><path d="M10 18.5c-1-3 0-5.5 3-6.5.8 3-.4 5.4-3 6.5zM18 14.6c-.6-3.2.8-5.6 4-6.2.4 3.2-1.2 5.4-4 6.2zM26 9.4c-.2-3 1.4-5 4.4-5.2 0 3-1.8 4.8-4.4 5.2zM12 18c2.6-1.6 5.4-1.4 7.4.6-2.6 1.6-5.4 1.4-7.4-.6zM20 13.6c2.6-1.4 5.2-1 7 1-2.6 1.4-5.2 1-7-1z"/></svg>
+        </div>
+        <h3 class="sr">Itinerario</h3>
+        <p class="itin-sub ap d1">la noche, paso a paso</p>
+        <ol class="itin" id="horario"></ol>
       </div>
     </div>
   </section>
@@ -1384,10 +1403,10 @@ const CONFIG = {
   dibujoSalon: "",
   /* el horario, tal cual lo mandó */
   horario: [
-    { h: "20:30", t: "Comienzo" },
-    { h: "22:00", t: "Ingreso de la quinceañera" },
-    { h: "23:00", h2: "a 23:15", t: "Cena" },
-    { h: "00:00", t: "Entrega de velas" }
+    { h: "20:30", t: "Comienzo", ico: "brindis" },
+    { h: "22:00", t: "Ingreso de la quinceañera", ico: "corona" },
+    { h: "23:00", h2: "a 23:15", t: "Cena", ico: "cena" },
+    { h: "00:00", t: "Entrega de velas", ico: "velas" }
   ],
   /* "If Only", Dove Cameron: el audio del video que mandó (72 s), con una
      caída suave al final. Suena una vez y se rebobina. */
@@ -1594,7 +1613,7 @@ function guirnalda(){
   [[96, 33], [74, 29], [204, 33], [226, 29]].forEach(p =>
     { o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.3"/>'; });
   o += flor(84, 20, 6, 4, 0) + flor(216, 20, 6, 4, 0) + flor(60, 12, 4, 4, 0) + flor(240, 12, 4, 4, 0);
-  o += '<path d="M150 8v4"/><circle cx="150" cy="26" r="13"/><path d="M137 26h26M150 13v26M141 18c6 2.4 12 2.4 18 0M141 34c6-2.4 12-2.4 18 0M144 15c-2.6 6-2.6 14 0 22M156 15c2.6 6 2.6 14 0 22"/>';
+  o += '<g transform="translate(135 11) scale(.25)" stroke-width="4">' + lirioCuerpo().replace(/class="ant"/g, 'fill="currentColor" stroke="none"').replace(/ class="tr"/g, '') + '</g>';
   
   return '<svg viewBox="0 0 300 64" fill="none" stroke="currentColor" ' +
          'stroke-width="1" stroke-linecap="round" stroke-linejoin="round" ' +
@@ -2047,9 +2066,43 @@ function horaTexto(){
 
   /* el horario: un renglón por momento, tal cual lo mandó */
   const H = CONFIG.horario || [], ol = $('#horario');
-  if (ol && H.length) ol.innerHTML = H.map(x => '<li><time>' + esc(x.h) + (x.h2 ? '<small>' + esc(x.h2) + '</small>' : '') +
-    '</time><b>' + esc(x.t) + '</b></li>').join('');
+  /* los dibujos de cada momento, en línea (sin CDN de iconos) */
+  const DIB = {
+    brindis: '<path d="M5.5 3.5l4.2 1-1 4.6a2.1 2.1 0 0 1-4.1-1z"/><path d="M6.6 9.4l-1.2 6.6M3.4 15.6l4 .8"/>' +
+             '<path d="M18.5 3.5l-4.2 1 1 4.6a2.1 2.1 0 0 0 4.1-1z"/><path d="M17.4 9.4l1.2 6.6M20.6 15.6l-4 .8"/>' +
+             '<path d="M12 1.2v2.4M9.8 2.4l1 1.4M14.2 2.4l-1 1.4"/><path d="M5 6.4l3.8.9M19 6.4l-3.8.9"/>',
+    corona:  '<path d="M3.5 17l-1-9.2 5 4.4L12 4.6l4.5 7.6 5-4.4-1 9.2z"/><path d="M3.5 20h17"/>' +
+             '<circle cx="12" cy="3.2" r="1"/><circle cx="2.4" cy="6.6" r=".9"/><circle cx="21.6" cy="6.6" r=".9"/><path d="M10.6 14.6l1.4-1.6 1.4 1.6-1.4 1.6z"/>',
+    cena:    '<circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="3.8"/><path d="M12 10.6c.6-.9 2-.5 1.8.6-.2.9-1.8 1.9-1.8 1.9s-1.6-1-1.8-1.9c-.2-1.1 1.2-1.5 1.8-.6z"/>' +
+             '<path d="M2.4 4v4a1.2 1.2 0 0 0 2.4 0V4M3.6 4v16"/><path d="M21.4 4c-1.6 1-2 3.4-2 6.4h2V20"/>',
+    velas:   '<path d="M5.6 12.4h3v7.6h-3zM10.5 9.4h3V20h-3zM15.4 12.4h3v7.6h-3z"/><path d="M3.6 20h16.8"/>' +
+             '<path d="M7.1 10c-.9-.8-.7-1.9 0-2.8.7.9.9 2 0 2.8zM12 7c-.9-.8-.7-1.9 0-2.8.7.9.9 2 0 2.8zM16.9 10c-.9-.8-.7-1.9 0-2.8.7.9.9 2 0 2.8z"/>'
+  };
+  if (ol && H.length) ol.innerHTML = '<span class="eje-linea" aria-hidden="true"><i></i></span>' + H.map((x, i) => {
+    const hora = '<time class="' + (i % 2 ? 'der' : 'izq') + '">' + esc(x.h) + (x.h2 ? '<small>' + esc(x.h2) + '</small>' : '') + '</time>';
+    const dib = DIB[x.ico] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + DIB[x.ico] + '</svg>' : '';
+    const que = i % 2 ? '<div class="que izq"><span>' + esc(x.t) + '</span>' + dib + '</div>'
+                      : '<div class="que der">' + dib + '<span>' + esc(x.t) + '</span></div>';
+    return '<li class="hito">' + (i % 2 ? que : hora) + '<i class="rombo" aria-hidden="true"></i>' + (i % 2 ? hora : que) + '</li>';
+  }).join('');
   else { const c = $('#calHorario'); if (c) c.remove(); }
+  /* EL EJE SE LLENA CON EL DEDO: la línea llega hasta la mitad de la
+     pantalla, y cada momento se enciende UNA vez cuando la línea pasa
+     por su rombo (subiendo no se apaga). */
+  if (ol && H.length){
+    const linea = $('.eje-linea i', ol), hitos = $$('.hito', ol);
+    let pend = false;
+    const mirar = () => {
+      pend = false;
+      const r = ol.getBoundingClientRect(), mitad = innerHeight * .62;
+      const pr = menosMovimiento ? 1 : Math.max(0, Math.min(1, (mitad - r.top) / r.height));
+      linea.style.setProperty('--p', pr.toFixed(4));
+      hitos.forEach(h => { const b = h.getBoundingClientRect(); if (menosMovimiento || b.top + b.height / 2 < mitad) h.classList.add('paso'); });
+    };
+    addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mirar); } }, { passive: true });
+    addEventListener('resize', mirar);
+    mirar();
+  }
   /* los colores que no van, y la bebida */
   const NV = CONFIG.noVan || [], ul = $('#noVan');
   if (ul && NV.length) ul.innerHTML = NV.map(x => '<li><i style="background:' + esc(x.c) + '"></i>' + esc(x.n) + '</li>').join('');
