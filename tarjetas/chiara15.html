@@ -699,9 +699,20 @@ h2{font-family:var(--titulos);font-weight:400;line-height:1.14;
 .oscura .calen td.elDia{color:#FEFCFF;font-weight:500}
 .claro .calen td.elDia{color:var(--malva);font-weight:500}
 .oscura .calen td.elDia{isolation:isolate}
-.anillo-dia{z-index:-1;position:absolute;inset:50% auto auto 50%;width:40px;height:40px;
-  transform:translate(-50%,-50%);pointer-events:none;color:var(--acento)}
+.anillo-dia{z-index:-1;position:absolute;inset:50% auto auto 50%;width:44px;height:44px;overflow:visible;
+  transform:translate(-50%,-50%) scale(1.41);pointer-events:none;color:var(--acento)}
 .claro .anillo-dia{color:var(--acento-t)}
+.num-dia{position:relative}
+.flor-dia .pd{fill:url(#petaloDia);stroke:#F2EFF5;stroke-width:1.2;transform-box:view-box;transform-origin:60px 60px;transform:rotate(var(--a))}
+.flor-dia .est circle{fill:#F2EFF5}
+.flor-dia .cen{fill:#321D47;stroke:#E0D4F0;stroke-width:1.4;transform-box:view-box;transform-origin:60px 60px}
+.flor-dia{filter:drop-shadow(0 0 8px rgba(201,168,236,.5))}
+.js .flor-dia .pd{transform:rotate(calc(var(--a) - 50deg)) scale(0)}
+.js .flor-dia .est,.js .flor-dia .cen{opacity:0;transform:scale(.4)}
+.js .calen.entro .flor-dia .pd{transform:rotate(var(--a)) scale(1);transition:transform .9s cubic-bezier(.3,1.45,.5,1) calc(.6s + var(--k) * 90ms)}
+.js .calen.entro .flor-dia .cen,.js .calen.entro .flor-dia .est{opacity:1;transform:none;transition:opacity .5s 1.25s,transform .7s cubic-bezier(.3,1.6,.5,1) 1.25s}
+.js .calen.entro .flor-dia .est{transform-box:view-box;transform-origin:60px 60px}
+@media (prefers-reduced-motion:reduce){.js .flor-dia .pd{transform:rotate(var(--a))}.js .flor-dia .est,.js .flor-dia .cen{opacity:1;transform:none}}
 .calen .corte{border:0;border-top:1px solid currentColor;opacity:.3;margin:18px auto 0;max-width:200px}
 .calen .hora-txt{font-size:13.5px;line-height:1.8;margin-top:14px}
 .oscura .calen .hora-txt{color:#E8DEF6}
@@ -2362,13 +2373,30 @@ function horaTexto(){
   for (let dia = 1; dia <= cuantos; dia++) celdas.push(dia);
   while (celdas.length % 7) celdas.push('');
 
-  const anillo = anilloBaldosas('anillo-dia', (String(CONFIG.fiesta).replace(/\D/g,'').slice(0,8) | 0) || 3);
+  /* EL DÍA ES UNA FLOR (04/12/2026, "el redondel de la fecha también
+     cambialo"): un lirio de seis pétalos de lila a violeta detrás del
+     número, con su centro oscuro y seis estambres; se abre UNA vez cuando
+     aparece el calendario. */
+  let pet = '';
+  for (let k = 0; k < 6; k++){
+    const L = k % 2 ? 44 : 56, w = k % 2 ? 14 : 16;
+    pet += '<path class="pd" style="--a:' + (k * 60 + 30) + 'deg;--k:' + k + '" d="M60 60C' + (60 - w) + ' ' + (60 - L * .45) + ' ' + (60 - w * .7) + ' ' + (60 - L * .85) +
+      ' 60 ' + (60 - L) + 'C' + (60 + w * .7) + ' ' + (60 - L * .85) + ' ' + (60 + w) + ' ' + (60 - L * .45) + ' 60 60Z"/>';
+  }
+  let est = '';
+  for (let k = 0; k < 6; k++){ const a = k * 60 * Math.PI / 180;
+    est += '<circle cx="' + (60 + Math.sin(a) * 33).toFixed(1) + '" cy="' + (60 - Math.cos(a) * 33).toFixed(1) + '" r="2.6"/>'; }
+  const anillo = '<svg class="anillo-dia flor-dia" viewBox="0 0 120 120" aria-hidden="true" style="pointer-events:none">' +
+    '<defs><linearGradient id="petaloDia" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7B3FC4"/>' +
+    '<stop offset=".55" stop-color="#B48BE3"/><stop offset="1" stop-color="#EFE6FA"/></linearGradient></defs>' +
+    '<g class="pets">' + pet + '</g><g class="est">' + est + '</g>' +
+    '<circle class="cen" cx="60" cy="60" r="25"/></svg>';
 
   let filas = '';
   for (let i = 0; i < celdas.length; i += 7){
     filas += '<tr>' + celdas.slice(i, i+7).map(dia =>
       dia === '' ? '<td></td>'
-                 : dia === F.dia ? '<td class="elDia">' + anillo + dia + '</td>'
+                 : dia === F.dia ? '<td class="elDia">' + anillo + '<span class="num-dia">' + dia + '</span></td>'
                                  : '<td>' + dia + '</td>'
     ).join('') + '</tr>';
   }
