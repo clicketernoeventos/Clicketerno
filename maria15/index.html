@@ -1295,6 +1295,77 @@ body{background-color:#474D48}
 .mapa-c .coords{color:#EED5B7;background:#3F4541}
 .mapa-c .aca{background:#3F4541;border-color:#B08D57;color:#FBF6EF}
 .mapa-c .aca b{font-family:var(--titulos);font-weight:500;font-style:italic}
+
+/* ══════════════════════════════════════════════════════════════════
+   LAS VENTANAS (05/12/2026, "la siento vacía"): cada sección vive
+   adentro de un ARCO de papel, un tono más claro que su fondo, con doble
+   filete dorado, esquineros, una clave arriba y dos ramitas doradas en
+   los hombros. Detrás, arcos grandes de los colores vecinos que se
+   corren un poco al bajar, y en la cuenta y el calendario un XV y el
+   día enormes, casi transparentes. Todo lo que no es texto es adorno
+   declarado (aria-hidden y sin dedo).
+   ══════════════════════════════════════════════════════════════════ */
+.ventana{padding-left:clamp(14px,4vw,44px);padding-right:clamp(14px,4vw,44px)}
+.ventana > .caja{z-index:1;isolation:isolate;max-width:520px;
+  background-color:var(--vt);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 70% at 50% 0,rgba(255,255,255,.55),rgba(255,255,255,0) 60%);
+  border:1px solid rgba(176,141,87,.62);
+  border-radius:999px 999px 22px 22px;
+  padding:clamp(34px,8vw,54px) clamp(18px,5vw,42px) clamp(40px,9vw,58px);
+  box-shadow:0 30px 60px -38px rgba(70,50,40,.45)}
+.ventana > .caja:before{content:'';position:absolute;inset:7px;border:1px solid rgba(176,141,87,.38);
+  border-radius:999px 999px 16px 16px;pointer-events:none;z-index:-1}
+#sCuenta{--vt:#FCE7E3}
+#sFecha{--vt:#E6E3D4}
+#donde{--vt:#F8EBDA}
+#cancion{--vt:#FCE7E3}
+#cierre{--vt:#F8EBDA}
+#confirmar{--vt:#4B514C}
+#confirmar > .caja{border-color:rgba(217,188,140,.55);
+  background-image:radial-gradient(120% 70% at 50% 0,rgba(255,255,255,.07),rgba(255,255,255,0) 60%);
+  box-shadow:0 30px 60px -34px rgba(0,0,0,.55)}
+#confirmar > .caja:before{border-color:rgba(217,188,140,.3)}
+/* la clave del arco y los esquineros */
+.clave{position:absolute;left:50%;top:-9px;width:34px;height:18px;margin-left:-17px;color:var(--oro);pointer-events:none}
+#confirmar .clave,#confirmar .esquinero,#confirmar .ramita{color:var(--oro-c)}
+.esquinero{position:absolute;bottom:12px;width:30px;height:30px;color:var(--oro);pointer-events:none;opacity:.9}
+.esquinero.izq{left:12px}
+.esquinero.der{right:12px;transform:scaleX(-1)}
+/* las ramitas doradas en los hombros del arco */
+.ramita{position:absolute;top:clamp(54px,15vw,90px);width:clamp(46px,13vw,66px);color:var(--oro);pointer-events:none;z-index:-1}
+.ramita.izq{left:-14px;transform:rotate(-14deg)}
+.ramita.der{right:-14px;transform:scaleX(-1) rotate(-14deg)}
+.ramita path{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.ramita .hj{fill:currentColor;fill-opacity:.16}
+.js .ramita path{stroke-dasharray:var(--l,80);stroke-dashoffset:var(--l,80)}
+.js .ventana .caja.entro .ramita path,.js .ventana.vio .ramita path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--e) .5s}
+/* los arcos grandes de atrás */
+.arcos-fondo{position:absolute;inset:0;pointer-events:none;z-index:0}
+.arcos-fondo i{position:absolute;bottom:0;border-radius:999px 999px 0 0;background:var(--c);opacity:var(--o,.5);will-change:transform}
+.arcos-fondo i:nth-child(1){left:-16vw;width:max(34vw,150px);height:58%;bottom:7%}
+.arcos-fondo i:nth-child(2){right:-14vw;width:max(30vw,130px);height:44%;bottom:18%}
+.arcos-fondo i:nth-child(3){right:-6vw;width:max(18vw,80px);height:26%;bottom:4%}
+#sCuenta .arcos-fondo i:nth-child(1){--c:#EED5B7}#sCuenta .arcos-fondo i:nth-child(2){--c:#D19793;--o:.38}#sCuenta .arcos-fondo i:nth-child(3){--c:#CCC7AE}
+#sFecha .arcos-fondo i:nth-child(1){--c:#F6CEC8}#sFecha .arcos-fondo i:nth-child(2){--c:#EED5B7;--o:.6}#sFecha .arcos-fondo i:nth-child(3){--c:#D19793;--o:.35}
+#donde .arcos-fondo i:nth-child(1){--c:#CCC7AE}#donde .arcos-fondo i:nth-child(2){--c:#F6CEC8;--o:.6}#donde .arcos-fondo i:nth-child(3){--c:#D19793;--o:.35}
+#cancion .arcos-fondo i:nth-child(1){--c:#CCC7AE;--o:.55}#cancion .arcos-fondo i:nth-child(2){--c:#EED5B7;--o:.6}#cancion .arcos-fondo i:nth-child(3){--c:#D19793;--o:.35}
+#confirmar .arcos-fondo i:nth-child(1){--c:#D19793;--o:.16}#confirmar .arcos-fondo i:nth-child(2){--c:#CCC7AE;--o:.13}#confirmar .arcos-fondo i:nth-child(3){--c:#F6CEC8;--o:.12}
+#cierre .arcos-fondo{display:none}
+/* el XV y el día, enormes y casi transparentes */
+.ventana > .caja[data-fondo]:after{content:attr(data-fondo);position:absolute;left:0;right:0;top:var(--ft,42%);
+  transform:translateY(-50%);text-align:center;font-family:var(--titulos);font-weight:400;
+  font-size:clamp(170px,56vw,300px);line-height:1;color:rgba(176,141,87,.12);z-index:-1;pointer-events:none;letter-spacing:-.02em}
+#sFecha > .caja:after{color:rgba(176,141,87,.08)}
+#sFecha > .caja{--ft:60%}
+/* el brillo que cruza los títulos una vez */
+.ventana h2.ap{position:relative}
+.ventana h2.ap:after{content:'';position:absolute;inset:-6px -10px;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,236,196,.85) 50%,transparent 65%);
+  mix-blend-mode:soft-light;transform:translateX(-120%);opacity:0}
+.js .ventana h2.ap.entro:after{animation:brillo-t 1.8s var(--e) .9s 1}
+@keyframes brillo-t{0%{opacity:1;transform:translateX(-120%)}100%{opacity:1;transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.js .ramita path{stroke-dashoffset:0}.js .ventana h2.ap.entro:after{animation:none}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -2963,6 +3034,52 @@ function horaTexto(){
     port.appendChild(caja);
     setTimeout(() => caja.remove(), 10000);
   }, { once: true });
+})();
+
+/* ══════════ las ventanas: clave, esquineros, ramitas, arcos de atrás ══════════ */
+(function(){
+  const IDS = ['sCuenta', 'sFecha', 'donde', 'cancion', 'confirmar', 'cierre'];
+  /* la ramita: un tallo curvo con cinco hojas alternadas (la hoja del herbario) */
+  let rama = '<path d="M8 118C14 86 26 58 52 10"/>';
+  [[11, 102, -2.3], [16, 82, -.5], [24, 62, -2.6], [33, 44, -.7], [44, 26, -2.9]].forEach(h =>
+    { rama += '<path class="hj" d="' + hojaD(h[0], h[1], h[2], 17, 5) + '"/>'; });
+  rama += '<path class="hj" d="' + hojaD(52, 10, -1.3, 12, 4) + '"/>';
+  const RAMA = c => '<svg class="ramita ' + c + '" viewBox="0 0 60 122" aria-hidden="true" style="pointer-events:none">' + rama + '</svg>';
+  const CLAVE = '<svg class="clave" viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" style="pointer-events:none">' +
+    '<path d="M17 1l6 8-6 8-6-8z" fill="currentColor" fill-opacity=".25"/><path d="M1 9h8M25 9h8"/><circle cx="5" cy="9" r="1" fill="currentColor"/><circle cx="29" cy="9" r="1" fill="currentColor"/></svg>';
+  const ESQ = c => '<svg class="esquinero ' + c + '" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true" style="pointer-events:none">' +
+    '<path d="M2 4v24h24"/><path d="M6 8v16h16"/><path d="M2 28c6-1 9-4 10-10"/><path d="M2 28c1-6 4-9 10-10" opacity=".6"/><circle cx="13" cy="17" r="1.4" fill="currentColor"/></svg>';
+  IDS.forEach(id => {
+    const sec = document.getElementById(id); if (!sec) return;
+    const caja = sec.querySelector(':scope > .caja'); if (!caja) return;
+    sec.classList.add('ventana');
+    caja.insertAdjacentHTML('afterbegin', CLAVE + ESQ('izq') + ESQ('der') + RAMA('izq') + RAMA('der'));
+    sec.insertAdjacentHTML('afterbegin', '<div class="arcos-fondo" aria-hidden="true" style="pointer-events:none"><i></i><i></i><i></i></div>');
+  });
+  $$('.ramita path').forEach(pa => { try{ pa.style.setProperty('--l', (pa.getTotalLength() + 1).toFixed(1)); }catch(e){} });
+  /* el XV detrás de la cuenta y el día detrás del calendario (de la fecha, no escrito a mano) */
+  const c1 = $('#sCuenta > .caja'); if (c1) c1.dataset.fondo = 'XV';
+  const c2 = $('#sFecha > .caja'); if (c2 && F) c2.dataset.fondo = F.dia;
+  /* las ramitas se dibujan cuando su sección entra */
+  const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('vio'); ob.unobserve(e.target); } }), {rootMargin:'0px 0px -12% 0px'});
+  $$('.ventana').forEach(v => ob.observe(v));
+  /* los arcos de atrás se corren un poco al bajar (atado al scroll) */
+  if (menosMovimiento) return;
+  const arcos = $$('.arcos-fondo i');
+  let pend = false;
+  const mover = () => {
+    pend = false;
+    const H = innerHeight;
+    arcos.forEach((a, i) => {
+      const r = a.parentNode.getBoundingClientRect();
+      if (r.bottom < -H || r.top > 2 * H) return;
+      const k = (r.top + r.height / 2 - H / 2) / H;
+      a.style.transform = 'translate3d(0,' + (k * (i % 3 === 1 ? 46 : 28)).toFixed(1) + 'px,0)';
+    });
+  };
+  addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mover); } }, {passive:true});
+  addEventListener('resize', mover);
+  mover();
 })();
 </script>
 </body>
