@@ -1421,6 +1421,36 @@ body{background-color:#474D48}
 .arcos-fondo i:nth-child(3){width:max(20vw,80px);bottom:6%}
 /* el cierre sin el rincón de arcos */
 #cierre{padding-bottom:clamp(96px,22vw,140px)}
+
+/* ══════════ la pareja que baila (05/12/2026) ══════════ */
+.pareja{display:block;width:min(170px,46vw);margin:0 auto clamp(6px,1.4vh,14px);overflow:visible}
+.pareja .pz-l{fill:none;stroke:#7E4440;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pareja .pz-p{fill:#7E4440}
+.pareja .pz-f{fill:#FBF6EF;stroke:#B08D57;stroke-width:1.6;stroke-linejoin:round}
+.pareja .pz-pl{fill:none;stroke:#B08D57;stroke-width:1;stroke-linecap:round}
+.pareja .piso{stroke:#B08D57;stroke-width:1.2}.pareja .piso-p{fill:#B08D57}
+.pareja .pz-nota .pz-l{stroke:#B08D57}.pareja .pz-nota .pz-p{fill:#B08D57}
+.pareja .pz-todo{transform-box:view-box;transform-origin:70px 120px}
+.pareja .pz-falda{transform-box:view-box;transform-origin:86px 56px}
+.js .pareja .pz-l{stroke-dasharray:1;stroke-dashoffset:1}
+.js .pareja .pz-p,.js .pareja .pz-f,.js .pareja .pz-pl{opacity:0}
+.js .pareja .pz-falda{transform:scaleX(.55)}
+.js .pareja .pz-nota{opacity:0}
+.js .pareja.vio .pz-l{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--e)}
+.js .pareja.vio .pz-p,.js .pareja.vio .pz-f,.js .pareja.vio .pz-pl{opacity:1;transition:opacity .7s 1.1s}
+.js .pareja.vio .pz-falda{animation:pzFalda 2.4s var(--e) 1.3s both}
+.js .pareja.vio .pz-todo{animation:pzMece 1.7s ease-in-out 1.5s 2}
+.js .pareja.vio .pz-nota{animation:pzNota 1.4s var(--e) 1.8s both}
+.js .pareja.vio .pz-nota.n2{animation-delay:2.3s}
+@keyframes pzFalda{0%{transform:scaleX(.55)}45%{transform:scaleX(1.1) rotate(-4deg)}72%{transform:scaleX(.96) rotate(2deg)}100%{transform:none}}
+@keyframes pzMece{0%,100%{transform:none}30%{transform:rotate(-2.5deg)}70%{transform:rotate(2.5deg)}}
+@keyframes pzNota{0%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .js .pareja .pz-l{stroke-dashoffset:0}
+  .js .pareja .pz-p,.js .pareja .pz-f,.js .pareja .pz-pl,.js .pareja .pz-nota{opacity:1}
+  .js .pareja .pz-falda,.js .pareja.vio .pz-falda{transform:none;animation:none}
+  .js .pareja.vio .pz-todo,.js .pareja.vio .pz-nota{animation:none}
+}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -1610,6 +1640,37 @@ body{background-color:#474D48}
   <section class="seccion claro arco" id="cancion">
     <div class="caja">
       <!-- Sin el nombre de la canción: lo pidió el dueño (12/11/2026). -->
+      <!-- La pareja que baila (05/12/2026, pedido del dueño): se dibuja una vez al
+           llegar, la falda se abre y se mecen dos veces. -->
+      <svg class="pareja" id="pareja" viewBox="0 0 140 130" aria-hidden="true" style="pointer-events:none">
+        <g class="pz-todo">
+          <path pathLength="1" class="pz-l piso" d="M24 120H116"/>
+          <circle class="pz-p piso-p" cx="18" cy="120" r="1.3"/><circle class="pz-p piso-p" cx="122" cy="120" r="1.3"/>
+          <g class="pz-el">
+            <circle pathLength="1" class="pz-l" cx="44" cy="22" r="7"/>
+            <path pathLength="1" class="pz-l" d="M45 30C44 44 45 56 47 68"/>
+            <path pathLength="1" class="pz-l" d="M47 68C44 82 40 96 37 113H31"/>
+            <path pathLength="1" class="pz-l" d="M47 68C52 82 56 96 58 113H64"/>
+            <path pathLength="1" class="pz-l" d="M45 36C52 30 58 22 65 12"/>
+            <path pathLength="1" class="pz-l" d="M45 39C56 47 68 51 82 49"/>
+          </g>
+          <g class="pz-ella">
+            <g class="pz-falda">
+              <path class="pz-f" d="M81 56C73 72 65 88 59 103Q66 100 72 104Q79 99 86 105Q94 100 101 105Q109 99 119 101C109 86 99 70 91 56Z"/>
+              <path class="pz-pl" d="M84 63C81 73 78 83 76 94M89 63C93 73 97 83 101 94"/>
+            </g>
+            <circle pathLength="1" class="pz-l" cx="90" cy="25" r="6.5"/>
+            <path pathLength="1" class="pz-l" d="M95 20.5a3.6 3.6 0 1 1 1.6 6"/>
+            <path pathLength="1" class="pz-l" d="M89 32C88 41 87 49 86 56"/>
+            <path pathLength="1" class="pz-l" d="M89 37C82 30 74 21 67 11"/>
+            <path pathLength="1" class="pz-l" d="M90 39C99 44 109 42 117 31"/>
+            <path pathLength="1" class="pz-l" d="M82 105L80 114H76M93 105L96 113H101"/>
+          </g>
+          <circle class="pz-p" cx="66" cy="11" r="2.4"/>
+          <g class="pz-nota n1"><path pathLength="1" class="pz-l" d="M22 46V32L30 30V44"/><ellipse class="pz-p" cx="20" cy="46" rx="3" ry="2.2"/><ellipse class="pz-p" cx="28" cy="44" rx="3" ry="2.2"/></g>
+          <g class="pz-nota n2"><path pathLength="1" class="pz-l" d="M124 66V54c3 1 5 3 5 6"/><ellipse class="pz-p" cx="122" cy="66" rx="3" ry="2.2"/></g>
+        </g>
+      </svg>
       <div class="player ap d1" id="player"></div>
     </div>
   </section>
@@ -1740,9 +1801,9 @@ const CONFIG = {
   dibujoSalon: "",
   horario: [],                   // no mandaron horario
   /* "BAILE INoLVIDABLE", Bad Bunny: el tema completo que mandaron (mp3,
-     6:18), desde el minuto 1:06 hasta el final (5:12), con caída suave al
+     6:18), desde el minuto 1:06,9 (justo antes de que empiece a hablar) hasta el final (5:11), con caída suave al
      final. Suena una vez y se rebobina. */
-  cancion: { nombre: "Baile Inolvidable", autor: "Bad Bunny", dura: 312, archivos: ["musica.m4a", "musica.ogg"] },
+  cancion: { nombre: "Baile Inolvidable", autor: "Bad Bunny", dura: 311.3, archivos: ["musica.m4a", "musica.ogg"] },
   dressTitulo: "Elegante sport",
   dressTexto: "No se podrá usar rosado en todas sus tonalidades, ni verde pastel.",
   noVan: [ { n: "Rosado", c: "linear-gradient(135deg,#FBD3DE,#F08FB0 55%,#D9467A)" }, { n: "Verde pastel", c: "#B6E3C2" } ],
@@ -3172,6 +3233,16 @@ function horaTexto(){
     '<path class="ab" d="M64 112l6 6 6-6M70 104v14"/>' +
     '<text x="70" y="78" text-anchor="middle" aria-hidden="true">M</text>';
   sv.querySelectorAll('.tl').forEach(pa => { try{ pa.style.setProperty('--l', (pa.getTotalLength() + 1).toFixed(1)); }catch(e){} });
+})();
+
+/* la pareja que baila: arranca una sola vez, cuando se ve */
+(function(){
+  const pz = document.getElementById('pareja'); if (!pz) return;
+  if (!('IntersectionObserver' in window)){ pz.classList.add('vio'); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ pz.classList.add('vio'); io.disconnect(); }
+  }), { threshold: .45 });
+  io.observe(pz);
 })();
 </script>
 </body>
