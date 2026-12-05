@@ -2362,6 +2362,22 @@ carga rápida, `app.js` las pantallas, `estilo.css`), sin build.
   y el después: así se deshace o se corrige cualquier cosa.
 - **Una sola fiesta por fecha y turno** (noche / mediodía).
 
+**La marca nueva (propuesta del 05/12/2026)**, en `marca-mansion/` (no se
+publica en la web; el dueño la ve en su página privada de Claude, slug
+`c644c6d9-c109-4c8f-8827-be9afb87a6f1`). El dueño pidió logo nuevo, base
+negro y crema, tono XV. Idea: **la puerta coronada** (arco de la mansión,
+corona de tres puntas con perla, brillo de cuatro puntas en oro, escalón).
+Letras: Bodoni Moda 600 (títulos, logo pasado a trazos) y su cursiva 500,
+Jost para leer. Colores en `marca-mansion/tokens.css`: noche `#0F0D0C`,
+crema `#FFEEDB`, oro `#C9A35E` (solo sobre noche), terciopelo `#5E1A2A`
+(solo sobre crema), humo y piedra para texto chico. Los logos se rearman
+con `python3 marca-mansion/herramientas/trazar.py <carpeta fuentes>
+marca-mansion/herramientas/glifos.json` (Bodoni Moda y Jost en .woff2),
+`node marca-mansion/herramientas/armar-logos.js
+marca-mansion/herramientas/glifos.json marca-mansion/logos` y
+`node marca-mansion/herramientas/png.js marca-mansion/logos`. La app
+`/mansion` todavía tiene la cara vieja: se cambia cuando el dueño apruebe.
+
 ## El álbum de la fiesta (servicio futuro, NO hecho)
 
 Analizado el 23/11/2026. **Todavía no se contrató nada**: es el mapa para
@@ -2462,6 +2478,10 @@ menores).
 - **paula15 (01/12/2026)**, de la clienta: el **titular** del alias, **hasta cuándo** se confirma, la hora
   de fin si la hay, y confirmar **Media Agua (San Juan)** y el año **2027**. Del dueño: ver entrar una confirmación de
   prueba (la /exec ya está; tablero en `/paula15/listado`) y borrarla.
+- **Marca de La Mansión del Rey (05/12/2026)**, del lado del dueño: si
+  aprueba la propuesta; el **teléfono** y el **Instagram** del salón; si
+  queda la frase "Tu noche, tu reino". Con el sí: foto de perfil, primeras
+  placas y la cara de la app `/mansion`.
 - **La Mansión del Rey (19/11/2026)**, del lado del dueño: la **lista de
   servicios y paquetes con precios** (los de la app son de ejemplo), cómo
   se cobra (seña, cuotas, medios, recibo), los nombres y roles de quienes
