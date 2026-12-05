@@ -175,10 +175,13 @@ console.log('\n─── el nombre de otra clienta ───');
   for (const c of carpetas){
     const f = path.join(RAIZ, c, 'index.html');
     if (!fs.existsSync(f)) continue;
-    const limpio = fs.readFileSync(f, 'utf8')
+    let limpio = fs.readFileSync(f, 'utf8')
       .replace(/<!--[\s\S]*?-->/g, ' ')
       .replace(/\/\*[\s\S]*?\*\//g, ' ')
       .replace(/^[ \t]*\/\/.*$/gm, ' ');
+    /* Su PROPIO nombre se saca antes de buscar: "María Paz" contiene
+       "María" (la de maria15) y nombrarse a sí misma no es un cruce. */
+    if (quienDe[c]) limpio = limpio.split(quienDe[c]).join(' ');
     for (const otra of Object.keys(quienDe)){
       const nombre = quienDe[otra];
       if (otra === c || nombre === quienDe[c]) continue;
