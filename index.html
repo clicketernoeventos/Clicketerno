@@ -14,9 +14,10 @@
 <title>Click Eterno · Invitaciones digitales y experiencias para eventos · Rosario</title>
 <meta name="description" content="Invitaciones digitales para XV años, casamientos y cumpleaños. Con cuenta regresiva, confirmación de asistencia, playlist y más. Desde Rosario para todo el país.">
 <link rel="canonical" href="https://clicketerno.com.ar/">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="marca.webp" type="image/webp">
-<link rel="apple-touch-icon" href="marca.webp">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/iconos/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/iconos/apple-180.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="Click Eterno">
@@ -39,9 +40,6 @@
 "address":{"@type":"PostalAddress","addressLocality":"Rosario","addressRegion":"Santa Fe","addressCountry":"AR"},
 "areaServed":{"@type":"Country","name":"Argentina"}}
 </script>
-<meta name="theme-color" content="#FFFFFF">
-<link rel="icon" href="marca.webp" type="image/webp">
-<link rel="apple-touch-icon" href="marca.webp">
 <meta property="og:title" content="Click Eterno · Un click, para toda la vida">
 <meta property="og:description" content="Invitaciones digitales y experiencias para tus XV. Desde Rosario.">
 <meta property="og:image" content="https://clicketerno.com.ar/og.jpg">
@@ -109,7 +107,8 @@ nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;hei
 .pills{display:flex;gap:6px}
 .pills a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--cel-claro);font-size:13px;font-weight:500;transition:background .3s,color .3s}
 .pills a:hover{background:var(--tinta);color:#fff}
-.marca-nav{display:inline-flex;align-items:center;min-height:44px;font-size:24px;color:var(--azul);opacity:0;transition:opacity .4s}
+.marca-nav{display:inline-flex;align-items:center;min-height:44px;opacity:0;transition:opacity .4s}
+.marca-nav img{height:22px;width:auto}
 .marca-nav.ve{opacity:1}
 .nav-der{justify-self:end;display:flex;align-items:center;gap:14px}
 .nav-der .btn{min-height:44px;font-size:13px;padding-left:16px}
@@ -126,11 +125,11 @@ body.menu .menu-capa{clip-path:circle(150% at calc(100% - 38px) 34px);visibility
 .menu-capa a{font-size:clamp(32px,10vw,56px);opacity:0;transform:translateY(30px) rotate(3deg);transition:opacity .4s,transform .6s var(--rebote)}
 body.menu .menu-capa a{opacity:1;transform:none}
 .menu-capa a:nth-child(2){transition-delay:.05s}.menu-capa a:nth-child(3){transition-delay:.1s}.menu-capa a:nth-child(4){transition-delay:.15s}.menu-capa a:nth-child(5){transition-delay:.2s}.menu-capa a:nth-child(6){transition-delay:.25s}.menu-capa a:nth-child(7){transition-delay:.3s}
-@media (max-width:899px){.pills,.nav-der .btn{display:none}.burger{display:block}nav .wrap{grid-template-columns:auto 1fr auto}.marca-nav{grid-column:1;font-size:20px}.nav-der{grid-column:3}}
+@media (max-width:899px){.pills,.nav-der .btn{display:none}.burger{display:block}nav .wrap{grid-template-columns:auto 1fr auto}.marca-nav{grid-column:1}.marca-nav img{height:18px}.nav-der{grid-column:3}}
 
 /* ── la entrada ── */
-.grande{position:fixed;left:50%;top:50%;z-index:60;font-size:clamp(70px,16vw,220px);color:var(--azul);text-align:center;transform:translate(-50%,-50%);transform-origin:0 0;pointer-events:none}
-.grande span{display:inline-block;transform:translateY(110%) rotate(8deg);opacity:0;animation:letra .7s var(--rebote) forwards}
+.grande{position:fixed;left:50%;top:50%;z-index:60;width:min(78vw,620px);transform:translate(-50%,-50%);transform-origin:0 0;pointer-events:none}
+.grande img{width:100%;height:auto;display:block;opacity:0;transform:translateY(30px) scale(.9);animation:letra .8s var(--rebote) .1s forwards}
 @keyframes letra{to{transform:none;opacity:1}}
 .velo{position:fixed;inset:0;z-index:55;background:#fff;pointer-events:none;transition:opacity .6s}
 .hero{position:relative;min-height:100svh;padding:96px 0 40px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -469,11 +468,11 @@ footer a:hover{color:#fff}
 </head>
 <body>
 <div class="velo" id="velo" aria-hidden="true"></div>
-<div class="grande gordo" id="grande" aria-hidden="true"></div>
+<div class="grande" id="grande" aria-hidden="true"><img src="/iconos/logo-azul.svg" alt="" width="2423" height="1561"></div>
 
 <nav id="nav"><div class="wrap">
   <div class="pills links"><a href="#modelos">Modelos</a><a href="#servicios">Qué hacemos</a><a href="#precios">Precios</a><a href="#entrar">Ya contraté</a></div>
-  <a class="marca-nav gordo" id="marcaNav" href="#inicio" aria-label="Click Eterno, inicio">Click Eterno</a>
+  <a class="marca-nav" id="marcaNav" href="#inicio" aria-label="Click Eterno, inicio"><img src="/iconos/horizontal-azul.svg" alt="Click Eterno" width="4686" height="684"></a>
   <div class="nav-der">
     <a class="btn btn-azul" href="#contacto" data-wsp="Hola Click Eterno! Vi su anuncio de Google. Quiero pedir un presupuesto. Mi evento es el:">Escribinos <span class="bola">↗</span></a>
     <button class="burger" id="burger" type="button" aria-label="Abrir el menú" aria-expanded="false"><i></i><i></i><i></i></button>
@@ -694,7 +693,7 @@ footer a:hover{color:#fff}
 </main>
 
 <footer><div class="wrap">
-  <div><span class="gordo" style="font-size:30px;color:#fff">Click Eterno</span><p style="margin-top:8px;font-size:14px">Un click, para toda la vida.<br>Rosario, Santa Fe · Argentina</p></div>
+  <div><img src="/iconos/logo-blanco.svg" alt="Click Eterno" width="2423" height="1561" style="width:150px;height:auto" loading="lazy"><p style="margin-top:16px;font-size:15px">Un click, <em style="font-family:var(--serif);font-style:italic;font-size:1.2em;color:var(--ambar)">para toda la vida.</em><br>Rosario, Santa Fe · Argentina</p></div>
   <div id="entrar"><h4>¿Ya contrataste?</h4>
     <div class="entrar-g"><a href="muro#panel">Panel del muro →</a><a href="rollo">Panel del rollo →</a><a href="muro#codigo">Código del muro →</a><a href="rollo#codigo">Código del rollo →</a></div></div>
   <div class="legales"><h4>Legales</h4><a href="/terminos">Términos y Condiciones</a><a href="/privacidad">Política de Privacidad</a><a class="arrepentirse" href="/terminos#arrepentimiento">Botón de arrepentimiento</a></div>
@@ -739,13 +738,12 @@ document.addEventListener('click',e=>{
 
 /* ═══ la entrada: el nombre grande se va a la barra y llegan los dos sobres ═══ */
 const hero=document.querySelector('.hero'), grande=document.getElementById('grande'), velo=document.getElementById('velo'), marcaNav=document.getElementById('marcaNav');
-grande.innerHTML='CLICK<br>ETERNO'.split('<br>').map((pal,f)=>[...pal].map((c,i)=>`<span style="animation-delay:${(f*5+i)*45}ms">${c}</span>`).join('')).join('<br>');
 function terminarEntrada(){ grande.remove(); velo.style.opacity='0'; setTimeout(()=>velo.remove(),700); marcaNav.classList.add('ve'); }
 if(QUIETO){ terminarEntrada(); hero.classList.add('ve','camina','llego'); }
 else{
   setTimeout(()=>{
     const r1=grande.getBoundingClientRect(), r2=marcaNav.getBoundingClientRect();
-    const k=r2.height/r1.height*2.1;
+    const k=r2.height*2.3/r1.height;
     grande.style.transition='transform .9s cubic-bezier(.7,0,.2,1)';
     grande.style.transform=`translate(${r2.left+r2.width/2-r1.width*k/2 - innerWidth/2}px,${r2.top-innerHeight/2 - (r1.height*k-r2.height)/2}px) scale(${k})`;
     velo.style.opacity='0';
@@ -756,7 +754,7 @@ else{
 }
 
 /* ═══ las cintas ═══ */
-const FR1=['Un click, para toda la vida','Tus 15 en el celu de todos','Sin instalar nada'], FR2=['XV años','Egresados','Cumpleaños','Casamientos','Despedidas'];
+const FR1=['Tu invitación en 24 h','Tus 15 en el celu de todos','Sin instalar nada'], FR2=['XV años','Egresados','Cumpleaños','Casamientos','Despedidas'];
 const c1=document.getElementById('cinta1'), c2=document.getElementById('cinta2');
 c1.innerHTML=[0,1,2,3].map(()=>FR1.map(t=>`<span>${t}</span>`).join('')).join('');
 c2.innerHTML=[0,1,2,3].map(()=>FR2.map(t=>`<span>${t}</span>`).join('')).join('');

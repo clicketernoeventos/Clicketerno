@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- PLANTILLA DE PLACA de Click Eterno. Se copia a placas/<fecha>-<tema>.html,
+     se cambia el texto y se saca el PNG con:
+       node marca/herramientas/placa.js marca/placas/<archivo>.html post
+     Formatos: post 1080x1350 · historia 1080x1920 · cuadrada 1080x1080 · og 1200x630 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+html,body{margin:0}
+body{width:var(--W);height:var(--H);overflow:hidden;position:relative;background:var(--blanco);color:var(--tinta);font-family:var(--texto-f);font-size:34px;-webkit-font-smoothing:antialiased}
+body.post{--W:1080px;--H:1350px}body.historia{--W:1080px;--H:1920px}body.cuadrada{--W:1080px;--H:1080px}body.og{--W:1200px;--H:630px;font-size:28px}
+.caja{position:absolute;inset:90px;display:flex;flex-direction:column;justify-content:space-between}
+.historia .caja{inset:220px 90px 260px}   /* fuera de lo que tapan los botones de la historia */
+.og .caja{inset:64px 72px}
+.titulo{font-size:150px;margin:0}
+.historia .titulo{font-size:170px}.og .titulo{font-size:92px}.cuadrada .titulo{font-size:132px}
+.bajada{font-size:1.1em;line-height:1.35;max-width:22em;margin-top:.8em}
+.pie{display:flex;justify-content:space-between;align-items:flex-end}
+.pie img{width:330px}
+.aro.fondo{--g:60px;width:620px;right:-260px;bottom:-200px}
+.og .aro.fondo{--g:40px;width:340px;right:-120px;bottom:-150px}
+.og .titulo{max-width:16ch}
+.historia{font-size:42px}
+.og .pie img{width:250px}
+</style>
+</head>
+<body>
+<span class="aro fondo"></span>
+<div class="caja">
+  <span class="sticker amb" style="align-self:flex-start;--r:-6deg">Tu invitación en 24 h</span>
+  <div>
+    <h1 class="gordo titulo">Tus 15, <em>imposibles</em> de ignorar</h1>
+    <p class="bajada">Invitaciones digitales que se abren como un sobre. Desde Rosario a todo el país.</p>
+  </div>
+  <div class="pie"><img src="../logos/horizontal-azul.svg" alt="Click Eterno"><span class="sticker az" style="--r:4deg">Desde $20.000</span></div>
+</div>
+<script>document.body.className=(new URLSearchParams(location.search).get('f')||'post')</script>
+</body>
+</html>
