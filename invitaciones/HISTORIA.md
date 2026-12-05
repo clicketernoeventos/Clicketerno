@@ -5284,3 +5284,23 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 - **La barra de abajo**: con más de seis pestañas se **desliza de costado** (con ocho no entraban); con seis o menos queda como estaba.
 - **Qué falta para que sea de verdad** (si el dueño lo aprueba): la puerta necesita guardar quién llegó en la planilla (una pestaña **Puerta** y la acción `llegada` en `evento-nuevo.gs.txt`, que hoy no existe: prendida en una fiesta real, el toque se desharía con "No se pudo guardar"); el muro y el rollo necesitan que esa fiesta tenga su código creado en `/muro` y `/rollo`.
 - Lo mide `panel.js` (el modelo es la plantilla, la tarjeta, la puerta de punta a punta, la barra) y `invitaciones.js`. Los paneles de `paula15`, `pia18` y `chiara15` se alinearon a la plantilla con las tres opciones apagadas: no cambia nada de lo que ven.
+
+## maria15 — Los XV de María (05/12/2026)
+
+**Pidió** (el dueño, con las respuestas de la clienta, una lámina de paleta y el video de la canción): *"1. Maria mis xv · 2. 23-01-2027 · 3. Salón sueño de ángel, san José entre ríos (enlace de Maps: Alberdi 654) · 4. mari.dez (está a nombre de medardo maria souza); informar que en la entrada va a haber una urna para dejar dinero en efectivo si no desean transferir · 5. BAILE INoLVIDABLE, Bad Bunny, minuto 1:06 · 6. no queremos incluir fotos · 7. (la lámina 'Paleta D': #F6CEC8 #EED5B7 #CCC7AE #D19793 #545B55) · 8. Elegante sport, no se podrá usar rosado en todas sus tonalidades, verde pastel · 9. (su mail) · 10. quiero incluir el formulario"*. Y después: *"Quiero que haya una mezcla perfecta de todos los colores. Al no tener una temática lo importante es seguir la paleta de colores y que cada uno se destaque. Elegí también una tipografía acorde y colores complementarios para las letras, detalles y bordes."*
+
+**Base**: copia de `chiara15/` (sobre con sello, curvas, cuenta, calendario, mapa dibujado, cápsula, reproductor, confirmación entera, lo que baja al costado). Se le cambió la cara entera:
+- **La paleta, sección por sección**: portada, confirmación y pie en el verde hondo; la cuenta y la canción en rosa; el calendario en salvia; el lugar y el cierre en beige; los detalles en rosa viejo con la cápsula crema. La curva de cada corte deja ver el color de arriba, y así se mezclan los cinco sin pisarse.
+- **Tinta y detalles (medidos antes de escribir)**: texto en verde casi negro (#2F3531, de 5,1 a 8,9 sobre los claros), títulos y manuscrita en rosa hondo (#7E4440), y filetes, bordes y adornos en un **dorado viejo** (#B08D57) que no es ninguno de los cinco. Sobre el verde: crema, rosa y beige.
+- **El motivo son los ARCOS de su lámina** (no tiene temática): cinco arcos en fila que suben de a uno en la portada; la cuenta con cada número en un arco de un color y un contorno dorado que se llena con lo que falta; el 23 del calendario es un arco rosa viejo que sube; los cortes, la guirnalda y el sello del sobre (una M adentro de un arco) llevan arcos de línea; el cierre, los cinco arcos macizos en las dos esquinas; la etiqueta del disco, los cinco colores; el aro del disco, la paleta en círculo.
+- **El sobre**: papel beige con la solapa rosa y el lacre rosa viejo, sobre el verde. Al abrir cae **papel picado** de los cinco colores, una vez (Chiara tenía pétalos).
+- **Lo que baja con vos**: una **cinta** que ondula al costado y se pinta con los cinco colores a medida que se baja, con un **moño** rosa viejo en la punta que se mece y se ajusta al llegar al final.
+- **Letras**: Bodoni Moda (títulos y números), Allura (el nombre y lo manuscrito), Tenor Sans espaciada (rótulos, la letra de la lámina) y Jost (texto).
+**El nombre**: "María", con tilde (lo mandaron sin). El titular, como lo escribieron: "Medardo Maria Souza".
+**La canción**: del 1:06 del video al final (75 s) con caída suave; suena una vez. El reproductor dice "Es *Baile Inolvidable*, de Bad Bunny".
+**La frase de la portada es NUESTRA** (no mandaron una), sacada de su canción: *"Quiero que esta noche sea un baile inolvidable, y que estés conmigo."*
+**Regalo**: alias `mari.dez` con su titular, y abajo la urna: *"En la entrada va a haber una urna para dejar dinero en efectivo, si preferís no transferir."* con su dibujito.
+**Dress code**: "Elegante sport" y *"No se podrá usar rosado en todas sus tonalidades, ni verde pastel."* con las dos muestras tachadas.
+**Sin fotos** (lo pidieron): sin franjas ni foto de portada. **Sin itinerario** (no mandaron horario).
+**El mail (punto 9) es la contraseña del tablero**, como en Paula y Chiara: solo en la copia del Apps Script.
+**Faltan**: la **hora** (la fiesta va sin hora: la cuenta llega al principio del día y no se escribe ninguna), **hasta cuándo** se confirma, y la **/exec** de su planilla.
