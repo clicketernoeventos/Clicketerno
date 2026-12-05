@@ -12,7 +12,7 @@
      único que hace es sacarle al navegador el permiso de adaptarla. -->
 <meta name="color-scheme" content="only light">
 <title>Click Eterno · Rollo eterno</title>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0C1A33">
 <meta name="robots" content="noindex">
 <!-- Cómo se ve este link cuando alguien lo reenvía por WhatsApp.
      Sin esto el invitado recibe una dirección pelada y gris, que es
@@ -32,7 +32,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Click Eterno">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="marca.webp" type="image/webp">
+<link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/iconos/favicon-32.png" type="image/png" sizes="32x32">
 <!-- Que se pueda poner en la pantalla del teléfono, como cualquier app.
      En el iPhone eso es "Compartir → Añadir a pantalla de inicio" y alcanza
      con esto. A propósito NO hay service worker: en un sitio sin build que
@@ -744,6 +745,8 @@ body .oro-btn:after{display:none}
 body .hilo-btn{border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:999px;font-weight:700;letter-spacing:.04em}
 body .hilo-btn:hover{background:#fff;color:#0C1A33;border-color:#fff}
 body .tarjeta-qr,body .cartel-hoja{background:#0C1A33}
+/* el logo del manual va pleno, sin transparencia */
+body img[src$="logo-blanco.svg"]{opacity:1!important}
 </style>
 </head>
 <body>
@@ -1425,7 +1428,7 @@ async function vTarjetas(codigo){
 
   const tarjeta=()=>`
     <div class="tarjeta-qr">
-      <img class="marca-t" src="marca-clara.webp" alt="Click Eterno">
+      <img class="marca-t" src="/iconos/logo-blanco.svg" alt="Click Eterno">
       <div class="nom-t">${esc(m.nombre||codigo)}</div>
       <div class="fec-t">${esc(bonito(m.fecha))}</div>
       <p class="ped-t">Sacá tus fotos<br>de la fiesta</p>
@@ -1498,7 +1501,7 @@ function vPedirCodigo(){
 }
 
 function vError(msg){
-  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p><h1 class="ital" style="font-size:26px;margin-top:12px">${esc(msg)}</h1>
     <p class="info">Si te parece que es un error, avisale al organizador de la fiesta.</p></div>`;
 }
@@ -1537,7 +1540,7 @@ function vPedirNombre(m){
   app.innerHTML=`
   <div class="tapa">
     <div class="foto${tapa?'':' vacia'}"${tapa?` style="background-image:url('${cssUrl(m.portada)}')"`:''}></div>
-    <div class="arriba"><img src="marca-clara.webp" alt="Click Eterno"></div>
+    <div class="arriba"><img src="/iconos/logo-blanco.svg" alt="Click Eterno"></div>
     <div class="medio">
       <p class="espaciado">Estás invitado a</p>
       <h1>${esc(m.nombre)}</h1>
@@ -1617,7 +1620,7 @@ async function consultarEstado(m,guardado){
 }
 function vSinSenal(m,guardado){
   detenerPoll(); vistaViva=false;
-  app.innerHTML=`<div class="centro" id="sinSenal"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro" id="sinSenal"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">No pude conectar</h1>
     <p class="info">Puede ser la señal del salón. Seguimos probando solos.</p>
@@ -1714,7 +1717,7 @@ function vPausa(m,guardado,estado){
 
 function vCerrado(m,guardado){
   detenerPoll(); vistaViva=true;
-  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">La cámara ya cerró</h1>
     <p class="info">Cuando el organizador revele el rollo, va a aparecer acá mismo.</p></div>`;
@@ -1726,7 +1729,7 @@ function vCerrado(m,guardado){
 /* el organizador puede volver a ocultar las fotos desde Ajustes */
 function vGuardado(m,guardado){
   detenerPoll(); vistaViva=true;
-  app.innerHTML=`<div class="centro"><img src="marca-clara.webp" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
+  app.innerHTML=`<div class="centro"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">El álbum se guardó de nuevo</h1>
     <p class="info">El organizador lo ocultó. Cuando lo abra otra vez, aparece acá mismo.</p></div>`;
@@ -2231,7 +2234,7 @@ const cabP=(titulo,volver)=>`
   <header class="cab-p">
     ${volver!==null?`<button class="atras" data-ir="${volver||''}" aria-label="Volver">←</button>`:'<span style="width:24px"></span>'}
     <span class="tit">${esc(titulo)}</span>
-    <img src="marca-clara.webp" alt="Click Eterno">
+    <img src="/iconos/logo-blanco.svg" alt="Click Eterno">
   </header>`;
 
 /* ── entrar a un rollo ya creado, desde otro teléfono ──
@@ -2297,7 +2300,7 @@ async function vInicio(){
   const codigos=Object.keys(clavesGuardadas());
   app.innerHTML=`
   <div class="portada-r">
-    <img class="marca-gr" src="marca-clara.webp" alt="Click Eterno">
+    <img class="marca-gr" src="/iconos/logo-blanco.svg" alt="Click Eterno">
     <p class="espaciado">Rollo eterno</p>
     <h1>La cámara descartable<em>de tu fiesta</em></h1>
     <p class="bajada">Cada invitado saca 24 fotos y nadie ve ninguna
@@ -3060,7 +3063,7 @@ async function vAlbum(m,guardado){
   const pintarAlbum=()=>{
   vistaViva=true;
   app.innerHTML=`
-  <div class="cab"><img src="marca-clara.webp" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
+  <div class="cab"><img src="/iconos/logo-blanco.svg" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
     <h1>${esc(m.nombre)}</h1>
     ${HAY_DEMO?`<button class="hilo-btn" id="verRevelado"
       style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">Ver cómo se revela</button>`:''}</div>

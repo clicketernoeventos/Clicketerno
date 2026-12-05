@@ -85,7 +85,7 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
       .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
       .map((d) => d.name)
       .filter((n) => fs.existsSync(path.join(RAIZ, n, 'index.html')))
-      .filter((n) => !['invitaciones', 'pruebas', 'lib', 'iconos', 'demo', 'muestra', 'video', 'sql', 'ads'].includes(n));
+      .filter((n) => !['invitaciones', 'pruebas', 'lib', 'iconos', 'demo', 'muestra', 'video', 'sql', 'ads', 'marca'].includes(n));
 
     const texto = crudo.replace(/<!--[\s\S]*?-->/g, '');   /* los comentarios no los ve nadie */
     const nombrada = carpetas.filter((n) => new RegExp('\\b' + n + '\\b', 'i').test(texto));
