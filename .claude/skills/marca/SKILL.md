@@ -19,6 +19,9 @@ publicado o entregado.
 | Logos en SVG y PNG transparente (2000 px; íconos 512) | `marca/logos/` |
 | Colores, letras y clases listas (`.gordo`, `.sticker`, `.btn`, `.aro`) | `marca/tokens.css` |
 | Plantilla de placa (post, historia, cuadrada, og) | `marca/placas/plantilla.html` |
+| Versiones simplificadas (monograma CE●, sello redondo, punto solo, patrón) | `marca/logos/` (`monograma-*`, `sello-*`, `punto-sello`, `patron-*`) |
+| La mascota (el sobre en poses) | `marca/mascota/sobre-<pose>.svg/.png`; stickers de WhatsApp en `marca/stickers/` |
+| Rearmar simplificadas, mascota y stickers | `node marca/herramientas/armar-complementos.js` y `stickers.js` (ver abajo) |
 | Sacar el PNG de una placa | `node marca/herramientas/placa.js <html> <formato>` |
 | Rearmar los logos (pasar letras a trazos) | `marca/herramientas/` (`trazar.py`, `armar-logos.js`, `png.js`) |
 | Lo que todavía tiene la marca vieja | "Pendiente" de `PROYECTO.md` |
@@ -46,6 +49,41 @@ publicado o entregado.
   blanco, sombras o degradés, sobre fotos cargadas (se pone una banda
   lisa), escribir "Click Eterno" con otra letra y llamarlo logo, ni volver
   al logo dorado sobre negro (`logo.webp`, `marca.webp`: marca vieja).
+
+- **Simplificadas** (van donde ya se sabe quién habla; en la primera
+  aparición de una pieza va el logo entero): `monograma-azul` /
+  `monograma-fondo-azul` / `monograma-tinta` (CE con el punto-sello),
+  `sello-azul` / `sello-celeste` (la frase "CLICK ETERNO ✦ UN CLICK, PARA
+  TODA LA VIDA" en círculo con el sobre adentro: stickers, cierre de
+  video, marca de agua suave), `punto-sello` (viñeta, separador; nunca
+  solo como firma), `patron-blanco` / `patron-celeste` (baldosa que se
+  repite sin cortes; texto encima solo sobre una banda lisa).
+
+## La mascota: el sobre
+
+El sobre de la web con piernas, brazos de alambre y cara. Poses hechas:
+`hola` (saludo, primer mensaje), `festejo` (algo salió, una confirmación,
+un lanzamiento), `foto` (Rollo eterno, guiña), `envivo` (Muro en vivo,
+muestra el celular), `enamorado` (bodas, gracias), `saludo-cartel`
+(aviso de una o dos palabras; hoy dice HOLA!).
+
+- Cuerpo blanco, sello ámbar, cachetes celestes, zapatos azules, trazo
+  tinta parejo, manos redondas. Ojos de punto y boca de una línea; la
+  emoción cambia ojos y boca (guiño, corazones, boca abierta). Sin nariz,
+  dientes, pelo ni ropa. Siempre parado en sus dos piernas, con sombrita.
+- Un accesorio por vez y de la fiesta (cámara, celular, cartel, papelitos).
+- No habla con globitos: el texto va en la placa, no en su boca.
+- **Pose nueva**: se agrega en la función `mascota()` de
+  `marca/herramientas/armar-complementos.js` (misma geometría: cuerpo
+  `x34 y136 132×96`, sello en `100,190`), se corre
+  `node marca/herramientas/armar-complementos.js marca/herramientas/glifos.json marca/herramientas/glifos-sueltos.json marca/logos marca/mascota`,
+  después `node marca/herramientas/png.js marca/mascota` y
+  `node marca/herramientas/stickers.js marca/mascota marca/stickers` (sale
+  PNG de 512; se pasa a WebP con Pillow, calidad 90, menos de 100 KB).
+  Un cartel con otra palabra: cambiar `'HOLA!'` (letras de
+  `glifos-sueltos.json`).
+- En una placa se usa la imagen de `marca/mascota/` como `<img>`; con un
+  aro o confeti alrededor, nunca encima de la cara.
 
 ## Color
 
