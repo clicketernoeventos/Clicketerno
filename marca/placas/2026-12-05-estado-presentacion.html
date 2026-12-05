@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Estado de WhatsApp: presentación. node marca/herramientas/placa.js marca/placas/2026-12-05-estado-presentacion.html historia -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+html,body{margin:0}
+body{width:var(--W);height:var(--H);overflow:hidden;position:relative;background:var(--azul);color:#fff;font-family:var(--texto-f);font-size:42px;-webkit-font-smoothing:antialiased}
+body.historia{--W:1080px;--H:1920px}
+.caja{position:absolute;inset:220px 90px 260px;display:flex;flex-direction:column;justify-content:space-between}
+.titulo{font-size:178px;margin:0;color:#fff}
+.bajada{font-size:1.1em;line-height:1.35;max-width:21em;margin:.9em 0 1.1em;color:#fff}
+.btn{font-size:44px}
+.pie{display:flex;justify-content:space-between;align-items:flex-end}
+.pie img{width:400px}
+.aro.fondo{--g:70px;width:720px;right:-330px;top:-260px}
+.aro.dos{--g:56px;width:520px;left:-300px;bottom:120px;border-color:var(--azul2)}
+</style>
+</head>
+<body class="sobre-azul">
+<span class="aro fondo"></span>
+<span class="aro dos"></span>
+<div class="caja">
+  <span class="sticker amb" style="align-self:flex-start;--r:-6deg">Invitaciones digitales</span>
+  <div>
+    <h1 class="gordo titulo">Tus 15, <em>imposibles</em> de ignorar</h1>
+    <p class="bajada">Invitaciones que se abren como un sobre, el muro en vivo y el rollo eterno.</p>
+    <span class="btn btn-blanco" style="border-color:#fff">Escribinos por acá <span class="bola">↗</span></span>
+  </div>
+  <div class="pie"><img src="../logos/horizontal-blanco.svg" alt="Click Eterno"><span class="sticker cel" style="--r:4deg">clicketerno.com.ar</span></div>
+</div>
+<script>document.body.className='sobre-azul '+(new URLSearchParams(location.search).get('f')||'historia')</script>
+</body>
+</html>
