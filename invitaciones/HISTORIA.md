@@ -5302,5 +5302,6 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 **Regalo**: alias `mari.dez` con su titular, y abajo la urna: *"En la entrada va a haber una urna para dejar dinero en efectivo, si preferís no transferir."* con su dibujito.
 **Dress code**: "Elegante sport" y *"No se podrá usar rosado en todas sus tonalidades, ni verde pastel."* con las dos muestras tachadas.
 **Sin fotos** (lo pidieron): sin franjas ni foto de portada. **Sin itinerario** (no mandaron horario).
-**El mail (punto 9) es la contraseña del tablero**, como en Paula y Chiara: solo en la copia del Apps Script.
+**El mapa**: el dibujado de siempre, con las calles de verdad de San José (OpenStreetMap, por Nominatim; guardadas en el HTML) y el punto de SU enlace (32,2186° S · 58,2241° O, sobre Alberdi entre Buenos Aires y Doctor Antón). La ruta entra por el Acceso Dr. Bastián y baja por Alberdi hasta el salón. Al este del salón OSM tiene pocas calles cargadas: el plano tiene ese hueco. Nominatim cortó por exceso de consultas (error 629) y hubo que esperar unos minutos: conviene pedirle de a una cada 2 s.
+**De paso, en las pruebas**: "el nombre de otra clienta" saltaba porque "María Paz" (mariapaz15) contiene "María". Ahora cada tarjeta saca su PROPIO nombre antes de buscar los ajenos; un "Chiara" puesto a propósito en maria15 sigue saltando.
 **Faltan**: la **hora** (la fiesta va sin hora: la cuenta llega al principio del día y no se escribe ninguna), **hasta cuándo** se confirma, y la **/exec** de su planilla.
