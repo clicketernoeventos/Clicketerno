@@ -1391,6 +1391,36 @@ body{background-color:#474D48}
 .ramas-nombre .ramita.izq{left:0;transform:rotate(-28deg)}
 .ramas-nombre .ramita.der{right:0;transform:scaleX(-1) rotate(-28deg)}
 .js #cierre.vio .ramita path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--e) .5s}
+
+/* ══════════ sin los arcos de la paleta (05/12/2026) ══════════ */
+.corona-port{display:block;width:min(150px,40vw);margin:0 auto clamp(10px,2vh,18px);position:relative;z-index:1;overflow:visible}
+.corona-port .tl{fill:none;stroke:#D9BC8C;stroke-width:1.2;stroke-linecap:round}
+.corona-port .hj{fill:rgba(217,188,140,.22);stroke:#D9BC8C;stroke-width:.9}
+.corona-port .ab{fill:none;stroke:#D9BC8C;stroke-width:1;stroke-linecap:round}
+.corona-port text{font-family:var(--mano);font-size:58px;fill:#F6CEC8}
+.js .corona-port .tl{stroke-dasharray:var(--l,200);stroke-dashoffset:var(--l,200)}
+.js .corona-port .hj,.js .corona-port text,.js .corona-port .ab{opacity:0}
+.js #portada.entrada .corona-port .tl{stroke-dashoffset:0;transition:stroke-dashoffset 2s var(--e) .3s}
+.js #portada.entrada .corona-port .hj{opacity:1;transition:opacity .6s calc(.6s + var(--k) * 80ms)}
+.js #portada.entrada .corona-port text,.js #portada.entrada .corona-port .ab{opacity:1;transition:opacity 1.2s 1.4s}
+@media (prefers-reduced-motion:reduce){.js .corona-port .tl{stroke-dashoffset:0}.js .corona-port .hj,.js .corona-port text,.js .corona-port .ab{opacity:1}}
+/* la cuenta: cuatro círculos crema, cada uno con su aro dorado que se llena */
+.reloj div,.reloj div:nth-child(n){--c:#FBF6EF;--ti:#2F3531}
+.reloj b{aspect-ratio:1!important;width:74%!important;margin:13% auto 0!important;padding-top:0!important;border-radius:50%!important;
+  box-shadow:inset 0 0 0 1px rgba(176,141,87,.35),0 10px 18px -12px rgba(84,64,60,.5)!important}
+.reloj .aro{aspect-ratio:1!important}
+.reloj span{margin-top:12%!important}
+.js .reloj b{transform:scale(0);transform-origin:50% 50%}
+/* el día del calendario: un círculo rosa viejo */
+.anillo-dia{width:44px;height:44px;transform:translate(-50%,-50%)}
+.js .arco-dia .af{transform:scale(0);transform-origin:50% 50%}
+/* los fondos: círculos suaves en lugar de arcos */
+.arcos-fondo i{border-radius:50%!important;height:auto!important;aspect-ratio:1}
+.arcos-fondo i:nth-child(1){width:max(52vw,200px);bottom:2%}
+.arcos-fondo i:nth-child(2){width:max(40vw,160px);bottom:30%}
+.arcos-fondo i:nth-child(3){width:max(20vw,80px);bottom:6%}
+/* el cierre sin el rincón de arcos */
+#cierre{padding-bottom:clamp(96px,22vw,140px)}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -1440,7 +1470,7 @@ body{background-color:#474D48}
       <svg class="esq bl linea" viewBox="0 0 30 30"><path d="M0 14c6 0 10-4 10-10M0 8c4 0 8-3 8-8M4 0c0 2-2 4-4 4"/></svg>
       <svg class="esq br linea" viewBox="0 0 30 30"><path d="M0 14c6 0 10-4 10-10M0 8c4 0 8-3 8-8M4 0c0 2-2 4-4 4"/></svg>
     </div>
-    <div class="arcos-port" aria-hidden="true" style="pointer-events:none"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i></div>
+    <svg class="corona-port" id="coronaPort" viewBox="0 0 140 124" aria-hidden="true" style="pointer-events:none"></svg>
     <p class="port-xv ap">Mis XV</p>
     <h1 id="nombre">María</h1>
     <svg class="flor linea" viewBox="0 0 220 34" aria-hidden="true">
@@ -1673,8 +1703,6 @@ body{background-color:#474D48}
       <p class="cierre-n ap d2 elNom"></p>
       <div class="placa-fest ap d2" id="placaFest" hidden></div>
     </div>
-    <div class="flor-rincon izq" aria-hidden="true"></div>
-    <div class="flor-rincon der" aria-hidden="true"></div>
   </section>
 
   <!-- ══════════ 10 · la foto del final ══════════ -->
@@ -1711,10 +1739,10 @@ const CONFIG = {
   mapa: "https://maps.google.com/?q=-32.218632,-58.224094",   // el enlace que mandó, tal cual
   dibujoSalon: "",
   horario: [],                   // no mandaron horario
-  /* "BAILE INoLVIDABLE", Bad Bunny: el audio ENTERO del video que mandó
-     (2:21; pidió la música entera el 05/12/2026), con una caída suave al
+  /* "BAILE INoLVIDABLE", Bad Bunny: el tema completo que mandaron (mp3,
+     6:18), desde el minuto 1:06 hasta el final (5:12), con caída suave al
      final. Suena una vez y se rebobina. */
-  cancion: { nombre: "Baile Inolvidable", autor: "Bad Bunny", dura: 141.4, archivos: ["musica.m4a", "musica.ogg"] },
+  cancion: { nombre: "Baile Inolvidable", autor: "Bad Bunny", dura: 312, archivos: ["musica.m4a", "musica.ogg"] },
   dressTitulo: "Elegante sport",
   dressTexto: "No se podrá usar rosado en todas sus tonalidades, ni verde pastel.",
   noVan: [ { n: "Rosado", c: "linear-gradient(135deg,#FBD3DE,#F08FB0 55%,#D9467A)" }, { n: "Verde pastel", c: "#B6E3C2" } ],
@@ -1790,10 +1818,10 @@ function arcoD(cx, w, h, base, cerrado){
   return 'M' + n1(cx - r) + ' ' + n1(base) + 'V' + n1(top) + 'A' + n1(r) + ' ' + n1(r) + ' 0 0 1 ' + n1(cx + r) + ' ' + n1(top) + 'V' + n1(base) + (cerrado ? 'Z' : '');
 }
 function arcosSVG(clase){
-  let o = '<circle cx="60" cy="60" r="58" fill="#FBF6EF"/>';
-  PALETA.forEach((c, i) => { o += '<path d="' + arcoD(28 + i * 16, 13, 50, 86, true) + '" fill="' + c + '"/>'; });
-  o += '<path d="M20 88.5H100" stroke="#B08D57" stroke-width="2"/>';
-  return '<svg class="' + clase + '" viewBox="0 0 120 120" aria-hidden="true">' + o + '</svg>';
+  /* la etiqueta del disco: crema, un filete dorado y la M de María */
+  return '<svg class="' + clase + '" viewBox="0 0 120 120" aria-hidden="true">' +
+    '<circle cx="60" cy="60" r="58" fill="#FBF6EF"/><circle cx="60" cy="60" r="47" fill="none" stroke="#B08D57" stroke-width="1.6"/>' +
+    '<text x="60" y="80" text-anchor="middle" font-family="Allura, cursive" font-size="60" fill="#7E4440" style="overflow:hidden">M</text></svg>';
 }
 const MONO = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
   '<path d="M19 21.5l-6.5 12.5 4.2-.9 1.9 3.9 2.6-15.2zM21 21.5l6.5 12.5-4.2-.9-1.9 3.9-2.6-15.2z" fill="#C4847F" stroke="#7E4440" stroke-width="1"/>' +
@@ -1907,14 +1935,13 @@ function capullo(x, y, a, L){
    sus hojas alternadas, y en el medio una flor con dos capullos. Es la
    misma planta de los cortes, más grande y con flores. */
 function guirnalda(){
-  /* LA GUIRNALDA de la cápsula: dos rayas que se abren y, en el medio,
-     tres arcos como los de su lámina, con sus puntos. */
-  let o = '<path d="M118 40C96 40 76 36 50 26"/><path d="M182 40C204 40 224 36 250 26"/>';
+  /* LA GUIRNALDA de la cápsula: dos rayas que se abren, sus puntos y un
+     rombo con dos chiquitos en el medio. */
+  let o = '<path d="M126 40C100 40 78 36 50 26"/><path d="M174 40C200 40 222 36 250 26"/>';
   [[92, 38], [70, 33], [208, 38], [230, 33]].forEach(p =>
     { o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.4"/>'; });
-  o += '<path d="' + arcoD(150, 22, 34, 44) + '"/><path d="' + arcoD(150, 12, 22, 44) + '"/>' +
-       '<path d="' + arcoD(129, 12, 20, 44) + '"/><path d="' + arcoD(171, 12, 20, 44) + '"/>' +
-       '<path d="M118 44H182"/>';
+  o += '<path d="M150 26l10 14-10 14-10-14z"/><path d="M150 33l5 7-5 7-5-7z"/>' +
+       '<path d="M134 40l4-4 4 4-4 4zM158 40l4-4 4 4-4 4z"/>';
   return '<svg viewBox="0 0 300 64" fill="none" stroke="currentColor" ' +
          'stroke-width="1" stroke-linecap="round" stroke-linejoin="round" ' +
          'vector-effect="non-scaling-stroke" aria-hidden="true">' + o + '</svg>';
@@ -1961,10 +1988,10 @@ function rincon(){
    raya. Decoración declarada —aria-hidden Y pointer-events:none—. */
 const ORNAMENTO =
   '<svg class="orna linea" viewBox="0 0 170 34" aria-hidden="true" style="pointer-events:none">' +
-  '<path d="M30 29H66"/><path d="M104 29H140"/>' +
-  '<circle cx="24" cy="29" r="1.2"/><circle cx="146" cy="29" r="1.2"/>' +
-  '<path d="' + arcoD(85, 16, 26, 30) + '"/><path d="' + arcoD(85, 8, 16, 30) + '"/>' +
-  '<path d="' + arcoD(71.5, 7, 13, 30) + '"/><path d="' + arcoD(98.5, 7, 13, 30) + '"/></svg>';
+  '<path d="M30 22H72"/><path d="M98 22H140"/>' +
+  '<circle cx="24" cy="22" r="1.2"/><circle cx="146" cy="22" r="1.2"/>' +
+  '<path d="M85 12l8 10-8 10-8-10z"/><path d="M85 17l4 5-4 5-4-5z"/>' +
+  '<circle cx="76" cy="22" r="1"/><circle cx="94" cy="22" r="1"/></svg>';
 
 (function(){
   /* El corte: cada sección con `.arco` lleva su filigrana arriba. */
@@ -1975,7 +2002,6 @@ const ORNAMENTO =
   $$('.capsula .orla').forEach(n => { n.innerHTML = guirnalda(); });
   $$('.cap-corte').forEach(n => { n.innerHTML = ORNAMENTO.replace('class="orna linea"',
     'class="linea" style="width:100%;display:block"'); });
-  $$('.flor-rincon').forEach(n => { n.innerHTML = rincon(); });
 
   /* El medallón: el anillo, dos chispas y el icono. Va como primer
      hijo de la caja —o de la tarjeta—, que es donde arranca el bloque. */
@@ -2546,12 +2572,12 @@ function horaTexto(){
    entero. Los arcos SUBEN una vez cuando aparece la cuenta. */
 (function(){
   const tope = {cD:0, cH:24, cM:60, cS:60}, arcos = [];
-  const D = 'M5 116V50A45 45 0 0 1 95 50V116';
+  const D = 'M50 7A43 43 0 1 1 49.99 7';
   Object.keys(tope).forEach((id, c) => {
     const b = document.getElementById(id); if (!b) return;
     b.parentNode.style.setProperty('--k', c);
     b.parentNode.insertAdjacentHTML('afterbegin',
-      '<svg class="aro" viewBox="0 0 100 120" aria-hidden="true" style="pointer-events:none">' +
+      '<svg class="aro" viewBox="0 0 100 100" aria-hidden="true" style="pointer-events:none">' +
       '<path class="ar-f" d="' + D + '"/><path class="ar-p" pathLength="100" d="' + D + '"/></svg>');
     arcos.push([b, b.parentNode.querySelector('.ar-p'), tope[id], '']);
   });
@@ -2585,9 +2611,9 @@ function horaTexto(){
   /* EL DÍA ES UN ARCO: el rosa viejo de su paleta sube desde abajo y
      un contorno dorado se dibuja alrededor, una vez, cuando aparece el
      calendario. */
-  const anillo = '<svg class="anillo-dia arco-dia" viewBox="0 0 44 54" aria-hidden="true" style="pointer-events:none">' +
-    '<path class="af" d="' + arcoD(22, 32, 44, 49, true) + '"/>' +
-    '<path class="ao" pathLength="100" d="' + arcoD(22, 40, 50, 53) + '"/></svg>';
+  const anillo = '<svg class="anillo-dia arco-dia" viewBox="0 0 44 44" aria-hidden="true" style="pointer-events:none">' +
+    '<circle class="af" cx="22" cy="22" r="16"/>' +
+    '<path class="ao" pathLength="100" d="M22 2A20 20 0 1 1 21.99 2"/></svg>';
 
   let filas = '';
   for (let i = 0; i < celdas.length; i += 7){
@@ -3037,9 +3063,8 @@ function horaTexto(){
 (function(){
   /* el sello: la M de María adentro de un arco */
   const sello = document.querySelector('.sello-m');
-  if (sello) sello.innerHTML = '<path d="' + arcoD(60, 70, 92, 104) + '" stroke-width="4.5"/>' +
-    '<path d="M30 104H90" stroke-width="4.5"/>' +
-    '<text x="60" y="94" text-anchor="middle" font-family="Allura, cursive" font-size="74" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">M</text>';
+  if (sello) sello.innerHTML = '<circle cx="60" cy="62" r="46" stroke-width="3.6"/>' +
+    '<text x="60" y="88" text-anchor="middle" font-family="Allura, cursive" font-size="70" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">M</text>';
   /* EL PAPEL PICADO cae una vez, con el toque que abre el sobre: papelitos
      de los cinco colores que giran en el aire (semilla = la fecha). */
   if (menosMovimiento) return;
@@ -3053,7 +3078,7 @@ function horaTexto(){
       const e = document.createElement('i'); e.className = 'petalo';
       e.style.cssText = 'left:' + (r() * 96).toFixed(1) + '%;--w:' + (7 + r() * 7).toFixed(1) + 'px;--t:' + (4 + r() * 2.8).toFixed(2) +
         's;--d:' + (.9 + r() * 2).toFixed(2) + 's;--x:' + ((r() - .5) * 150).toFixed(0) + 'px;--r0:' + (r() * 360).toFixed(0) +
-        'deg;--r1:' + (r() * 900 - 450).toFixed(0) + 'deg;--pc:' + PALETA[i % 5] + (i % 3 ? '' : ';border-radius:999px 999px 1px 1px');
+        'deg;--r1:' + (r() * 900 - 450).toFixed(0) + 'deg;--pc:' + PALETA[i % 5] + (i % 3 ? '' : ';border-radius:50%');
       caja.appendChild(e);
     }
     port.appendChild(caja);
@@ -3116,6 +3141,37 @@ function horaTexto(){
   addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mover); } }, {passive:true});
   addEventListener('resize', mover);
   mover();
+})();
+
+/* ══════════ la corona de la portada ══════════
+   Dos ramas doradas que se cierran en ronda alrededor de la M de María
+   (05/12: la fila de arcos de la paleta no le gustó). Los tallos se
+   dibujan solos cuando se abre el sobre y las hojas aparecen detrás. */
+(function(){
+  const sv = document.getElementById('coronaPort'); if (!sv) return;
+  const CX = 70, CY = 60, Rr = 48;
+  const P = t => [CX + Rr * Math.sin(t), CY - Rr * Math.cos(t)];
+  let tallo = '', hojas = '', k = 0;
+  [1, -1].forEach(lado => {
+    const t0 = Math.PI * 1.06, t1 = Math.PI * 1.86;
+    let d = '';
+    for (let i = 0; i <= 30; i++){
+      const t = t0 + (t1 - t0) * i / 30; let [x, y] = P(t); if (lado < 0) x = 2 * CX - x;
+      d += (i ? 'L' : 'M') + n1(x) + ' ' + n1(y);
+    }
+    tallo += '<path class="tl" d="' + d + '"/>';
+    for (let i = 1; i <= 9; i++){
+      const t = t0 + (t1 - t0) * i / 9.6; let [x, y] = P(t);
+      let a = Math.atan2(Rr * Math.sin(t), Rr * Math.cos(t)) + (i % 2 ? .55 : -.55) + Math.PI;
+      if (lado < 0){ x = 2 * CX - x; a = Math.PI - a; }
+      const L = 13 - i * .45;
+      hojas += '<path class="hj" style="--k:' + (k++) + '" d="' + hojaD(x, y, a, L, L * .32) + '"/>';
+    }
+  });
+  sv.innerHTML = '<g class="tallos">' + tallo + '</g><g class="hojas">' + hojas + '</g>' +
+    '<path class="ab" d="M64 112l6 6 6-6M70 104v14"/>' +
+    '<text x="70" y="78" text-anchor="middle" aria-hidden="true">M</text>';
+  sv.querySelectorAll('.tl').forEach(pa => { try{ pa.style.setProperty('--l', (pa.getTotalLength() + 1).toFixed(1)); }catch(e){} });
 })();
 </script>
 </body>
