@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La Mansión del Rey · Marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* VOICE: un salón de XV que se ve de gala: pocas palabras, mucho aire, oro con cuentagotas.
+   IDEA: el manual es la noche de la fiesta: se entra por la puerta coronada y se recorre el salón.
+   PICTURE: el portal coronado enorme sobre negro, con el piso de damero que se va al fondo.
+   COLOUR and TYPE: noche y crema mandan; oro solo sobre noche; terciopelo solo sobre crema. Bodoni Moda + Jost.
+   LAYOUT: bandas de borde a borde que alternan noche y crema; grillas que bajan a una columna en el teléfono. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--noche);color:var(--crema);font:17px/1.6 var(--texto-f);overflow-x:clip}
+img{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,96px) max(5vw,18px)}
+.in{max-width:1180px;margin:0 auto}
+.crema{background:var(--crema);color:var(--noche)}
+.crema .sub,.crema .nota{color:var(--piedra)}
+.sub{color:var(--humo);max-width:62ch}
+h1,h2,h3{margin:0;font-family:var(--titulos);font-weight:600}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.05;letter-spacing:.02em;text-wrap:balance;margin-bottom:.4em}
+h2 em{font-style:italic;font-weight:500;color:var(--oro)}
+.crema h2 em{color:var(--terciopelo)}
+h3{font-size:22px;margin:0 0 .3em}
+p{margin:.4em 0 1em}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:10px max(5vw,18px);background:rgba(15,13,12,.92);backdrop-filter:blur(6px);border-bottom:1px solid #2a2522}
+.nav a{flex:none;color:var(--crema);text-decoration:none;font-size:14px;padding:8px 12px;opacity:.75}
+.nav a:hover,.nav a:focus-visible{opacity:1;color:var(--oro)}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g2{display:grid;gap:clamp(22px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center}
+.ficha{border:1px solid #2e2925;padding:22px}
+.crema .ficha{border-color:#e3cfb8}
+.nota{font-size:14px;color:var(--humo)}
+.caja{display:grid;place-items:center;padding:28px;aspect-ratio:4/3}
+.caja img{max-height:100%;width:auto;max-width:86%}
+
+/* ── portada ── */
+.portada{position:relative;min-height:min(100svh,920px);display:grid;place-items:center;overflow:hidden;padding:60px 18px 0;text-align:center}
+.portada .logo{width:min(560px,82vw);position:relative;z-index:2;margin-bottom:clamp(140px,22vh,230px)}
+.piso{position:absolute;left:-40%;right:-40%;bottom:-6%;height:46%;perspective:520px;z-index:1}
+.piso div{position:absolute;inset:0;--c:72px;transform:rotateX(62deg);transform-origin:50% 100%;mask-image:linear-gradient(to top,#000 30%,transparent 95%);-webkit-mask-image:linear-gradient(to top,#000 30%,transparent 95%)}
+.portada .pie{position:absolute;top:28px;left:0;right:0;z-index:2;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--crema);color:var(--humo)}
+.luz{position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 50% 38%,rgba(201,163,94,.16),transparent 70%);z-index:1}
+
+/* ── la idea: anatomía ── */
+.anat{position:relative;width:100%;max-width:420px;margin:auto}
+.anat .et{position:absolute;font-size:14px;color:var(--humo);white-space:nowrap}
+.anat .et b{color:var(--oro);font-weight:500}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{padding:14px 0;border-top:1px solid #2e2925}
+.lista b{font-family:var(--titulos);font-size:20px;font-weight:600;display:block}
+
+/* ── antes y después ── */
+.antes img{width:100%;background:#000}
+.antes figure{margin:0}
+.antes figcaption{font-size:14px;color:var(--humo);margin-top:8px}
+
+/* ── color ── */
+.muestras{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.mu{min-height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;font-size:14px}
+.mu b{font-family:var(--titulos);font-size:24px;font-weight:600;display:block}
+.prop{display:flex;height:22px;margin:22px 0 6px}
+.prop span{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:10px 8px;border-top:1px solid #e3cfb8;vertical-align:top}
+th{font-weight:500}
+.ok{color:#2f6b3a;font-weight:500}.no{color:var(--terciopelo);font-weight:500}
+
+/* ── letras ── */
+.letra{padding:26px 0;border-top:1px solid #2e2925}
+.letra .gran{font-family:var(--titulos);font-size:clamp(40px,7vw,88px);line-height:1;font-weight:600;letter-spacing:.05em}
+.letra .cur{font-family:var(--titulos);font-style:italic;font-weight:500;font-size:clamp(40px,7vw,88px);line-height:1;color:var(--oro)}
+.letra .jo{font-family:var(--texto-f);font-size:clamp(28px,4vw,44px);line-height:1.15}
+
+/* ── recursos ── */
+.rec{aspect-ratio:1;position:relative;overflow:hidden;display:grid;place-items:center}
+.marco{width:58%;height:78%;background:linear-gradient(160deg,#3a2a24,#120f0e 70%);position:relative}
+.marco::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(201,163,94,.5)}
+.filetes{width:70%;border-top:3px solid var(--oro);border-bottom:1px solid var(--oro);height:10px}
+.coronas{position:absolute;inset:0;background:url("logos/isotipo-crema.svg") 0 0/56px 76px;opacity:.14}
+
+/* ── aplicaciones ── */
+.apl{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.apl figure{margin:0}
+.apl figcaption{font-size:14px;margin-top:10px;color:var(--humo)}
+.crema .apl figcaption{color:var(--piedra)}
+.perfil{width:150px;aspect-ratio:1;border-radius:50%;overflow:hidden;margin:10px auto;box-shadow:0 0 0 3px #222,0 0 0 5px var(--oro)}
+.post{aspect-ratio:4/5;background:var(--noche);color:var(--crema);position:relative;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;padding:9% 8% 0}
+.post .t{font-family:var(--titulos);font-weight:600;font-size:clamp(22px,2.6vw,30px);line-height:1.08;letter-spacing:.04em;text-transform:uppercase}
+.post .t em{font-style:italic;text-transform:none;letter-spacing:0;color:var(--oro);font-weight:500}
+.post .ph{width:56%;flex:1;margin-top:8%;background:linear-gradient(170deg,#4a332b,#17110f 75%);position:relative}
+.post .ph svg{position:absolute;left:50%;top:38%;width:24%;transform:translate(-50%,-50%)}
+.post .firma{position:absolute;bottom:4%;left:0;right:0;display:flex;justify-content:center}
+.post .firma img{height:30px}
+.historia{outline:1px solid #e3cfb8;aspect-ratio:9/16;max-height:520px;margin:auto;background:var(--crema);color:var(--noche);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16% 9% 0}
+.historia .t{font-family:var(--titulos);font-weight:600;font-size:26px;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+.historia .t em{font-style:italic;text-transform:none;color:var(--terciopelo);letter-spacing:0;font-weight:500}
+.historia .d{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-top:14px;color:var(--piedra)}
+.historia .pi{position:absolute;left:-30%;right:-30%;bottom:0;height:34%;perspective:300px}
+.historia .pi div{position:absolute;inset:0;--c:40px;transform:rotateX(60deg);transform-origin:50% 100%}
+.historia img.l{width:58%;margin-top:auto;margin-bottom:44%;position:relative}
+.atril{color:var(--crema);aspect-ratio:2/3;max-height:520px;margin:auto;background:var(--noche);border:10px solid #2a211b;outline:1px solid var(--oro);outline-offset:-22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14%;gap:6px}
+.atril .a{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--humo)}
+.atril .n{font-family:var(--titulos);font-style:italic;font-size:54px;line-height:1;color:var(--oro)}
+.atril .x{font-family:var(--titulos);font-weight:600;font-size:22px;letter-spacing:.1em}
+.mesa{width:62%;aspect-ratio:3/4;margin:10px auto;background:var(--crema);color:var(--noche);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:1px solid var(--terciopelo);outline-offset:-12px}
+.mesa .m{font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+.mesa .num{font-family:var(--titulos);font-size:96px;line-height:1;font-weight:500}
+.tarj{display:grid;gap:12px}
+.tarj div{aspect-ratio:85/55;display:grid;place-items:center;padding:6%}
+.tarj .fr{background:var(--noche)}
+.tarj .fr img{height:72%}
+.tarj .dorso{outline:1px solid #e3cfb8;background:var(--crema);color:var(--noche);place-items:start;align-content:end;font-size:13px;line-height:1.5}
+.tarj .dorso b{font-family:var(--titulos);font-size:18px;font-weight:600}
+.cartel{display:flex;align-items:center;gap:14px;background:var(--noche);color:var(--crema);padding:16px 20px;border-radius:999px 999px 0 0/60px 60px 0 0;margin-bottom:10px;font-family:var(--titulos);font-size:22px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--oro)}
+.cartel svg{width:26px;flex:none}
+
+/* ── voz y reglas ── */
+.si-no{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.si-no ul{margin:0;padding-left:1.1em}
+.si-no li{margin:.45em 0}
+.frase{font-family:var(--titulos);font-style:italic;font-size:clamp(30px,4vw,46px);line-height:1.1;color:var(--terciopelo)}
+.pend{border-left:3px solid var(--oro);padding:4px 0 4px 18px}
+footer{padding:36px max(5vw,18px);font-size:13px;color:var(--humo);text-align:center}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){.anat .et{font-size:12px}.historia,.atril{max-height:460px}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Secciones">
+  <a href="#idea">La idea</a><a href="#logo">El logo</a><a href="#versiones">Versiones</a><a href="#chico">Más chico</a><a href="#antes">Antes y ahora</a><a href="#color">Color</a><a href="#letras">Letras</a><a href="#recursos">Recursos</a><a href="#voz">La voz</a><a href="#aplicaciones">Aplicaciones</a><a href="#reglas">Reglas</a>
+</nav>
+
+<header class="portada">
+  <div class="luz"></div>
+  <img class="logo" src="logos/logo-crema.svg" alt="La Mansión del Rey">
+  <div class="piso"><div class="damero"></div></div>
+  <div class="pie">Manual de marca · propuesta del 5 de diciembre de 2026</div>
+</header>
+
+<section class="band" id="idea">
+  <div class="in g2">
+    <div>
+      <h2>La puerta <em>coronada</em></h2>
+      <p class="sub">En un XV, el momento que todos esperan es la entrada. La marca nace ahí: la puerta en arco de la mansión, con la corona en la cabeza y una luz que brilla adentro. Es el salón y es la quinceañera entrando, en un solo dibujo.</p>
+      <ul class="lista">
+        <li><b>La corona</b>Tres puntas con perla, apoyadas en el arco. El "del Rey" sin decirlo.</li>
+        <li><b>La puerta</b>Un arco grueso con un filete fino adentro: el mismo juego de grueso y fino que tiene la letra Bodoni.</li>
+        <li><b>El brillo</b>La estrella de cuatro puntas, en oro. Es la que entra; es la noche.</li>
+        <li><b>El escalón</b>La base con su línea fina: la puerta se apoya, no flota.</li>
+      </ul>
+    </div>
+    <div class="anat">
+      <img src="logos/isotipo-crema.svg" alt="El portal coronado">
+    </div>
+  </div>
+</section>
+
+<section class="band crema sobre-crema" id="logo">
+  <div class="in">
+    <h2>El logo, <em>apilado</em></h2>
+    <p class="sub">Es la versión principal. El portal arriba, LA MANSIÓN en Bodoni con aire entre letras y "del Rey" en cursiva entre dos filetes. Con tilde, como se escribe. Las letras están pasadas a trazos: se ve igual en cualquier computadora o imprenta.</p>
+    <div class="g2" style="margin-top:28px">
+      <div class="caja" style="background:var(--noche);aspect-ratio:1"><img src="logos/logo-crema.svg" alt="Logo crema sobre noche"></div>
+      <div class="caja" style="background:var(--marfil);aspect-ratio:1;outline:1px solid #e3cfb8"><img src="logos/logo-noche.svg" alt="Logo noche sobre crema"></div>
+    </div>
+    <p class="nota" style="margin-top:14px">Aire: alrededor, nada más cerca que el ancho de la puerta. Mínimo: 28 mm de ancho impreso, 140 px en pantalla; más chico, va el portal solo.</p>
+  </div>
+</section>
+
+<section class="band" id="versiones">
+  <div class="in">
+    <h2>Versiones</h2>
+    <div class="grid">
+      <figure class="ficha" style="margin:0"><div class="caja"><img src="logos/horizontal-crema.svg" alt=""></div><figcaption><b>Horizontal crema</b><br><span class="nota">Pies de placa, encabezado de presupuesto, firma de mail.</span></figcaption></figure>
+      <figure class="ficha" style="margin:0;background:var(--crema);color:var(--noche)"><div class="caja"><img src="logos/horizontal-noche.svg" alt=""></div><figcaption><b>Horizontal noche</b><br><span class="nota" style="color:var(--piedra)">Lo mismo, sobre papel claro.</span></figcaption></figure>
+      <figure class="ficha" style="margin:0;background:var(--crema);color:var(--noche)"><div class="caja"><img src="logos/logo-una-tinta.svg" alt=""></div><figcaption><b>Una tinta</b><br><span class="nota" style="color:var(--piedra)">Sello, grabado en vidrio o madera, bordado, fax de la vida.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band crema sobre-crema" id="chico">
+  <div class="in">
+    <h2>Más <em>chico</em></h2>
+    <p class="sub">Cuando ya se sabe quién habla, alcanza con la puerta. En la primera aparición de una pieza va el logo entero.</p>
+    <div class="grid" style="margin-top:24px">
+      <figure class="ficha" style="margin:0"><div class="perfil"><img src="logos/icono-app.svg" alt=""></div><figcaption><b>Perfil</b><br><span class="nota">Instagram, WhatsApp, Facebook. Trazo más grueso y sin filete, para que aguante el círculo chico.</span></figcaption></figure>
+      <figure class="ficha" style="margin:0"><div class="caja" style="aspect-ratio:auto;height:180px"><img src="logos/isotipo-noche.svg" alt="" style="height:150px"></div><figcaption><b>Portal</b><br><span class="nota">Sellos, sobres, servilletas, marca de agua.</span></figcaption></figure>
+      <figure class="ficha" style="margin:0"><div class="caja" style="aspect-ratio:auto;height:180px;gap:18px;display:flex;align-items:flex-end;justify-content:center"><img src="logos/favicon.svg" alt="" style="height:64px"><img src="logos/favicon.svg" alt="" style="height:32px"><img src="logos/favicon.svg" alt="" style="height:16px"></div><figcaption><b>Mínimo</b><br><span class="nota">Abajo de 48 px, sin filete y con el brillo del mismo color.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="antes">
+  <div class="in">
+    <h2>Antes y <em>ahora</em></h2>
+    <p class="sub">El logo de antes tenía una corona simpática y una letra de cartel: se leía como bar o marca de ropa. El nuevo se queda con la corona y la lleva a lo que el salón vende: una noche de gala.</p>
+    <div class="g2 antes" style="margin-top:24px">
+      <figure><img src="logos/logo-viejo.webp" alt="Logo anterior" width="720" height="280"><figcaption>Antes</figcaption></figure>
+      <figure><div style="background:#000;aspect-ratio:720/280;display:grid;place-items:center"><img src="logos/horizontal-crema.svg" alt="Logo nuevo" style="width:80%"></div><figcaption>Ahora</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band crema sobre-crema" id="color">
+  <div class="in">
+    <h2>El color: <em>noche y crema</em></h2>
+    <p class="sub">El negro y el crema de siempre siguen siendo la base. Se suman el oro, para el brillo, y el terciopelo, para lo que va sobre papel claro.</p>
+    <div class="muestras" style="margin-top:24px">
+      <div class="mu" style="background:var(--noche);color:var(--crema)"><b>Noche</b>#0F0D0C<br>Fondos, letra sobre crema</div>
+      <div class="mu" style="background:var(--crema);color:var(--noche);outline:1px solid #e3cfb8"><b>Crema</b>#FFEEDB<br>Papel, letra sobre noche</div>
+      <div class="mu" style="background:var(--oro);color:var(--noche)"><b>Oro</b>#C9A35E<br>El brillo. Solo sobre noche</div>
+      <div class="mu" style="background:var(--terciopelo);color:var(--crema)"><b>Terciopelo</b>#5E1A2A<br>Cursiva y filetes sobre crema</div>
+      <div class="mu" style="background:var(--humo);color:var(--noche)"><b>Humo</b>#9A8E82<br>Texto chico sobre noche</div>
+      <div class="mu" style="background:var(--piedra);color:var(--crema)"><b>Piedra</b>#5C524A<br>Texto chico sobre crema</div>
+    </div>
+    <div class="prop" aria-label="Proporción"><span style="flex:50;background:var(--noche)"></span><span style="flex:35;background:#f3dcc0"></span><span style="flex:10;background:var(--oro)"></span><span style="flex:5;background:var(--terciopelo)"></span></div>
+    <p class="nota">En cada pieza: 50% noche, 35% crema, 10% oro, 5% terciopelo.</p>
+    <div class="scroll" style="margin-top:18px">
+    <table>
+      <tr><th>Letra</th><th>Fondo</th><th>Contraste</th><th></th></tr>
+      <tr><td>Crema</td><td>Noche</td><td>17,1 a 1</td><td class="ok">Sí, la principal</td></tr>
+      <tr><td>Oro</td><td>Noche</td><td>8,2 a 1</td><td class="ok">Sí</td></tr>
+      <tr><td>Terciopelo</td><td>Crema</td><td>11,2 a 1</td><td class="ok">Sí</td></tr>
+      <tr><td>Crema / oro</td><td>Terciopelo</td><td>11,2 / 5,4 a 1</td><td class="ok">Sí</td></tr>
+      <tr><td>Oro</td><td>Crema</td><td>2,1 a 1</td><td class="no">Nunca: no se lee</td></tr>
+      <tr><td>Terciopelo</td><td>Noche</td><td>1,5 a 1</td><td class="no">Nunca: desaparece</td></tr>
+    </table>
+    </div>
+    <p class="nota">Para imprenta los colores son aproximados: pedir prueba de color. El oro impreso puede ir en tinta metálica o en hot stamping.</p>
+  </div>
+</section>
+
+<section class="band" id="letras">
+  <div class="in">
+    <h2>Dos letras, <em>tres voces</em></h2>
+    <div class="letra"><div class="gran">BODONI MODA</div><p class="nota">Títulos, en mayúscula y con aire entre letras. Peso 600. Es la letra de las revistas de moda: elegante y con contraste.</p></div>
+    <div class="letra"><div class="cur">la cursiva</div><p class="nota">Bodoni Moda cursiva, peso 500: una o dos palabras adentro del título, en oro (sobre noche) o terciopelo (sobre crema). Nunca la frase entera, nunca en mayúscula.</p></div>
+    <div class="letra"><div class="jo">Jost para leer: direcciones, horarios, textos y botones.</div><p class="nota">Peso 400 el texto, 500 los botones y los datos destacados. Los botones van en mayúscula chica con aire, dentro de un rectángulo con filete.</p></div>
+  </div>
+</section>
+
+<section class="band crema sobre-crema" id="recursos">
+  <div class="in">
+    <h2>Los <em>recursos</em></h2>
+    <p class="sub">De a dos por pieza, nunca todos juntos.</p>
+    <div class="grid" style="margin-top:22px">
+      <figure style="margin:0"><div class="rec" style="background:var(--noche)"><div class="marco arco"></div></div><figcaption class="nota"><b>El arco.</b> Toda foto del salón va con la forma de la puerta, con un filete oro.</figcaption></figure>
+      <figure style="margin:0"><div class="rec damero" style="--c:46px"></div><figcaption class="nota"><b>El damero.</b> El piso de la mansión. En banda abajo, en perspectiva o plano; nunca de fondo de un texto.</figcaption></figure>
+      <figure style="margin:0"><div class="rec" style="background:var(--noche)"><svg viewBox="0 0 100 100" width="40%" aria-hidden="true"><path d="M50 4C52 38 62 48 96 50C62 52 52 62 50 96C48 62 38 52 4 50C38 48 48 38 50 4Z" fill="#C9A35E"/></svg></div><figcaption class="nota"><b>El brillo.</b> La estrella del logo, sola: separador, viñeta, una o dos por pieza.</figcaption></figure>
+      <figure style="margin:0"><div class="rec" style="background:var(--noche)"><div class="filetes"></div></div><figcaption class="nota"><b>El filete doble.</b> Uno grueso y uno fino, en oro: marcos, separadores, bordes de cartel.</figcaption></figure>
+      <figure style="margin:0"><div class="rec" style="background:var(--noche)"><div class="coronas"></div></div><figcaption class="nota"><b>La guarda.</b> El portal repetido, muy suave: papel de regalo, servilletas, fondo de una historia.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="voz">
+  <div class="in g2">
+    <div>
+      <h2>La <em>voz</em></h2>
+      <p class="sub">De vos, cálida y corta. Elegante sin ser acartonada: como una anfitriona que te recibe en la puerta.</p>
+      <p class="frase" style="color:var(--oro)">Tu noche, tu reino.</p>
+      <p class="nota">Frase propuesta para acompañar el logo. Si no convence, se cambia; no es parte del logo.</p>
+    </div>
+    <div class="si-no">
+      <div><h3>Sí</h3><ul><li>"Acá se entra como reina."</li><li>"Vení a conocer el salón."</li><li>"Escribinos y te mostramos fechas."</li><li>"La noche es tuya; de lo demás nos ocupamos."</li></ul></div>
+      <div><h3>No</h3><ul><li>"El mejor salón de Rosario."</li><li>"Eventos inolvidables de primer nivel."</li><li>"Solicite su presupuesto."</li><li>Precios, promos o fechas libres que el salón no confirmó.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band crema sobre-crema" id="aplicaciones">
+  <div class="in">
+    <h2>Aplicaciones</h2>
+    <p class="sub">Así se ve puesta. Los nombres y fechas de las fiestas son de ejemplo.</p>
+    <div class="apl" style="margin-top:26px">
+      <figure>
+        <div class="post">
+          <div class="t">Acá se entra<br>como <em>reina</em></div>
+          <div class="ph arco"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C52 38 62 48 96 50C62 52 52 62 50 96C48 62 38 52 4 50C38 48 48 38 50 4Z" fill="#C9A35E"/></svg></div>
+          <div class="firma"><img src="logos/horizontal-crema.svg" alt=""></div>
+        </div>
+        <figcaption>Posteo de Instagram (4:5). La foto del salón va adentro del arco.</figcaption>
+      </figure>
+      <figure>
+        <div class="historia">
+          <div class="t">Vení a conocer<br>el <em>salón</em></div>
+          <div class="d">Vera Mujica 68 · Rosario</div>
+          <img class="l" src="logos/isotipo-noche.svg" alt="">
+          <div class="pi"><div class="damero"></div></div>
+        </div>
+        <figcaption>Historia (9:16), con el damero abajo.</figcaption>
+      </figure>
+      <figure>
+        <div class="atril">
+          <div class="a">Bienvenidos a los</div>
+          <div class="x">XV de</div>
+          <div class="n">Sofía</div>
+          <svg viewBox="0 0 100 100" width="22" aria-hidden="true" style="margin:10px 0"><path d="M50 4C52 38 62 48 96 50C62 52 52 62 50 96C48 62 38 52 4 50C38 48 48 38 50 4Z" fill="#C9A35E"/></svg>
+          <img src="logos/horizontal-crema.svg" alt="" style="width:62%;margin-top:auto">
+        </div>
+        <figcaption>Cartel de bienvenida en atril (ejemplo). El nombre de la fiesta manda; el salón firma abajo.</figcaption>
+      </figure>
+      <figure>
+        <div class="mesa arco"><div class="m">Mesa</div><div class="num">7</div><img src="logos/isotipo-noche.svg" alt="" style="height:34px;margin-top:8px"></div>
+        <figcaption>Número de mesa con forma de puerta.</figcaption>
+      </figure>
+      <figure>
+        <div class="tarj">
+          <div class="fr"><img src="logos/logo-crema.svg" alt=""></div>
+          <div class="dorso"><div><b>La Mansión del Rey</b><br>Salón de fiestas<br>Vera Mujica 68, Rosario</div></div>
+        </div>
+        <figcaption>Tarjeta personal, frente y dorso. Falta el teléfono y el Instagram del salón.</figcaption>
+      </figure>
+      <figure>
+        <div class="cartel"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C52 38 62 48 96 50C62 52 52 62 50 96C48 62 38 52 4 50C38 48 48 38 50 4Z" fill="#C9A35E"/></svg>Toilettes →</div>
+        <div class="cartel"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4C52 38 62 48 96 50C62 52 52 62 50 96C48 62 38 52 4 50C38 48 48 38 50 4Z" fill="#C9A35E"/></svg>Guardarropa ←</div>
+        <figcaption>Carteles del salón: noche, filete oro, la puerta como forma.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="reglas">
+  <div class="in">
+    <h2>Las <em>reglas</em></h2>
+    <div class="si-no">
+      <div><h3>Siempre</h3><ul><li>El logo en crema sobre noche o en noche sobre crema.</li><li>El oro, poco: el brillo, un filete, una palabra.</li><li>Las fotos del salón, adentro del arco.</li><li>"Mansión" con tilde.</li></ul></div>
+      <div><h3>Nunca</h3><ul><li>Estirarlo, girarlo, ponerle sombra o degradé.</li><li>Oro sobre crema, terciopelo sobre negro.</li><li>El logo sobre una foto cargada: va sobre una banda lisa.</li><li>Escribir "La Mansión del Rey" con otra letra y llamarlo logo.</li><li>Volver a la corona y la letra de antes.</li></ul></div>
+    </div>
+    <div class="pend" style="margin-top:34px">
+      <h3>Lo que falta para usarla</h3>
+      <p class="sub" style="margin:0">El teléfono y el Instagram del salón (para la tarjeta, las historias y la firma). Elegir si la frase "Tu noche, tu reino" queda. Con el sí, se cambia la foto de perfil y se arman las primeras placas.</p>
+    </div>
+  </div>
+</section>
+
+<footer>La Mansión del Rey · Vera Mujica 68, Rosario · Manual de marca, propuesta del 5/12/2026</footer>
+</body>
+</html>
