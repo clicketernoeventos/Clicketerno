@@ -2431,6 +2431,7 @@ menores).
 ## Pendiente, decidido y no hecho
 
 - **`/panelmodelo` (04/12/2026)**: modelo del día de la fiesta (puerta, muro y rollo) con datos inventados. Si el dueño lo aprueba: la acción `llegada` y la pestaña Puerta en `evento-nuevo.gs.txt`, y los códigos de muro y rollo de la fiesta. Se rehace con `python3 pruebas/hacer_panelmodelo.py` cuando cambia la plantilla del panel (la prueba lo exige).
+- **maria15 EN PAUSA (05/12/2026) hasta que paguen**: está en `.assetsignore`, el link da "no existe". Cuando paguen: borrar el renglón `maria15/` de `.assetsignore` y publicar.
 - **maria15 (05/12/2026)**, los XV de María (23/01/2027, Salón Sueño de Ángel, San José, Entre Ríos): faltan la **hora** de la fiesta, **hasta cuándo** se confirma y la **/exec** de su planilla (con ella: `CONFIG.endpoint` y `maria15/listado/` desde `plantilla-panel`). La contraseña del tablero es su mail (solo en la copia del Apps Script). Sin fotos, por pedido.
 - **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: faltan las **fotos** (la sesión es el jueves 10/12), el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma. La planilla ya está conectada (04/12) y su panel de la fiesta (el nuevo, con familias y mesas) en `chiara15/listado`. El mapa dibujado ya está.
 - **trinidadyhernan (03/12/2026)**, boda de Trinidad y Hernán: falta el **titular de la cuenta** del alias `BODA.TRINIHER` y confirmar si "Hernán" va con acento. Sin confirmación (lo pidieron así): no lleva planilla.
