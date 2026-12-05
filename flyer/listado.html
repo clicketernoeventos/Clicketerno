@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tu lista de invitados · Click Eterno</title>
 <meta name="description" content="Cómo usar la lista de invitados: resumen, familias con su link, mesas por persona, comidas y cómo bajarla a Excel o PDF.">
-<meta name="theme-color" content="#F6F2EA">
-<link rel="icon" href="../marca.webp" type="image/webp">
-<link rel="apple-touch-icon" href="../marca.webp">
+<meta name="theme-color" content="#F5F8FC">
+<link rel="icon" href="../iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../iconos/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../iconos/apple-180.png">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="Click Eterno">
@@ -24,8 +25,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap"></noscript>
 
 <style>
 /* ══════════════════════════════════════════════════════════════
@@ -52,8 +53,8 @@
    se va fuera del papel. Ya pasó con las tarjetas para cortar.
    ══════════════════════════════════════════════════════════════ */
 :root{
-  --papel:#F6F2EA; --papel2:#EDE6DA; --tinta:#14110F;
-  --oro:#A87B43; --oro-claro:#D9AE72; --gris:#6B6258; --linea:rgba(20,17,15,.14);
+  --papel:#F5F8FC; --papel2:#E3ECF6; --tinta:#0C1A33;
+  --oro:#1F4A8A; --oro-claro:#A8C8EA; --gris:#4A5B78; --linea:rgba(12,26,51,.14);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--oro);outline-offset:3px}
@@ -65,7 +66,7 @@ body{background:var(--papel);color:var(--tinta);line-height:1.55;overflow-x:hidd
 header{text-align:center;padding-bottom:26px;border-bottom:1px solid var(--linea)}
 .marca{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--gris);
   min-height:44px;padding:5px 8px}
-.marca img{width:30px;height:30px;border-radius:50%;display:block}
+.marca img{width:150px;height:auto;display:block}
 .marca span{font-size:11px;letter-spacing:.3em;text-transform:uppercase}
 h1{margin:16px 0 0;font-size:clamp(27px,6.4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.06}
 .bajada{margin:12px auto 0;max-width:46ch;color:var(--gris);font-size:clamp(14px,3.8vw,16px)}
@@ -96,7 +97,7 @@ th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--oro);
 tr:last-child td{border-bottom:0}
 .si{color:#2e7d4f;font-weight:600}
 .no{color:#A33;font-weight:600}
-.vacio{color:#8A8278}
+.vacio{color:#4A5B78}
 .envuelve{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 ul{margin:12px 0 0;padding:0;list-style:none}
@@ -112,11 +113,11 @@ footer p{font-size:14px;color:var(--gris)}
   padding:13px 24px;border-radius:999px;text-decoration:none;font-size:12px;
   letter-spacing:.16em;text-transform:uppercase;transition:transform .12s,filter .25s,border-color .25s}
 .btn:active{transform:scale(.975)}
-.btn-oro{background:linear-gradient(135deg,var(--oro-claro),var(--oro));color:#17130F;font-weight:600}
+.btn-oro{background:linear-gradient(135deg,var(--oro-claro),var(--oro));color:#fff;font-weight:600}
 .btn-hilo{border:1px solid var(--oro);color:var(--oro)}
 @media(hover:hover){.btn-oro:hover{filter:brightness(1.06)}
   .btn-hilo:hover{background:var(--papel2)}}
-.firma{margin-top:26px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8A8278}
+.firma{margin-top:26px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#4A5B78}
 
 /* ── en papel ──
    La hoja en MILÍMETROS y los contenedores reseteados: con el
@@ -134,13 +135,22 @@ footer p{font-size:14px;color:var(--gris)}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+
+/* Marca nueva (05/12/2026): títulos en Bricolage angosta y mayúscula,
+   la palabra destacada en cursiva Instrument Serif azul. */
+h1,h2{font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif!important;font-weight:800!important;
+  font-stretch:78%;text-transform:uppercase;letter-spacing:-.01em!important;line-height:.95!important}
+h1 span,h1 em{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400;
+  text-transform:none;font-stretch:100%;letter-spacing:0;color:var(--oro)}
+h2 i{font-family:'Hanken Grotesk',system-ui,sans-serif;text-transform:none}
+.btn-oro{background:var(--oro)!important;color:#fff!important}
 </style>
 </head>
 <body>
 <div class="hoja">
 
 <header>
-  <a class="marca" href="https://clicketerno.com.ar"><img src="../marca.webp" alt=""><span>Click Eterno</span></a>
+  <a class="marca" href="https://clicketerno.com.ar"><img src="../iconos/horizontal-azul.svg" alt="Click Eterno" width="150" height="22"></a>
   <h1>Tu lista de invitados</h1>
   <p class="bajada">Cómo ver quién confirma, armar las mesas, avisarle a cada familia
     y bajar todo para el salón. Se usa desde el teléfono o la computadora.</p>

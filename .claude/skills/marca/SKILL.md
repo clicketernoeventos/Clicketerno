@@ -24,6 +24,8 @@ publicado o entregado.
 | Rearmar simplificadas, mascota y stickers | `node marca/herramientas/armar-complementos.js` y `stickers.js` (ver abajo) |
 | Sacar el PNG de una placa | `node marca/herramientas/placa.js <html> <formato>` |
 | Rearmar los logos (pasar letras a trazos) | `marca/herramientas/` (`trazar.py`, `armar-logos.js`, `png.js`) |
+| En la web (se sirven): apilado azul `marca.webp`, horizontal blanco `marca-clara.webp`, con bajada blanco `logo-claro.webp`, horizontal azul `iconos/horizontal-azul.svg`, pestaña `iconos/favicon.svg` | raíz e `iconos/` |
+| La imagen al compartir la web (`og.jpg`) y las de anuncios | `marca/placas/2026-12-05-og-web.html` y `2026-12-05-ads.html` (`node marca/herramientas/ads.js`) |
 | El manual en PDF (una página por sección) | `node marca/herramientas/pdf.js http://localhost:8099/marca/ <carpeta>` y unir las páginas con `pypdf` |
 | Lo que todavía tiene la marca vieja | "Pendiente" de `PROYECTO.md` |
 
@@ -49,7 +51,8 @@ publicado o entregado.
 - **Nunca**: estirarlo, girar el apilado, letras celestes o ámbar sobre
   blanco, sombras o degradés, sobre fotos cargadas (se pone una banda
   lisa), escribir "Click Eterno" con otra letra y llamarlo logo, ni volver
-  al logo dorado sobre negro (`logo.webp`, `marca.webp`: marca vieja).
+  al logo dorado sobre negro (`marca/logos/logo-viejo.webp` es solo el
+  ejemplo de lo que no).
 
 - **Simplificadas** (van donde ya se sabe quién habla; en la primera
   aparición de una pieza va el logo entero): `monograma-azul` /
@@ -158,8 +161,8 @@ De vos, corta, con acción. Como un WhatsApp bien escrito.
 
 ## Web pública, WhatsApp Business y lo demás
 
-- **Web** (`index.html`, `invitaciones.html`, 404, empezar, legales): ya
-  está en esta marca; lo nuevo usa sus variables (son las mismas de
+- **Web** (`index.html`, `invitaciones.html`, 404, empezar, legales, y el
+  logo del muro y el rollo, que siguen en fondo tinta): ya está en esta marca; lo nuevo usa sus variables (son las mismas de
   `tokens.css`) y vale `PROYECTO.md` para probar y publicar.
 - **WhatsApp Business**: foto de perfil `icono-app.png`; catálogo con las
   submarcas; estados con el formato `historia`. La foto la cambia el dueño

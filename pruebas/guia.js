@@ -85,7 +85,7 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
       .filter((d) => d.isDirectory() && !d.name.startsWith('.'))
       .map((d) => d.name)
       .filter((n) => fs.existsSync(path.join(RAIZ, n, 'index.html')))
-      .filter((n) => !['invitaciones', 'pruebas', 'lib', 'iconos', 'demo', 'muestra', 'video', 'sql', 'ads'].includes(n));
+      .filter((n) => !['invitaciones', 'pruebas', 'lib', 'iconos', 'demo', 'muestra', 'video', 'sql', 'ads', 'marca'].includes(n));   /* marca/ es el manual, no una fiesta */
 
     const texto = crudo.replace(/<!--[\s\S]*?-->/g, '');   /* los comentarios no los ve nadie */
     const nombrada = carpetas.filter((n) => new RegExp('\\b' + n + '\\b', 'i').test(texto));
@@ -104,7 +104,8 @@ const ruido = (t) => /favicon|net::ERR_|ERR_CERT|fonts\.googleapis|fonts\.gstati
     /* La contraseña se NOMBRA, no se escribe: la de cada listado la
        elige el cliente. Una guía con una contraseña adentro es una
        guía que miente en la siguiente fiesta — y si acertara, peor. */
-    const correo = texto.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || [];
+    /* Sin las direcciones web: el link de las letras (`wght@12..96`) parece un correo y no lo es. */
+    const correo = texto.replace(/https?:\/\/[^\s"')]+/g, '').match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || [];
     const ajenos = correo.filter((c) => !/clicketerno/i.test(c));
     if (ajenos.length) mal(`tiene un correo escrito adentro: ${ajenos[0]}`);
     else bien('y la contraseña la nombra, no la escribe');
