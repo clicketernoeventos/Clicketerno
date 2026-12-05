@@ -34,8 +34,8 @@
 <meta property="og:image" content="og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&amp;family=Allura&amp;family=Tenor+Sans&amp;family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&amp;family=Allura&amp;family=Tenor+Sans&amp;family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&amp;family=Alex+Brush&amp;family=Tenor+Sans&amp;family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&amp;family=Alex+Brush&amp;family=Tenor+Sans&amp;family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet"></noscript>
 <style>
 /* ══════════════════════════════════════════════════════════════════
    María · Mis XV · 23 de enero de 2027 · Salón Sueño de Ángel, San
@@ -62,13 +62,14 @@
   /* lo que no es letra —filetes, bordes, adornos— va en un dorado viejo
      que acompaña a los cinco sin ser ninguno */
   --oro:#B08D57; --oro-c:#D9BC8C;
-  /* Bodoni Moda (con su bastardilla de verdad) para títulos y números,
-     Allura para el nombre y lo escrito a mano, Tenor Sans espaciada para
+  /* Fraunces (con su bastardilla de verdad) para títulos y números,
+     Alex Brush para el nombre y lo escrito a mano (05/12: la Bodoni y la
+     Allura "casi ni se ven" en el teléfono, como dice el manual), Tenor Sans espaciada para
      los rótulos (es la letra de la lámina) y Jost para leer. */
-  --titulos:'Bodoni Moda',Georgia,serif;
-  --mano:'Allura',cursive;
+  --titulos:'Fraunces',Georgia,serif;
+  --mano:'Alex Brush',cursive;
   --rotulos:'Tenor Sans',system-ui,sans-serif;
-  --moderna:'Bodoni Moda',Georgia,serif;
+  --moderna:'Fraunces',Georgia,serif;
   --texto-f:'Jost',system-ui,sans-serif;
   --e:cubic-bezier(.22,.7,.24,1);
   --gutter:clamp(22px,6vw,44px);
@@ -1114,7 +1115,7 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
 .mapa-c .aca{position:absolute;left:52%;top:30%;background:#292E2A;border:1px solid #657568;border-radius:10px;padding:7px 10px;color:#F5F0EF;
   font-family:var(--rotulos);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;text-align:left;line-height:1.3;
   opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
-.mapa-c .aca b{display:block;font-family:var(--moderna);font-weight:800;font-size:13px;letter-spacing:0;text-transform:none;margin-top:2px}
+.mapa-c .aca b{display:block;font-family:var(--moderna);font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;margin-top:2px}
 .mapa-c .aca.llego{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.mapa-c .plano{transform:none!important}.mapa-c .aca{opacity:1;transform:none}}
 
@@ -1882,7 +1883,7 @@ function arcosSVG(clase){
   /* la etiqueta del disco: crema, un filete dorado y la M de María */
   return '<svg class="' + clase + '" viewBox="0 0 120 120" aria-hidden="true">' +
     '<circle cx="60" cy="60" r="58" fill="#FBF6EF"/><circle cx="60" cy="60" r="47" fill="none" stroke="#B08D57" stroke-width="1.6"/>' +
-    '<text x="60" y="80" text-anchor="middle" font-family="Allura, cursive" font-size="60" fill="#7E4440" style="overflow:hidden">M</text></svg>';
+    '<text x="60" y="80" text-anchor="middle" font-family="Alex Brush, cursive" font-size="60" fill="#7E4440" style="overflow:hidden">M</text></svg>';
 }
 const MONO = '<svg viewBox="0 0 40 40" aria-hidden="true">' +
   '<path d="M19 21.5l-6.5 12.5 4.2-.9 1.9 3.9 2.6-15.2zM21 21.5l6.5 12.5-4.2-.9-1.9 3.9-2.6-15.2z" fill="#C4847F" stroke="#7E4440" stroke-width="1"/>' +
@@ -3125,7 +3126,7 @@ function horaTexto(){
   /* el sello: la M de María adentro de un arco */
   const sello = document.querySelector('.sello-m');
   if (sello) sello.innerHTML = '<circle cx="60" cy="62" r="46" stroke-width="3.6"/>' +
-    '<text x="60" y="88" text-anchor="middle" font-family="Allura, cursive" font-size="70" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">M</text>';
+    '<text x="60" y="88" text-anchor="middle" font-family="Alex Brush, cursive" font-size="70" fill="currentColor" stroke="currentColor" stroke-width="1.2" aria-hidden="true">M</text>';
   /* EL PAPEL PICADO cae una vez, con el toque que abre el sobre: papelitos
      de los cinco colores que giran en el aire (semilla = la fecha). */
   if (menosMovimiento) return;
