@@ -1,0 +1,30 @@
+/* Click Eterno · tokens de la marca (manual de marca, 05/12/2026).
+   Se pega o se enlaza en cualquier pieza: placas, web, PDF.
+   Letras: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+   Contrastes (sobre blanco): tinta 17,3 · azul 8,7 · gris 6,9 · celeste 1,7 (NO letra) · ámbar 1,2 (NO letra).
+   Sobre azul: blanco 8,7 · ámbar 7,5 · celeste 5,0.  Tinta sobre celeste 10 · sobre ámbar 15. */
+:root{
+  --blanco:#FFFFFF; --papel:#F5F8FC; --tinta:#0C1A33; --azul:#1F4A8A; --azul2:#2C5C96;
+  --cel:#A8C8EA; --cel-claro:#E3ECF6; --ambar:#F7EFC6; --gris:#4A5B78;
+  --titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;
+  --texto-f:'Hanken Grotesk',system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+}
+/* título de la marca: mayúscula gruesa y angosta */
+.gordo{font-family:var(--titulos);font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:-.01em;line-height:.88}
+/* la palabra en cursiva adentro de un título (una o dos, nunca la frase) */
+.gordo em{font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;font-stretch:100%;letter-spacing:0;color:var(--azul)}
+.sobre-azul .gordo em,.sobre-tinta .gordo em{color:var(--cel)}
+/* sticker: pastilla girada con un dato corto */
+.sticker{display:inline-flex;align-items:center;white-space:nowrap;padding:.5em 1em;border-radius:999px;font:700 1em/1 var(--texto-f);background:var(--tinta);color:#fff;transform:rotate(var(--r,-5deg));box-shadow:0 .35em .9em rgba(12,26,51,.16)}
+.sticker.amb{background:var(--ambar);color:var(--tinta)}
+.sticker.cel{background:var(--cel);color:var(--tinta)}
+.sticker.az{background:var(--azul);color:#fff}
+/* la pastilla con bola (botón) */
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:3.2em;padding:0 .5em 0 1.4em;border-radius:999px;font:500 1em/1 var(--texto-f);text-decoration:none;white-space:nowrap}
+.btn .bola{width:2.3em;height:2.3em;border-radius:50%;display:grid;place-items:center;flex:none}
+.btn-azul{background:var(--azul);color:#fff}.btn-azul .bola{background:#fff;color:var(--azul)}
+.btn-blanco{background:#fff;color:var(--tinta);border:2px solid var(--tinta)}.btn-blanco .bola{background:var(--tinta);color:#fff}
+/* aro: círculo grueso que corta el borde de la pieza */
+.aro{position:absolute;border:var(--g,40px) solid var(--cel);border-radius:50%;aspect-ratio:1;pointer-events:none}
+.aro.az{border-color:var(--azul)}

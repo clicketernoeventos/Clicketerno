@@ -564,8 +564,8 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     const CON_FAMILIAS = {
       invitados: [
         { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Benítez', Confirma: 'Sí', 'Cuántos': '2', Comida: 'Ninguno',
-          Familia: 'a1b2c3', 'Invitado 2': 'Rocío Benítez', 'Comida 2': 'Vegetariano' },
-        { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Comida: '', Familia: '0a0b0c' },
+          Mensaje: 'Que la pases increíble <b>Pia</b>', Familia: 'a1b2c3', 'Invitado 2': 'Rocío Benítez', 'Comida 2': 'Vegetariano' },
+        { 'Cuándo': '2026-12-01 21:00', Nombre: 'Marta Ruiz', Confirma: 'No', 'Cuántos': '', Comida: '', Mensaje: 'No llego, pero te abrazo', Familia: '0a0b0c' },
         { 'Cuándo': '2026-12-02 10:00', Nombre: 'Pedro Suelto', Confirma: 'Sí', 'Cuántos': '1', Comida: 'Celíaco', Familia: '' }
       ],
       resumen: { total: 3, confirmados: 2, no: 1, personas: 3 },
@@ -612,13 +612,61 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
     es(com.includes('Vegetariano') && com.includes('Celíaco') && !/Ninguno/.test(com),
        'comidas: solo los que avisaron algo, sin los "Ninguno"');
     es(com.includes('Mesa principal'), 'y con su mesa, para el salón');
+    /* MENSAJES: el libro de firmas sale de la columna "Mensaje" de las respuestas. */
+    await pag.click('[data-ir="mensajes"]');
+    const msj = await pag.locator('#mensajes-cuerpo').innerText();
+    es(msj.includes('Que la pases increíble') && msj.includes('No llego, pero te abrazo') && msj.toLowerCase().includes('marta ruiz'),
+       'mensajes: aparecen los de todos (también el de quien no puede ir), con su nombre');
+    es(await pag.locator('#mensajes-cuerpo .firma b').count() === 2, 'y un mensaje con HTML adentro se muestra como texto, no se ejecuta');
+    es(/2 mensajes/.test(await txt(pag, '#msj-bajada')), 'la bajada cuenta los mensajes (2)');
+    es(await pag.locator('.navegar [data-ir]').count() === 6 && (await pag.locator('.navegar').getAttribute('class')).includes('apretada'),
+       'la barra tiene seis pestañas (sin Música) y se aprieta para que entren');
     /* La ayuda (?): abre, explica las cinco pestañas y se cierra. */
     await pag.click('#ayuda-btn');
     const ay = (await pag.locator('.ayuda').innerText()).toLowerCase();
-    es(['resumen', 'invitados', 'mesas', 'comidas', 'más'].every(x => ay.includes(x)),
-       'el botón ? abre la ayuda y explica las cinco pestañas');
+    es(['resumen', 'invitados', 'mesas', 'comidas', 'mensajes', 'más'].every(x => ay.includes(x)),
+       'el botón ? abre la ayuda y explica cada pestaña (incluida Mensajes)');
     await pag.click('.ayuda .cerrar');
     es(await pag.locator('.ayuda').count() === 0, 'y se cierra con "Entendido"');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  /* ══════════ EL MODELO DEL DÍA DE LA FIESTA (04/12/2026) ══════════
+     /panelmodelo es la plantilla de verdad con datos inventados: la
+     puerta (tildar quién llega, con su mesa), el muro y el rollo. Con la
+     plantilla pelada (puerta, muro y rollo apagados) nada de esto se ve. */
+  titulo('el día de la fiesta: puerta, muro y rollo');
+  {
+    /* el modelo es la plantilla: si se separan, el modelo miente */
+    {
+      const fs = require('fs'), path = require('path');
+      const leer = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+      const sinConfig = x => { const i = x.indexOf('const CONFIG = {'), j = x.indexOf('\n};', i) + 3; return x.slice(0, i) + x.slice(j); };
+      const sinMentira = x => { const i = x.indexOf('<script>\n/* ══════════ MODELO'); if (i < 0) return x; const j = x.indexOf('</script>\n', i) + 10; return x.slice(0, i) + x.slice(j); };
+      es(sinConfig(sinMentira(leer('panelmodelo/index.html'))).split('../lib/').join('../../lib/') === sinConfig(leer('invitaciones/plantilla-panel/index.html')),
+         'el modelo es la plantilla del panel (más el servidor de mentira): si cambia la plantilla, hay que rehacerlo');
+    }
+    const errores = [];
+    const pag = await ctx.newPage(); pag.on('pageerror', e => errores.push(e.message));
+    await pag.goto(BASE + '/panelmodelo/', { waitUntil: 'networkidle' });
+    await pag.waitForSelector('#panel.show', { timeout: 6000 });
+    es(await pag.locator('#noche-card').isVisible(), 'el Resumen trae la tarjeta "El día de la fiesta"');
+    const hrefs = await pag.locator('#noche-acc a').evaluateAll(l => l.map(a => a.getAttribute('href')));
+    es(hrefs.includes('/muro?demo=1') && hrefs.includes('/rollo?demo=1'), 'con los botones al Muro y al Rollo');
+    es(await pag.locator('.navegar').evaluate(n => n.classList.contains('deslizable')) && await pag.locator('.navegar [data-ir]').count() === 8,
+       'con ocho pestañas la barra se desliza de costado');
+    await pag.click('[data-ir="puerta"]');
+    es(/3\s*de 11/.test(await txt(pag, '.puerta-n .gran')), 'la puerta cuenta a las personas (3 de 11 ya marcadas)');
+    await pag.fill('#puerta-buscar', 'quiroga');
+    es(await pag.locator('#puerta-lista .btn-llego').count() === 2 && /Mesa principal/i.test(await txt(pag, '#puerta-lista')),
+       'buscar "quiroga" (los que faltan) deja a Agustín y Marcela, con su mesa');
+    await pag.click('#puerta-lista li:has-text("Agustín") .btn-llego');
+    es(/4\s*de 11/.test(await txt(pag, '.puerta-n .gran')) && /Quedan|Faltan 7/.test(await txt(pag, '.puerta-n')), 'tocar "Llegó" suma uno al instante (4 de 11)');
+    await pag.fill('#puerta-buscar', ''); await pag.click('#puerta-filtros [data-v="llegaron"]');
+    es(await pag.locator('#puerta-lista .btn-llego.ya').count() === 4 && /\d\d:\d\d/.test(await txt(pag, '#puerta-lista')), 'y aparece entre los que llegaron, con su hora');
+    await pag.click('#puerta-lista .btn-llego.ya >> nth=0');
+    es(/3\s*de 11/.test(await txt(pag, '.puerta-n .gran')), 'tocarlo de nuevo lo desmarca (por si fue un error)');
     es(errores.length === 0, 'sin errores de JavaScript');
     await pag.close();
   }

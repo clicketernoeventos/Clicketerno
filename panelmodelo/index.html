@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- El modo oscuro de Android invierte la página si no decimos de qué
+     color es. Medido: ver ambar15 y el CLAUDE.md. -->
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1638">
+<title>Panel de la fiesta</title>
+<!-- PLANTILLA. Se copia a <evento>/listado/index.html y se llena CONFIG. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- En el repo, no en un CDN: este panel muestra la lista de invitados. -->
+<script src="../lib/xlsx.full.min.js"></script>
+<!-- La dirección de la planilla central, UNA para todas. -->
+<script src="../lib/planilla.js"></script>
+<style>
+  /* EL PANEL DE LA FIESTA (02/12/2026). Pedido del dueño con un video de
+     otra marca: "Creá esta nueva interface de confirmación y que sea con
+     un estilo más nuestro". Se tomó el RECURSO (resumen, invitados por
+     familia con su link, mesas, comidas) y se le puso nuestra cara: la de
+     las invitaciones afiche — papel hueso con grano, azul noche, tinta
+     negra, títulos enormes, datos a máquina y sellos en vez de etiquetas.
+     Todo lo de antes sigue (clave, tabla, Excel, PDF) y con los mismos id. */
+  :root{
+    --papel:#ECE7DC; --papel-2:#F6F2EA; --tinta:#0A0A0A; --noche:#0B1638; --noche-2:#15264F;
+    --gris:#55524C; --gris-n:#A9AEBC; --linea:#CFC8BA;
+    --si:#0B1638; --no:#A52A1F; --pend:#7A5A12;
+    --titulos:'Montserrat','Arial Black',Arial,sans-serif;
+    --texto:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ background:var(--papel); }
+  body{ font-family:var(--texto); background:var(--papel); color:var(--tinta); min-height:100vh; -webkit-font-smoothing:antialiased; }
+  button,input,select{ font:inherit; color:inherit; }
+  button,a{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  button{ cursor:pointer; background:none; border:0; }
+  [hidden]{ display:none !important; }
+  .wrap{ max-width:720px; margin:0 auto; padding:0 16px calc(110px + env(safe-area-inset-bottom)); }
+  .mini{ font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:500; }
+  .tarjeta{ background:var(--papel-2); border:1.5px solid var(--tinta); border-radius:6px; }
+
+  /* ---------- Portón de acceso ---------- */
+  #gate{ display:flex; flex-direction:column; justify-content:center; min-height:100vh; padding:24px 18px; max-width:460px; margin:0 auto; }
+  #gate .caja-gate{ padding:30px 22px 26px; position:relative; }
+  #gate .marca{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--gris); margin-bottom:18px; }
+  #gate h1{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(40px,13vw,62px); line-height:.9; letter-spacing:-.03em; margin-bottom:14px; }
+  #gate p{ color:var(--gris); font-size:15px; line-height:1.45; margin-bottom:22px; }
+  #gate input{ width:100%; padding:15px 16px; border-radius:6px; border:1.5px solid var(--tinta); background:#fff; font-size:16px; margin-bottom:12px; }
+  #gate input:focus{ outline:3px solid var(--noche); outline-offset:2px; }
+  #gate button{ width:100%; background:var(--noche); color:var(--papel); padding:16px; border-radius:999px; font-family:var(--titulos);
+    font-weight:800; font-size:14px; letter-spacing:.12em; text-transform:uppercase; }
+  #gate-error{ color:var(--no); font-size:14px; margin-top:12px; min-height:18px; }
+
+  /* ---------- Panel ---------- */
+  #panel{ display:none; }
+  #panel.show{ display:block; }
+  .cab{ background:linear-gradient(165deg,var(--noche-2) 0%,var(--noche) 55%,#08122F 100%); color:var(--papel);
+    padding:calc(env(safe-area-inset-top) + 18px) 16px 26px; position:relative; overflow:hidden; }
+  .cab .in{ max-width:720px; margin:0 auto; position:relative; }
+  .cab .fila{ display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--gris-n); }
+  .cab h1{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(34px,10vw,54px); line-height:.92;
+    letter-spacing:-.03em; margin:18px 0 10px; overflow-wrap:anywhere; }
+  .cab #panel-subtitle{ display:flex; align-items:center; gap:8px; color:var(--gris-n); }
+  .cab #panel-subtitle:before{ content:""; width:8px; height:8px; border-radius:50%; background:#7BE0A6; flex:none; }
+  .cab .estrellas{ position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(1.2px 1.2px at 12% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 18%,#fff 50%,transparent 51%),
+      radial-gradient(1.4px 1.4px at 88% 70%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 40% 82%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 62% 44%,#fff 50%,transparent 51%); }
+
+  .vista{ padding-top:24px; }
+  .vista h2{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:clamp(28px,8.4vw,40px); line-height:.95; letter-spacing:-.02em; }
+  .vista .bajada{ color:var(--gris); font-size:15px; margin:8px 0 18px; line-height:1.45; }
+  .vista .bajada b{ color:var(--tinta); }
+  .tit-fila{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+  .refrescar{ width:44px; height:44px; border:1.5px solid var(--tinta); border-radius:50%; display:grid; place-items:center; flex:none; }
+  .refrescar svg{ width:20px; height:20px; }
+  .refrescar.gira svg{ animation:gira .8s linear infinite; }
+  @keyframes gira{ to{ transform:rotate(360deg); } }
+
+  /* el número grande y la barra */
+  .grande{ padding:20px 18px 18px; margin-bottom:12px; }
+  .grande .num{ display:flex; align-items:flex-end; gap:12px; }
+  .grande #stat-confirmados{ font-family:var(--titulos); font-weight:900; font-size:clamp(64px,20vw,96px); line-height:.82; letter-spacing:-.05em; color:var(--noche); }
+  .grande .que{ font-family:var(--titulos); font-weight:800; font-size:18px; line-height:1.1; text-transform:uppercase; padding-bottom:4px; }
+  .grande .de{ color:var(--gris); font-size:14px; margin-top:8px; }
+  .barra{ display:flex; height:14px; border:1.5px solid var(--tinta); border-radius:99px; overflow:hidden; margin:16px 0 12px; background:var(--papel); }
+  .barra i{ display:block; height:100%; transform-origin:left; }
+  .barra .si{ background:var(--si); } .barra .no{ background:var(--no); }
+  .barra .pend{ background:repeating-linear-gradient(-45deg,var(--pend) 0 4px,#C9A95C 4px 8px); }
+  .leyenda{ list-style:none; display:grid; gap:6px; font-size:14px; }
+  .leyenda li{ display:flex; align-items:center; gap:10px; }
+  .leyenda li:before{ content:""; width:10px; height:10px; border-radius:50%; flex:none; }
+  .leyenda .si:before{ background:var(--si); } .leyenda .no:before{ background:var(--no); } .leyenda .pend:before{ background:var(--pend); }
+  .leyenda b{ font-family:var(--titulos); font-weight:800; min-width:2.2em; }
+
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .stat{ padding:14px 14px 12px; }
+  .stat .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); }
+  .stat .n{ font-family:var(--titulos); font-weight:900; font-size:clamp(30px,9vw,40px); line-height:1; margin-top:8px; letter-spacing:-.03em; }
+  .stat .sub{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .stat.no-asisten .n{ color:var(--no); }
+  .total{ font-size:13px; color:var(--gris); margin:4px 2px 18px; }
+  .total b{ color:var(--tinta); }
+
+  /* "Lo próximo": el bloque en azul noche que dice qué hacer */
+  .proximo{ background:var(--noche); color:var(--papel); border-radius:6px; padding:18px; margin-bottom:18px; position:relative; overflow:hidden; }
+  .proximo .mini{ color:var(--gris-n); }
+  .proximo p{ font-size:16px; line-height:1.4; margin:8px 0 14px; }
+  .proximo p b{ font-family:var(--titulos); font-weight:900; }
+
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:12px 20px; border-radius:999px;
+    font-family:var(--titulos); font-weight:800; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+    border:1.5px solid var(--tinta); background:transparent; color:var(--tinta); }
+  .btn.lleno{ background:var(--tinta); color:var(--papel); }
+  .btn.noche{ background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .proximo .btn{ background:var(--papel); color:var(--noche); border-color:var(--papel); }
+  .btn svg{ width:18px; height:18px; flex:none; }
+  .btn.ancho{ width:100%; }
+  .dos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+
+  .acciones{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+  .acciones button,.acciones a.planilla{ display:flex; align-items:center; justify-content:center; gap:9px; min-height:54px; padding:12px;
+    border-radius:6px; border:1.5px solid var(--tinta); background:var(--papel-2); font-family:var(--titulos); font-weight:800;
+    font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; color:var(--tinta); }
+  .acciones button.filled{ background:var(--tinta); color:var(--papel); }
+  .acciones svg{ flex:none; width:19px; height:19px; }
+  /* Sólo aparece con la clave maestra: es el atajo al archivo de Drive. */
+  .acciones a.planilla{ grid-column:1 / -1; border-style:dashed; }
+  .acciones a.planilla[hidden]{ display:none; }
+  .donde{ margin:-6px 0 18px; font-size:13px; line-height:1.5; color:var(--gris); }
+  .donde b{ color:var(--noche); }
+
+  .bloque{ padding:18px 16px; margin-bottom:16px; }
+  .bloque h2,.bloque h3.t{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:20px; letter-spacing:-.01em; margin-bottom:6px; }
+  /* las últimas respuestas */
+  .ult{ list-style:none; }
+  .ult li{ display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; padding:13px 0; }
+  .ult li + li{ border-top:1px dashed var(--linea); }
+  .ult .ini{ width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:var(--noche); color:var(--papel);
+    font-family:var(--titulos); font-size:14px; font-weight:800; }
+  .ult .quien{ font-size:15px; font-weight:700; line-height:1.3; }
+  .ult .quien span{ font-weight:400; color:var(--gris); }
+  .ult .msj{ font-size:14px; font-style:italic; color:var(--gris); line-height:1.45; margin-top:2px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ult .tema{ font-size:13.5px; color:var(--gris); margin-top:3px; }
+  .ult .estado{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:5px 8px; border-radius:4px; }
+  .ult .estado.si{ background:var(--si); color:var(--papel); }
+  .ult .estado.no{ color:var(--no); border:1.5px solid var(--no); }
+
+  .columnas{ margin:6px 0 14px; }
+  .columnas p{ font-family:var(--mono); font-size:10.5px; color:var(--gris); margin-bottom:8px; text-transform:uppercase; letter-spacing:.12em; }
+  .col-check{ display:inline-flex; align-items:center; gap:6px; margin:0 6px 8px 0; font-size:13px; padding:7px 12px;
+    border:1.5px solid var(--tinta); border-radius:999px; background:var(--papel); cursor:pointer; }
+  .col-check input{ accent-color:var(--noche); }
+  .tabla-wrap{ border:1.5px solid var(--tinta); border-radius:6px; overflow-x:auto; background:#fff; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th, td{ padding:11px 13px; text-align:left; white-space:nowrap; }
+  th{ background:var(--noche); color:var(--papel); font-family:var(--mono); font-weight:500; font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; }
+  tr:not(:last-child) td{ border-bottom:1px solid #E4DED2; }
+  td.confirma-si{ color:var(--si); font-weight:700; }
+  td.confirma-no{ color:var(--no); font-weight:700; }
+  #empty{ text-align:center; padding:34px 16px; color:var(--gris); font-size:15px; }
+  #loading{ text-align:center; padding:34px; color:var(--gris); font-size:14px; }
+
+  /* ---------- invitados ---------- */
+  .filtros{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 10px; margin:0 -2px 6px; scrollbar-width:none; }
+  .filtros button{ flex:none; min-height:42px; padding:9px 15px; border:1.5px solid var(--tinta); border-radius:999px; font-size:14px; font-weight:500; background:var(--papel-2); }
+  .filtros button b{ font-family:var(--titulos); font-weight:800; margin-left:4px; }
+  .filtros button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .buscar{ position:relative; margin-bottom:14px; }
+  .buscar input{ width:100%; min-height:48px; padding:12px 14px 12px 42px; border:1.5px solid var(--tinta); border-radius:6px; background:#fff; font-size:16px; }
+  .buscar svg{ position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--gris); }
+  .fam{ padding:16px; margin-bottom:12px; }
+  .fam-cab{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .fam h3{ font-family:var(--titulos); font-weight:800; font-size:18px; line-height:1.15; text-transform:uppercase; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .fam .datos{ color:var(--gris); font-size:14px; margin-top:4px; }
+  .sello{ flex:none; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:6px 9px; border-radius:4px;
+    transform:rotate(3deg); border:1.5px solid currentColor; white-space:nowrap; }
+  .sello.si{ background:var(--si); color:var(--papel); border-color:var(--si); }
+  .sello.no{ color:var(--no); }
+  .sello.pend{ color:var(--pend); border-style:dashed; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chips span{ font-size:13px; padding:5px 10px; border-radius:999px; background:var(--papel); border:1px solid var(--linea); }
+  .fam-acc{ display:grid; grid-template-columns:1fr auto auto; gap:8px; margin-top:14px; }
+  .fam-acc .btn{ min-height:44px; padding:10px 14px; font-size:11.5px; }
+  .vacio{ text-align:center; color:var(--gris); padding:26px 10px; font-size:15px; line-height:1.45; }
+  .aviso-v{ border:1.5px dashed var(--tinta); border-radius:6px; padding:16px; font-size:15px; line-height:1.45; margin-bottom:16px; background:var(--papel-2); }
+  .aviso-v b{ font-family:var(--titulos); font-weight:800; }
+
+  /* ---------- mesas ---------- */
+  .segm{ display:grid; grid-template-columns:1fr 1fr; border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .segm button{ min-height:42px; border-radius:999px; font-weight:500; font-size:14px; }
+  .segm button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .mesa{ padding:16px; margin-bottom:12px; position:relative; }
+  .mesa .ppal{ display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; background:var(--noche); color:var(--papel);
+    padding:4px 8px; border-radius:4px; margin-bottom:8px; }
+  .mesa .fam-cab h3{ font-size:20px; }
+  .mesa .ocupa{ font-size:14px; color:var(--gris); margin-top:4px; }
+  .mesa .ocupa b{ color:var(--tinta); }
+  .mesa .ocupa .pasada{ color:var(--no); font-weight:700; }
+  .mesa .barra{ height:10px; margin:10px 0 6px; }
+  .sentados{ list-style:none; }
+  .sentados li{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-top:1px dashed var(--linea); }
+  .sentados li b{ display:block; font-weight:700; }
+  .sentados li span{ font-size:13px; color:var(--gris); }
+  select.mover{ min-height:40px; max-width:46%; padding:8px 10px; border:1.5px solid var(--tinta); border-radius:999px; background:var(--papel); font-size:14px; }
+  .sentar{ width:100%; min-height:46px; margin-top:10px; padding:10px 14px; border:1.5px dashed var(--tinta); border-radius:999px; background:transparent; font-size:14px; }
+
+  /* ---------- música (solo si la fiesta la activa) ---------- */
+  .cancion{ padding:14px 16px; margin-bottom:10px; }
+  .cancion .q{ font-weight:700; font-size:17px; line-height:1.25; }
+  .cancion .d{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .cancion .est{ display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:4px; margin-top:8px; border:1.5px solid var(--tinta); }
+  .cancion .est.aprobada{ background:var(--tinta); color:var(--papel); }
+  .cancion .est.rechazada{ text-decoration:line-through; color:var(--gris); border-color:var(--gris); }
+  .cancion .acc{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .cancion .acc .btn{ min-height:42px; padding:8px 14px; font-size:11.5px; }
+  .filtros4{ display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .filtros4 button{ min-height:42px; border-radius:999px; font-weight:500; font-size:12.5px; }
+  .filtros4 button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .navegar .ins{ position:absolute; top:2px; right:8%; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--noche); color:var(--papel);
+    font-size:10px; line-height:18px; text-align:center; font-family:var(--mono); letter-spacing:0; }
+  .navegar button[aria-selected="true"] .ins{ background:var(--tinta); }
+
+  /* ---------- la barra con más de seis pestañas: se desliza de costado ---------- */
+  .navegar.deslizable .in{ display:flex; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .navegar.deslizable .in::-webkit-scrollbar{ display:none; }
+  .navegar.deslizable button{ flex:0 0 66px; }
+  .navegar.deslizable .luz{ display:none; }
+  .navegar.deslizable button[aria-selected="true"]{ background:var(--papel); }
+
+  /* ---------- el día de la fiesta: la puerta, el muro y el rollo ---------- */
+  .noche-card{ padding:16px 18px; margin:0 0 16px; background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .noche-card h3.t{ color:var(--papel); }
+  .noche-card p{ font-size:15px; line-height:1.45; color:#D9D4C8; margin-bottom:12px; }
+  .noche-card .acc-n{ display:grid; gap:8px; }
+  .noche-card .btn{ background:var(--papel); color:var(--noche); border-color:var(--papel); }
+  .noche-card .btn.clara{ background:transparent; color:var(--papel); border-color:var(--papel); }
+
+  /* ---------- la puerta ---------- */
+  .puerta-n{ padding:16px 18px; margin-bottom:12px; }
+  .puerta-n .gran{ font-family:var(--titulos); font-weight:900; font-size:44px; line-height:1; letter-spacing:-.03em; }
+  .puerta-n .gran small{ font-size:18px; font-weight:700; letter-spacing:0; color:var(--gris); }
+  .puerta-n .barra{ height:10px; margin:12px 0 4px; }
+  .puerta-n .sub{ font-size:14px; color:var(--gris); }
+  .buscar{ width:100%; min-height:50px; padding:10px 16px; border:1.5px solid var(--tinta); border-radius:999px; background:#fff; font-size:16px; margin-bottom:12px; }
+  .filtros3{ display:grid; grid-template-columns:repeat(3,1fr); border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .filtros3 button{ min-height:42px; border-radius:999px; font-weight:500; font-size:13px; }
+  .filtros3 button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .llegadas{ list-style:none; }
+  .llegadas li{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px dashed var(--linea); }
+  .llegadas li:first-child{ border-top:0; }
+  .llegadas .q{ font-weight:700; font-size:18px; line-height:1.2; }
+  .llegadas .mesa-chip{ display:inline-block; margin-top:4px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; background:var(--noche); color:var(--papel); padding:3px 8px; border-radius:4px; }
+  .llegadas .mesa-chip.sin{ background:transparent; color:var(--gris); border:1.5px dashed var(--gris); }
+  .llegadas .fam{ display:block; font-size:13px; color:var(--gris); margin-top:2px; }
+  .llegadas .btn-llego{ flex:none; min-width:104px; min-height:56px; padding:8px 14px; border:1.5px solid var(--tinta); border-radius:999px; font-weight:700; font-size:14px; background:var(--papel); }
+  .llegadas .btn-llego.ya{ background:var(--tinta); color:var(--papel); }
+  .llegadas .btn-llego small{ display:block; font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.06em; }
+
+  /* ---------- mensajes (el libro de firmas) ---------- */
+  .navegar.apretada button{ font-size:9px; letter-spacing:0; }
+  .navegar.apretada button svg{ width:20px; height:20px; }
+  .firma{ padding:16px 18px; margin-bottom:12px; }
+  .firma .m{ font-family:var(--titulos); font-weight:900; font-size:19px; line-height:1.3; letter-spacing:-.01em; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .firma .m:before{ content:"“"; }
+  .firma .m:after{ content:"”"; }
+  .firma .de{ margin-top:10px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+  .firma .de b{ color:var(--tinta); font-weight:700; }
+  .msj-acc{ display:grid; gap:8px; margin-bottom:14px; }
+
+  /* ---------- comidas ---------- */
+  .tipos{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .tipos span{ border:1.5px solid var(--tinta); border-radius:6px; padding:8px 12px; font-size:14px; background:var(--papel-2); }
+  .tipos b{ font-family:var(--titulos); font-weight:900; margin-right:6px; }
+  .platos{ list-style:none; }
+  .platos li{ padding:13px 0; border-top:1px dashed var(--linea); }
+  .platos li:first-child{ border-top:0; }
+  .platos .q{ font-weight:700; }
+  .platos .d{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .platos .c{ font-family:var(--titulos); font-weight:800; text-transform:uppercase; font-size:13px; margin-top:4px; color:var(--noche); }
+
+  /* ---------- más ---------- */
+  .mas-lista{ display:grid; gap:12px; }
+  .mas-lista .tarjeta{ padding:16px; }
+  .mas-lista p{ color:var(--gris); font-size:15px; line-height:1.45; margin:6px 0 12px; }
+
+  /* ---------- mesas: filas y hojas tocables ---------- */
+  .mesa-cab{ width:100%; text-align:left; display:block; padding:0; margin-bottom:4px; }
+  .mesa-cab h3{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:20px; letter-spacing:-.01em; margin:4px 0 2px; }
+  .fila-fam{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; padding:10px 4px; text-align:left; }
+  .fila-fam b{ display:block; font-weight:700; }
+  .fila-fam small{ font-size:13px; color:var(--gris); }
+  .fila-fam i{ font-style:normal; font-size:22px; color:var(--gris); }
+  .fila-fam:active{ background:var(--papel); }
+  .sumar{ width:100%; min-height:46px; margin-top:8px; padding:10px 14px; border:1.5px dashed var(--tinta); border-radius:999px; background:transparent; font-size:14px; }
+  .ayuda-sin{ font-size:14px; color:var(--gris); margin:4px 2px 10px; }
+  .hojaop .sec{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin:16px 0 8px; }
+  .hojaop .sub2{ font-size:15px; color:var(--gris); margin-bottom:4px; line-height:1.45; }
+  .hojaop .sub2 b{ color:var(--tinta); }
+  .opc{ width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:56px; padding:10px 14px; margin-bottom:8px;
+    border:1.5px solid var(--tinta); border-radius:6px; background:#fff; text-align:left; font-size:15px; }
+  .opc b{ display:block; font-weight:700; }
+  .opc small{ font-size:13px; color:var(--gris); }
+  .opc i{ font-style:normal; font-family:var(--titulos); font-weight:900; font-size:18px; flex:none; }
+  .opc.on{ background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .opc.on small{ color:var(--gris-n); }
+  .fila-op{ display:flex; align-items:center; gap:8px; border-bottom:1px dashed var(--linea); padding-right:0; }
+  .fila-op .fam-x{ flex:1; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:56px; padding:8px 4px; text-align:left; }
+  .fila-op .fam-x b{ display:block; font-weight:700; }
+  .fila-op .fam-x small{ font-size:13px; color:var(--gris); }
+  .fila-op .fam-x i{ font-style:normal; color:var(--gris); font-size:20px; }
+  .fila-op .quitar{ flex:none; min-height:40px; padding:8px 12px; border:1.5px solid var(--no); color:var(--no); border-radius:999px; font-size:13px; font-weight:600; }
+  .hojaop .vacio{ padding:10px 0; font-size:14px; }
+
+  /* ---------- la ayuda (?) ---------- */
+  .ayuda-btn{ width:34px; height:34px; border-radius:50%; border:1.5px solid var(--papel); color:var(--papel); font-family:var(--titulos); font-weight:900; font-size:16px; display:grid; place-items:center; }
+  .ayuda-btn:hover{ background:var(--papel); color:var(--noche); }
+  .ayuda h4{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:17px; margin:20px 0 6px; letter-spacing:-.01em; }
+  .ayuda p{ font-size:15px; line-height:1.5; color:var(--tinta); margin-bottom:6px; }
+  .ayuda ul{ margin:4px 0 6px 18px; font-size:15px; line-height:1.5; }
+  .ayuda li{ margin-bottom:4px; }
+  .ayuda .sub{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin-top:14px; }
+  .ayuda .cerrar{ width:100%; margin-top:20px; }
+
+  /* ---------- la barra de abajo ---------- */
+  .navegar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--tinta); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+  .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(var(--n,5),1fr); gap:4px; position:relative; }
+  .navegar button{ display:flex; flex-direction:column; align-items:center; gap:3px; min-height:54px; padding:6px 2px; border-radius:10px; color:#B9B4AA;
+    font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1;  }
+  .navegar button svg{ width:22px; height:22px; }
+  .navegar button[aria-selected="true"]{ color:var(--tinta); }
+  .navegar .luz{ position:absolute; top:0; bottom:0; left:0; width:calc((100% - (var(--n,5) - 1) * 4px) / var(--n,5)); background:var(--papel); border-radius:10px;
+    transition:transform .45s cubic-bezier(.3,1.4,.5,1); }
+
+  /* ---------- la hoja que sube (agregar / editar) ---------- */
+  .velo{ position:fixed; inset:0; z-index:40; background:rgba(10,10,10,.55); display:flex; align-items:flex-end; justify-content:center; }
+  .hoja{ width:100%; max-width:560px; background:var(--papel); border-radius:14px 14px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+    border-top:1.5px solid var(--tinta); max-height:90vh; overflow:auto; animation:sube .4s cubic-bezier(.2,.9,.3,1); }
+  @keyframes sube{ from{ transform:translateY(100%); } }
+  .hoja h3{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:24px; margin-bottom:14px; }
+  .hoja label{ display:block; font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); margin:12px 0 6px; }
+  .hoja input[type=text],.hoja input[type=tel],.hoja input[type=number]{ width:100%; min-height:48px; padding:12px 14px; border:1.5px solid var(--tinta); border-radius:6px; background:#fff; font-size:16px; }
+  .hoja .check{ display:flex; gap:10px; align-items:center; font-family:var(--texto); font-size:15px; text-transform:none; letter-spacing:0; color:var(--tinta); }
+  .hoja .check input{ width:20px; height:20px; accent-color:var(--noche); }
+  .hoja .pie-h{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+  .hoja .borrar{ grid-column:1 / -1; color:var(--no); border-color:var(--no); }
+  .hoja .err{ color:var(--no); font-size:14px; min-height:18px; margin-top:10px; }
+  .aviso-flota{ position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); z-index:50; transform:translateX(-50%);
+    background:var(--noche); color:var(--papel); padding:12px 18px; border-radius:999px; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.3); }
+
+  /* ---------- MOVIMIENTO: todo pasa UNA vez ----------
+     Las piezas suben escalonadas al entrar y al cambiar de pestaña; la
+     barra se llena; el número llega con un golpe. El TEXTO del número no
+     "cuenta": las pruebas y quien mira leen el valor final de entrada.
+     Con "menos movimiento" y al imprimir, nada se mueve. */
+  @keyframes subir{ from{ opacity:0; transform:translateY(14px); } }
+  @keyframes golpe{ 0%{ opacity:0; transform:scale(1.5) rotate(-4deg); } 60%{ transform:scale(.96); } 100%{ opacity:1; transform:none; } }
+  @keyframes llenar{ from{ transform:scaleX(0); } }
+  #gate .caja-gate{ animation:subir .6s cubic-bezier(.22,.7,.24,1) both; }
+  #panel.show .anim{ animation:subir .5s cubic-bezier(.22,.7,.24,1) both; animation-delay:var(--d,0s); }
+  #panel.show .grande #stat-confirmados{ display:inline-block; transform-origin:left bottom; animation:golpe .7s cubic-bezier(.3,.9,.3,1) .15s both; }
+  #panel.show .barra i{ animation:llenar 1s cubic-bezier(.6,0,.2,1) .3s both; }
+  .acciones button:active,.btn:active,#gate button:active{ transform:scale(.97); }
+  @media (prefers-reduced-motion:reduce){
+    *,*:before,*:after{ animation:none !important;  }
+  }
+  @media print{
+    *,*:before,*:after{ animation:none !important;  }
+    #gate, .acciones, .columnas, #ultimas, .navegar, .proximo, .refrescar, .vista:not(#v-resumen), .velo, .cab .estrellas{ display:none !important; }
+    body{ background:#fff; }
+    body.pr-msj #v-resumen, body.pr-msj .vista:not(#v-mensajes), body.pr-msj .msj-acc{ display:none !important; }
+    body.pr-msj #v-mensajes{ display:block !important; }
+    .firma{ break-inside:avoid; }
+    .cab{ background:none; color:#000; padding:0 0 10px; }
+    .vista{ display:block !important; }
+    .wrap{ padding-bottom:0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- La clave no está en ninguna página: la comprueba el Apps Script. -->
+<div id="gate">
+  <div class="caja-gate tarjeta">
+    <p class="marca">Click Eterno · Panel de la fiesta</p>
+    <h1>Tu lista de invitados</h1>
+    <p>Escribí la clave para ver quién confirma, armar las mesas y pasarle las comidas al salón.</p>
+    <input type="password" id="clave-input" placeholder="Clave" autocomplete="current-password" aria-label="Clave">
+    <button id="gate-btn">Ver listado</button>
+    <div id="gate-error" role="alert"></div>
+  </div>
+</div>
+
+<div id="panel">
+  <header class="cab">
+    <div class="estrellas" aria-hidden="true"></div>
+    <div class="in">
+      <div class="fila mini"><span>Click Eterno · Panel de la fiesta</span><span style="display:flex;align-items:center;gap:10px"><span id="cab-faltan"></span><button type="button" id="ayuda-btn" class="ayuda-btn" aria-label="Ayuda: cómo funciona el panel">?</button></span></div>
+      <h1 id="panel-title">Listado de invitados</h1>
+      <p id="panel-subtitle" class="mini"></p>
+    </div>
+  </header>
+
+  <div class="wrap">
+
+    <!-- ══════════ RESUMEN ══════════ -->
+    <section class="vista" id="v-resumen" data-vista="resumen" aria-label="Resumen">
+      <div class="tit-fila anim"><h2>¿Cómo viene la fiesta?</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada anim" style="--d:.04s">Lo que va llegando, en vivo.</p>
+
+      <!-- El número grande son PERSONAS, no respuestas. Una fila que dice
+           "Cuántos: 4" es una familia de cuatro. -->
+      <div class="grande tarjeta anim" style="--d:.08s">
+        <div class="num"><span id="stat-confirmados">–</span><span class="que">personas<br>confirmadas</span></div>
+        <p class="de" id="res-de"></p>
+        <div class="barra" id="res-barra" aria-hidden="true"></div>
+        <ul class="leyenda" id="res-leyenda"></ul>
+      </div>
+      <div class="stats">
+        <div class="stat no-asisten tarjeta anim" style="--d:.12s"><div class="lbl">No asisten</div><div class="n" id="stat-no">–</div><div class="sub">respuestas</div></div>
+        <div class="stat tarjeta anim" style="--d:.16s"><div class="lbl">Familias</div><div class="n" id="stat-familias">–</div><div class="sub" id="stat-familias-sub">cargadas</div></div>
+        <div class="stat tarjeta anim" style="--d:.2s"><div class="lbl">Mensajes</div><div class="n" id="stat-mensajes">–</div><div class="sub">para leer</div></div>
+        <div class="stat tarjeta anim" style="--d:.24s"><div class="lbl">Canciones</div><div class="n" id="stat-canciones">–</div><div class="sub">pedidas</div></div>
+      </div>
+      <p class="total anim" style="--d:.28s"><b id="stat-total">–</b> respuestas en total</p>
+
+      <div class="proximo anim" id="proximo" style="--d:.3s" hidden>
+        <p class="mini">Lo próximo</p>
+        <p id="proximo-txt"></p>
+        <button class="btn" type="button" id="proximo-btn"></button>
+      </div>
+
+      <!-- El día de la fiesta: solo con CONFIG.puerta / muro / rollo. -->
+      <div class="noche-card tarjeta anim" id="noche-card" style="--d:.32s" hidden>
+        <h3 class="t">El día de la fiesta</h3>
+        <p id="noche-txt"></p>
+        <div class="acc-n" id="noche-acc"></div>
+      </div>
+
+      <div class="acciones anim" style="--d:.34s">
+        <button id="btn-excel" class="filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Excel</button>
+        <button id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></svg>PDF</button>
+        <a id="ir-planilla" class="planilla" target="_blank" rel="noopener" hidden>Abrir la planilla</a>
+      </div>
+      <p id="donde" class="donde" hidden></p>
+
+      <!-- Las últimas respuestas: quién, cuántos, su mensaje, su tema y si viene. -->
+      <section class="bloque tarjeta anim" id="ultimas" style="--d:.4s" hidden>
+        <h2>Últimas respuestas</h2>
+        <ul class="ult" id="ult-lista"></ul>
+      </section>
+
+      <section class="bloque tarjeta anim" style="--d:.46s">
+        <h2>Listado completo</h2>
+        <div class="columnas">
+          <p>Columnas visibles</p>
+          <div id="col-checks"></div>
+        </div>
+        <div id="loading">Cargando confirmaciones...</div>
+        <div id="empty" style="display:none;">Todavía no confirmó nadie. Apenas llegue la primera respuesta, aparece acá.</div>
+        <div class="tabla-wrap" id="tabla-wrap" style="display:none;">
+          <table id="tabla">
+            <thead><tr id="tabla-head"></tr></thead>
+            <tbody id="tabla-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- ══════════ INVITADOS ══════════ -->
+    <section class="vista" id="v-invitados" data-vista="invitados" aria-label="Invitados" hidden>
+      <div class="tit-fila"><h2>Invitados</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="inv-bajada">Cada familia con sus lugares y su propio link.</p>
+      <div id="inv-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MESAS ══════════ -->
+    <section class="vista" id="v-mesas" data-vista="mesas" aria-label="Mesas" hidden>
+      <div class="tit-fila"><h2>Mesas</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="mesas-bajada">Ubicá a cada familia y mirá cuántos lugares quedan.</p>
+      <div id="mesas-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ COMIDAS ══════════ -->
+    <section class="vista" id="v-comidas" data-vista="comidas" aria-label="Comidas" hidden>
+      <div class="tit-fila"><h2>Comidas</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Lo que avisó cada persona, con su mesa: listo para el salón.</p>
+      <div id="comidas-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MÚSICA (solo con CONFIG.canciones) ══════════ -->
+    <section class="vista" id="v-musica" data-vista="musica" aria-label="Música" hidden>
+      <div class="tit-fila"><h2>Música</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Las canciones que mandan los invitados. Aprobá las que van y armá la lista de la noche.</p>
+      <div id="musica-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ PUERTA (CONFIG.puerta) ══════════ -->
+    <section class="vista" id="v-puerta" data-vista="puerta" aria-label="Puerta" hidden>
+      <div class="tit-fila"><h2>Puerta</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Marcá a cada uno cuando llega y decile en qué mesa se sienta.</p>
+      <div id="puerta-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MENSAJES (CONFIG.mensajes) ══════════ -->
+    <section class="vista" id="v-mensajes" data-vista="mensajes" aria-label="Mensajes" hidden>
+      <div class="tit-fila"><h2>Mensajes</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="msj-bajada">Lo que te dejaron tus invitados. Un recuerdo para guardar.</p>
+      <div id="mensajes-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MÁS ══════════ -->
+    <section class="vista" id="v-mas" data-vista="mas" aria-label="Más" hidden>
+      <h2>Más</h2>
+      <p class="bajada">Todo lo demás, a mano.</p>
+      <div class="mas-lista">
+        <div class="tarjeta">
+          <h3 class="t">El link de cada familia</h3>
+          <p>En Invitados, cada familia tiene su propio link a la invitación. Cuando responden desde ahí, el panel sabe quiénes son y cuántos lugares tenían. El link general de la invitación sigue andando: esas respuestas aparecen aparte.</p>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">La invitación</h3>
+          <p>Para mirarla como la ven tus invitados.</p>
+          <a class="btn ancho" id="ver-invitacion" target="_blank" rel="noopener">Ver la invitación</a>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">¿Necesitás ayuda?</h3>
+          <p>Escribinos y lo vemos juntos.</p>
+          <a class="btn noche ancho" href="https://wa.me/5493412506451" target="_blank" rel="noopener">WhatsApp de Click Eterno</a>
+        </div>
+        <div class="tarjeta">
+          <h3 class="t">Salir de este teléfono</h3>
+          <p>Borra la clave guardada en este aparato. La próxima vez te la vuelve a pedir.</p>
+          <button class="btn ancho" type="button" id="salir">Salir</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="navegar" aria-label="Secciones">
+    <div class="in" role="tablist">
+      <span class="luz" aria-hidden="true"></span>
+      <button type="button" role="tab" data-ir="resumen" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Resumen</button>
+      <button type="button" role="tab" data-ir="invitados" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.4.1 4 1.6 4.6 4.3"/></svg>Invitados</button>
+      <button type="button" role="tab" data-ir="mesas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="3.2"/><path d="M12 13.2V20M8 20h8"/></svg>Mesas</button>
+      <button type="button" role="tab" data-ir="comidas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.2-3 3.6-3 7h3"/></svg>Comidas</button>
+      <button type="button" role="tab" data-ir="musica" aria-selected="false" id="nav-musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Música<span class="ins" id="ins-musica" hidden></span></button>
+      <button type="button" role="tab" data-ir="puerta" aria-selected="false" id="nav-puerta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h12v17M4 21h16"/><circle cx="14.5" cy="12.5" r=".9" fill="currentColor"/></svg>Puerta</button>
+      <button type="button" role="tab" data-ir="mensajes" aria-selected="false" id="nav-mensajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Mensajes</button>
+      <button type="button" role="tab" data-ir="mas" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Más</button>
+    </div>
+  </nav>
+</div>
+
+<script>
+/* ══════════ MODELO: datos inventados, nada se guarda ni se manda ══════════
+   Un servidor de mentira que vive en esta pestaña y contesta como la planilla
+   de verdad. Al recargar, todo vuelve a como estaba. Los nombres son
+   inventados. */
+(function(){
+  const URL = 'https://modelo.invalid/exec', real = window.fetch.bind(window);
+  const hace = (m) => { const d = new Date(Date.now() - m * 60000);
+    return d.toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }) + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' }); };
+  const fila = (cuando, nombre, confirma, cuantos, extra) => Object.assign({ 'Cuándo': hace(cuando), Nombre: nombre, Confirma: confirma, 'Cuántos': cuantos, Comida: 'Ninguno',
+    'Invitado 2': '', 'Comida 2': '', 'Invitado 3': '', 'Comida 3': '', Mensaje: '', 'Canción': '', Familia: '' }, extra || {});
+  const invitados = [
+    fila(9000, 'Ramiro Aguirre', 'Sí', '3', { 'Invitado 2': 'Belén Aguirre', 'Invitado 3': 'Tomás Aguirre', 'Comida 2': 'Vegetariano', Familia: 'f1', Mensaje: 'Emi, que sea la noche más linda de tu vida. Te queremos mucho.', 'Canción': 'Danza Kuduro - Don Omar' }),
+    fila(8200, 'Dolores Quiroga', 'Sí', '3', { 'Invitado 2': 'Agustín Quiroga', 'Invitado 3': 'Marcela Quiroga', 'Comida 3': 'Celíaco', Familia: 'f2', Mensaje: 'Dieciocho años! Ya sos una mujer. Disfrutá todo.' }),
+    fila(7000, 'Joaquín Salas', 'Sí', '2', { 'Invitado 2': 'Lorena Salas', Familia: 'f3', 'Canción': 'Bailando - Enrique Iglesias' }),
+    fila(5400, 'Bautista Ferreyra', 'Sí', '2', { 'Invitado 2': 'Nélida Ferreyra', 'Comida 2': 'Diabético', Familia: 'f4', Mensaje: 'Un abrazo enorme. Nos vemos en la pista.' }),
+    fila(3000, 'Ezequiel Domínguez', 'No', '', { Familia: 'f5', Mensaje: 'No llego, pero te abrazo fuerte desde Córdoba.' }),
+    fila(1500, 'Facundo Ríos', 'Sí', '1', { Comida: 'No tolerante a la lactosa', 'Canción': 'Tusa - Karol G' }),
+  ];
+  const familias = [
+    { id: 'f1', nombre: 'Familia Aguirre', lugares: 3, tel: '341 555-0101', mesa: 'm1' },
+    { id: 'f2', nombre: 'Familia Quiroga', lugares: 3, tel: '341 555-0102', mesa: 'm1' },
+    { id: 'f3', nombre: 'Familia Salas', lugares: 2, tel: '341 555-0103', mesa: 'm2' },
+    { id: 'f4', nombre: 'Familia Ferreyra', lugares: 2, tel: '341 555-0104', mesa: 'm2' },
+    { id: 'f5', nombre: 'Tío Ezequiel', lugares: 1, tel: '', mesa: '' },
+    { id: 'f6', nombre: 'Familia Paz', lugares: 4, tel: '341 555-0106', mesa: '' },
+  ];
+  const mesas = [ { id: 'm1', nombre: 'Mesa principal', lugares: 8, principal: true }, { id: 'm2', nombre: 'Mesa 2', lugares: 6, principal: false } ];
+  let personas = [], puerta = [{ key: 'f1|ramiro aguirre', hora: '21:12' }, { key: 'f1|belén aguirre', hora: '21:12' }, { key: 'f2|dolores quiroga', hora: '21:40' }];
+  let canciones = [
+    { id: 'c1', cuando: hace(600), cancion: 'Cuando pase el temblor', artista: 'Soda Stereo', quien: 'Lorena', estado: 'pendiente' },
+    { id: 'c2', cuando: hace(300), cancion: 'La Bachata', artista: 'Manuel Turizo', quien: 'Tomás', estado: 'pendiente' },
+    { id: 'c3', cuando: hace(200), cancion: 'Mi Gente', artista: 'J Balvin', quien: '', estado: 'aprobada' },
+  ];
+  const json = (o) => Promise.resolve(new Response(JSON.stringify(o), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  const id6 = () => Math.random().toString(16).slice(2, 8);
+  window.fetch = function(u, o){
+    if (typeof u !== 'string' || u.indexOf(URL) !== 0) return real(u, o);
+    const q = Object.fromEntries(new window.URL(u).searchParams), a = q.accion;
+    if (!a) return json({ invitados, resumen: { total: invitados.length, confirmados: 5, no: 1, personas: 11 },
+      columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' }, familias, mesas, personas, puerta, version: 2 });
+    if (a === 'canciones') return json({ ok: true, canciones, resumen: {} });
+    if (a === 'cancionEstado'){ const c = canciones.find(x => x.id === q.id); if (c) c.estado = q.valor; return json({ ok: true }); }
+    if (a === 'llegada'){ puerta = puerta.filter(x => x.key !== q.key); if (q.hora) puerta.push({ key: q.key, hora: q.hora }); return json({ ok: true }); }
+    if (a === 'familia'){ const f = familias.find(x => x.id === q.id); if (f){ Object.assign(f, { nombre: q.nombre, lugares: +q.lugares || 1, tel: q.tel || '' }); return json({ ok: true, id: f.id }); }
+      const n = { id: id6(), nombre: q.nombre, lugares: +q.lugares || 1, tel: q.tel || '', mesa: '' }; familias.push(n); return json({ ok: true, id: n.id }); }
+    if (a === 'borrarFamilia'){ const i = familias.findIndex(x => x.id === q.id); if (i >= 0) familias.splice(i, 1); return json({ ok: true }); }
+    if (a === 'sentar'){ const f = familias.find(x => x.id === q.id); if (f) f.mesa = q.mesa || ''; return json({ ok: true }); }
+    if (a === 'mesa'){ const m = mesas.find(x => x.id === q.id); if (m){ Object.assign(m, { nombre: q.nombre, lugares: +q.lugares || 1, principal: q.principal === '1' }); return json({ ok: true, id: m.id }); }
+      const n = { id: id6(), nombre: q.nombre, lugares: +q.lugares || 1, principal: q.principal === '1' }; mesas.push(n); return json({ ok: true, id: n.id }); }
+    if (a === 'borrarMesa'){ const i = mesas.findIndex(x => x.id === q.id); if (i >= 0) mesas.splice(i, 1); familias.forEach(f => { if (f.mesa === q.id) f.mesa = ''; }); return json({ ok: true }); }
+    if (a === 'persona'){ const p = personas.find(x => x.id === q.id); if (p){ p.nombre = q.nombre; p.familia = q.familia || ''; return json({ ok: true, id: p.id }); }
+      const n = { id: id6(), nombre: q.nombre, familia: q.familia || '', mesa: '' }; personas.push(n); return json({ ok: true, id: n.id }); }
+    if (a === 'borrarPersona'){ personas = personas.filter(x => x.id !== q.id); return json({ ok: true }); }
+    if (a === 'sentarPersona'){ let p = personas.find(x => x.id === q.id) || personas.find(x => x.nombre === q.nombre && x.familia === (q.familia || ''));
+      if (!p){ p = { id: id6(), nombre: q.nombre, familia: q.familia || '', mesa: '' }; personas.push(p); } p.mesa = q.mesa || ''; return json({ ok: true, id: p.id }); }
+    return json({ ok: false, error: 'accion' });
+  };
+  /* entra solo, y avisa arriba que es un modelo */
+  addEventListener('load', () => {
+    const c = document.getElementById('clave-input'), b = document.getElementById('gate-btn');
+    if (c && b){ c.value = 'modelo'; b.click(); }
+    const f = document.querySelector('.cab .fila.mini');
+    if (f) f.insertAdjacentHTML('afterend', '<p class="mini" style="background:#fff;color:#07101E;display:inline-block;padding:4px 10px;border-radius:4px;margin:8px 0 0;font-weight:700">MODELO · datos inventados · nada se guarda</p>');
+  });
+})();
+</script>
+<script>
+/* ======================================================
+   CONFIGURACIÓN — cargar por cada clienta
+   ====================================================== */
+const CONFIG = {
+  nombreEvento: "Los 18 de Emilia (MODELO)",
+  evento: "",
+  appsScriptUrl: "https://modelo.invalid/exec",   // no existe: la atiende el servidor de mentira de arriba
+  puerta: true,
+  muro: "/muro?demo=1",
+  rollo: "/rollo?demo=1",
+  mensajes: true,
+  canciones: true,
+};
+/* La clave que escribió quien organiza, guardada en ESTE aparato para no
+   tener que escribirla cada vez. Nunca viaja a ningún lado que no sea la
+   planilla, y no queda en el código. */
+/* Por EVENTO y no una sola para todos: con una clave compartida, el
+   segundo listado que abras en el mismo aparato arranca mandando la
+   clave del primero y te dice "esa clave no es" sin que hayas escrito
+   nada. */
+/* La dirección: la suya si la tiene, si no la central de lib/planilla.js. */
+const URL_PLANILLA = CONFIG.appsScriptUrl || (window.PLANILLA && window.PLANILLA.exec) || '';
+/* Y qué se le pide: con la central hay que decirle de qué fiesta. */
+const PARAM_EVENTO = CONFIG.evento ? '&evento=' + encodeURIComponent(CONFIG.evento) : '';
+/* La ranura de la clave guardada va por EVENTO, no por dirección: con la
+   planilla central la dirección es la MISMA para todos los clientes, así
+   que atarla a la dirección volvería a lo de antes — el segundo listado
+   que abrís en el mismo aparato arranca mandando la clave del primero y
+   te dice "esa clave no es" sin que hayas escrito nada. */
+const K_CLAVE = 'ce:listado:' + (CONFIG.evento ||
+  (CONFIG.appsScriptUrl.match(/\/s\/([^/]+)/) || [0, 'x'])[1].slice(0, 24));
+const claveGuardada = () => { try { return localStorage.getItem(K_CLAVE) || ''; } catch (e) { return ''; } };
+const guardarClave = v => { try { localStorage.setItem(K_CLAVE, v); } catch (e) {} };
+const olvidarClave = () => { try { localStorage.removeItem(K_CLAVE); } catch (e) {} };
+
+/* Lo que escribe un invitado en la confirmación llega tal cual desde la
+   planilla y se dibuja en esta tabla. Sin esto, alguien que se anota con el
+   nombre <img src=x onerror="..."> ejecuta lo que quiera en la pantalla de
+   quien organiza la fiesta, que es justo la que ve la lista entera. */
+const esc = v => String(v == null ? '' : v)
+  .replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Las columnas NO se escriben acá: salen de lo que manda la planilla.
+   Escritas a mano son las del formulario de UNA invitación, y a la
+   siguiente —que pregunta otras cosas— la tabla le sale con las seis
+   filas vacías y sin un solo error a la vista. Acá cada invitación
+   pregunta lo suyo y el Apps Script crea la columna sola, así que la
+   única lista que no miente es la que viene con los datos. */
+let TODAS_LAS_COLUMNAS = [];
+
+document.getElementById('panel-title').textContent = CONFIG.nombreEvento;
+document.getElementById('panel-subtitle').textContent = "En vivo · se actualiza al entrar";
+
+/* `respuestas` es lo que mandó la planilla —una por respuesta— e
+   `invitados` es lo que se DIBUJA: una por persona. Los dos números de
+   arriba salen de listas distintas a propósito: "Respuestas" cuenta
+   familias y "Vienen" cuenta gente. */
+let respuestas = [];
+let invitados = [];
+let explotado = false;
+let resumen = null;
+let COL_CONFIRMA = 'Confirma';
+let COL_NOMBRE = 'Nombre';
+let columnasActivas = new Set();
+/* Lo del panel: las familias y las mesas que manda la planilla (null =
+   Apps Script de antes, sin familias), la clave con la que se entró y
+   la columna donde la invitación devuelve el código de cada familia. */
+let FAM = null, MESAS = [], CLAVE = '', COL_FAM = '';
+/* PERS: las personas guardadas en la planilla. SEDE: lo que se cambió en
+   pantalla y todavía no se confirmó (o ya se confirmó desde la última carga),
+   por clave de persona. Al volver a cargar, SEDE se vacía: manda la planilla. */
+let PERS = [], SEDE = {}, LLEGARON = {};
+
+/* ---------- Portón de acceso ---------- */
+const campoClave = document.getElementById('clave-input');
+const errorGate = document.getElementById('gate-error');
+
+async function entrar(clave) {
+  errorGate.textContent = '';
+  const btn = document.getElementById('gate-btn');
+  btn.disabled = true; btn.textContent = 'Entrando…';
+  const r = await cargarDatos(clave);
+  btn.disabled = false; btn.textContent = 'Ver listado';
+  if (r === true) {
+    CLAVE = clave;
+    guardarClave(clave);
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('panel').classList.add('show');
+    cargarCanciones();
+    return;
+  }
+  /* Frenado NO borra la clave guardada: la clave puede estar bien y lo
+     único que pasa es que hay que esperar. Borrándola, el cliente
+     vuelve mañana y se encuentra con que tiene que escribirla otra vez
+     sin haberse equivocado nunca. */
+  if (r !== 'frenado') olvidarClave();
+  errorGate.textContent =
+      r === 'frenado' ? 'Hubo muchos intentos seguidos. Esperá unos minutos y probá de nuevo.'
+    : r === 'clave' ? 'Esa clave no es. Probá de nuevo.'
+    : r === 'viejo' ? 'La planilla todavía no tiene puesta la clave: falta correr preparar() una vez en el Apps Script.'
+    /* "Falta llenar CONFIG" y "se cortó internet" se ven igual desde
+       acá —las dos terminan sin datos— y no son lo mismo: una la
+       arregla quien publicó la página y la otra se arregla sola. Si
+       la dirección está vacía, lo decimos con todas las letras en vez
+       de echarle la culpa a la conexión. */
+    : r === 'sinconfig' ? 'Falta configurar esta página: no dice de qué fiesta es ni de qué planilla salen los datos.'
+    : 'No se pudo conectar con la planilla. Probá de nuevo en un momento.';
+}
+
+document.getElementById('gate-btn').addEventListener('click', () => {
+  const v = campoClave.value.trim();
+  if (!v) return (errorGate.textContent = 'Escribí la clave.');
+  entrar(v);
+});
+campoClave.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('gate-btn').click(); });
+/* si ya entró antes en este aparato, no se la volvemos a pedir */
+if (claveGuardada()) entrar(claveGuardada());
+
+/* ---------- Checkboxes de columnas ----------
+   Se dibujan DESPUÉS de cargar, porque hasta entonces no sabemos qué
+   preguntó esta invitación. El orden: primero el nombre y el sí/no,
+   que es lo que se mira, y atrás el resto como está en la planilla. */
+const colChecksEl = document.getElementById('col-checks');
+/* Busca la columna por PALABRA ENTERA, no por "contiene".
+   Con "contiene", `confirma` matcheaba primero "Fecha y hora de la
+   confirmaCIÓN" —la del reloj— y el listado pintaba el sí/no contra
+   una fecha: cero confirmados con la planilla llena, y sin un solo
+   error. Por eso también se saca el acento y la puntuación: "¿Confirma?"
+   tiene que contar como la palabra `confirma`. */
+function buscarCol(claves, palabra){
+  const limpiar = t => String(t).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  return claves.find(c => limpiar(c).split(' ').includes(palabra));
+}
+
+/* ══════════ una fila por PERSONA, no una por respuesta ══════════
+   Una respuesta que dice "somos 3" llegaba como UNA fila con los otros
+   dos metidos en columnas de al costado: "Invitado 2", "Comida 2",
+   "Invitado 3", "Comida 3". Pedido del dueño con la planilla en la
+   mano: «que cada una sea una fila diferente, así no es tan difícil
+   contabilizar quién respondió y es más fácil para imprimir la lista».
+   Tiene razón: lo que se imprime y se le pasa al salón es una lista de
+   GENTE, y en la otra forma el que arma las mesas tiene que leer a lo
+   ancho para encontrar a los acompañantes.
+
+   La planilla NO cambia: sigue guardando una fila por respuesta, que es
+   lo que hace que confirmar dos veces no deje dos filas. Lo que se abre
+   es la pantalla.
+
+   Funciona para cualquier invitación, sin saber cómo se llaman sus
+   columnas: se buscan las que terminan en un número ("Comida 2") y se
+   las entiende como la misma pregunta hecha a la persona 2. Una
+   invitación que no pregunta por acompañantes no tiene ninguna, y
+   entonces esto no toca nada. */
+const SIN_NOMBRE = '(sin nombre)';
+function porPersona(filas){
+  const claves = [];
+  filas.forEach(f => Object.keys(f).forEach(k => { if (!claves.includes(k)) claves.push(k); }));
+
+  const limpiar = t => String(t).toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+
+  /* Las columnas con número al final, agrupadas por ese número. */
+  const porNumero = {};
+  claves.forEach(c => {
+    const m = String(c).match(/^(.+?)\s+(\d{1,2})$/);
+    if (!m) return;
+    const k = +m[2];
+    if (k < 2 || k > 20) return;
+    (porNumero[k] = porNumero[k] || []).push({ col: c, base: m[1].trim() });
+  });
+  const numeros = Object.keys(porNumero).map(Number).sort((a, b) => a - b);
+  if (!numeros.length) return { filas, explotado: false };
+
+  /* A qué columna de la persona 1 corresponde cada una. "Comida 2" es
+     la "Comida" de la segunda persona; "Invitado 2" es su NOMBRE, que
+     en la persona 1 se llama distinto. */
+  const destino = base => {
+    const b = limpiar(base);
+    if (['invitado','invitada','persona','acompanante','nombre'].indexOf(b) !== -1) return COL_NOMBRE;
+    const igual = claves.find(c => limpiar(c) === b);
+    return igual || base;
+  };
+  const conNumero = {};
+  numeros.forEach(k => porNumero[k].forEach(x => { conNumero[x.col] = true; }));
+  const colCuantos = buscarCol(claves, 'cuantos');
+
+  const fuera = [];
+  filas.forEach(f => {
+    /* "Cuántos" tampoco va: con una fila por persona, el número del
+       grupo repetido en cada renglón es un dato que ya está contado
+       —son las filas— y una columna más que no se lee en la lista
+       impresa. Sigue entero en la planilla. */
+    const base = {};
+    claves.forEach(c => { if (!conNumero[c] && c !== colCuantos) base[c] = f[c]; });
+
+    /* El que dijo que no viene es uno solo: sus campos de acompañantes
+       ni siquiera viajan. */
+    let cuantos = 1;
+    if (esSi(f[COL_CONFIRMA])){
+      const n = colCuantos ? parseInt(String(f[colCuantos] || '').replace(/[^0-9]/g, ''), 10) : 0;
+      cuantos = n > 0 ? n : 1;
+      /* Y si escribieron más nombres que el número que eligieron, mandan
+         los nombres: hay gente escrita que si no no aparecería. */
+      numeros.forEach(k => {
+        const hay = porNumero[k].some(x => String(f[x.col] == null ? '' : f[x.col]).trim() !== '');
+        if (hay && k > cuantos) cuantos = k;
+      });
+      if (cuantos > 20) cuantos = 20;
+    }
+
+    const quien = String(f[COL_NOMBRE] == null ? '' : f[COL_NOMBRE]).trim();
+    for (let k = 1; k <= cuantos; k++){
+      const fila = {};
+      /* El nombre primero, que es lo que se lee.
+         Acá hubo una columna que decía con quién había venido cada uno
+         —"Grupo", después "Mesa sugerida"— y el dueño la sacó: *"va a
+         ser mucho relleno"*. Tenía razón para lo que esto es: una lista
+         para imprimir y pasarle al salón, donde cada renglón repetido
+         es una columna más que no se lee. Las personas de una misma
+         respuesta salen igual una debajo de la otra, así que el grupo
+         se ve por el orden; y en la planilla sigue entero, porque allá
+         cada respuesta es una sola fila. */
+      fila[COL_NOMBRE] = '';
+      /* Lo que contestó la respuesta —cuándo, el tema, el mensaje— va
+         SOLO en la fila del que contestó. Repetido en las de sus
+         acompañantes es el mismo relleno de antes, y con un mensaje
+         largo son tres párrafos iguales uno abajo del otro.
+         El sí/no es la excepción: ese sí es de cada persona, porque
+         vienen o no vienen todos. */
+      Object.keys(base).forEach(c => {
+        fila[c] = (k === 1 || c === COL_CONFIRMA) ? base[c] : '';
+      });
+      if (k > 1){
+        /* Los campos de esta persona pisan a los de la primera. */
+        fila[COL_NOMBRE] = '';
+        (porNumero[k] || []).forEach(x => { fila[destino(x.base)] = f[x.col]; });
+      }
+      const nom = String(fila[COL_NOMBRE] == null ? '' : fila[COL_NOMBRE]).trim();
+      /* Un acompañante sin nombre (los que confirmaron antes de que el
+         formulario lo pidiera, 24/11/2026) se muestra con el nombre de
+         quien lo anotó: "(sin nombre)" solo no le dice a nadie a quién sentar. */
+      fila[COL_NOMBRE] = nom || (k === 1 ? (quien || SIN_NOMBRE)
+                                         : (quien ? 'Acompañante de ' + quien : SIN_NOMBRE));
+      /* De qué respuesta salió esta persona (para saber su familia y su
+         mesa). No enumerable: no es una columna y no va a la tabla. */
+      Object.defineProperty(fila, '_resp', { value: f });
+      fuera.push(fila);
+    }
+  });
+  return { filas: fuera, explotado: true };
+}
+
+function columnasDe(filas){
+  const vistas = [];
+  filas.forEach(f => Object.keys(f).forEach(k => { if (!vistas.includes(k)) vistas.push(k); }));
+  const primeras = [COL_NOMBRE, COL_CONFIRMA].filter(c => vistas.includes(c));
+  return primeras.concat(vistas.filter(c => !primeras.includes(c)));
+}
+function pintarChips(){
+  colChecksEl.innerHTML = '';
+  TODAS_LAS_COLUMNAS.forEach(col => {
+    const label = document.createElement('label');
+    label.className = 'col-check';
+    const checked = columnasActivas.has(col);
+    label.innerHTML = `<input type="checkbox" data-col="${esc(col)}" ${checked ? 'checked' : ''}> ${esc(col)}`;
+    colChecksEl.appendChild(label);
+  });
+}
+colChecksEl.addEventListener('change', (e) => {
+  if (e.target.matches('input[type="checkbox"]')) {
+    const col = e.target.dataset.col;
+    if (e.target.checked) columnasActivas.add(col); else columnasActivas.delete(col);
+    renderTabla();
+  }
+});
+
+/* ---------- Carga de datos desde Google Apps Script ----------
+   Devuelve true si entró, o el motivo por el que no: 'clave' (la clave está
+   mal), 'viejo' (el Apps Script todavía es el de antes, el que contestaba
+   sin pedir nada) o 'red'. */
+async function cargarDatos(clave){
+  /* "Falta llenar el CONFIG" y "esa clave no es" son dos cosas
+     distintas y se arreglan en lugares distintos. Con la planilla
+     CENTRAL no alcanza con tener dirección: hay que decir de qué
+     fiesta, porque la dirección es la misma para todos. Sin eso la
+     planilla contesta "sin_evento" y, leído como un error cualquiera,
+     la pantalla le diría "clave incorrecta" a quien tiene la clave
+     bien — y el que la puede arreglar es el que publicó la página,
+     no él. */
+  if (!URL_PLANILLA) return 'sinconfig';
+  if (!CONFIG.appsScriptUrl && !CONFIG.evento) return 'sinconfig';
+  let data;
+  try {
+    const res = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(clave) + PARAM_EVENTO,
+                            { cache: 'no-store' });
+    data = await res.json();
+  } catch (err) {
+    return 'red';
+  }
+  if (data && data.error === 'sin_clave_configurada') return 'viejo';
+  if (data && data.error === 'sin_evento') return 'sinconfig';
+  /* "Esperá un rato" no es "esa clave no es". La planilla frena
+     después de varios intentos fallados —es lo que hace que una
+     clave corta no se pueda probar entera—, y si acá dijéramos
+     "clave incorrecta" el cliente que SÍ la tiene bien se la pasaría
+     escribiendo de nuevo creyendo que se equivocó. */
+  if (data && data.error === 'frenado') return 'frenado';
+  if (data && data.error) return 'clave';
+  if (!data || !Array.isArray(data.invitados)) return 'red';
+
+  respuestas = data.invitados;
+  invitados = respuestas;
+  /* El resumen y el nombre de la columna los manda la planilla, que es
+     la que tiene los títulos de verdad. Contados también acá, el día
+     que la columna se llame distinto esta pantalla diría "0
+     confirmaron" con la planilla llena y no habría ningún error. */
+  resumen = data.resumen || null;
+  FAM = Array.isArray(data.familias) ? data.familias : null;
+  MESAS = Array.isArray(data.mesas) ? data.mesas : [];
+  PERS = Array.isArray(data.personas) ? data.personas : [];
+  SEDE = {};
+  LLEGARON = {};
+  (Array.isArray(data.puerta) ? data.puerta : []).forEach(x => { if (x && x.key && x.hora) LLEGARON[x.key] = x.hora; });
+  /* Con la clave maestra la planilla dice dónde está, parada en la
+     pestaña de esta fiesta. Con la del cliente no viene, y ahí el
+     enlace no se dibuja: no la puede abrir. */
+  const ir = document.getElementById('ir-planilla');
+  if (ir) {
+    if (data.planilla) { ir.href = data.planilla; ir.hidden = false; }
+    else { ir.removeAttribute('href'); ir.hidden = true; }
+  }
+  /* Y DICHO EN PALABRAS, que es lo que sirve cuando el enlace no está:
+     en qué pestaña se guarda. Con la planilla central, cada fiesta es
+     una pestaña de un solo archivo, y buscar la fila en la pestaña
+     equivocada parece que la confirmación no entró. `claveEvento` sólo
+     viene con la clave maestra, así que esto lo ve Click Eterno y no el
+     cliente, que no puede abrir la planilla. */
+  const donde = document.getElementById('donde');
+  if (donde) {
+    if (data.claveEvento && CONFIG.evento) {
+      donde.innerHTML = 'Estas filas están guardadas en la pestaña <b>' +
+        CONFIG.evento.replace(/[<>&]/g, '') + '</b> de la planilla de ' +
+        'confirmaciones. Cada fiesta tiene su propia pestaña: en las otras ' +
+        'no aparecen.';
+      donde.hidden = false;
+    } else { donde.hidden = true; }
+  }
+  if (data.columnas && data.columnas.confirma) COL_CONFIRMA = data.columnas.confirma;
+  if (data.columnas && data.columnas.nombre)   COL_NOMBRE   = data.columnas.nombre;
+  /* Un Apps Script viejo no dice con qué columnas trabajó, y la suya
+     puede llamarse "¿Confirma?" en vez de "Confirma". Sin esto, el
+     sí/no se pinta contra una columna que no existe: la tabla sale
+     entera pero sin un solo verde, y eso no tira ningún error.
+     Esto es adivinar, y adivinar se hace SOLO con el Apps Script
+     viejo: con el nuevo, la planilla dice los nombres y no hay nada
+     que buscar. */
+  const claves = respuestas.length ? Object.keys(respuestas[0]) : [];
+  if (!claves.includes(COL_CONFIRMA)) COL_CONFIRMA = buscarCol(claves, 'confirma') || COL_CONFIRMA;
+  if (!claves.includes(COL_NOMBRE))   COL_NOMBRE   = buscarCol(claves, 'nombre')   || COL_NOMBRE;
+  COL_FAM = buscarCol(columnasDe(respuestas), 'familia') || '';
+  /* Se abre DESPUÉS de saber cómo se llama la columna del nombre: sin
+     eso no se sabe dónde poner el nombre de cada acompañante. */
+  const abierto = respuestas.length ? porPersona(respuestas) : { filas: respuestas, explotado: false };
+  invitados = abierto.filas;
+  explotado = abierto.explotado;
+  TODAS_LAS_COLUMNAS = columnasDe(invitados);
+  /* Se muestran las que alguien contestó. Una columna vacía en TODAS
+     las filas es una pregunta que no usó nadie —o la "Persona 4" de un
+     formulario que admite cinco—: mostrarla son veinte columnas de
+     nada y la tabla deja de leerse. Siguen estando, apagadas, a un
+     toque. */
+  columnasActivas = new Set(TODAS_LAS_COLUMNAS.filter(c =>
+    invitados.some(i => String(i[c] == null ? '' : i[c]).trim() !== '')));
+  if (!columnasActivas.size) TODAS_LAS_COLUMNAS.forEach(c => columnasActivas.add(c));
+  pintarChips();
+  document.getElementById('loading').style.display = 'none';
+  if (invitados.length === 0) {
+    document.getElementById('empty').style.display = 'block';
+  } else {
+    document.getElementById('tabla-wrap').style.display = 'block';
+    actualizarStats();
+    renderTabla();
+  }
+  pintarPanel();
+  return true;
+}
+
+/* Si la planilla no mandó resumen —un Apps Script viejo— se cuenta acá,
+   para que la pantalla no quede en blanco. */
+function esSi(v){
+  const t = String(v == null ? '' : v).trim().toLowerCase();
+  if (!t) return false;
+  if (t.indexOf('no') === 0) return false;   // "no voy" no es un sí
+  return t[0] === 's' || t.includes('confirm') || t.includes('voy');
+}
+/* Cuánta GENTE viene, que es lo único con lo que se arman las mesas.
+   Cada respuesta trae su "Cuántos": una fila que dice 4 son cuatro
+   personas, no una. Vacío o sin esa columna, vale 1 — el que contestó
+   viene él. Y se cuenta SÓLO en las que dijeron que sí: un "no" con
+   "Cuántos: 4" escrito antes de cambiar la respuesta sumaría cuatro
+   personas que no van a ir. */
+function personasDe(filas){
+  const col = buscarCol(columnasDe(filas), 'cuantos');
+  return filas.reduce((suma, f) => {
+    if (!esSi(f[COL_CONFIRMA])) return suma;
+    const n = col ? parseInt(String(f[col] || '').replace(/[^0-9]/g, ''), 10) : 1;
+    return suma + (n > 0 ? n : 1);
+  }, 0);
+}
+/* Con la lista abierta por persona, "Vienen" es la cantidad de FILAS
+   que dicen que sí — y así el número de arriba es exactamente lo que se
+   ve en la tabla. Si dijera otra cosa que lo que está dibujado abajo,
+   el que mira no sabe a cuál creerle. */
+function vienen(){
+  if (explotado) return invitados.filter(i => esSi(i[COL_CONFIRMA])).length;
+  if (resumen && typeof resumen.personas === 'number') return resumen.personas;
+  return personasDe(invitados);
+}
+function actualizarStats(){
+  const total = resumen ? resumen.total : respuestas.length;
+  const respondieronSi = resumen ? resumen.confirmados
+                                 : respuestas.filter(i => esSi(i[COL_CONFIRMA])).length;
+  const noAsisten = resumen ? resumen.no : total - respondieronSi;
+  /* La planilla manda el número de personas cuando su Apps Script ya lo
+     sabe calcular; si todavía es el de antes, se cuenta acá con las
+     mismas filas que ya están en pantalla. Así esto anda sin tener que
+     volver a pegar el script, y cuando se pegue manda el de la planilla,
+     que es la que tiene los títulos de verdad. */
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-confirmados').textContent = vienen();
+  document.getElementById('stat-no').textContent = noAsisten;
+  /* Mensajes y canciones: se cuentan sobre las RESPUESTAS (una por
+     familia), que es donde se escriben. Sin esa pregunta, va un guion. */
+  const claves = columnasDe(respuestas);
+  const colMsj = buscarCol(claves, 'mensaje'), colTema = buscarCol(claves, 'cancion') || buscarCol(claves, 'tema');
+  const lleno = (f, c) => c && String(f[c] == null ? '' : f[c]).trim() !== '';
+  document.getElementById('stat-mensajes').textContent = colMsj ? respuestas.filter(f => lleno(f, colMsj)).length : '–';
+  document.getElementById('stat-canciones').textContent = colTema ? respuestas.filter(f => lleno(f, colTema)).length : '–';
+  pintarUltimas(colMsj, colTema);
+}
+
+/* LAS ÚLTIMAS CONFIRMACIONES. La planilla agrega cada respuesta al final,
+   así que las últimas son las de abajo. Todo pasa por esc(): lo escribió
+   un invitado. */
+function pintarUltimas(colMsj, colTema){
+  const caja = document.getElementById('ultimas'), lista = document.getElementById('ult-lista');
+  if (!caja || !respuestas.length) return;
+  const colCuantos = buscarCol(columnasDe(respuestas), 'cuantos');
+  const txt = (f, c) => c ? String(f[c] == null ? '' : f[c]).trim() : '';
+  lista.innerHTML = respuestas.slice(-5).reverse().map((f, i) => {
+    const nom = txt(f, COL_NOMBRE) || SIN_NOMBRE;
+    const ini = nom.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    const si = esSi(f[COL_CONFIRMA]);
+    const n = si && colCuantos ? parseInt(txt(f, colCuantos).replace(/[^0-9]/g, ''), 10) : 0;
+    const msj = txt(f, colMsj), tema = txt(f, colTema);
+    return '<li class="anim" style="--d:' + (0.5 + i * 0.07).toFixed(2) + 's"><span class="ini" aria-hidden="true">' + esc(ini) + '</span><div>' +
+      '<p class="quien">' + esc(nom) + (n > 1 ? ' <span>· ' + n + ' personas</span>' : '') + '</p>' +
+      (msj ? '<p class="msj">«' + esc(msj) + '»</p>' : '') +
+      (tema ? '<p class="tema">♫ ' + esc(tema) + '</p>' : '') +
+      '</div><span class="estado ' + (si ? 'si' : 'no') + '">' + (si ? 'Asiste' : 'No puede') + '</span></li>';
+  }).join('');
+  caja.hidden = false;
+}
+
+function renderTabla(){
+  const cols = TODAS_LAS_COLUMNAS.filter(c => columnasActivas.has(c));
+  const head = document.getElementById('tabla-head');
+  head.innerHTML = cols.map(c => `<th>${esc(c)}</th>`).join('');
+
+  const body = document.getElementById('tabla-body');
+  body.innerHTML = invitados.map(inv => {
+    return '<tr>' + cols.map(c => {
+      let val = String(inv[c] == null ? '' : inv[c]);
+      let cls = '';
+      if (c === COL_FAM) val = nombreFamilia(val);
+      if (c === COL_CONFIRMA) cls = esSi(val) ? 'confirma-si' : 'confirma-no';
+      return `<td class="${cls}">${esc(val)}</td>`;
+    }).join('') + '</tr>';
+  }).join('');
+}
+
+/* ---------- Descargar Excel ---------- */
+document.getElementById('btn-excel').addEventListener('click', () => {
+  const cols = TODAS_LAS_COLUMNAS.filter(c => columnasActivas.has(c));
+  const filas = invitados.map(inv => {
+    const fila = {};
+    cols.forEach(c => { fila[c] = c === COL_FAM ? nombreFamilia(inv[c]) : (inv[c] || ''); });
+    return fila;
+  });
+  const ws = XLSX.utils.json_to_sheet(filas);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Invitados");
+  XLSX.writeFile(wb, `listado-${CONFIG.nombreEvento.replace(/\s+/g, '-')}.xlsx`);
+});
+
+/* ---------- Imprimir ---------- */
+document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+/* ══════════════════════════════════════════════════════════════
+   EL PANEL (02/12/2026): pestañas, familias, mesas y comidas.
+   Las familias y las mesas viven en la planilla (pestañas "Familias"
+   y "Mesas") y se escriben con la misma clave. Una planilla con el
+   Apps Script de antes no manda `familias`: el panel lo nota (FAM
+   queda en null) y muestra lo de siempre, sin ofrecer lo que no anda.
+   ══════════════════════════════════════════════════════════════ */
+const $ = (s, d) => (d || document).querySelector(s);
+const BASE_INV = (() => { try { return new URL('../', location.href).href; } catch (e) { return ''; } })();
+const LIMPIO = t => String(t == null ? '' : t).trim();
+const NADA = /^(ninguno|ninguna|ningun|no|nada|-|—|sin requerimientos?|normal)$/i;
+
+function famPorId(id){ return (FAM || []).find(f => String(f.id) === String(id)); }
+function nombreFamilia(v){ const f = v ? famPorId(v) : null; return f ? f.nombre : LIMPIO(v); }
+function mesaPorId(id){ return MESAS.find(m => String(m.id) === String(id)); }
+function respDe(fila){ return fila && fila._resp ? fila._resp : fila; }
+function cuantosDe(r){
+  const col = buscarCol(columnasDe(respuestas), 'cuantos');
+  const n = col ? parseInt(LIMPIO(r[col]).replace(/[^0-9]/g, ''), 10) : 0;
+  return n > 0 ? n : 1;
+}
+/* La última respuesta de cada familia (si contestó dos veces, vale la última). */
+function respuestasPorFamilia(){
+  const m = {};
+  if (!COL_FAM) return m;
+  respuestas.forEach(r => { const id = LIMPIO(r[COL_FAM]); if (id) m[id] = r; });
+  return m;
+}
+function estadoDe(f, rpf){
+  const r = rpf[f.id];
+  if (!r) return 'pend';
+  return esSi(r[COL_CONFIRMA]) ? 'si' : 'no';
+}
+/* Cuánta gente ocupa una familia en una mesa: la que confirmó, o sus
+   lugares si todavía no respondió; la que dijo que no, ninguna. */
+function ocupaDe(f, rpf){
+  const e = estadoDe(f, rpf);
+  return e === 'si' ? cuantosDe(rpf[f.id]) : e === 'pend' ? (f.lugares || 1) : 0;
+}
+const ROT = { si: 'Vienen', no: 'No vienen', pend: 'Sin responder' };
+const linkDe = f => BASE_INV + '?f=' + encodeURIComponent(f.id);
+function waDe(f){
+  let t = LIMPIO(f.tel).replace(/\D/g, '');
+  if (t && !t.startsWith('54')){ t = t.replace(/^0/, ''); if (t.length === 10) t = '549' + t; }
+  const txt = '¡Hola, ' + f.nombre + '! ✨ Les mandamos la invitación a ' + (CONFIG.nombreEvento || 'la fiesta') + '. ' +
+    'Tienen ' + f.lugares + (f.lugares === 1 ? ' lugar reservado' : ' lugares reservados') + '. Para confirmar, entren acá: ' + linkDe(f);
+  return 'https://wa.me/' + t + '?text=' + encodeURIComponent(txt);
+}
+
+/* ---------- las pestañas ---------- */
+let VISTA = 'resumen';
+function ir(v){
+  VISTA = v;
+  document.querySelectorAll('.vista').forEach(s => { s.hidden = s.dataset.vista !== v; });
+  const bs = [...document.querySelectorAll('.navegar [data-ir]')];
+  bs.forEach((b, i) => {
+    const on = b.dataset.ir === v; b.setAttribute('aria-selected', String(on));
+    if (on) $('.navegar .luz').style.transform = 'translateX(calc(' + i + ' * (100% + 4px)))';
+    if (on && b.closest('.deslizable')) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  });
+  const s = document.getElementById('v-' + v);
+  if (s) s.querySelectorAll(':scope > *').forEach((n, i) => { n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); n.style.setProperty('--d', (i * .05).toFixed(2) + 's'); });
+  renderVista(v);
+  scrollTo(0, 0);
+}
+document.querySelectorAll('.navegar [data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+document.querySelectorAll('.refrescar').forEach(b => b.addEventListener('click', async () => {
+  b.classList.add('gira'); await cargarDatos(CLAVE); if (CONFIG.canciones) await cargarCanciones(); b.classList.remove('gira'); avisar('Actualizado');
+}));
+document.getElementById('salir').addEventListener('click', () => { olvidarClave(); location.reload(); });
+
+/* ---------- AYUDA: qué hace cada cosa ---------- */
+function abrirAyuda(){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<div class="hoja ayuda" role="dialog" aria-modal="true" aria-label="Ayuda del panel">' +
+    '<h3>Cómo funciona</h3>' +
+    '<p>Este panel tiene todo lo de la fiesta en un lugar. Lo que cargues acá se guarda en la planilla de la fiesta y se actualiza solo cada vez que entrás o tocás <b>actualizar</b> (el círculo con la flecha).</p>' +
+    '<h4>Resumen</h4>' +
+    '<p>Es lo primero que ves. Arriba, las <b>personas</b> que confirmaron y de cuántas invitadas. Debajo, la barra con <b>vienen</b>, <b>no vienen</b> y <b>sin responder</b>. Si queda alguna familia sin contestar, aparece "Lo próximo" con un botón para recordársela.</p>' +
+    '<ul><li><b>Excel</b> baja la lista completa en una planilla.</li><li><b>PDF</b> abre la impresión, lista para imprimir.</li></ul>' +
+    '<h4>Invitados</h4>' +
+    '<p>Acá cargás a cada familia, con cuántos lugares tiene.</p>' +
+    '<ul><li><b>+ Agregar familia</b>: nombre, lugares y WhatsApp (opcional).</li>' +
+    '<li><b>Mandar link / Escribirles</b>: abre WhatsApp con un mensaje listo y el link de <i>su</i> familia.</li>' +
+    '<li><b>Copiar link</b>: si preferís mandarlo por otro lado.</li>' +
+    '<li><b>Editar</b>: cambiar nombre, lugares o teléfono, o borrarla.</li>' +
+    '<li>Los <b>filtros</b> y el <b>buscador</b> te muestran solo lo que buscás (por ejemplo, "Sin responder").</li></ul>' +
+    '<p>Cuando una familia confirma desde su link, su sello pasa a <b>Vienen</b>. Si alguien confirma desde el link general de la invitación, aparece aparte, abajo de todo.</p>' +
+    '<h4>Mesas</h4>' +
+    '<ul><li><b>+ Nueva mesa</b>: ponele nombre y cuántos lugares tiene. Marcá <b>la principal</b> si corresponde.</li>' +
+    '<li>En cada mesa, <b>+ Sentar una familia</b> o el selector de cada familia la ubica ahí.</li>' +
+    '<li>La barra te dice cuántos lugares quedan. Si una mesa se pasó, aparece en rojo.</li>' +
+    '<li><b>Sin mesa</b> (el botón de arriba) muestra quiénes todavía no tienen lugar.</li></ul>' +
+    '<h4>Comidas</h4>' +
+    '<p>Lo que avisó cada persona que viene, con su mesa y su familia. Por defecto muestra solo los que avisaron algo especial. <b>Descargar para el salón</b> baja esa lista para pasársela al salón.</p>' +
+    (CONFIG.puerta ? '<h4>Puerta</h4>' +
+    '<p>Para el día de la fiesta. Buscá a cada invitado, tocá <b>Llegó</b> y mostrale su <b>mesa</b>. Arriba ves cuántos llegaron de los que confirmaron.</p>' : '') +
+    (CONFIG.mensajes ? '<h4>Mensajes</h4>' +
+    '<p>Todo lo que te escribieron tus invitados al confirmar, con su nombre. <b>Copiar todos</b>, <b>Descargar en Excel</b> o <b>Imprimir / guardar PDF</b> te lo dejan listo para guardar.</p>' : '') +
+    (CONFIG.canciones ? '<h4>Música</h4>' +
+    '<p>Las canciones que sugieren tus invitados desde la invitación ("¡Vos elegís la música!").</p>' +
+    '<ul><li><b>Aprobar</b> la deja en la lista de la noche; <b>Rechazar</b> la saca.</li>' +
+    '<li><b>Abrir en Spotify</b> te lleva a buscarla para sumarla a tu lista. Aprobar no la agrega sola a Spotify.</li>' +
+    '<li><b>Copiar lista</b> copia todas las aprobadas, listas para pegar.</li></ul>' : '') +
+    '<h4>Más</h4>' +
+    '<ul><li><b>Ver la invitación</b>: la mirás como la ven tus invitados.</li>' +
+    '<li><b>WhatsApp de Click Eterno</b>: si necesitás ayuda, escribinos.</li>' +
+    '<li><b>Salir</b>: borra la clave de este celular. La próxima vez te la pide.</li></ul>' +
+    '<p class="sub">Un consejo</p>' +
+    '<p>Probá primero con una familia de prueba: la cargás, copiás su link, confirmás desde ahí y la borrás. Así ves todo funcionando antes de mandarle nada a tus invitados.</p>' +
+    '<button type="button" class="btn lleno cerrar">Entendido</button></div>';
+  document.body.appendChild(velo);
+  const cerrar = () => velo.remove();
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  $('.cerrar', velo).addEventListener('click', cerrar);
+  $('.cerrar', velo).focus();
+}
+document.getElementById('ayuda-btn').addEventListener('click', abrirAyuda);
+if (BASE_INV) document.getElementById('ver-invitacion').href = BASE_INV;
+
+function avisar(t){
+  const a = document.createElement('div'); a.className = 'aviso-flota'; a.setAttribute('role', 'status'); a.textContent = t;
+  document.body.appendChild(a); setTimeout(() => a.remove(), 2200);
+}
+
+/* ---------- escribir en la planilla ----------
+   Cada cambio se muestra al toque y se manda a la planilla de fondo. Si la
+   planilla lo rechaza, vuelve a como estaba y avisa. Así no hay que bajar
+   la lista entera por cada invitado que se sienta. */
+async function accion(p){
+  const q = Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k] == null ? '' : p[k])).join('&');
+  const r = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(CLAVE) + '&' + q + PARAM_EVENTO, { cache: 'no-store' });
+  const d = await r.json();
+  if (!d || !d.ok) throw new Error((d && (d.error || d.mensaje)) || 'error');
+  return d;
+}
+function conDeshacer(aplicar, deshacer, pedido, msgOk){
+  aplicar(); pintarPanel();
+  return accion(pedido).then(d => { if (msgOk) avisar(msgOk); return d; })
+    .catch(e => { deshacer(); pintarPanel(); avisar('No se pudo guardar. Lo dejé como estaba.'); throw e; });
+}
+function borrarFamiliaLocal(f){
+  const idx = FAM.indexOf(f);
+  return conDeshacer(() => { FAM.splice(idx, 1); }, () => { FAM.splice(idx, 0, f); },
+    { accion: 'borrarFamilia', id: f.id }, null).catch(() => {});
+}
+function borrarMesaLocal(m){
+  const idx = MESAS.indexOf(m);
+  const afectadas = FAM.filter(f => String(f.mesa) === String(m.id)).map(f => [f, f.mesa]);
+  return conDeshacer(() => { MESAS.splice(idx, 1); afectadas.forEach(([f]) => { f.mesa = ''; }); },
+    () => { MESAS.splice(idx, 0, m); afectadas.forEach(([f, v]) => { f.mesa = v; }); },
+    { accion: 'borrarMesa', id: m.id }, null).catch(() => {});
+}
+
+/* ---------- la hoja que sube ---------- */
+function hoja(titulo, campos, alGuardar, alBorrar){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<form class="hoja" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + '</h3>' + campos +
+    '<p class="err" role="alert"></p><div class="pie-h"><button type="button" class="btn cancelar">Cancelar</button>' +
+    '<button type="submit" class="btn lleno">Guardar</button>' + (alBorrar ? '<button type="button" class="btn borrar">Borrar</button>' : '') + '</div></form>';
+  document.body.appendChild(velo);
+  const form = $('form', velo), err = $('.err', velo);
+  const cerrar = () => velo.remove();
+  $('.cancelar', velo).addEventListener('click', cerrar);
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  const correr = async fn => {
+    form.querySelectorAll('button').forEach(b => b.disabled = true); err.textContent = '';
+    try { await fn(new FormData(form)); cerrar(); avisar('Guardado'); }
+    catch (e2) { err.textContent = 'No se pudo guardar. Revisá la conexión y probá de nuevo.'; form.querySelectorAll('button').forEach(b => b.disabled = false); }
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); correr(alGuardar); });
+  if (alBorrar) $('.borrar', velo).addEventListener('click', () => { if (confirm('¿Seguro? Esto no se puede deshacer.')) correr(alBorrar); });
+  const pri = $('input', velo); if (pri) setTimeout(() => pri.focus(), 50);
+}
+/* opts.mesa: si se crea desde una mesa, la sienta ahí al guardar. */
+function hojaFamilia(f, opts){
+  const mesaNueva = (opts && opts.mesa) || '';
+  hoja(f ? 'Editar familia' : 'Nueva familia',
+    '<label for="h-nom">Nombre</label><input type="text" id="h-nom" name="nombre" maxlength="80" required placeholder="Familia Pérez" value="' + esc(f ? f.nombre : '') + '">' +
+    '<label for="h-lug">Lugares</label><input type="number" id="h-lug" name="lugares" min="1" max="30" inputmode="numeric" value="' + (f ? f.lugares : 2) + '">' +
+    '<label for="h-tel">WhatsApp (opcional)</label><input type="tel" id="h-tel" name="tel" maxlength="30" placeholder="341 555-1234" value="' + esc(f ? f.tel : '') + '">',
+    fd => {
+      const datos = { nombre: LIMPIO(fd.get('nombre')), lugares: +fd.get('lugares') || 1, tel: LIMPIO(fd.get('tel')) };
+      if (f){
+        const prev = Object.assign({}, f);
+        return conDeshacer(() => Object.assign(f, datos), () => Object.assign(f, prev),
+          Object.assign({ accion: 'familia', id: f.id }, datos), null);
+      }
+      return accion(Object.assign({ accion: 'familia', id: '' }, datos)).then(d => {
+        const nueva = Object.assign({ id: d.id, mesa: '' }, datos);
+        FAM.push(nueva); pintarPanel();
+        if (mesaNueva) return accion({ accion: 'sentar', id: d.id, mesa: mesaNueva }).then(() => { nueva.mesa = mesaNueva; pintarPanel(); });
+      });
+    },
+    f ? () => borrarFamiliaLocal(f) : null);
+}
+function hojaMesa(m){
+  hoja(m ? 'Editar mesa' : 'Nueva mesa',
+    '<label for="h-mnom">Nombre</label><input type="text" id="h-mnom" name="nombre" maxlength="60" required placeholder="Mesa 1" value="' + esc(m ? m.nombre : 'Mesa ' + (MESAS.length + 1)) + '">' +
+    '<label for="h-mlug">Lugares</label><input type="number" id="h-mlug" name="lugares" min="1" max="60" inputmode="numeric" value="' + (m ? m.lugares : 10) + '">' +
+    '<label class="check"><input type="checkbox" name="principal"' + (m && m.principal ? ' checked' : '') + '> Es la mesa principal</label>',
+    fd => {
+      const datos = { nombre: LIMPIO(fd.get('nombre')), lugares: +fd.get('lugares') || 1, principal: !!fd.get('principal') };
+      if (m){
+        const prev = Object.assign({}, m);
+        return conDeshacer(() => Object.assign(m, datos), () => Object.assign(m, prev),
+          { accion: 'mesa', id: m.id, nombre: datos.nombre, lugares: datos.lugares, principal: datos.principal ? '1' : '' }, null);
+      }
+      return accion({ accion: 'mesa', id: '', nombre: datos.nombre, lugares: datos.lugares, principal: datos.principal ? '1' : '' })
+        .then(d => { MESAS.push(Object.assign({ id: d.id }, datos)); pintarPanel(); });
+    },
+    m ? () => borrarMesaLocal(m) : null);
+}
+
+/* ---------- el resumen ---------- */
+function pintarResumen(rpf){
+  const si = vienen();
+  const barra = document.getElementById('res-barra'), ley = document.getElementById('res-leyenda'), de = document.getElementById('res-de');
+  let no = 0, pend = 0, inv = 0;
+  if (FAM && FAM.length){
+    FAM.forEach(f => { const e = estadoDe(f, rpf); inv += f.lugares || 0; if (e === 'no') no += f.lugares || 1; if (e === 'pend') pend += f.lugares || 1; });
+    /* los "no" que llegaron por el link general */
+    respuestas.forEach(r => { if (!LIMPIO(r[COL_FAM]) && !esSi(r[COL_CONFIRMA])) no += 1; });
+    de.textContent = 'de ' + Math.max(inv, si) + ' invitadas';
+  } else {
+    no = respuestas.filter(r => !esSi(r[COL_CONFIRMA])).length;
+    de.textContent = respuestas.length ? 'de ' + respuestas.length + ' respuestas' : '';
+  }
+  const tot = si + no + pend || 1;
+  barra.innerHTML = [['si', si], ['no', no], ['pend', pend]].filter(x => x[1] > 0)
+    .map(x => '<i class="' + x[0] + '" style="width:' + (x[1] / tot * 100).toFixed(2) + '%"></i>').join('');
+  ley.innerHTML = '<li class="si"><b>' + si + '</b> vienen</li><li class="no"><b>' + no + '</b> no vienen</li>' +
+    (FAM && FAM.length ? '<li class="pend"><b>' + pend + '</b> sin responder</li>' : '');
+  document.getElementById('stat-familias').textContent = FAM ? FAM.length : '–';
+  document.getElementById('stat-familias-sub').textContent = FAM ? (FAM.length === 1 ? 'cargada' : 'cargadas') : 'sin cargar';
+
+  const px = document.getElementById('proximo'), pt = document.getElementById('proximo-txt'), pb = document.getElementById('proximo-btn');
+  const faltan = (FAM || []).filter(f => estadoDe(f, rpf) === 'pend');
+  if (FAM && !FAM.length){
+    pt.innerHTML = 'Cargá a tus invitados <b>por familia</b> y mandale a cada una su link: así sabés quién falta.';
+    pb.textContent = 'Cargar familias'; pb.onclick = () => ir('invitados'); px.hidden = false;
+  } else if (faltan.length){
+    pt.innerHTML = '<b>' + faltan.length + (faltan.length === 1 ? ' familia</b> todavía no respondió.' : ' familias</b> todavía no respondieron.') + ' Mandales su link de nuevo.';
+    pb.textContent = faltan.length === 1 ? 'Recordale' : 'Recordales a ' + faltan.length; pb.onclick = () => { FILTRO = 'pend'; ir('invitados'); };
+    px.hidden = false;
+  } else px.hidden = true;
+}
+
+/* ---------- invitados ---------- */
+let FILTRO = 'todos', BUSCA = '';
+function pintarInvitados(rpf){
+  const caja = document.getElementById('inv-cuerpo'), baj = document.getElementById('inv-bajada');
+  const sueltas = respuestas.filter(r => !LIMPIO(COL_FAM ? r[COL_FAM] : '') || !famPorId(r[COL_FAM]));
+  const tarjetaSuelta = r => {
+    const si = esSi(r[COL_CONFIRMA]), n = si ? cuantosDe(r) : 0;
+    return '<article class="fam tarjeta"><div class="fam-cab"><h3>' + esc(LIMPIO(r[COL_NOMBRE]) || SIN_NOMBRE) + '</h3><span class="sello ' + (si ? 'si' : 'no') + '">' +
+      (si ? 'Viene' + (n > 1 ? 'n' : '') : 'No viene') + '</span></div><p class="datos">' + (si ? n + (n === 1 ? ' persona' : ' personas') : 'Avisó que no puede') + '</p></article>';
+  };
+  if (FAM === null){
+    baj.textContent = 'Las respuestas que llegaron por el link de la invitación.';
+    caja.innerHTML = '<div class="aviso-v"><b>Familias, links propios y mesas</b> se activan cuando actualicemos tu planilla. Escribinos por WhatsApp y lo dejamos andando.</div>' +
+      (respuestas.length ? respuestas.slice().reverse().map(tarjetaSuelta).join('') : '<p class="vacio">Todavía no respondió nadie.</p>');
+    return;
+  }
+  const inv = FAM.reduce((s, f) => s + (f.lugares || 0), 0);
+  const conf = FAM.reduce((s, f) => s + (estadoDe(f, rpf) === 'si' ? cuantosDe(rpf[f.id]) : 0), 0);
+  baj.innerHTML = FAM.length ? 'Invitaste a <b>' + inv + ' personas</b> · ' + conf + ' confirmaron' : 'Cada familia con sus lugares y su propio link.';
+  const cuenta = { todos: FAM.length, pend: 0, si: 0, no: 0 };
+  FAM.forEach(f => cuenta[estadoDe(f, rpf)]++);
+  const b = BUSCA.toLowerCase();
+  const lista = FAM.filter(f => (FILTRO === 'todos' || estadoDe(f, rpf) === FILTRO) &&
+    (!b || f.nombre.toLowerCase().includes(b) || LIMPIO(f.tel).includes(b)));
+  const nombresDe = f => {
+    const r = rpf[f.id]; if (!r) return [];
+    return invitados.filter(i => respDe(i) === r).map(i => LIMPIO(i[COL_NOMBRE])).filter(Boolean);
+  };
+  caja.innerHTML =
+    '<div class="dos"><button class="btn lleno" type="button" id="fam-nueva">+ Agregar familia</button><button class="btn" type="button" id="fam-bajar">Descargar lista</button></div>' +
+    '<div class="filtros" role="group" aria-label="Filtrar">' + [['todos', 'Todos'], ['pend', 'Sin responder'], ['si', 'Vienen'], ['no', 'No vienen']]
+      .map(x => '<button type="button" data-f="' + x[0] + '" aria-pressed="' + (FILTRO === x[0]) + '">' + x[1] + '<b>' + cuenta[x[0]] + '</b></button>').join('') + '</div>' +
+    '<div class="buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+      '<input type="search" id="fam-busca" placeholder="Nombre o teléfono" aria-label="Buscar familia" value="' + esc(BUSCA) + '"></div>' +
+    (lista.length ? lista.map(f => {
+      const e = estadoDe(f, rpf), nom = nombresDe(f);
+      const ubicadas = personasDelPanel(rpf).filter(p => p.familia === f.id && mesaDe(p)).length;
+      return '<article class="fam tarjeta" data-id="' + esc(f.id) + '"><div class="fam-cab"><h3>' + esc(f.nombre) + '</h3><span class="sello ' + e + '">' + ROT[e] + '</span></div>' +
+        '<p class="datos">' + f.lugares + (f.lugares === 1 ? ' lugar' : ' lugares') + (e === 'si' ? ' · vienen ' + cuantosDe(rpf[f.id]) : '') + ' · ' + (ubicadas ? ubicadas + ' con mesa' : 'sin mesa') + '</p>' +
+        (nom.length ? '<div class="chips">' + nom.map(n => '<span>' + esc(n) + '</span>').join('') + '</div>' : '') +
+        '<div class="fam-acc"><a class="btn noche" target="_blank" rel="noopener" href="' + esc(waDe(f)) + '">' + (e === 'pend' ? 'Mandar link' : 'Escribirles') + '</a>' +
+        '<button class="btn copiar" type="button">Copiar link</button><button class="btn editar" type="button" aria-label="Editar ' + esc(f.nombre) + '">Editar</button></div></article>';
+    }).join('') : '<p class="vacio">' + (FAM.length ? 'Nadie en este filtro.' : 'Todavía no cargaste ninguna familia. Tocá <b>Agregar familia</b> para empezar.') + '</p>') +
+    (sueltas.length ? '<h3 class="mini" style="margin:22px 0 10px;color:var(--gris)">Respondieron con el link general</h3>' + sueltas.slice().reverse().map(tarjetaSuelta).join('') : '');
+
+  $('#fam-nueva').addEventListener('click', () => hojaFamilia(null));
+  $('#fam-bajar').addEventListener('click', () => bajar('familias', FAM.map(f => {
+    const e = estadoDe(f, rpf), m = mesaPorId(f.mesa);
+    return { Familia: f.nombre, Lugares: f.lugares, 'Teléfono': f.tel, Estado: ROT[e], Vienen: e === 'si' ? cuantosDe(rpf[f.id]) : '', Mesa: m ? m.nombre : '', Link: linkDe(f) };
+  })));
+  caja.querySelectorAll('.filtros button').forEach(bt => bt.addEventListener('click', () => { FILTRO = bt.dataset.f; pintarInvitados(rpf); }));
+  const bus = $('#fam-busca');
+  bus.addEventListener('input', () => { BUSCA = bus.value; const pos = bus.selectionStart; pintarInvitados(rpf); const n = $('#fam-busca'); n.focus(); n.setSelectionRange(pos, pos); });
+  caja.querySelectorAll('.fam[data-id]').forEach(a => {
+    const f = famPorId(a.dataset.id);
+    $('.editar', a).addEventListener('click', () => hojaFamilia(f));
+    $('.copiar', a).addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(linkDe(f)); avisar('Link copiado'); } catch (e) { prompt('Copiá el link:', linkDe(f)); }
+    });
+  });
+}
+
+/* ---------- personas y mesas ----------
+   Lo que se sienta es la PERSONA. Son personas: las que confirmaron (una por
+   cada nombre de cada respuesta) y las que se agregaron a mano. Cada una tiene
+   su mesa. Un cambio se ve al toque y se manda de fondo (conDeshacer). */
+const claveDe = (nombre, familia) => LIMPIO(familia) + '|' + LIMPIO(nombre).toLowerCase();
+let VER_MESAS = 'mesas';
+const personasTxt = n => n + (n === 1 ? ' persona' : ' personas');
+
+function personasDelPanel(rpf){
+  const out = new Map();
+  const famNombre = c => { const f = c ? famPorId(c) : null; return f ? f.nombre : ''; };
+  const guardadas = new Map(PERS.map(p => [claveDe(p.nombre, p.familia), p]));
+  const agregar = (k, base) => {
+    const c = SEDE[k];
+    out.set(k, Object.assign({ key: k }, base, c ? { mesa: c.mesa, id: c.id || base.id } : {}));
+  };
+  invitados.forEach(i => {
+    if (!esSi(i[COL_CONFIRMA])) return;
+    const nombre = LIMPIO(i[COL_NOMBRE]); if (!nombre || nombre === SIN_NOMBRE) return;
+    const fam = LIMPIO(COL_FAM ? respDe(i)[COL_FAM] : '');
+    const k = claveDe(nombre, fam);
+    if (out.has(k)) return;
+    const g = guardadas.get(k), f = fam ? famPorId(fam) : null;
+    /* Si nunca se tocó, queda en la mesa que tenía su familia (no se pierde lo ya hecho). */
+    agregar(k, { nombre, familia: fam, famNombre: famNombre(fam), id: g ? g.id : '',
+                 mesa: g ? LIMPIO(g.mesa) : (f ? LIMPIO(f.mesa) : ''), manual: false });
+  });
+  PERS.forEach(p => {
+    const k = claveDe(p.nombre, p.familia);
+    if (out.has(k)) return;
+    agregar(k, { nombre: LIMPIO(p.nombre), familia: LIMPIO(p.familia), famNombre: famNombre(LIMPIO(p.familia)),
+                 id: p.id, mesa: LIMPIO(p.mesa), manual: true });
+  });
+  Object.keys(SEDE).forEach(k => {
+    if (out.has(k)) return;
+    const c = SEDE[k];
+    agregar(k, { nombre: c.nombre, familia: c.familia, famNombre: famNombre(c.familia), id: c.id || '', mesa: c.mesa, manual: true });
+  });
+  return [...out.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+const mesaDe = p => mesaPorId(p.mesa);
+
+/* Sienta (o quita, con mesaId vacío) a una persona. */
+function sentarPersona(p, mesaId, msgOk){
+  const k = p.key, prev = SEDE[k] ? Object.assign({}, SEDE[k]) : null;
+  const base = { nombre: p.nombre, familia: p.familia, id: p.id || '' };
+  return conDeshacer(
+    () => { SEDE[k] = Object.assign({}, base, { mesa: mesaId || '' }); },
+    () => { if (prev) SEDE[k] = prev; else delete SEDE[k]; },
+    { accion: 'sentarPersona', id: base.id, nombre: base.nombre, familia: base.familia, mesa: mesaId || '' }, msgOk)
+    .then(d => { if (d && d.id && SEDE[k]) SEDE[k].id = d.id; }).catch(() => {});
+}
+/* Quita a una persona suelta del listado (solo las que se agregaron a mano). */
+function borrarPersona(p){
+  const k = p.key, prev = SEDE[k] ? Object.assign({}, SEDE[k]) : null;
+  const idx = PERS.findIndex(x => claveDe(x.nombre, x.familia) === k), prevPers = idx >= 0 ? PERS[idx] : null;
+  return conDeshacer(
+    () => { delete SEDE[k]; if (idx >= 0) PERS.splice(idx, 1); },
+    () => { if (prev) SEDE[k] = prev; if (prevPers) PERS.splice(idx, 0, prevPers); },
+    { accion: 'borrarPersona', id: p.id || '' }, 'Invitado borrado').catch(() => {});
+}
+
+function abrirSheet(titulo, cuerpo, bind){
+  const velo = document.createElement('div'); velo.className = 'velo';
+  velo.innerHTML = '<div class="hoja hojaop" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + '</h3>' + cuerpo +
+    '<button type="button" class="btn ancho cerrar-x" style="margin-top:16px">Cerrar</button></div>';
+  document.body.appendChild(velo);
+  const cerrar = () => velo.remove();
+  velo.addEventListener('click', e => { if (e.target === velo) cerrar(); });
+  $('.cerrar-x', velo).addEventListener('click', cerrar);
+  bind(velo.querySelector('.hoja'), cerrar);
+}
+
+/* Formulario para agregar un invitado (con su familia, o suelto), y a una mesa si hay. */
+const formInvitado = () => '<form class="sumar-form" autocomplete="off"><label class="mini" for="inv-nom">Agregar invitado</label>' +
+  '<input type="text" id="inv-nom" name="nombre" maxlength="80" required placeholder="Nombre y apellido">' +
+  '<label class="mini" for="inv-fam">Familia (opcional)</label><select id="inv-fam" name="familia"><option value="">Suelto, sin familia</option>' +
+  (FAM || []).map(f => '<option value="' + esc(f.id) + '">' + esc(f.nombre) + '</option>').join('') + '</select>' +
+  '<button type="submit" class="btn lleno ancho" style="margin-top:10px">Agregar</button></form>';
+function bindInvitado(el, mesaId, alHacer){
+  const f = el.querySelector('.sumar-form'); if (!f) return;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const nombre = LIMPIO(f.nombre.value), fam = f.familia.value;
+    if (!nombre) { f.nombre.focus(); return; }
+    const p = { key: claveDe(nombre, fam), nombre, familia: fam, id: '' };
+    sentarPersona(p, mesaId || '', 'Invitado agregado');
+    alHacer();
+  });
+}
+
+/* La hoja de UNA PERSONA: en qué mesa está y a cuál la cambiás. */
+function personaSheet(k){
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf), p = lista.find(x => x.key === k); if (!p) return;
+  const ocupados = id => lista.filter(x => String(x.mesa) === String(id) && x.key !== k).length;
+  const mm = mesaDe(p);
+  const opciones = MESAS.map(m => {
+    const libres = m.lugares - ocupados(m.id), en = String(p.mesa) === String(m.id);
+    return '<button type="button" class="opc' + (en ? ' on' : '') + '" data-m="' + esc(m.id) + '"><span><b>' + esc(m.nombre) + '</b>' +
+      '<small>' + (libres > 0 ? 'quedan ' + libres + (libres === 1 ? ' lugar' : ' lugares') : 'llena: se pasa de los lugares') + '</small></span><i>' + (en ? '✓' : '›') + '</i></button>';
+  }).join('');
+  abrirSheet(p.nombre,
+    '<p class="sub2">' + (p.famNombre ? esc(p.famNombre) : 'Invitado suelto') + ' · ' + (mm ? 'en <b>' + esc(mm.nombre) + '</b>' : '<b>sin mesa</b>') + '</p>' +
+    '<div class="sec">Ubicarlo en</div>' + (opciones || '<p class="vacio">Todavía no hay mesas. Creá una desde la pestaña Mesas.</p>') +
+    '<button type="button" class="opc' + (p.mesa ? '' : ' on') + '" data-m=""><span><b>Sin mesa</b><small>quitarlo de la mesa</small></span><i>' + (p.mesa ? '›' : '✓') + '</i></button>' +
+    (p.manual ? '<div class="sec">Acciones</div><button type="button" class="btn borrar ancho" data-x="borrar">Borrar invitado</button>' : ''),
+    (el, cerrar) => {
+      el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
+        const nueva = b.dataset.m; cerrar();
+        if (String(nueva) !== String(p.mesa || '')) sentarPersona(p, nueva, nueva ? 'Ubicado' : 'Quedó sin mesa');
+      }));
+      const bb = el.querySelector('[data-x="borrar"]');
+      if (bb) bb.addEventListener('click', () => { if (confirm('¿Borrar a ' + p.nombre + ' del listado?')){ cerrar(); borrarPersona(p); } });
+    });
+}
+
+/* La hoja de UNA MESA: quién está, a quién sumar, a quién quitar, y agregar invitados. */
+function mesaSheet(id){
+  const m = mesaPorId(id); if (!m) return;
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf);
+  const sent = lista.filter(p => String(p.mesa) === String(id));
+  const sin = lista.filter(p => !mesaDe(p));
+  const resta = m.lugares - sent.length;
+  const filaSent = p => '<div class="fila-op"><button type="button" class="fam-x" data-k="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i>›</i></button><button type="button" class="quitar" data-q="' + esc(p.key) + '">Quitar</button></div>';
+  const filaLibre = p => '<button type="button" class="opc" data-s="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i>+</i></button>';
+  abrirSheet(m.nombre,
+    '<p class="sub2">' + (m.principal ? '★ Mesa principal · ' : '') + '<b>' + sent.length + ' de ' + m.lugares + '</b> lugares · ' +
+      (resta === 0 ? 'completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
+    '<div class="sec">Sentados (' + sent.length + ')</div>' + (sent.length ? sent.map(filaSent).join('') : '<p class="vacio">Todavía nadie en esta mesa.</p>') +
+    '<div class="sec">Sumar a esta mesa</div>' + (sin.length ? sin.map(filaLibre).join('') : '<p class="vacio">No hay invitados sin mesa.</p>') +
+    formInvitado() +
+    '<div class="dos" style="margin-top:14px"><button type="button" class="btn" data-x="editar">Editar mesa</button><button type="button" class="btn borrar" data-x="borrar">Borrar mesa</button></div>',
+    (el, cerrar) => {
+      const reabrir = () => { cerrar(); mesaSheet(id); };
+      el.querySelectorAll('.fam-x').forEach(b => b.addEventListener('click', () => { cerrar(); personaSheet(b.dataset.k); }));
+      el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+        const p = lista.find(x => x.key === b.dataset.q); if (p) sentarPersona(p, '', 'Quedó sin mesa'); reabrir();
+      }));
+      el.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => {
+        const p = lista.find(x => x.key === b.dataset.s); if (p) sentarPersona(p, id, 'Ubicado'); reabrir();
+      }));
+      bindInvitado(el, id, reabrir);
+      el.querySelector('[data-x="editar"]').addEventListener('click', () => { cerrar(); hojaMesa(m); });
+      el.querySelector('[data-x="borrar"]').addEventListener('click', () => {
+        if (confirm('¿Borrar "' + m.nombre + '"? Los que estaban acá quedan sin mesa.')){ cerrar(); borrarMesaLocal(m); }
+      });
+    });
+}
+
+/* Agregar un invitado suelto (sin mesa), desde la pestaña. */
+function agregarSheet(){
+  abrirSheet('Agregar invitado', formInvitado() + '<p class="sub2" style="margin-top:10px">Queda en "Sin mesa" hasta que lo ubiques.</p>',
+    (el, cerrar) => bindInvitado(el, '', cerrar));
+}
+
+function pintarMesas(rpf){
+  const caja = document.getElementById('mesas-cuerpo'), baj = document.getElementById('mesas-bajada');
+  if (FAM === null){ caja.innerHTML = '<div class="aviso-v"><b>Las mesas</b> se activan cuando actualicemos tu planilla. Escribinos por WhatsApp y lo dejamos andando.</div>'; return; }
+  const lista = personasDelPanel(rpf);
+  const sinMesa = lista.filter(p => !mesaDe(p));
+  const cuenta = new Map(); lista.forEach(p => { if (mesaDe(p)) cuenta.set(String(p.mesa), (cuenta.get(String(p.mesa)) || 0) + 1); });
+  const ubicadas = lista.length - sinMesa.length;
+  baj.innerHTML = '<b>' + ubicadas + ' de ' + lista.length + '</b> invitados ya tienen mesa.';
+  const fila = p => '<li><button type="button" class="fila-fam" data-act="persona" data-k="' + esc(p.key) + '"><span><b>' + esc(p.nombre) + '</b>' +
+    '<small>' + esc(p.famNombre || 'suelto') + '</small></span><i aria-hidden="true">›</i></button></li>';
+  const orden = MESAS.slice().sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0));
+  const tarjetaMesa = m => {
+    const sent = lista.filter(p => String(p.mesa) === String(m.id));
+    const oc = cuenta.get(String(m.id)) || 0, resta = m.lugares - oc;
+    return '<article class="mesa tarjeta">' +
+      '<button type="button" class="mesa-cab" data-act="mesa" data-id="' + esc(m.id) + '">' +
+        (m.principal ? '<span class="ppal">★ Mesa principal</span>' : '') +
+        '<h3>' + esc(m.nombre) + '</h3>' +
+        '<p class="ocupa"><b>' + oc + ' de ' + m.lugares + '</b> lugares · ' + (resta === 0 ? 'Completa' : resta > 0 ? 'quedan ' + resta : '<span class="pasada">pasada por ' + (-resta) + '</span>') + '</p>' +
+        '<div class="barra"><i class="' + (resta < 0 ? 'no' : 'si') + '" style="width:' + Math.min(100, oc / (m.lugares || 1) * 100).toFixed(1) + '%"></i></div>' +
+      '</button>' +
+      (sent.length ? '<ul class="sentados">' + sent.map(fila).join('') + '</ul>' : '') +
+      '<button type="button" class="sumar" data-act="mesa" data-id="' + esc(m.id) + '">+ Sumar o agregar invitados</button>' +
+      '</article>';
+  };
+  caja.innerHTML =
+    '<div class="segm" role="group"><button type="button" data-act="vista" data-v="mesas" aria-pressed="' + (VER_MESAS === 'mesas') + '">Mesas (' + MESAS.length + ')</button>' +
+    '<button type="button" data-act="vista" data-v="sin" aria-pressed="' + (VER_MESAS === 'sin') + '">Sin mesa (' + sinMesa.length + ')</button></div>' +
+    '<div class="dos"><button class="btn lleno" type="button" data-act="nueva">+ Nueva mesa</button><button class="btn" type="button" data-act="invitado">+ Invitado</button></div>' +
+    '<button class="btn ancho" type="button" data-act="bajar" style="margin-bottom:12px">Descargar mesas</button>' +
+    (VER_MESAS === 'mesas'
+      ? (orden.length ? orden.map(tarjetaMesa).join('') : '<p class="vacio">Todavía no hay mesas. Tocá <b>Nueva mesa</b> y empezá por la principal.</p>')
+      : (sinMesa.length
+          ? '<p class="ayuda-sin">Tocá un invitado para ponerlo en una mesa.</p><div class="tarjeta" style="padding:4px 16px"><ul class="sentados">' + sinMesa.map(fila).join('') + '</ul></div>'
+          : '<p class="vacio">Todos tienen mesa. 🎉</p>'));
+}
+
+/* una sola escucha para toda la pestaña (no una por cada mesa ni por cada fila) */
+document.getElementById('mesas-cuerpo').addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act;
+  if (a === 'persona') personaSheet(t.dataset.k);
+  else if (a === 'mesa') mesaSheet(t.dataset.id);
+  else if (a === 'vista'){ VER_MESAS = t.dataset.v; pintarMesas(respuestasPorFamilia()); }
+  else if (a === 'nueva') hojaMesa(null);
+  else if (a === 'invitado') agregarSheet();
+  else if (a === 'bajar') bajarMesas();
+});
+function bajarMesas(){
+  const rpf = respuestasPorFamilia(), lista = personasDelPanel(rpf), filas = [];
+  lista.forEach(p => filas.push({ Mesa: mesaDe(p) ? mesaDe(p).nombre : 'Sin mesa', Invitado: p.nombre, Familia: p.famNombre || '' }));
+  filas.sort((a, b) => a.Mesa.localeCompare(b.Mesa, 'es') || a.Invitado.localeCompare(b.Invitado, 'es'));
+  bajar('mesas', filas);
+}
+
+/* ---------- comidas ---------- */
+let VER_COMIDAS = 'avisaron';
+function pintarComidas(rpf){
+  const caja = document.getElementById('comidas-cuerpo');
+  const col = buscarCol(TODAS_LAS_COLUMNAS, 'comida');
+  if (!col){ caja.innerHTML = '<p class="vacio">Esta invitación no pregunta por la comida.</p>'; return; }
+  const mapa = new Map(personasDelPanel(rpf).map(p => [p.key, p]));
+  const gente = invitados.filter(i => esSi(i[COL_CONFIRMA])).map(i => {
+    const quien = LIMPIO(i[COL_NOMBRE]) || SIN_NOMBRE, fam = LIMPIO(COL_FAM ? respDe(i)[COL_FAM] : '');
+    const p = mapa.get(claveDe(quien, fam)), m = p ? mesaDe(p) : null;
+    return { quien, comida: LIMPIO(i[col]), mesa: m ? m.nombre : '', familia: p ? p.famNombre : '' };
+  });
+  const especiales = gente.filter(g => g.comida && !NADA.test(g.comida));
+  const tipos = {};
+  especiales.forEach(g => { tipos[g.comida] = (tipos[g.comida] || 0) + 1; });
+  const lista = VER_COMIDAS === 'avisaron' ? especiales : gente;
+  caja.innerHTML =
+    '<button class="btn lleno ancho" type="button" id="comida-bajar" style="margin-bottom:12px">Descargar para el salón</button>' +
+    '<div class="segm" role="group"><button type="button" data-v="avisaron" aria-pressed="' + (VER_COMIDAS === 'avisaron') + '">Avisaron algo (' + especiales.length + ')</button>' +
+    '<button type="button" data-v="todas" aria-pressed="' + (VER_COMIDAS === 'todas') + '">Todas (' + gente.length + ')</button></div>' +
+    (Object.keys(tipos).length ? '<div class="tipos">' + Object.keys(tipos).sort((a, b) => tipos[b] - tipos[a]).map(t => '<span><b>' + tipos[t] + '</b>' + esc(t) + '</span>').join('') + '</div>' : '') +
+    (lista.length ? '<div class="tarjeta" style="padding:4px 16px"><ul class="platos">' + lista.map(g =>
+      '<li><p class="q">' + esc(g.quien) + '</p><p class="d">' + [g.mesa || (FAM ? 'Sin mesa' : ''), g.familia].filter(Boolean).map(esc).join(' · ') + '</p>' +
+      '<p class="c">' + esc(g.comida || 'Sin requerimiento') + '</p></li>').join('') + '</ul></div>'
+      : '<p class="vacio">' + (VER_COMIDAS === 'avisaron' ? 'Nadie avisó nada especial todavía.' : 'Todavía no confirmó nadie.') + '</p>');
+  caja.querySelectorAll('.segm button').forEach(b => b.addEventListener('click', () => { VER_COMIDAS = b.dataset.v; pintarComidas(rpf); }));
+  $('#comida-bajar').addEventListener('click', () => bajar('comidas', especiales.map(g => ({ Nombre: g.quien, Comida: g.comida, Mesa: g.mesa, Familia: g.familia }))));
+}
+
+/* ---------- descargar (Excel) ---------- */
+function bajar(que, filas){
+  if (!filas.length){ avisar('No hay nada para descargar todavía'); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filas), que.slice(0, 30));
+  XLSX.writeFile(wb, que + '-' + (CONFIG.nombreEvento || 'fiesta').replace(/\s+/g, '-') + '.xlsx');
+}
+
+
+/* ---------- música: las canciones de los invitados ----------
+   Solo existe si CONFIG.canciones. La planilla guarda cada canción con su
+   estado (pendiente, aprobada, rechazada). Cada cambio se ve al toque y se
+   manda de fondo; si la planilla lo rechaza, vuelve a como estaba. */
+let CANCIONES = null, VER_MUSICA = 'pendiente', MUSICA_ERROR = false;
+function actualizarInsignia(){
+  const n = (CANCIONES || []).filter(c => c.estado === 'pendiente').length, b = document.getElementById('ins-musica');
+  if (!b) return; b.hidden = !n; b.textContent = n;
+}
+async function cargarCanciones(){
+  if (!CONFIG.canciones) return;
+  try {
+    const d = await accion({ accion: 'canciones' });
+    CANCIONES = Array.isArray(d.canciones) ? d.canciones : []; MUSICA_ERROR = false;
+  } catch (e) { MUSICA_ERROR = true; if (CANCIONES === null) CANCIONES = []; }
+  actualizarInsignia(); if (VISTA === 'musica') pintarMusica();
+}
+function pintarMusica(){
+  const caja = document.getElementById('musica-cuerpo'); if (!caja) return;
+  if (CANCIONES === null){ caja.innerHTML = '<p class="vacio">Cargando…</p>'; cargarCanciones(); return; }
+  const c = CANCIONES, cuenta = e => c.filter(x => x.estado === e).length;
+  const aprobadas = c.filter(x => x.estado === 'aprobada');
+  const lista = VER_MUSICA === 'todas' ? c : c.filter(x => x.estado === VER_MUSICA);
+  const link = x => 'https://open.spotify.com/search/' + encodeURIComponent(x.cancion + ' ' + x.artista);
+  caja.innerHTML =
+    (MUSICA_ERROR ? '<p class="vacio">No se pudo traer la lista. Si es la primera vez, pegá el código nuevo de la planilla y elegí "Versión nueva". Probá actualizar.</p>' : '') +
+    '<div class="tipos"><span><b>' + c.length + '</b>Recibidas</span><span><b>' + cuenta('aprobada') + '</b>Aprobadas</span><span><b>' + cuenta('pendiente') + '</b>Pendientes</span></div>' +
+    '<div class="filtros4" role="group">' + [['pendiente', 'Pendientes'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['todas', 'Todas']].map(f =>
+      '<button type="button" data-v="' + f[0] + '" aria-pressed="' + (VER_MUSICA === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
+    (lista.length ? lista.map(x =>
+      '<div class="tarjeta cancion" data-id="' + esc(x.id) + '"><p class="q">' + esc(x.cancion) + '</p>' +
+      '<p class="d">' + esc(x.artista) + (x.quien ? ' · la sugiere ' + esc(x.quien) : '') + '</p>' +
+      '<span class="est ' + x.estado + '">' + x.estado + '</span>' +
+      '<div class="acc">' +
+        (x.estado !== 'aprobada' ? '<button class="btn lleno" type="button" data-e="aprobada">Aprobar</button>' : '') +
+        (x.estado !== 'rechazada' ? '<button class="btn" type="button" data-e="rechazada">Rechazar</button>' : '') +
+        (x.estado !== 'pendiente' ? '<button class="btn" type="button" data-e="pendiente">Volver a pendiente</button>' : '') +
+        '<a class="btn" target="_blank" rel="noopener" href="' + esc(link(x)) + '">Abrir en Spotify</a>' +
+      '</div></div>').join('')
+      : '<p class="vacio">' + (c.length ? 'No hay canciones en esta lista.' : 'Todavía nadie sugirió ninguna canción.') + '</p>') +
+    (aprobadas.length ? '<div class="tarjeta" style="padding:16px;margin-top:6px"><h3 class="t">La lista de la noche (' + aprobadas.length + ')</h3>' +
+      '<ul class="platos">' + aprobadas.map(x => '<li><p class="q">' + esc(x.cancion) + '</p><p class="d">' + esc(x.artista) + '</p></li>').join('') + '</ul>' +
+      '<button class="btn lleno ancho" type="button" id="musica-copiar" style="margin-top:12px">Copiar lista</button>' +
+      '<button class="btn ancho" type="button" id="musica-bajar" style="margin-top:8px">Descargar en Excel</button></div>' : '');
+  caja.querySelectorAll('.filtros4 button').forEach(b => b.addEventListener('click', () => { VER_MUSICA = b.dataset.v; pintarMusica(); }));
+  caja.querySelectorAll('.cancion [data-e]').forEach(b => b.addEventListener('click', () => {
+    const x = CANCIONES.find(k => k.id === b.closest('.cancion').dataset.id); if (!x) return;
+    const antes = x.estado, nuevo = b.dataset.e;
+    conDeshacer(() => { x.estado = nuevo; actualizarInsignia(); }, () => { x.estado = antes; actualizarInsignia(); },
+      { accion: 'cancionEstado', id: x.id, valor: nuevo }, null).catch(() => {});
+  }));
+  const cp = document.getElementById('musica-copiar');
+  if (cp) cp.addEventListener('click', async () => {
+    const t = aprobadas.map(x => x.cancion + ' — ' + x.artista).join('\n');
+    try { await navigator.clipboard.writeText(t); avisar('Lista copiada'); } catch (e) { avisar('No se pudo copiar'); }
+  });
+  const bj = document.getElementById('musica-bajar');
+  if (bj) bj.addEventListener('click', () => bajar('canciones', aprobadas.map(x => ({ Canción: x.cancion, Artista: x.artista, Quién: x.quien }))));
+}
+/* Sin canciones activadas, no hay pestaña: la barra vuelve a ser de cinco. */
+(function(){
+  if (CONFIG.canciones) return;
+  const b = document.getElementById('nav-musica'), v = document.getElementById('v-musica');
+  if (b) b.remove(); if (v) v.remove();
+})();
+
+
+/* ---------- mensajes: el libro de firmas ----------
+   Sale de lo que la gente escribió en "Un mensaje para…" al confirmar (una
+   columna de las respuestas): no hace falta tocar la planilla. Los más
+   nuevos arriba. Todo pasa por esc(): lo escribió un invitado. */
+function mensajesDeLasRespuestas(){
+  const claves = columnasDe(respuestas), colMsj = buscarCol(claves, 'mensaje'), colCuando = buscarCol(claves, 'cuando');
+  if (!colMsj) return null;
+  const txt = (f, c) => c ? String(f[c] == null ? '' : f[c]).trim() : '';
+  return respuestas.map(f => ({ msj: txt(f, colMsj), quien: txt(f, COL_NOMBRE) || SIN_NOMBRE, cuando: txt(f, colCuando) }))
+    .filter(m => m.msj).reverse();
+}
+function pintarMensajes(){
+  const caja = document.getElementById('mensajes-cuerpo'); if (!caja) return;
+  const lista = mensajesDeLasRespuestas();
+  if (lista === null){ caja.innerHTML = '<p class="vacio">Esta invitación no deja escribir un mensaje.</p>'; return; }
+  document.getElementById('msj-bajada').textContent = lista.length
+    ? lista.length + (lista.length === 1 ? ' mensaje' : ' mensajes') + ' para leer. Un recuerdo para guardar.'
+    : 'Lo que te dejaron tus invitados. Un recuerdo para guardar.';
+  if (!lista.length){ caja.innerHTML = '<p class="vacio">Todavía nadie dejó un mensaje. Van a aparecer acá cuando confirmen.</p>'; return; }
+  caja.innerHTML =
+    '<div class="msj-acc"><button class="btn lleno ancho" type="button" id="msj-copiar">Copiar todos</button>' +
+    '<button class="btn ancho" type="button" id="msj-bajar">Descargar en Excel</button>' +
+    '<button class="btn ancho" type="button" id="msj-imprimir">Imprimir / guardar PDF</button></div>' +
+    lista.map(m => '<div class="tarjeta firma"><p class="m">' + esc(m.msj) + '</p><p class="de">— <b>' + esc(m.quien) + '</b>' +
+      (m.cuando ? ' · ' + esc(m.cuando.slice(0, 10)) : '') + '</p></div>').join('');
+  document.getElementById('msj-copiar').addEventListener('click', async () => {
+    const t = lista.map(m => '“' + m.msj + '”\n— ' + m.quien).join('\n\n');
+    try { await navigator.clipboard.writeText(t); avisar('Mensajes copiados'); } catch (e) { avisar('No se pudo copiar'); }
+  });
+  document.getElementById('msj-bajar').addEventListener('click', () => bajar('mensajes', lista.map(m => ({ Quién: m.quien, Mensaje: m.msj, Cuándo: m.cuando }))));
+  document.getElementById('msj-imprimir').addEventListener('click', () => {
+    document.body.classList.add('pr-msj');
+    const sacar = () => { document.body.classList.remove('pr-msj'); removeEventListener('afterprint', sacar); };
+    addEventListener('afterprint', sacar); window.print();
+  });
+}
+/* La barra: con más de cinco pestañas se aprieta un poco para que entren. */
+(function(){
+  const nav = document.querySelector('.navegar'), dentro = nav.querySelector('.in');
+  if (!CONFIG.mensajes){ const b = document.getElementById('nav-mensajes'), v = document.getElementById('v-mensajes'); if (b) b.remove(); if (v) v.remove(); }
+  if (!CONFIG.puerta){ const b = document.getElementById('nav-puerta'), v = document.getElementById('v-puerta'); if (b) b.remove(); if (v) v.remove(); }
+  const n = dentro.querySelectorAll('[data-ir]').length;
+  dentro.style.setProperty('--n', String(n)); nav.classList.toggle('apretada', n > 5); nav.classList.toggle('deslizable', n > 6);
+})();
+
+
+/* ---------- puerta: el día de la fiesta ----------
+   Los que confirmaron, uno por persona y con su mesa. Se busca por nombre y
+   se toca "Llegó". Cada toque se ve al instante y se guarda de fondo (si la
+   planilla lo rechaza, vuelve a como estaba). Con la hora de Rosario. */
+let VER_PUERTA = 'faltan', BUSCA_PUERTA = '';
+const horaAhora = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' });
+const sinAcentos = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function marcarLlegada(p){
+  const k = p.key, antes = LLEGARON[k] || '', nuevo = antes ? '' : horaAhora();
+  conDeshacer(() => { if (nuevo) LLEGARON[k] = nuevo; else delete LLEGARON[k]; },
+              () => { if (antes) LLEGARON[k] = antes; else delete LLEGARON[k]; },
+              { accion: 'llegada', key: k, nombre: p.nombre, hora: nuevo }, null).catch(() => {});
+  try { if (nuevo && navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+}
+function pintarPuerta(rpf){
+  const caja = document.getElementById('puerta-cuerpo'); if (!caja) return;
+  const gente = personasDelPanel(rpf || respuestasPorFamilia());
+  const llegaron = gente.filter(p => LLEGARON[p.key]).length, total = gente.length;
+  if (!total){ caja.innerHTML = '<p class="vacio">Todavía no confirmó nadie: cuando haya invitados confirmados, aparecen acá.</p>'; return; }
+  if (!caja.querySelector('#puerta-lista')){
+    caja.innerHTML = '<div class="puerta-n tarjeta" id="puerta-num"></div>' +
+      '<input class="buscar" id="puerta-buscar" type="search" placeholder="Buscar por nombre…" autocomplete="off" aria-label="Buscar invitado">' +
+      '<div class="filtros3" role="group" id="puerta-filtros"></div><ul class="llegadas" id="puerta-lista"></ul>';
+    document.getElementById('puerta-buscar').addEventListener('input', e => { BUSCA_PUERTA = e.target.value; pintarPuerta(); });
+  }
+  document.getElementById('puerta-num').innerHTML =
+    '<div class="gran">' + llegaron + ' <small>de ' + total + ' llegaron</small></div>' +
+    '<div class="barra" aria-hidden="true"><i class="si" style="width:' + (total ? (llegaron / total * 100).toFixed(1) : 0) + '%"></i></div>' +
+    '<p class="sub">' + (total - llegaron ? 'Faltan ' + (total - llegaron) + '.' : '¡Llegaron todos!') + '</p>';
+  document.getElementById('puerta-filtros').innerHTML = [['faltan', 'Faltan (' + (total - llegaron) + ')'], ['llegaron', 'Llegaron (' + llegaron + ')'], ['todos', 'Todos (' + total + ')']]
+    .map(f => '<button type="button" data-v="' + f[0] + '" aria-pressed="' + (VER_PUERTA === f[0]) + '">' + f[1] + '</button>').join('');
+  document.querySelectorAll('#puerta-filtros button').forEach(b => b.addEventListener('click', () => { VER_PUERTA = b.dataset.v; pintarPuerta(); }));
+  const q = sinAcentos(BUSCA_PUERTA).trim();
+  const lista = gente.filter(p => (VER_PUERTA === 'todos' || (VER_PUERTA === 'llegaron') === !!LLEGARON[p.key]) &&
+    (!q || sinAcentos(p.nombre + ' ' + p.famNombre).includes(q)));
+  document.getElementById('puerta-lista').innerHTML = lista.length ? lista.map((p, i) => {
+    const m = mesaDe(p), ya = LLEGARON[p.key];
+    return '<li><div><p class="q">' + esc(p.nombre) + '</p>' +
+      (FAM ? '<span class="mesa-chip' + (m ? '' : ' sin') + '">' + esc(m ? m.nombre : 'Sin mesa') + '</span>' : '') +
+      (p.famNombre ? '<span class="fam">' + esc(p.famNombre) + '</span>' : '') + '</div>' +
+      '<button type="button" class="btn-llego' + (ya ? ' ya' : '') + '" data-i="' + i + '" aria-pressed="' + !!ya + '">' +
+      (ya ? '✓ Llegó<small>' + esc(ya) + '</small>' : 'Llegó') + '</button></li>';
+  }).join('') : '<li><p class="vacio" style="margin:0">' + (q ? 'Nadie con ese nombre entre los que confirmaron.' : VER_PUERTA === 'faltan' ? '¡No falta nadie!' : 'Todavía no llegó nadie.') + '</p></li>';
+  document.querySelectorAll('#puerta-lista .btn-llego').forEach(b => b.addEventListener('click', () => marcarLlegada(lista[+b.dataset.i])));
+}
+/* La tarjeta "El día de la fiesta" del Resumen: la puerta, el muro y el rollo. */
+(function(){
+  const card = document.getElementById('noche-card'); if (!card) return;
+  const botones = [];
+  if (CONFIG.puerta) botones.push('<button class="btn" type="button" id="noche-puerta">Abrir la puerta</button>');
+  if (CONFIG.muro) botones.push('<a class="btn clara" target="_blank" rel="noopener" href="' + esc(CONFIG.muro) + '">Muro en vivo: fotos en la pantalla</a>');
+  if (CONFIG.rollo) botones.push('<a class="btn clara" target="_blank" rel="noopener" href="' + esc(CONFIG.rollo) + '">Rollo eterno: el álbum de la noche</a>');
+  if (!botones.length) { card.remove(); return; }
+  document.getElementById('noche-txt').textContent =
+    [CONFIG.puerta ? 'Marcá quién llega y en qué mesa se sienta.' : '', (CONFIG.muro || CONFIG.rollo) ? 'Las fotos que suban tus invitados esa noche, en vivo y para guardar.' : ''].filter(Boolean).join(' ');
+  document.getElementById('noche-acc').innerHTML = botones.join('');
+  card.hidden = false;
+  const bp = document.getElementById('noche-puerta'); if (bp) bp.addEventListener('click', () => ir('puerta'));
+})();
+
+/* ---------- todo junto, cada vez que llegan datos ---------- */
+function renderVista(v, rpf){
+  rpf = rpf || respuestasPorFamilia();
+  if (v === 'invitados') pintarInvitados(rpf);
+  else if (v === 'mesas') pintarMesas(rpf);
+  else if (v === 'comidas') pintarComidas(rpf);
+  else if (v === 'musica') pintarMusica();
+  else if (v === 'mensajes') pintarMensajes();
+  else if (v === 'puerta') pintarPuerta(rpf);
+}
+function pintarPanel(){
+  const rpf = respuestasPorFamilia();
+  if (!respuestas.length){
+    ['stat-confirmados', 'stat-no', 'stat-total'].forEach(id => { document.getElementById(id).textContent = '0'; });
+  }
+  pintarResumen(rpf); renderVista(VISTA, rpf);
+}
+</script>
+
+</body>
+</html>

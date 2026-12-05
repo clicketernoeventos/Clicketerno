@@ -13,6 +13,7 @@ el dueño.** Lo demás vive aparte y se lee cuando hace falta:
 | Muro, rollo, base, SQL, seguridad, página pública, lo legal, pendientes del proyecto | `PROYECTO.md` (leerlo antes de tocar algo de afuera de una tarjeta) |
 | Cómo se hace una tarjeta, paso a paso | skill `/tarjeta` (`.claude/skills/tarjeta/SKILL.md`) |
 | Cómo se hace un save the date (modelo `lola15/`) | skill `/savethedate` (`.claude/skills/savethedate/SKILL.md`) |
+| La marca de Click Eterno (logo, colores, letras, voz, placas para redes, WhatsApp) | skill `/marca` (`.claude/skills/marca/SKILL.md`); manual y logos en `marca/` |
 | El manual de las invitaciones (CSP, pesos, nombres reservados, RSVP) | `invitaciones/COMO-SE-HACE.md` |
 | La crónica de cada tarjeta | `invitaciones/HISTORIA.md` (leer la de la que se copia) |
 | Copia del HTML de cada tarjeta terminada | `tarjetas/<nombre>.html` (archivo, no se publica) |
@@ -103,13 +104,20 @@ casi siempre falta y hay que pedirlo.
 ## La planilla y el tablero
 
 - **El "panel de la fiesta"** (02/12/2026, `invitaciones/plantilla-panel/`):
-  Resumen, Invitados, Mesas, Comidas y Más. **Hoy solo en `paula15`**
-  ("no tocar todas las otras"); las demás siguen con `plantilla-listado`. Las familias (cada una con su link
+  Resumen, Invitados, Mesas, Comidas y Más. **Toda tarjeta
+  nueva lleva este panel** (pedido fijo, 04/12/2026); las viejas
+  ("no tocar todas las otras") siguen con `plantilla-listado`. Las familias (cada una con su link
   `?f=<código>`) y las mesas se guardan en la planilla, en las pestañas
   "Familias" y "Mesas"; la invitación devuelve el código en el campo
   "Familia". Una planilla con el Apps Script de antes sigue andando, sin
   familias ni mesas: para activarlas, pegar el `evento-nuevo.gs.txt` nuevo
   y *Versión nueva* (la dirección no cambia).
+  **El panel trae Mensajes** (el libro de firmas con lo que la gente
+  escribió al confirmar: copiar, Excel, PDF) **en toda invitación**
+  (pedido fijo, 04/12/2026): `CONFIG.mensajes: true` por defecto, sin
+  tocar la planilla. **Música** (canciones de los invitados) es aparte:
+  solo con `CONFIG.canciones: true` y el formulario en la invitación
+  (ver `pia18/`).
 - **Una planilla por fiesta** (decisión del 01/11/2026). `CONFIG.evento`
   vacío y `CONFIG.endpoint` con el `/exec` de esa fiesta. `almi15` y
   `facuymaxi` siguen en la planilla central y no se mueven.
@@ -124,8 +132,8 @@ casi siempre falta y hay que pedirlo.
   cambia la dirección), y sin correr `preparar()` el cliente no entra a su
   tablero.
 - Con la `/exec` en la mano: `CONFIG.endpoint`, la copia de
-  `invitaciones/plantilla-listado/index.html` en `<carpeta>/listado/` con
-  sus dos líneas de `CONFIG` (sin cambiarle el estilo), y publicar.
+  `invitaciones/plantilla-panel/index.html` en `<carpeta>/listado/` con
+  sus líneas de `CONFIG` (sin cambiarle el estilo), y publicar.
 - El instructivo genérico del tablero sale con `bash flyer/armar.sh`.
 - **Ninguna clave va al repo** (ni la maestra ni la de un cliente): hay una
   prueba que falla si lo versionado deja de estar vacío. Sacarla después

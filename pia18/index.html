@@ -524,6 +524,26 @@ html.cerrado #portada{opacity:0}
 .recuerdos figcaption{position:absolute;left:0;right:0;bottom:calc(var(--u)*1.6);text-align:center;font-family:var(--mano);font-size:calc(var(--u)*8);line-height:1;color:#1B2440}
 
 
+/* ══════════ 8b · ¡Vos elegís la música! (como el de Julieta) ══════════ */
+.disco-ic{width:calc(var(--u)*16);height:calc(var(--u)*16);margin-top:calc(var(--u)*6);color:var(--hueso)}
+.disco-ic svg{width:100%;height:100%;display:block}
+.js .disco-ic.entro svg{animation:gira 2.4s cubic-bezier(.2,.8,.2,1) 1 both}
+@keyframes gira{from{transform:rotate(-200deg)}to{transform:none}}
+#musica .cuerpo{margin-top:calc(var(--u)*5);color:var(--hueso-2)}
+.form-c{margin-top:calc(var(--u)*7);border-top:1.5px solid var(--hueso);position:relative}
+.form-c label{display:block;margin:20px 0 4px;font:500 10.5px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--hueso-2)}
+.form-c input[type=text]{display:block;width:100%;min-height:52px;padding:10px 2px;background:transparent;color:var(--hueso);border:0;border-bottom:1.5px solid var(--hueso-2);
+  border-radius:0;font:400 17px/1.4 var(--texto-f);outline:0;appearance:none;-webkit-appearance:none}
+.form-c input::placeholder{color:var(--gris-n);opacity:1}
+.form-c input:focus-visible{border-bottom-width:3px;border-bottom-color:var(--hueso)}
+.form-c input.trampa{position:absolute!important;left:-9999px!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;border:0!important;margin:0!important;opacity:0!important;pointer-events:none!important}
+.form-c .pildora{width:100%;margin-top:26px;cursor:pointer}
+.form-c .pildora[disabled]{opacity:.6;cursor:default}
+.c-msg{margin-top:14px;font-size:15px;font-weight:500;min-height:1.5em}
+.c-msg.mal{text-decoration:underline;font-weight:700}
+.c-msg.ok{font-weight:700}
+#musica .gracias{margin-top:18px;color:var(--gris-n)}
+
 /* ══════════ 9 · la confirmación ══════════ */
 #confirmar .cuerpo{margin-top:calc(var(--u)*6)}
 #rsvp{margin-top:26px;border-top:1.5px solid var(--negro)}
@@ -848,6 +868,29 @@ html.cerrado .guia{opacity:0}
   </section>
 
 
+  <!-- ══════════ 8b · ¡Vos elegís la música! ══════════ -->
+  <section class="seccion azul" id="musica">
+    <p class="mini ap">Tu canción, en mi noche</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:17;--i:0"><i>Vos elegís</i></span>
+      <span class="ln" style="--f:15;--i:1"><i>la música</i></span>
+    </h2>
+    <div class="disco-ic ap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="4.5"/><path d="M12 24a12 12 0 0 1 12-12M36 24a12 12 0 0 1-12 12"/></svg></div>
+    <p class="cuerpo ap">Quiero saber qué canciones te gustaría escuchar en mi fiesta. Mandame la tuya y la sumo a la lista de la noche.</p>
+    <form id="formCancion" class="form-c ap" novalidate autocomplete="off">
+      <label for="fCancion">Nombre de la canción</label>
+      <input id="fCancion" name="cancion" type="text" maxlength="80" required placeholder="Ej. De música ligera" autocomplete="off">
+      <label for="fArtista">Artista</label>
+      <input id="fArtista" name="artista" type="text" maxlength="60" required placeholder="Ej. Soda Stereo" autocomplete="off">
+      <label for="fQuien">Tu nombre (opcional)</label>
+      <input id="fQuien" name="quien" type="text" maxlength="40" placeholder="¿Quién la recomienda?" autocomplete="given-name">
+      <input id="fWeb" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trampa">
+      <button class="pildora llena-h" id="enviarCancion" type="submit">Enviar mi canción</button>
+      <p class="c-msg" id="cMsg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="mini ap" style="margin-top:18px">¡Gracias por ayudarme a crear la banda sonora de la noche!</p>
+  </section>
+
   <div class="cinta n" aria-hidden="true"><span data-desliza="0.5" id="cinta2"></span></div>
 
   <!-- ══════════ 9 · la confirmación ══════════ -->
@@ -1019,6 +1062,10 @@ const CONFIG = {
   /* el regalo: alias y CVU tal cual la captura de Mercado Pago que mandó
      el dueño (02/12/2026). El titular no se ve en la captura: falta. */
   regaloFrase: "Lo más importante es que estés. Si además querés hacerme un regalo, te dejo mis datos.",
+  /* "¡Vos elegís la música!": las canciones van a la MISMA planilla
+     (pestaña Canciones) y se aprueban desde el panel (pestaña Música).
+     Falso = la sección no se dibuja. */
+  canciones: true,
   alias: "piaarone",
   cbu: "0000003100047439493128",
   titular: "",
@@ -2010,7 +2057,7 @@ const BOLA = (function(){
   const g = $('#guia'); if (!g || menosMovimiento) { if (g) g.remove(); return; }
   const hilo = $('.hilo', g), bola = $('.bolita', g), chispa = $('.chispa', g), rot = $('#guiaRotulo'), bcv = $('#bolaGuia');
   const NOMBRES = { portada:'Save the date', dieciocho:'18', rollo:'Rebobinemos', sFecha:'La fecha', donde:'Dónde',
-                    trivia:'La trivia', plan:'El plan', dress:'Dress code', confirmar:'¿Venís?', regalo:'Regalo', cierre:'Nos vemos' };
+                    trivia:'La trivia', plan:'El plan', dress:'Dress code', musica:'La música', confirmar:'¿Venís?', regalo:'Regalo', cierre:'Nos vemos' };
   const partes = Object.keys(NOMBRES).map(id => document.getElementById(id)).filter(Boolean);
   let actual = null, hastaRot = null, pedido = false, llego = false;
   function poner(){
@@ -2163,6 +2210,34 @@ var ponerCartel = () => {};
   poner(); addEventListener('resize', poner); addEventListener('load', poner);
 })();
 
+
+/* ══════════ "¡Vos elegís la música!": el formulario de canciones ══════════
+   La página recién dice "anotada" cuando la planilla lo CONTESTÓ (se pide
+   con GET y se lee la respuesta: con un POST a ciegas "listo" sería una
+   suposición). Sin planilla conectada, la sección no se dibuja. */
+(function(){
+  const sec = $('#musica'); if (!sec) return;
+  if (!CONFIG.canciones || !CONFIG.endpoint){ sec.remove(); return; }
+  const f = $('#formCancion');
+  const msg = (t, ok) => { const m = $('#cMsg'); m.textContent = t; m.className = 'c-msg' + (ok === true ? ' ok' : ok === false ? ' mal' : ''); };
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const cancion = $('#fCancion').value.trim(), artista = $('#fArtista').value.trim(), quien = $('#fQuien').value.trim();
+    if (!cancion || !artista){ msg('Falta el nombre de la canción o el artista.', false); (cancion ? $('#fArtista') : $('#fCancion')).focus(); return; }
+    const b = $('#enviarCancion'); b.disabled = true;
+    try {
+      const u = new URL(CONFIG.endpoint);
+      u.searchParams.set('accion', 'sugerir'); u.searchParams.set('cancion', cancion); u.searchParams.set('artista', artista);
+      if (quien) u.searchParams.set('quien', quien); u.searchParams.set('web', $('#fWeb').value);
+      if (CONFIG.evento) u.searchParams.set('evento', CONFIG.evento);
+      const r = await fetch(u.toString(), { cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.ok){ msg(d.duplicada ? 'Esa canción ya estaba en la lista: ¡gracias igual!' : '¡Listo! Tu canción quedó anotada.', true); f.reset(); SONIDO.acierto(); }
+      else msg((d && d.mensaje) || 'No se pudo anotar. Probá de nuevo.', false);
+    } catch(e){ msg('No se pudo enviar: revisá la conexión y probá de nuevo.', false); }
+    b.disabled = false;
+  });
+})();
 
 /* ══════════ marcar la opción elegida ══════════ */
 (function(){

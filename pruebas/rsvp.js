@@ -95,7 +95,9 @@ function cargar(filas = [], ahora = null) {
         hour: '2-digit', minute: '2-digit', hour12: false
       }).format(fecha).replace(' ', ' ')
     },
-    LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
+    LockService: { getScriptLock: () => ({ waitLock: () => {}, tryLock: () => true, releaseLock: () => {} }) },
+    CacheService: { getScriptCache: () => { const c = caja.__cache || (caja.__cache = {});
+      return { get: k => (k in c ? c[k] : null), put: (k, v) => { c[k] = v; } }; } },
     ContentService: {
       MimeType: { JSON: 'json' },
       createTextOutput: t => ({ texto: t, setMimeType() { return this; } })
@@ -1035,6 +1037,59 @@ console.log('\n─── las invitaciones con panel devuelven el código de la f
   }
   es(conPanel.length > 0 && faltan.length === 0, faltan.length ? 'tienen panel y no devuelven la familia: ' + faltan.join(', ')
      : conPanel.length + ' con panel, y todas devuelven la familia del link (' + conPanel.join(', ') + ')');
+}
+
+/* ══════════ LAS CANCIONES ("¡Vos elegís la música!", 04/12/2026) ══════════
+   Misma planilla, pestaña propia. La puerta de sugerir es abierta y la de
+   aprobar tiene clave; y nada de esto puede tocar las respuestas. */
+console.log('\n─── las canciones: sugerir, aprobar y no perder asistencias ───');
+{
+  const api = cargar([['Cuándo', 'Nombre', 'Confirma'], ['2026-12-03 10:00', 'Ana Pérez', 'Sí']]);
+  const pestañas = {};
+  const libro = { getSheets: () => [api.hoja], getSheetByName: n => pestañas[n] || null,
+                  insertSheet: n => (pestañas[n] = hojaFalsa([], n)) };
+  api.caja.SpreadsheetApp.getActiveSpreadsheet = () => libro;
+  api.caja.PropertiesService.getScriptProperties().setProperty('CLAVE_LISTADO', 'la-clave');
+
+  let r = api.get({ accion: 'sugerir', cancion: 'De música ligera', artista: 'Soda Stereo', quien: 'Lu' });
+  es(r.ok === true && pestañas.Canciones && pestañas.Canciones.datos.length === 2,
+     'sin clave se puede sugerir una canción y se crea la pestaña sola');
+  es(api.hoja.datos.length === 2 && api.hoja.datos[1][1] === 'Ana Pérez',
+     'las respuestas de asistencia que ya estaban no se tocan');
+  r = api.get({ accion: 'sugerir', cancion: 'de musica ligera!', artista: 'SODA stereo' });
+  es(r.ok && r.duplicada && pestañas.Canciones.datos.length === 2, 'la misma canción con otras mayúsculas o acentos no se repite');
+  r = api.get({ accion: 'sugerir', cancion: 'Algo', artista: '' });
+  es(r.ok === false && r.error === 'faltan', 'sin artista no se anota');
+  r = api.get({ accion: 'sugerir', cancion: 'Robot', artista: 'Bot', web: 'http://spam' });
+  es(r.ok === true && pestañas.Canciones.datos.length === 2, 'el campo trampa contesta "ok" y no anota nada');
+  r = api.get({ accion: 'sugerir', cancion: '=HYPERLINK("x")', artista: 'Fórmula' });
+  es(pestañas.Canciones.datos[2][2].startsWith("'="), 'una canción que empieza con "=" no se vuelve fórmula');
+
+  es(api.get({ accion: 'canciones' }).error === 'clave', 'listar las canciones pide la clave');
+  r = api.get({ clave: 'la-clave', accion: 'canciones' });
+  es(r.ok && r.canciones.length === 2 && r.resumen.total === 2 && r.resumen.pendientes === 2,
+     'con la clave se listan, todas pendientes');
+  const id = r.canciones[0].id;
+  es(api.get({ clave: 'la-clave', accion: 'cancionEstado', id, valor: 'aprobada' }).ok &&
+     api.get({ clave: 'la-clave', accion: 'canciones' }).resumen.aprobadas === 1, 'aprobar una canción cambia su estado');
+  es(api.get({ clave: 'la-clave', accion: 'cancionEstado', id, valor: 'cualquiera' }).error === 'valor', 'un estado inventado se rechaza');
+  es(api.get({ clave: 'la-clave', accion: 'cancionEstado', id: 'nadie', valor: 'aprobada' }).error === 'no_existe', 'una canción que no existe se avisa');
+  /* los temas de la confirmación ("Canción") también entran, una sola vez */
+  api.post({ Nombre: 'Marta Gómez', Confirma: 'Sí', 'Canción': 'Cupido - Tini' });
+  api.post({ Nombre: 'Juan López', Confirma: 'No', 'Canción': 'cupido  tini!' });
+  api.post({ Nombre: 'Sin Tema', Confirma: 'Sí' });
+  let lst = api.get({ clave: 'la-clave', accion: 'canciones' });
+  const deConf = lst.canciones.filter(c => c.cancion === 'Cupido - Tini');
+  es(deConf.length === 1 && deConf[0].quien === 'Marta' && deConf[0].estado === 'pendiente' && lst.canciones.length === 3,
+     'el tema escrito en la confirmación aparece como pendiente, con quien lo mandó, y sin repetirse');
+  lst = api.get({ clave: 'la-clave', accion: 'canciones' });
+  es(lst.canciones.length === 3, 'listar de nuevo no la vuelve a copiar');
+  api.get({ clave: 'la-clave', accion: 'cancionEstado', id: deConf[0].id, valor: 'rechazada' });
+  es(api.get({ clave: 'la-clave', accion: 'canciones' }).canciones.length === 3, 'si se rechaza, tampoco vuelve');
+  es(api.get({ clave: 'la-clave' }).invitados.length === 4, 'y las respuestas de asistencia no se tocaron');
+  /* y la lectura de siempre sigue idéntica */
+  const todo = api.get({ clave: 'la-clave' });
+  es(todo.invitados.length === 4 && todo.version === 2, 'la lista de asistencia sigue saliendo igual');
 }
 
 console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');

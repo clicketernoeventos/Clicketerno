@@ -211,6 +211,69 @@
   select.mover{ min-height:40px; max-width:46%; padding:8px 10px; border:1.5px solid var(--tinta); border-radius:999px; background:var(--papel); font-size:14px; }
   .sentar{ width:100%; min-height:46px; margin-top:10px; padding:10px 14px; border:1.5px dashed var(--tinta); border-radius:999px; background:transparent; font-size:14px; }
 
+  /* ---------- música (solo si la fiesta la activa) ---------- */
+  .cancion{ padding:14px 16px; margin-bottom:10px; }
+  .cancion .q{ font-weight:700; font-size:17px; line-height:1.25; }
+  .cancion .d{ font-size:13px; color:var(--gris); margin-top:2px; }
+  .cancion .est{ display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; padding:3px 8px; border-radius:4px; margin-top:8px; border:1.5px solid var(--tinta); }
+  .cancion .est.aprobada{ background:var(--tinta); color:var(--papel); }
+  .cancion .est.rechazada{ text-decoration:line-through; color:var(--gris); border-color:var(--gris); }
+  .cancion .acc{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .cancion .acc .btn{ min-height:42px; padding:8px 14px; font-size:11.5px; }
+  .filtros4{ display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .filtros4 button{ min-height:42px; border-radius:999px; font-weight:500; font-size:12.5px; }
+  .filtros4 button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .navegar .ins{ position:absolute; top:2px; right:8%; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--noche); color:var(--papel);
+    font-size:10px; line-height:18px; text-align:center; font-family:var(--mono); letter-spacing:0; }
+  .navegar button[aria-selected="true"] .ins{ background:var(--tinta); }
+
+  /* ---------- la barra con más de seis pestañas: se desliza de costado ---------- */
+  .navegar.deslizable .in{ display:flex; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .navegar.deslizable .in::-webkit-scrollbar{ display:none; }
+  .navegar.deslizable button{ flex:0 0 66px; }
+  .navegar.deslizable .luz{ display:none; }
+  .navegar.deslizable button[aria-selected="true"]{ background:var(--papel); }
+
+  /* ---------- el día de la fiesta: la puerta, el muro y el rollo ---------- */
+  .noche-card{ padding:16px 18px; margin:0 0 16px; background:var(--noche); color:var(--papel); border-color:var(--noche); }
+  .noche-card h3.t{ color:var(--papel); }
+  .noche-card p{ font-size:15px; line-height:1.45; color:#D9D4C8; margin-bottom:12px; }
+  .noche-card .acc-n{ display:grid; gap:8px; }
+  .noche-card .btn{ background:var(--papel); color:var(--noche); border-color:var(--papel); }
+  .noche-card .btn.clara{ background:transparent; color:var(--papel); border-color:var(--papel); }
+
+  /* ---------- la puerta ---------- */
+  .puerta-n{ padding:16px 18px; margin-bottom:12px; }
+  .puerta-n .gran{ font-family:var(--titulos); font-weight:900; font-size:44px; line-height:1; letter-spacing:-.03em; }
+  .puerta-n .gran small{ font-size:18px; font-weight:700; letter-spacing:0; color:var(--gris); }
+  .puerta-n .barra{ height:10px; margin:12px 0 4px; }
+  .puerta-n .sub{ font-size:14px; color:var(--gris); }
+  .buscar{ width:100%; min-height:50px; padding:10px 16px; border:1.5px solid var(--tinta); border-radius:999px; background:#fff; font-size:16px; margin-bottom:12px; }
+  .filtros3{ display:grid; grid-template-columns:repeat(3,1fr); border:1.5px solid var(--tinta); border-radius:999px; padding:3px; margin-bottom:12px; background:var(--papel-2); }
+  .filtros3 button{ min-height:42px; border-radius:999px; font-weight:500; font-size:13px; }
+  .filtros3 button[aria-pressed="true"]{ background:var(--tinta); color:var(--papel); }
+  .llegadas{ list-style:none; }
+  .llegadas li{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px dashed var(--linea); }
+  .llegadas li:first-child{ border-top:0; }
+  .llegadas .q{ font-weight:700; font-size:18px; line-height:1.2; }
+  .llegadas .mesa-chip{ display:inline-block; margin-top:4px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; background:var(--noche); color:var(--papel); padding:3px 8px; border-radius:4px; }
+  .llegadas .mesa-chip.sin{ background:transparent; color:var(--gris); border:1.5px dashed var(--gris); }
+  .llegadas .fam{ display:block; font-size:13px; color:var(--gris); margin-top:2px; }
+  .llegadas .btn-llego{ flex:none; min-width:104px; min-height:56px; padding:8px 14px; border:1.5px solid var(--tinta); border-radius:999px; font-weight:700; font-size:14px; background:var(--papel); }
+  .llegadas .btn-llego.ya{ background:var(--tinta); color:var(--papel); }
+  .llegadas .btn-llego small{ display:block; font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.06em; }
+
+  /* ---------- mensajes (el libro de firmas) ---------- */
+  .navegar.apretada button{ font-size:9px; letter-spacing:0; }
+  .navegar.apretada button svg{ width:20px; height:20px; }
+  .firma{ padding:16px 18px; margin-bottom:12px; }
+  .firma .m{ font-family:var(--titulos); font-weight:900; font-size:19px; line-height:1.3; letter-spacing:-.01em; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .firma .m:before{ content:"“"; }
+  .firma .m:after{ content:"”"; }
+  .firma .de{ margin-top:10px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+  .firma .de b{ color:var(--tinta); font-weight:700; }
+  .msj-acc{ display:grid; gap:8px; margin-bottom:14px; }
+
   /* ---------- comidas ---------- */
   .tipos{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .tipos span{ border:1.5px solid var(--tinta); border-radius:6px; padding:8px 12px; font-size:14px; background:var(--papel-2); }
@@ -267,12 +330,12 @@
 
   /* ---------- la barra de abajo ---------- */
   .navegar{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--tinta); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
-  .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); gap:4px; position:relative; }
+  .navegar .in{ max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(var(--n,5),1fr); gap:4px; position:relative; }
   .navegar button{ display:flex; flex-direction:column; align-items:center; gap:3px; min-height:54px; padding:6px 2px; border-radius:10px; color:#B9B4AA;
     font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; position:relative; z-index:1;  }
   .navegar button svg{ width:22px; height:22px; }
   .navegar button[aria-selected="true"]{ color:var(--tinta); }
-  .navegar .luz{ position:absolute; top:0; bottom:0; left:0; width:calc((100% - 16px) / 5); background:var(--papel); border-radius:10px;
+  .navegar .luz{ position:absolute; top:0; bottom:0; left:0; width:calc((100% - (var(--n,5) - 1) * 4px) / var(--n,5)); background:var(--papel); border-radius:10px;
     transition:transform .45s cubic-bezier(.3,1.4,.5,1); }
 
   /* ---------- la hoja que sube (agregar / editar) ---------- */
@@ -311,6 +374,9 @@
     *,*:before,*:after{ animation:none !important;  }
     #gate, .acciones, .columnas, #ultimas, .navegar, .proximo, .refrescar, .vista:not(#v-resumen), .velo, .cab .estrellas{ display:none !important; }
     body{ background:#fff; }
+    body.pr-msj #v-resumen, body.pr-msj .vista:not(#v-mensajes), body.pr-msj .msj-acc{ display:none !important; }
+    body.pr-msj #v-mensajes{ display:block !important; }
+    .firma{ break-inside:avoid; }
     .cab{ background:none; color:#000; padding:0 0 10px; }
     .vista{ display:block !important; }
     .wrap{ padding-bottom:0; }
@@ -371,6 +437,13 @@
         <button class="btn" type="button" id="proximo-btn"></button>
       </div>
 
+      <!-- El día de la fiesta: solo con CONFIG.puerta / muro / rollo. -->
+      <div class="noche-card tarjeta anim" id="noche-card" style="--d:.32s" hidden>
+        <h3 class="t">El día de la fiesta</h3>
+        <p id="noche-txt"></p>
+        <div class="acc-n" id="noche-acc"></div>
+      </div>
+
       <div class="acciones anim" style="--d:.34s">
         <button id="btn-excel" class="filled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Excel</button>
         <button id="btn-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/></svg>PDF</button>
@@ -425,6 +498,30 @@
       <div id="comidas-cuerpo"></div>
     </section>
 
+    <!-- ══════════ MÚSICA (solo con CONFIG.canciones) ══════════ -->
+    <section class="vista" id="v-musica" data-vista="musica" aria-label="Música" hidden>
+      <div class="tit-fila"><h2>Música</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Las canciones que mandan los invitados. Aprobá las que van y armá la lista de la noche.</p>
+      <div id="musica-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ PUERTA (CONFIG.puerta) ══════════ -->
+    <section class="vista" id="v-puerta" data-vista="puerta" aria-label="Puerta" hidden>
+      <div class="tit-fila"><h2>Puerta</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada">Marcá a cada uno cuando llega y decile en qué mesa se sienta.</p>
+      <div id="puerta-cuerpo"></div>
+    </section>
+
+    <!-- ══════════ MENSAJES (CONFIG.mensajes) ══════════ -->
+    <section class="vista" id="v-mensajes" data-vista="mensajes" aria-label="Mensajes" hidden>
+      <div class="tit-fila"><h2>Mensajes</h2>
+        <button class="refrescar" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+      <p class="bajada" id="msj-bajada">Lo que te dejaron tus invitados. Un recuerdo para guardar.</p>
+      <div id="mensajes-cuerpo"></div>
+    </section>
+
     <!-- ══════════ MÁS ══════════ -->
     <section class="vista" id="v-mas" data-vista="mas" aria-label="Más" hidden>
       <h2>Más</h2>
@@ -460,6 +557,9 @@
       <button type="button" role="tab" data-ir="invitados" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.4.1 4 1.6 4.6 4.3"/></svg>Invitados</button>
       <button type="button" role="tab" data-ir="mesas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="3.2"/><path d="M12 13.2V20M8 20h8"/></svg>Mesas</button>
       <button type="button" role="tab" data-ir="comidas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.2-3 3.6-3 7h3"/></svg>Comidas</button>
+      <button type="button" role="tab" data-ir="musica" aria-selected="false" id="nav-musica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Música<span class="ins" id="ins-musica" hidden></span></button>
+      <button type="button" role="tab" data-ir="puerta" aria-selected="false" id="nav-puerta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4h12v17M4 21h16"/><circle cx="14.5" cy="12.5" r=".9" fill="currentColor"/></svg>Puerta</button>
+      <button type="button" role="tab" data-ir="mensajes" aria-selected="false" id="nav-mensajes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Mensajes</button>
       <button type="button" role="tab" data-ir="mas" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>Más</button>
     </div>
   </nav>
@@ -476,6 +576,11 @@ const CONFIG = {
                              // Las invitaciones nuevas usan esto y nada más.
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbwfOOJQB36aKSuWOtYj-S87jLOPtnzLZToSJMDNmzt3YPY3x7uvf0sTa7fDowm7xcOtDw/exec",  // va con SU planilla, no con la central
                              // (decisión del dueño, 01/11/2026)
+  puerta: false,             // true = la pestaña Puerta (tildar quién llega el día de la fiesta, con su mesa)
+  muro: "",                  // dirección del Muro en vivo de esta fiesta (vacío = no se dibuja el botón)
+  rollo: "",                 // dirección del Rollo eterno de esta fiesta (vacío = no se dibuja el botón)
+  mensajes: true,            // la pestaña Mensajes (el libro de firmas). Va en toda invitación nueva; false la saca.
+  canciones: false,          // true = la fiesta tiene "¡Vos elegís la música!" y el panel suma la pestaña Música
   // ↑↑↑ y nada más ↑↑↑
   // La clave NO va acá: esta página es pública. La guarda el Apps Script en
   // las propiedades del proyecto y la comprueba él. La inventa preparar().
@@ -538,7 +643,7 @@ let FAM = null, MESAS = [], CLAVE = '', COL_FAM = '';
 /* PERS: las personas guardadas en la planilla. SEDE: lo que se cambió en
    pantalla y todavía no se confirmó (o ya se confirmó desde la última carga),
    por clave de persona. Al volver a cargar, SEDE se vacía: manda la planilla. */
-let PERS = [], SEDE = {};
+let PERS = [], SEDE = {}, LLEGARON = {};
 
 /* ---------- Portón de acceso ---------- */
 const campoClave = document.getElementById('clave-input');
@@ -555,6 +660,7 @@ async function entrar(clave) {
     guardarClave(clave);
     document.getElementById('gate').style.display = 'none';
     document.getElementById('panel').classList.add('show');
+    cargarCanciones();
     return;
   }
   /* Frenado NO borra la clave guardada: la clave puede estar bien y lo
@@ -790,6 +896,8 @@ async function cargarDatos(clave){
   MESAS = Array.isArray(data.mesas) ? data.mesas : [];
   PERS = Array.isArray(data.personas) ? data.personas : [];
   SEDE = {};
+  LLEGARON = {};
+  (Array.isArray(data.puerta) ? data.puerta : []).forEach(x => { if (x && x.key && x.hora) LLEGARON[x.key] = x.hora; });
   /* Con la clave maestra la planilla dice dónde está, parada en la
      pestaña de esta fiesta. Con la del cliente no viene, y ahí el
      enlace no se dibuja: no la puede abrir. */
@@ -1023,6 +1131,7 @@ function ir(v){
   bs.forEach((b, i) => {
     const on = b.dataset.ir === v; b.setAttribute('aria-selected', String(on));
     if (on) $('.navegar .luz').style.transform = 'translateX(calc(' + i + ' * (100% + 4px)))';
+    if (on && b.closest('.deslizable')) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   });
   const s = document.getElementById('v-' + v);
   if (s) s.querySelectorAll(':scope > *').forEach((n, i) => { n.classList.remove('anim'); void n.offsetWidth; n.classList.add('anim'); n.style.setProperty('--d', (i * .05).toFixed(2) + 's'); });
@@ -1031,7 +1140,7 @@ function ir(v){
 }
 document.querySelectorAll('.navegar [data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
 document.querySelectorAll('.refrescar').forEach(b => b.addEventListener('click', async () => {
-  b.classList.add('gira'); await cargarDatos(CLAVE); b.classList.remove('gira'); avisar('Actualizado');
+  b.classList.add('gira'); await cargarDatos(CLAVE); if (CONFIG.canciones) await cargarCanciones(); b.classList.remove('gira'); avisar('Actualizado');
 }));
 document.getElementById('salir').addEventListener('click', () => { olvidarClave(); location.reload(); });
 
@@ -1059,6 +1168,15 @@ function abrirAyuda(){
     '<li><b>Sin mesa</b> (el botón de arriba) muestra quiénes todavía no tienen lugar.</li></ul>' +
     '<h4>Comidas</h4>' +
     '<p>Lo que avisó cada persona que viene, con su mesa y su familia. Por defecto muestra solo los que avisaron algo especial. <b>Descargar para el salón</b> baja esa lista para pasársela al salón.</p>' +
+    (CONFIG.puerta ? '<h4>Puerta</h4>' +
+    '<p>Para el día de la fiesta. Buscá a cada invitado, tocá <b>Llegó</b> y mostrale su <b>mesa</b>. Arriba ves cuántos llegaron de los que confirmaron.</p>' : '') +
+    (CONFIG.mensajes ? '<h4>Mensajes</h4>' +
+    '<p>Todo lo que te escribieron tus invitados al confirmar, con su nombre. <b>Copiar todos</b>, <b>Descargar en Excel</b> o <b>Imprimir / guardar PDF</b> te lo dejan listo para guardar.</p>' : '') +
+    (CONFIG.canciones ? '<h4>Música</h4>' +
+    '<p>Las canciones que sugieren tus invitados desde la invitación ("¡Vos elegís la música!").</p>' +
+    '<ul><li><b>Aprobar</b> la deja en la lista de la noche; <b>Rechazar</b> la saca.</li>' +
+    '<li><b>Abrir en Spotify</b> te lleva a buscarla para sumarla a tu lista. Aprobar no la agrega sola a Spotify.</li>' +
+    '<li><b>Copiar lista</b> copia todas las aprobadas, listas para pegar.</li></ul>' : '') +
     '<h4>Más</h4>' +
     '<ul><li><b>Ver la invitación</b>: la mirás como la ven tus invitados.</li>' +
     '<li><b>WhatsApp de Click Eterno</b>: si necesitás ayuda, escribinos.</li>' +
@@ -1514,12 +1632,189 @@ function bajar(que, filas){
   XLSX.writeFile(wb, que + '-' + (CONFIG.nombreEvento || 'fiesta').replace(/\s+/g, '-') + '.xlsx');
 }
 
+
+/* ---------- música: las canciones de los invitados ----------
+   Solo existe si CONFIG.canciones. La planilla guarda cada canción con su
+   estado (pendiente, aprobada, rechazada). Cada cambio se ve al toque y se
+   manda de fondo; si la planilla lo rechaza, vuelve a como estaba. */
+let CANCIONES = null, VER_MUSICA = 'pendiente', MUSICA_ERROR = false;
+function actualizarInsignia(){
+  const n = (CANCIONES || []).filter(c => c.estado === 'pendiente').length, b = document.getElementById('ins-musica');
+  if (!b) return; b.hidden = !n; b.textContent = n;
+}
+async function cargarCanciones(){
+  if (!CONFIG.canciones) return;
+  try {
+    const d = await accion({ accion: 'canciones' });
+    CANCIONES = Array.isArray(d.canciones) ? d.canciones : []; MUSICA_ERROR = false;
+  } catch (e) { MUSICA_ERROR = true; if (CANCIONES === null) CANCIONES = []; }
+  actualizarInsignia(); if (VISTA === 'musica') pintarMusica();
+}
+function pintarMusica(){
+  const caja = document.getElementById('musica-cuerpo'); if (!caja) return;
+  if (CANCIONES === null){ caja.innerHTML = '<p class="vacio">Cargando…</p>'; cargarCanciones(); return; }
+  const c = CANCIONES, cuenta = e => c.filter(x => x.estado === e).length;
+  const aprobadas = c.filter(x => x.estado === 'aprobada');
+  const lista = VER_MUSICA === 'todas' ? c : c.filter(x => x.estado === VER_MUSICA);
+  const link = x => 'https://open.spotify.com/search/' + encodeURIComponent(x.cancion + ' ' + x.artista);
+  caja.innerHTML =
+    (MUSICA_ERROR ? '<p class="vacio">No se pudo traer la lista. Si es la primera vez, pegá el código nuevo de la planilla y elegí "Versión nueva". Probá actualizar.</p>' : '') +
+    '<div class="tipos"><span><b>' + c.length + '</b>Recibidas</span><span><b>' + cuenta('aprobada') + '</b>Aprobadas</span><span><b>' + cuenta('pendiente') + '</b>Pendientes</span></div>' +
+    '<div class="filtros4" role="group">' + [['pendiente', 'Pendientes'], ['aprobada', 'Aprobadas'], ['rechazada', 'Rechazadas'], ['todas', 'Todas']].map(f =>
+      '<button type="button" data-v="' + f[0] + '" aria-pressed="' + (VER_MUSICA === f[0]) + '">' + f[1] + '</button>').join('') + '</div>' +
+    (lista.length ? lista.map(x =>
+      '<div class="tarjeta cancion" data-id="' + esc(x.id) + '"><p class="q">' + esc(x.cancion) + '</p>' +
+      '<p class="d">' + esc(x.artista) + (x.quien ? ' · la sugiere ' + esc(x.quien) : '') + '</p>' +
+      '<span class="est ' + x.estado + '">' + x.estado + '</span>' +
+      '<div class="acc">' +
+        (x.estado !== 'aprobada' ? '<button class="btn lleno" type="button" data-e="aprobada">Aprobar</button>' : '') +
+        (x.estado !== 'rechazada' ? '<button class="btn" type="button" data-e="rechazada">Rechazar</button>' : '') +
+        (x.estado !== 'pendiente' ? '<button class="btn" type="button" data-e="pendiente">Volver a pendiente</button>' : '') +
+        '<a class="btn" target="_blank" rel="noopener" href="' + esc(link(x)) + '">Abrir en Spotify</a>' +
+      '</div></div>').join('')
+      : '<p class="vacio">' + (c.length ? 'No hay canciones en esta lista.' : 'Todavía nadie sugirió ninguna canción.') + '</p>') +
+    (aprobadas.length ? '<div class="tarjeta" style="padding:16px;margin-top:6px"><h3 class="t">La lista de la noche (' + aprobadas.length + ')</h3>' +
+      '<ul class="platos">' + aprobadas.map(x => '<li><p class="q">' + esc(x.cancion) + '</p><p class="d">' + esc(x.artista) + '</p></li>').join('') + '</ul>' +
+      '<button class="btn lleno ancho" type="button" id="musica-copiar" style="margin-top:12px">Copiar lista</button>' +
+      '<button class="btn ancho" type="button" id="musica-bajar" style="margin-top:8px">Descargar en Excel</button></div>' : '');
+  caja.querySelectorAll('.filtros4 button').forEach(b => b.addEventListener('click', () => { VER_MUSICA = b.dataset.v; pintarMusica(); }));
+  caja.querySelectorAll('.cancion [data-e]').forEach(b => b.addEventListener('click', () => {
+    const x = CANCIONES.find(k => k.id === b.closest('.cancion').dataset.id); if (!x) return;
+    const antes = x.estado, nuevo = b.dataset.e;
+    conDeshacer(() => { x.estado = nuevo; actualizarInsignia(); }, () => { x.estado = antes; actualizarInsignia(); },
+      { accion: 'cancionEstado', id: x.id, valor: nuevo }, null).catch(() => {});
+  }));
+  const cp = document.getElementById('musica-copiar');
+  if (cp) cp.addEventListener('click', async () => {
+    const t = aprobadas.map(x => x.cancion + ' — ' + x.artista).join('\n');
+    try { await navigator.clipboard.writeText(t); avisar('Lista copiada'); } catch (e) { avisar('No se pudo copiar'); }
+  });
+  const bj = document.getElementById('musica-bajar');
+  if (bj) bj.addEventListener('click', () => bajar('canciones', aprobadas.map(x => ({ Canción: x.cancion, Artista: x.artista, Quién: x.quien }))));
+}
+/* Sin canciones activadas, no hay pestaña: la barra vuelve a ser de cinco. */
+(function(){
+  if (CONFIG.canciones) return;
+  const b = document.getElementById('nav-musica'), v = document.getElementById('v-musica');
+  if (b) b.remove(); if (v) v.remove();
+})();
+
+
+/* ---------- mensajes: el libro de firmas ----------
+   Sale de lo que la gente escribió en "Un mensaje para…" al confirmar (una
+   columna de las respuestas): no hace falta tocar la planilla. Los más
+   nuevos arriba. Todo pasa por esc(): lo escribió un invitado. */
+function mensajesDeLasRespuestas(){
+  const claves = columnasDe(respuestas), colMsj = buscarCol(claves, 'mensaje'), colCuando = buscarCol(claves, 'cuando');
+  if (!colMsj) return null;
+  const txt = (f, c) => c ? String(f[c] == null ? '' : f[c]).trim() : '';
+  return respuestas.map(f => ({ msj: txt(f, colMsj), quien: txt(f, COL_NOMBRE) || SIN_NOMBRE, cuando: txt(f, colCuando) }))
+    .filter(m => m.msj).reverse();
+}
+function pintarMensajes(){
+  const caja = document.getElementById('mensajes-cuerpo'); if (!caja) return;
+  const lista = mensajesDeLasRespuestas();
+  if (lista === null){ caja.innerHTML = '<p class="vacio">Esta invitación no deja escribir un mensaje.</p>'; return; }
+  document.getElementById('msj-bajada').textContent = lista.length
+    ? lista.length + (lista.length === 1 ? ' mensaje' : ' mensajes') + ' para leer. Un recuerdo para guardar.'
+    : 'Lo que te dejaron tus invitados. Un recuerdo para guardar.';
+  if (!lista.length){ caja.innerHTML = '<p class="vacio">Todavía nadie dejó un mensaje. Van a aparecer acá cuando confirmen.</p>'; return; }
+  caja.innerHTML =
+    '<div class="msj-acc"><button class="btn lleno ancho" type="button" id="msj-copiar">Copiar todos</button>' +
+    '<button class="btn ancho" type="button" id="msj-bajar">Descargar en Excel</button>' +
+    '<button class="btn ancho" type="button" id="msj-imprimir">Imprimir / guardar PDF</button></div>' +
+    lista.map(m => '<div class="tarjeta firma"><p class="m">' + esc(m.msj) + '</p><p class="de">— <b>' + esc(m.quien) + '</b>' +
+      (m.cuando ? ' · ' + esc(m.cuando.slice(0, 10)) : '') + '</p></div>').join('');
+  document.getElementById('msj-copiar').addEventListener('click', async () => {
+    const t = lista.map(m => '“' + m.msj + '”\n— ' + m.quien).join('\n\n');
+    try { await navigator.clipboard.writeText(t); avisar('Mensajes copiados'); } catch (e) { avisar('No se pudo copiar'); }
+  });
+  document.getElementById('msj-bajar').addEventListener('click', () => bajar('mensajes', lista.map(m => ({ Quién: m.quien, Mensaje: m.msj, Cuándo: m.cuando }))));
+  document.getElementById('msj-imprimir').addEventListener('click', () => {
+    document.body.classList.add('pr-msj');
+    const sacar = () => { document.body.classList.remove('pr-msj'); removeEventListener('afterprint', sacar); };
+    addEventListener('afterprint', sacar); window.print();
+  });
+}
+/* La barra: con más de cinco pestañas se aprieta un poco para que entren. */
+(function(){
+  const nav = document.querySelector('.navegar'), dentro = nav.querySelector('.in');
+  if (!CONFIG.mensajes){ const b = document.getElementById('nav-mensajes'), v = document.getElementById('v-mensajes'); if (b) b.remove(); if (v) v.remove(); }
+  if (!CONFIG.puerta){ const b = document.getElementById('nav-puerta'), v = document.getElementById('v-puerta'); if (b) b.remove(); if (v) v.remove(); }
+  const n = dentro.querySelectorAll('[data-ir]').length;
+  dentro.style.setProperty('--n', String(n)); nav.classList.toggle('apretada', n > 5); nav.classList.toggle('deslizable', n > 6);
+})();
+
+
+/* ---------- puerta: el día de la fiesta ----------
+   Los que confirmaron, uno por persona y con su mesa. Se busca por nombre y
+   se toca "Llegó". Cada toque se ve al instante y se guarda de fondo (si la
+   planilla lo rechaza, vuelve a como estaba). Con la hora de Rosario. */
+let VER_PUERTA = 'faltan', BUSCA_PUERTA = '';
+const horaAhora = () => new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Argentina/Buenos_Aires' });
+const sinAcentos = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function marcarLlegada(p){
+  const k = p.key, antes = LLEGARON[k] || '', nuevo = antes ? '' : horaAhora();
+  conDeshacer(() => { if (nuevo) LLEGARON[k] = nuevo; else delete LLEGARON[k]; },
+              () => { if (antes) LLEGARON[k] = antes; else delete LLEGARON[k]; },
+              { accion: 'llegada', key: k, nombre: p.nombre, hora: nuevo }, null).catch(() => {});
+  try { if (nuevo && navigator.vibrate) navigator.vibrate(25); } catch (e) {}
+}
+function pintarPuerta(rpf){
+  const caja = document.getElementById('puerta-cuerpo'); if (!caja) return;
+  const gente = personasDelPanel(rpf || respuestasPorFamilia());
+  const llegaron = gente.filter(p => LLEGARON[p.key]).length, total = gente.length;
+  if (!total){ caja.innerHTML = '<p class="vacio">Todavía no confirmó nadie: cuando haya invitados confirmados, aparecen acá.</p>'; return; }
+  if (!caja.querySelector('#puerta-lista')){
+    caja.innerHTML = '<div class="puerta-n tarjeta" id="puerta-num"></div>' +
+      '<input class="buscar" id="puerta-buscar" type="search" placeholder="Buscar por nombre…" autocomplete="off" aria-label="Buscar invitado">' +
+      '<div class="filtros3" role="group" id="puerta-filtros"></div><ul class="llegadas" id="puerta-lista"></ul>';
+    document.getElementById('puerta-buscar').addEventListener('input', e => { BUSCA_PUERTA = e.target.value; pintarPuerta(); });
+  }
+  document.getElementById('puerta-num').innerHTML =
+    '<div class="gran">' + llegaron + ' <small>de ' + total + ' llegaron</small></div>' +
+    '<div class="barra" aria-hidden="true"><i class="si" style="width:' + (total ? (llegaron / total * 100).toFixed(1) : 0) + '%"></i></div>' +
+    '<p class="sub">' + (total - llegaron ? 'Faltan ' + (total - llegaron) + '.' : '¡Llegaron todos!') + '</p>';
+  document.getElementById('puerta-filtros').innerHTML = [['faltan', 'Faltan (' + (total - llegaron) + ')'], ['llegaron', 'Llegaron (' + llegaron + ')'], ['todos', 'Todos (' + total + ')']]
+    .map(f => '<button type="button" data-v="' + f[0] + '" aria-pressed="' + (VER_PUERTA === f[0]) + '">' + f[1] + '</button>').join('');
+  document.querySelectorAll('#puerta-filtros button').forEach(b => b.addEventListener('click', () => { VER_PUERTA = b.dataset.v; pintarPuerta(); }));
+  const q = sinAcentos(BUSCA_PUERTA).trim();
+  const lista = gente.filter(p => (VER_PUERTA === 'todos' || (VER_PUERTA === 'llegaron') === !!LLEGARON[p.key]) &&
+    (!q || sinAcentos(p.nombre + ' ' + p.famNombre).includes(q)));
+  document.getElementById('puerta-lista').innerHTML = lista.length ? lista.map((p, i) => {
+    const m = mesaDe(p), ya = LLEGARON[p.key];
+    return '<li><div><p class="q">' + esc(p.nombre) + '</p>' +
+      (FAM ? '<span class="mesa-chip' + (m ? '' : ' sin') + '">' + esc(m ? m.nombre : 'Sin mesa') + '</span>' : '') +
+      (p.famNombre ? '<span class="fam">' + esc(p.famNombre) + '</span>' : '') + '</div>' +
+      '<button type="button" class="btn-llego' + (ya ? ' ya' : '') + '" data-i="' + i + '" aria-pressed="' + !!ya + '">' +
+      (ya ? '✓ Llegó<small>' + esc(ya) + '</small>' : 'Llegó') + '</button></li>';
+  }).join('') : '<li><p class="vacio" style="margin:0">' + (q ? 'Nadie con ese nombre entre los que confirmaron.' : VER_PUERTA === 'faltan' ? '¡No falta nadie!' : 'Todavía no llegó nadie.') + '</p></li>';
+  document.querySelectorAll('#puerta-lista .btn-llego').forEach(b => b.addEventListener('click', () => marcarLlegada(lista[+b.dataset.i])));
+}
+/* La tarjeta "El día de la fiesta" del Resumen: la puerta, el muro y el rollo. */
+(function(){
+  const card = document.getElementById('noche-card'); if (!card) return;
+  const botones = [];
+  if (CONFIG.puerta) botones.push('<button class="btn" type="button" id="noche-puerta">Abrir la puerta</button>');
+  if (CONFIG.muro) botones.push('<a class="btn clara" target="_blank" rel="noopener" href="' + esc(CONFIG.muro) + '">Muro en vivo: fotos en la pantalla</a>');
+  if (CONFIG.rollo) botones.push('<a class="btn clara" target="_blank" rel="noopener" href="' + esc(CONFIG.rollo) + '">Rollo eterno: el álbum de la noche</a>');
+  if (!botones.length) { card.remove(); return; }
+  document.getElementById('noche-txt').textContent =
+    [CONFIG.puerta ? 'Marcá quién llega y en qué mesa se sienta.' : '', (CONFIG.muro || CONFIG.rollo) ? 'Las fotos que suban tus invitados esa noche, en vivo y para guardar.' : ''].filter(Boolean).join(' ');
+  document.getElementById('noche-acc').innerHTML = botones.join('');
+  card.hidden = false;
+  const bp = document.getElementById('noche-puerta'); if (bp) bp.addEventListener('click', () => ir('puerta'));
+})();
+
 /* ---------- todo junto, cada vez que llegan datos ---------- */
 function renderVista(v, rpf){
   rpf = rpf || respuestasPorFamilia();
   if (v === 'invitados') pintarInvitados(rpf);
   else if (v === 'mesas') pintarMesas(rpf);
   else if (v === 'comidas') pintarComidas(rpf);
+  else if (v === 'musica') pintarMusica();
+  else if (v === 'mensajes') pintarMensajes();
+  else if (v === 'puerta') pintarPuerta(rpf);
 }
 function pintarPanel(){
   const rpf = respuestasPorFamilia();
