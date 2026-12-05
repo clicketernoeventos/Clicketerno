@@ -1366,6 +1366,31 @@ body{background-color:#474D48}
 .js .ventana h2.ap.entro:after{animation:brillo-t 1.8s var(--e) .9s 1}
 @keyframes brillo-t{0%{opacity:1;transform:translateX(-120%)}100%{opacity:1;transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.js .ramita path{stroke-dashoffset:0}.js .ventana h2.ap.entro:after{animation:none}}
+
+/* ── cada sección con lo suyo (ver el JS de las ventanas) ── */
+.caja[data-fondo]{isolation:isolate}
+#sCuenta > .caja[data-fondo]:after{content:attr(data-fondo);position:absolute;left:0;right:0;top:56%;transform:translateY(-50%);
+  text-align:center;font-family:var(--titulos);font-size:clamp(200px,64vw,340px);line-height:1;color:rgba(126,68,64,.07);z-index:-1;pointer-events:none}
+/* la confirmación: una carta rectangular, con doble filete y cuatro esquineros */
+.con-carta > .caja{z-index:1;border:1px solid rgba(217,188,140,.5);outline:1px solid rgba(217,188,140,.22);outline-offset:6px;
+  padding:clamp(30px,7vw,48px) clamp(18px,5vw,40px);background:rgba(58,63,59,.35)}
+.con-carta{padding-left:clamp(18px,5vw,44px);padding-right:clamp(18px,5vw,44px)}
+.con-carta .esquinero{color:var(--oro-c)}
+.esquinero.arr{bottom:auto;top:12px}
+.esquinero.izq.arr{transform:scaleY(-1)}
+.esquinero.der.arr{transform:scale(-1,-1)}
+/* la canción: anillos de los cinco colores alrededor del disco, que se abren una vez */
+.player .disco{transition:box-shadow 1.4s var(--e) .3s}
+.player.entro .disco,html:not(.js) .player .disco{box-shadow:0 0 0 10px #FBF6EF,0 0 0 11px #B08D57,0 0 0 20px #EED5B7,0 0 0 29px #CCC7AE,0 0 0 38px #D19793,
+  0 0 0 39px rgba(176,141,87,.7),0 30px 50px -18px rgba(84,64,60,.55)}
+.player{padding-top:44px}
+.player .disco{margin-top:0!important;margin-bottom:62px!important}
+/* el cierre: dos ramitas doradas que abrazan el nombre */
+.ramas-nombre{position:relative;height:0;max-width:330px;margin:0 auto}
+.ramas-nombre .ramita{top:-118px;width:54px;z-index:0}
+.ramas-nombre .ramita.izq{left:0;transform:rotate(-28deg)}
+.ramas-nombre .ramita.der{right:0;transform:scaleX(-1) rotate(-28deg)}
+.js #cierre.vio .ramita path{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s var(--e) .5s}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -3038,7 +3063,12 @@ function horaTexto(){
 
 /* ══════════ las ventanas: clave, esquineros, ramitas, arcos de atrás ══════════ */
 (function(){
-  const IDS = ['sCuenta', 'sFecha', 'donde', 'cancion', 'confirmar', 'cierre'];
+  /* NO TODAS IGUALES (05/12/2026, "cuando todo es muy igual parece una
+     planilla"): el arco de papel es SOLO del calendario; la confirmación
+     va en una carta rectangular con esquineros; la cuenta lleva el XV
+     enorme detrás; el lugar, arcos grandes de fondo; la canción, anillos
+     de la paleta alrededor del disco; el cierre, dos ramitas al nombre. */
+  const IDS = ['sFecha'];
   /* la ramita: un tallo curvo con cinco hojas alternadas (la hoja del herbario) */
   let rama = '<path d="M8 118C14 86 26 58 52 10"/>';
   [[11, 102, -2.3], [16, 82, -.5], [24, 62, -2.6], [33, 44, -.7], [44, 26, -2.9]].forEach(h =>
@@ -3054,15 +3084,21 @@ function horaTexto(){
     const caja = sec.querySelector(':scope > .caja'); if (!caja) return;
     sec.classList.add('ventana');
     caja.insertAdjacentHTML('afterbegin', CLAVE + ESQ('izq') + ESQ('der') + RAMA('izq') + RAMA('der'));
-    sec.insertAdjacentHTML('afterbegin', '<div class="arcos-fondo" aria-hidden="true" style="pointer-events:none"><i></i><i></i><i></i></div>');
   });
+  ['sCuenta', 'donde'].forEach(id => { const sec = document.getElementById(id);
+    if (sec) sec.insertAdjacentHTML('afterbegin', '<div class="arcos-fondo" aria-hidden="true" style="pointer-events:none"><i></i><i></i><i></i></div>'); });
+  const conf = $('#confirmar > .caja');
+  if (conf){ $('#confirmar').classList.add('con-carta');
+    conf.insertAdjacentHTML('afterbegin', ESQ('izq') + ESQ('der') + ESQ('izq arr') + ESQ('der arr')); }
+  const cn = $('#cierre .cierre-n');
+  if (cn) cn.insertAdjacentHTML('afterend', '<div class="ramas-nombre" aria-hidden="true" style="pointer-events:none">' + RAMA('izq') + RAMA('der') + '</div>');
   $$('.ramita path').forEach(pa => { try{ pa.style.setProperty('--l', (pa.getTotalLength() + 1).toFixed(1)); }catch(e){} });
   /* el XV detrás de la cuenta y el día detrás del calendario (de la fecha, no escrito a mano) */
   const c1 = $('#sCuenta > .caja'); if (c1) c1.dataset.fondo = 'XV';
   const c2 = $('#sFecha > .caja'); if (c2 && F) c2.dataset.fondo = F.dia;
   /* las ramitas se dibujan cuando su sección entra */
   const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('vio'); ob.unobserve(e.target); } }), {rootMargin:'0px 0px -12% 0px'});
-  $$('.ventana').forEach(v => ob.observe(v));
+  $$('.ventana, #cierre').forEach(v => ob.observe(v));
   /* los arcos de atrás se corren un poco al bajar (atado al scroll) */
   if (menosMovimiento) return;
   const arcos = $$('.arcos-fondo i');
