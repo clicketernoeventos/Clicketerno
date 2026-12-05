@@ -24,6 +24,7 @@ publicado o entregado.
 | Rearmar simplificadas, mascota y stickers | `node marca/herramientas/armar-complementos.js` y `stickers.js` (ver abajo) |
 | Sacar el PNG de una placa | `node marca/herramientas/placa.js <html> <formato>` |
 | Rearmar los logos (pasar letras a trazos) | `marca/herramientas/` (`trazar.py`, `armar-logos.js`, `png.js`) |
+| El manual en PDF (una página por sección) | `node marca/herramientas/pdf.js http://localhost:8099/marca/ <carpeta>` y unir las páginas con `pypdf` |
 | Lo que todavía tiene la marca vieja | "Pendiente" de `PROYECTO.md` |
 
 ## El logo
