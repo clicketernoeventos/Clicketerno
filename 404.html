@@ -13,8 +13,9 @@
 <meta name="color-scheme" content="only light">
 <title>Esta página no existe · Click Eterno</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="marca.webp" type="image/webp">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/iconos/favicon-32.png" type="image/png" sizes="32x32">
 <!-- Cloudflare sirve este archivo solo, para cualquier dirección que no
      exista. Antes no estaba y lo que se veía era la pantalla de error
      genérica de Cloudflare: fondo blanco, tipografía de sistema y un
@@ -24,20 +25,20 @@
      existe. Esta pantalla lo devuelve a alguna de las cuatro puertas. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Instrument+Serif:ital@1&family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap">
 <style>
 :root{
-  --negro:#07101E; --crema:#F2F6FB; --oro:#A8C8EA; --oro-hondo:#2C5C96;
-  --champan:#D7E6F7; --mute:#9FB3CC; --hilo:rgba(168,200,234,.26);
+  --negro:#FFFFFF; --crema:#0C1A33; --oro:#1F4A8A; --oro-hondo:#1F4A8A;
+  --champan:#1F4A8A; --mute:#4A5B78; --hilo:rgba(12,26,51,.16);
   --e:cubic-bezier(.22,.7,.24,1);
-  color-scheme:dark;
+  color-scheme:only light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--negro);color:var(--crema);font-family:'Hanken Grotesk',system-ui,sans-serif;
   font-weight:300;line-height:1.7;min-height:100svh;display:grid;place-items:center;
   padding:48px 20px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .caja{width:100%;max-width:620px;text-align:center}
-.marca{width:124px;margin:0 auto 40px;display:block;opacity:.95}
+.marca{width:150px;height:auto;margin:0 auto 40px;display:block}
 .num{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:clamp(58px,15vw,96px);line-height:1;
   color:var(--oro);letter-spacing:.04em}
 h1{font-family:'Hanken Grotesk',system-ui,sans-serif;font-weight:400;font-size:clamp(25px,6vw,36px);
@@ -51,24 +52,32 @@ h1 em{color:var(--oro);display:block}
 .puerta b{display:block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:18px;font-weight:400;
   margin-bottom:5px}
 .puerta span{display:block;font-size:13.5px;color:var(--mute);line-height:1.55}
-.puerta:hover,.puerta:focus-visible{background:#0F0D0B}
+.puerta:hover,.puerta:focus-visible{background:#F5F8FC}
 .puerta:active{transform:scale(.99)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
   margin-top:34px;min-height:48px;padding:15px 30px;font-size:11.5px;letter-spacing:.24em;
-  text-transform:uppercase;text-decoration:none;color:#07101E;font-weight:600;
-  background:linear-gradient(100deg,var(--oro-hondo),var(--oro) 55%,var(--champan));
+  text-transform:uppercase;text-decoration:none;color:#fff;font-weight:600;border-radius:999px;
+  background:var(--oro-hondo);
   transition:transform .4s var(--e),box-shadow .4s var(--e)}
-.pie{margin-top:30px;font-size:12.5px;color:#7E766B}
+.pie{margin-top:30px;font-size:12.5px;color:#4A5B78}
 .pie a{color:var(--oro);text-decoration:none;border-bottom:1px solid var(--hilo)}
 :focus-visible{outline:2px solid var(--oro);outline-offset:3px}
 @media(hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -18px var(--oro)}}
 @media(max-width:560px){.puertas{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ══ capa de marca (05/12/2026, manual de marca) ══
+   Blanco de fondo, tinta para leer, azul de acento. Los títulos en la
+   gruesa de la marca y una palabra en cursiva. Contrastes: tinta 17,6:1,
+   azul 8,7:1, gris 6,9:1 sobre blanco. */
+:root{--azul:#1F4A8A;--tinta:#0C1A33;--cel:#A8C8EA;--ambar:#F7EFC6;--titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif}
+body h1,body h2{font-family:var(--titulos);font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:-.005em;line-height:.95;font-style:normal;color:var(--tinta)}
+body h1 em,body h2 em,body h1 i,body h2 i,body h1 .ital,body h2 .ital{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;font-stretch:100%;letter-spacing:0;color:var(--azul)}
 </style>
 </head>
 <body>
   <main class="caja">
-    <img class="marca" src="marca.webp" alt="Click Eterno">
+    <img class="marca" src="/iconos/logo-azul.svg" alt="Click Eterno" width="2423" height="1561">
     <p class="num">404</p>
     <h1>Esta dirección no existe<em>pero la fiesta sí</em></h1>
     <p class="bajada">Puede que el link esté viejo o que se haya colado una letra de más.
