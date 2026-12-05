@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Post de Instagram: el panel de la fiesta (gancho para invitaciones). node marca/herramientas/placa.js marca/placas/2026-12-05-post-panel.html post -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+html,body{margin:0}
+body{width:var(--W);height:var(--H);overflow:hidden;position:relative;background:var(--blanco);color:var(--tinta);font-family:var(--texto-f);font-size:36px;-webkit-font-smoothing:antialiased}
+body.post{--W:1080px;--H:1350px}
+.caja{position:absolute;inset:90px;display:flex;flex-direction:column;justify-content:space-between;z-index:1}
+.titulo{font-size:150px;margin:.35em 0 0}
+.pasos{list-style:none;margin:1.1em 0 0;padding:0;display:grid;gap:.55em}
+.pasos li{display:flex;align-items:center;gap:.7em;font-size:1.08em;line-height:1.25}
+.pasos b{flex:none;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--cel);color:var(--tinta);font:800 .95em/1 var(--titulos);font-stretch:78%}
+.pasos li:last-child b{background:var(--ambar)}
+.pie{display:flex;justify-content:space-between;align-items:flex-end}
+.pie img{width:340px}
+.aro.fondo{--g:60px;width:560px;right:-230px;bottom:-330px}
+</style>
+</head>
+<body class="post">
+<span class="aro fondo"></span>
+<div class="caja">
+  <div>
+    <span class="sticker amb" style="--r:-6deg">Viene con tu invitación</span>
+    <h1 class="gordo titulo">Quién viene, <em>sin preguntar</em></h1>
+    <ol class="pasos">
+      <li><b>1</b>Confirman en la invitación y lo ves al toque.</li>
+      <li><b>2</b>Cada familia tiene su propio link.</li>
+      <li><b>3</b>Armás las mesas y ves los menús especiales.</li>
+      <li><b>4</b>Lo bajás en Excel o PDF para el salón.</li>
+    </ol>
+    <span class="btn btn-azul" style="margin-top:1.3em">Quiero la mía <span class="bola">↗</span></span>
+  </div>
+  <div class="pie"><img src="../logos/horizontal-azul.svg" alt="Click Eterno"><span class="sticker az" style="--r:4deg">Panel de la fiesta</span></div>
+</div>
+<script>document.body.className=(new URLSearchParams(location.search).get('f')||'post')</script>
+</body>
+</html>
