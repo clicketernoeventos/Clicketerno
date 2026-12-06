@@ -5314,6 +5314,8 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 
 **La hora de maria15 (06/12/2026):** *"Comienza 21hs y hasta que nos den los pies para seguir bailando"*. La fiesta pasa a `2027-01-23T21:00:00-03:00` (la cuenta llega a las 21) y el final, que no es una hora, va en un campo nuevo `hastaTexto`: la fecha dice *"23 de enero de 2027, a las 21 h y hasta que nos den los pies para seguir bailando."*
 
+**Más efecto en la canción (06/12/2026)**, del dueño: *"que el corazón y todo lo que pidió sea animado, que le den lindo efecto"*. Lo que ya se dibujaba una vez ahora también responde: **con la canción sonando** el corazón late sin parar, le salen corazoncitos que suben, las ondas y las notas se mueven, los brillitos titilan y las flores de la enredadera se balancean (como el disco, que gira solo mientras suena); y **con el scroll** el corazón, las notas y la enredadera se corren un poco al bajar. Todo se apaga con "menos movimiento".
+
 ## sophia15 — Los XV de Sophia (05/12/2026)
 
 **Pidió** (el dueño, con las respuestas de la clienta y un video de TikTok con su canción): *"1. sophia · 2. 25 de septiembre · 3. mansion del rey, vera mújica 68 - 2000 rosario. De 21 a 4am · 4. sophispit.mp · 5. just the way you are, de Bruno Mars · 6. sí queremos incluir fotos, después las mandamos · 7. azul marino, azul petróleo, bordo, rosa viejo y blanco marfil · 8. elegante sport · 9. (dejaron el texto de ejemplo, sin mail) · 10. sí, formulario."* Y: *"Que sea llamativa y tenga muchas animaciones. Buscá un diseño distinto y cumplí al pie de la letra con los colores."* Confirmó que son **sus XV**. El año (2027) se dedujo: el próximo 25 de septiembre (sábado).
