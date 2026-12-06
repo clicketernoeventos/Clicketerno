@@ -74,6 +74,7 @@ a=apilado(C.blanco,C.amb,420);put('logo-sobre-azul.svg',svg(a.w,a.h,a.b,C.azul))
 a=horizontal(C.azul,C.amb);put('horizontal-azul.svg',svg(a.w,a.h,a.b));
 a=horizontal(C.blanco,C.amb);put('horizontal-blanco.svg',svg(a.w,a.h,a.b));
 a=bajada(C.azul,C.amb,C.tinta);put('logo-con-bajada.svg',svg(a.w,a.h,a.b));
+a=bajada(C.blanco,C.amb,'#D7E6F7');put('logo-con-bajada-blanco.svg',svg(a.w,a.h,a.b));
 put('isotipo.svg',svg(1000,1000,sobre()));
 put('icono-app.svg',svg(1000,1000,sobre({fondo:C.azul})));
 put('favicon.svg',svg(1000,1000,sobre({fondo:C.azul,cara:false,trazo:56})));

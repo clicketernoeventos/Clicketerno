@@ -1340,6 +1340,81 @@ body .consola{background:#0C1A33;border-top:1px solid rgba(168,200,234,.18)}
 body .consola .nom{font-family:var(--titulos);font-style:normal;font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:0}
 body .consola .envivo{background:var(--ambar);color:#0C1A33;padding:6px 12px;border-radius:999px;font-weight:700}
 body .consola .envivo .pulso{background:#1F4A8A}
+
+/* ══════════ VERSIÓN CLARA (06/12/2026, manual de marca) ══════════
+   "Cambiá todo: no tuvimos uso de rollo y muro todavía". Las pantallas
+   del celular (portada, panel, código, evento, subir, álbum; en el rollo
+   el alta y el panel) van en blanco como la web: tinta para leer, azul
+   de acento, botones azules. La pantalla del salón, el cartel, las hojas
+   para imprimir y la cámara siguen en tinta oscura (así las dibuja el
+   manual: un salón a oscuras no se encandila). La clase la pone pintar().
+   Las reglas de abajo las genera la traducción de colores conservando el
+   tono (scratchpad claro.py): letra clara -> mismo tono oscuro; fondo
+   oscuro -> mismo tono clarísimo. Lo que va sobre fotos queda como está. */
+:root{--suave:#A9BBD3;--ok:#7BE0A5;--mal:#FF7B94}
+body.claro{--negro:#FFFFFF;--carbon:#F5F8FC;--humo:#E3ECF6;--texto:#0C1A33;--mute:#4A5B78;--oro:#1F4A8A;--oro-hondo:#1F4A8A;
+  --champan:#1F4A8A;--acc:#1F4A8A;--hilo:rgba(12,26,51,.16);--hilo2:rgba(12,26,51,.4);--gris:rgba(12,26,51,.08);
+  --suave:#4A5B78;--ok:#1E7A4C;--mal:#B3264A;background:#FFFFFF;color:#0C1A33}
+html:has(body.claro){background:#FFFFFF}
+body.claro #brillo,body.claro #polvo,body.claro #grano{display:none}
+body.claro .oro-btn{background:#1F4A8A;color:#FFFFFF;box-shadow:0 12px 30px -14px rgba(12,26,51,.45),4px 4px 0 #A8C8EA}
+body.claro .oro-btn:hover{background:#0C1A33}
+body.claro .oro-btn:active{box-shadow:0 6px 16px -10px rgba(12,26,51,.45),2px 2px 0 #A8C8EA}
+body.claro .hilo-btn{border-color:#0C1A33;color:#0C1A33}
+body.claro .hilo-btn:hover{background:#0C1A33;color:#FFFFFF;border-color:#0C1A33}
+body.claro .espaciado,body.claro .cab-inv .arriba,body.claro .tapa-g .arriba{color:#1F4A8A}
+body.claro .portada .lema{color:#30445E}
+body.claro .top{background:rgba(255,255,255,0.9)}
+body.claro option{background:#F1F5FC}
+body.claro .acepto.falta{border-color:rgba(12,26,51,0.22)}
+body.claro .aviso-vence.tarde{border-color:rgba(12,26,51,0.65)}
+body.claro .aviso-vence.tarde .titu-s{color:#791528}
+body.claro .no{color:#374658}
+body.claro .cierre-sub{color:#30445E}
+body.claro .cierre-res{color:#30445E}
+body.claro .publi{background:#F1F5FB}
+body.claro .publi .tx{color:#4A5B78}
+body.claro .publi .quien{color:#5A4C35;background:linear-gradient(transparent,rgba(255,255,255,0.9))}
+body.claro .publi .velo{background:rgba(255,255,255,0.93)}
+body.claro .publi .velo .sacar{color:#791528}
+body.claro .tag-c{color:#4A5B78}
+body.claro .sumate a svg{fill:#1D7232}
+body.claro .pendientes p{color:#30445E}
+body.claro .cabecera{background:rgba(255,255,255,0.9)}
+body.claro .barra-abajo{background:rgba(255,255,255,0.9)}
+body.claro .barra-abajo button[aria-selected=true] .globo-n{background:#F0F5FC}
+body.claro .accesos .aro-a{background:rgba(12,26,51,0.02)}
+body.claro .pastilla{background:rgba(255,255,255,0.9)}
+body.claro .mosaico-a .quien-f{color:#0C1A33;background:linear-gradient(transparent,rgba(255,255,255,0.9))}
+body.claro .mosaico-a .marca-video{background:rgba(255,255,255,0.9);color:#0C1A33;border:1px solid rgba(12,26,51,0.208)}
+body.claro .accion-abajo{background:linear-gradient(transparent,rgba(255,255,255,0.9) 24%,var(--negro) 62%)}
+body.claro .ev-card{background:linear-gradient(180deg,rgba(12,26,51,0.022),transparent)}
+body.claro .volver-flota{background:rgba(255,255,255,0.9);border:1px solid rgba(12,26,51,0.182)}
+body.claro .volver-flota:active{background:rgba(255,255,255,0.9)}
+body.claro .tarjeta{background:linear-gradient(180deg,rgba(12,26,51,0.022),transparent)}
+body.claro .tab-cola .prox .nom-p{color:#0C1A33;background:linear-gradient(transparent,rgba(255,255,255,0.9))}
+body.claro .tab-tira .dicho{color:#22446D}
+body.claro .cuenta-lanza div{background:rgba(255,255,255,0.9)}
+body.claro .clave-caja .aviso{color:#30445E}
+body.claro .peligro .titu-s{color:#6B2924}
+body.claro .peligro p{color:#30445E}
+body.claro .peligro ul{color:#30445E}
+body.claro .btn-peligro{color:#72241C}
+body.claro .btn-peligro:hover{color:#791E15}
+body.claro .btn-peligro.firme{color:#0C1A33}
+body.claro .btn-peligro.firme:disabled{color:rgba(12,26,51,0.5)}
+body.claro .pastilla-d.ya{color:#791E15}
+body.claro .btn-fila{color:#791E15}
+body.claro .btn-fila.firme{color:#0C1A33}
+body.claro .aviso-copia{color:#71501E}
+body.claro .oro-btn:after{background:linear-gradient(90deg,transparent,rgba(12,26,51,0.45),transparent)}
+body.claro .hueso{background:linear-gradient(100deg,
+  rgba(12,26,51,0.035) 30%,rgba(168,200,234,.11) 50%,rgba(12,26,51,0.035) 70%)}
+body.claro .hilo-btn{border:1px solid rgba(12,26,51,0.364);color:#184477;background:linear-gradient(180deg,#F1F5FB,#F1F5FC)}
+body.claro .chips button,body.claro .tabs button{border:1px solid rgba(12,26,51,0.26);color:#30445E;background:linear-gradient(180deg,#F1F5FB,#F0F5FC)}
+body.claro{background:radial-gradient(120% 70% at 85% -10%,rgba(240,245,252,0.6),transparent 60%),#F1F5FC}
+body.claro .hilo-btn{border:2px solid rgba(12,26,51,0.91);color:#0C1A33}
+body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
 </style>
 </head>
 <body>
@@ -2727,7 +2802,7 @@ async function vAcceso(){
     <div class="tarjeta principal" style="margin-top:10px;text-align:center">
       <div style="width:56px;height:56px;border:1px solid var(--hilo);border-radius:50%;
         display:grid;place-items:center;margin:0 auto 22px;color:var(--oro)">${ESTRELLA}</div>
-      <p style="font-size:14px;color:#A9BBD3;line-height:1.7;margin-bottom:26px">
+      <p style="font-size:14px;color:var(--suave);line-height:1.7;margin-bottom:26px">
         ${nuevo?'Elegí una clave de 4 a 8 números. La vas a necesitar cada vez que entres al panel.'
                :'Solo vos entrás acá. Los invitados no necesitan clave.'}</p>
       <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"
@@ -2970,7 +3045,7 @@ async function vLimpieza(){
     <button class="volver">Salir</button>
   </header>
   <div class="wrap-inv" style="padding-bottom:40px">
-    <p style="font-size:13.5px;line-height:1.8;color:#A9BBD3;margin:0 0 8px">
+    <p style="font-size:13.5px;line-height:1.8;color:var(--suave);margin:0 0 8px">
       Todos los eventos del negocio, ordenados por lo que les queda. Desde acá
       se entra a cualquiera —al muro o al rollo— sin depender del teléfono donde
       se creó. Cada álbum vive <b style="color:var(--oro);font-weight:400">${DIAS_QUE_VIVE} días</b>
@@ -2985,7 +3060,7 @@ async function vLimpieza(){
     <div class="seccion-a" style="margin-top:26px"><h2>Códigos de activación</h2>
       <span id="cuentaCod"></span></div>
     <div class="tarjeta">
-      <p style="font-size:13px;line-height:1.75;color:#A9BBD3;margin:0 0 16px">
+      <p style="font-size:13px;line-height:1.75;color:var(--suave);margin:0 0 16px">
         Uno por evento vendido, y se gasta al usarlo. Sin código, nadie puede
         crear un evento — salvo vos con esta clave.</p>
       <div class="campo" style="margin-bottom:14px">
@@ -3111,7 +3186,7 @@ async function vLimpieza(){
         ningún otro lado</b>. Si querés quedarte con alguna, bajá el álbum
         primero con el botón <b style="color:var(--oro)">Bajar</b> de cada fila.</p>
       <div class="campo" style="margin-bottom:14px">
-        <label for="confBorrar">Escribí <b style="color:#E08A82">BORRAR</b> para confirmar</label>
+        <label for="confBorrar">Escribí <b style="color:var(--mal)">BORRAR</b> para confirmar</label>
         <input id="confBorrar" type="text" autocomplete="off" autocapitalize="characters" placeholder="BORRAR"></div>
       <button class="btn-peligro firme" id="todosYa" disabled>${vencidos.length===1
         ?'Borrar el vencido':'Borrar los '+vencidos.length+' vencidos'}</button>
@@ -3168,7 +3243,7 @@ function vPorCodigo(){
   </header>
   <div class="wrap-inv" style="max-width:430px;padding-bottom:40px">
     <div class="tarjeta principal" style="margin-top:10px">
-      <p style="font-size:14px;color:#A9BBD3;line-height:1.7;margin-bottom:22px">
+      <p style="font-size:14px;color:var(--suave);line-height:1.7;margin-bottom:22px">
         Para el que contrató la fiesta. Escribí el código que te pasamos y
         después la clave, que es lo que te deja
         <b style="color:var(--champan);font-weight:400">moderar y bajarte el álbum</b>.<br>
@@ -3282,7 +3357,7 @@ function vPedirClave(codigo,m){
     <div class="tarjeta principal" style="text-align:center">
       <div style="width:56px;height:56px;border:1px solid var(--hilo);border-radius:50%;
         display:grid;place-items:center;margin:0 auto 22px;color:var(--oro)">${ESTRELLA}</div>
-      <p style="font-size:14px;color:#A9BBD3;line-height:1.7;margin-bottom:24px">
+      <p style="font-size:14px;color:var(--suave);line-height:1.7;margin-bottom:24px">
         Para moderar o cambiar algo de este evento hace falta su clave.
         Es la que se mostró al crearlo.</p>
       <input id="claveEv" type="text" autocomplete="off" autocapitalize="characters"
@@ -3382,7 +3457,7 @@ async function vEvento(codigo, abrirEn){
         const vencido=d<0;
         return `<div class="tarjeta aviso-vence${vencido?' tarde':''}">
           <p class="titu-s">${vencido?'El álbum ya venció':'Bajá tu copia'}</p>
-          <p style="font-size:14.5px;line-height:1.75;color:#A9BBD3;margin-bottom:18px">
+          <p style="font-size:14.5px;line-height:1.75;color:var(--suave);margin-bottom:18px">
             ${vencido
               ? `Venció el ${bonito(vence)}. Puede que las fotos ya no estén: si todavía se ven, bajalas ahora mismo.`
               : d===0
@@ -3409,7 +3484,7 @@ async function vEvento(codigo, abrirEn){
       </div>
       <div class="tarjeta">
         <p class="titu-s">Pasarle el álbum</p>
-        <p style="font-size:13.5px;color:#A9BBD3;line-height:1.7;margin-bottom:18px">
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:18px">
           Este enlace abre el álbum terminado. Es el que le mandás a quien organizó la fiesta.</p>
         <button class="hilo-btn" id="copiarAlbum">Copiar el enlace del álbum</button>
         <a class="hilo-btn" id="wspAlbum" href="${wsp(`Acá está el álbum de ${m.nombre}: ${enlaceAlbumDe(codigo)}`)}"
@@ -3419,7 +3494,7 @@ async function vEvento(codigo, abrirEn){
         ?`<p class="pie-nota">El álbum se puede descargar hasta el ${bonito(v)}.</p>`:''; })()}
       <div class="tarjeta" style="margin-top:26px">
         <p class="titu-s">¿Lo cerraste antes de tiempo?</p>
-        <p style="font-size:13.5px;color:#A9BBD3;line-height:1.7;margin-bottom:18px">
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:18px">
           Al reabrirlo, los invitados vuelven a poder subir con el mismo código de siempre.</p>
         <button class="hilo-btn" id="reabrir">Reabrir el muro</button>
       </div>
@@ -3427,7 +3502,7 @@ async function vEvento(codigo, abrirEn){
       <div class="tarjeta principal" style="text-align:center">
         <p class="titu-s">Código del evento</p>
         <div class="qr" id="qr" style="display:inline-block;background:#fff;padding:13px;line-height:0"></div>
-        <p style="font-size:14.5px;line-height:1.75;color:#A9BBD3;margin:20px auto 0;max-width:30ch">
+        <p style="font-size:14.5px;line-height:1.75;color:var(--suave);margin:20px auto 0;max-width:30ch">
           Escanean con la cámara del celular y suben. No hay que instalar nada.</p>
         <button class="hilo-btn" id="copiar">Copiar enlace</button>
       </div>
@@ -3480,7 +3555,7 @@ async function vEvento(codigo, abrirEn){
         <div class="campo"><label for="edLugar">Dónde es</label>
           <input id="edLugar" type="text" maxlength="60"
             placeholder="Salón Las Acacias · Rosario" value="${esc(m.lugar||'')}"></div>
-        <p style="font-size:13px;color:#A9BBD3;line-height:1.7;margin-bottom:18px">
+        <p style="font-size:13px;color:var(--suave);line-height:1.7;margin-bottom:18px">
           Aparecen en el cartel de mesa, en la pantalla del salón y en el álbum.
           Sirve para que lo que suban a Instagram quede todo junto.</p>
         <button class="hilo-btn" id="guardarTag">Guardar</button>
@@ -3495,7 +3570,7 @@ async function vEvento(codigo, abrirEn){
           ? `<div class="clave-fila"><span style="margin:0">Clave guardada</span>
                <b>${esc(clavesGuardadas()[codigo])}</b></div>
              <button class="hilo-btn" id="copiarClaveEv">Copiar la clave</button>`
-          : `<p style="font-size:13.5px;color:#A9BBD3;line-height:1.7">
+          : `<p style="font-size:13.5px;color:var(--suave);line-height:1.7">
                En este aparato no está guardada${esAdmin?' (entraste con la clave de administrador)':''}.</p>`}
         <button class="hilo-btn" id="cambiarClaveEv">${clavesGuardadas()[codigo]?'Cambiar la clave':'Ponerle una clave nueva'}</button>
         <div id="zonaClave"></div>
@@ -3504,7 +3579,7 @@ async function vEvento(codigo, abrirEn){
         <p class="titu-s">Cuándo se abre el muro</p>
         <div class="campo"><label for="lanza">Día y hora</label>
           <input id="lanza" type="datetime-local" value="${esc(m.lanza||'')}"></div>
-        <p style="font-size:13px;color:#A9BBD3;line-height:1.7;margin-bottom:18px">
+        <p style="font-size:13px;color:var(--suave);line-height:1.7;margin-bottom:18px">
           Hasta esa hora, los invitados ven una cuenta regresiva en vez del
           formulario. Dejalo vacío para que esté abierto desde ya.</p>
         <button class="hilo-btn" id="guardarL">Guardar horario</button>
@@ -3608,7 +3683,7 @@ async function vEvento(codigo, abrirEn){
   const porta=app.querySelector('#porta');
   const hayTapa=!!urlSegura(m.portada);
   porta.innerHTML=`${hayTapa?imgMini(m.portada,'class="mini" alt="Portada"'):`<span class="mini vacia">${ESTRELLA}</span>`}
-    <span style="flex:1;font-size:13.5px;color:#A9BBD3;line-height:1.6">${hayTapa?'Se usa en la tapa del álbum.':'Sin elegir: usamos la primera foto que llegue.'}</span>
+    <span style="flex:1;font-size:13.5px;color:var(--suave);line-height:1.6">${hayTapa?'Se usa en la tapa del álbum.':'Sin elegir: usamos la primera foto que llegue.'}</span>
     <label class="hilo-btn" style="width:auto;margin:0;padding:11px 18px;cursor:pointer">Elegir<input id="fporta" type="file" accept="image/*" hidden></label>`;
   porta.querySelector('#fporta').onchange=async e=>{
     const a=e.target.files[0]; if(!a) return;
@@ -3758,7 +3833,7 @@ async function vEvento(codigo, abrirEn){
     const zona=app.querySelector('#zonaBorrar');
     zona.innerHTML=`
       <div class="campo" style="margin-bottom:14px">
-        <label for="confirmaCod">Escribí <b style="color:#E08A82">${esc(m.codigo)}</b> para confirmar</label>
+        <label for="confirmaCod">Escribí <b style="color:var(--mal)">${esc(m.codigo)}</b> para confirmar</label>
         <input id="confirmaCod" type="text" autocomplete="off" autocapitalize="characters"
           placeholder="${esc(m.codigo)}"></div>
       <button class="btn-peligro firme" id="borrarYa" disabled>Eliminar definitivamente</button>
@@ -3961,7 +4036,7 @@ async function vElegir(destino,titulo){
   </header>
   <div class="wrap-inv" style="max-width:430px;padding-bottom:40px">
     <div class="tarjeta principal" style="margin-top:10px">
-      <p style="font-size:14px;color:#A9BBD3;line-height:1.7;margin-bottom:22px">
+      <p style="font-size:14px;color:var(--suave);line-height:1.7;margin-bottom:22px">
         Escribí el código de la fiesta y la proyección abre en esta pantalla.
         <b style="color:var(--champan);font-weight:400">Conectá el celular o la
         notebook al proyector y ponelo en pantalla completa.</b></p>
@@ -4012,7 +4087,7 @@ async function vInvitado(){
   </header>
   <div class="wrap-inv" style="max-width:430px;padding-bottom:40px">
     <div class="tarjeta principal" style="margin-top:10px">
-      <p style="font-size:14px;color:#A9BBD3;line-height:1.7;margin-bottom:22px">
+      <p style="font-size:14px;color:var(--suave);line-height:1.7;margin-bottom:22px">
         Escribí el código que está en el cartel de tu mesa.
         <b style="color:var(--champan);font-weight:400">No hace falta clave ni crear una cuenta.</b></p>
       <div class="campo"><label for="codInv">Código de la fiesta</label>
@@ -4235,7 +4310,7 @@ function vTodavia(m){
     <img src="${LOGO_MARK}" style="width:150px;opacity:.6" alt="Click Eterno">
     <p class="espaciado" style="margin-top:26px">Todavía no</p>
     <h1>${esc(m.nombre)}</h1>
-    <p style="color:#A9BBD3;line-height:1.8;font-size:15px;max-width:30ch;margin:0 auto">
+    <p style="color:var(--suave);line-height:1.8;font-size:15px;max-width:30ch;margin:0 auto">
       Guardá este enlace: cuando arranque la fiesta vas a poder mandar tus fotos y saludos.</p>
     <div class="cuenta-lanza" id="cuentaEspera"></div>
     <p class="cuando-abre">Se abre el ${esc(horaLinda(abre))}</p>
@@ -4254,7 +4329,7 @@ function vMomento(m,autor){
       ${ESTRELLA.replace('estrella','estrella c5')}
     </div>
     <h1 class="ital sube" style="font-size:40px">${m.moderar?'Enviado':'Ya está en la pantalla'}</h1>
-    <p class="sube" style="animation-delay:.15s;color:#A9BBD3;line-height:1.8;max-width:30ch;margin:18px auto 0;font-size:15px">
+    <p class="sube" style="animation-delay:.15s;color:var(--suave);line-height:1.8;max-width:30ch;margin:18px auto 0;font-size:15px">
       ${m.moderar?'El organizador lo aprueba y se proyecta enseguida.':'Levantá la vista, '+esc(autor)+'. Es tuya la que está pasando.'}</p>
     ${HAY_DEMO?`<p class="sube" style="animation-delay:.2s;color:var(--oro);font-size:12.5px;
       letter-spacing:.06em;line-height:1.7;max-width:30ch;margin:14px auto 0">
@@ -4696,7 +4771,7 @@ function vFinal(m){
     <div class="filete" style="max-width:260px;margin:26px auto">${ESTRELLA}</div>
     <p class="espaciado sube">Evento finalizado</p>
     <h1 class="ital sube" style="font-size:clamp(44px,13vw,62px);margin:16px 0 12px;animation-delay:.12s">${esc(m.nombre)}</h1>
-    <p class="sube" style="animation-delay:.22s;color:#A9BBD3;line-height:1.8">${bonito(m.fecha)}<br>El álbum ya está listo.</p>
+    <p class="sube" style="animation-delay:.22s;color:var(--suave);line-height:1.8">${bonito(m.fecha)}<br>El álbum ya está listo.</p>
     <div class="sube" style="animation-delay:.34s;max-width:330px;margin:38px auto 0">
       <button class="oro-btn" id="ver">Ver el álbum digital</button></div>
     <div class="sube" style="animation-delay:.5s;max-width:420px;margin:22px auto 0">
@@ -4781,7 +4856,7 @@ async function vAlbum(codigo,abrirEn){
       <section id="aGuardar" hidden>
         <div class="seccion-a"><h2>Llevate el álbum</h2></div>
         ${items.length?`
-          <p style="color:#A9BBD3;font-size:14.5px;line-height:1.8;margin-bottom:24px">
+          <p style="color:var(--suave);font-size:14.5px;line-height:1.8;margin-bottom:24px">
             ${items.length} recuerdos de ${gente} ${gente===1?'persona':'personas'}.
             Se descargan en calidad original.</p>
           <div class="acciones" style="margin-top:0"><button id="dl">Descargar todo</button><button id="pdf">Guardar en PDF</button></div>
@@ -4913,7 +4988,7 @@ async function vTarjetas(codigo){
   ${barra('Tarjetas','Para cortar y repartir')}
   <div class="wrap">
     <div class="no-imprime">
-      <p style="color:#A9BBD3;font-size:14px;line-height:1.75;text-align:center;max-width:40ch;margin:0 auto">
+      <p style="color:var(--suave);font-size:14px;line-height:1.75;text-align:center;max-width:40ch;margin:0 auto">
         Imprimí esta hoja y cortá por la línea. Una tarjeta en cada mesa y
         los invitados ya están sacando fotos.</p>
       <div class="cuantas">
@@ -4969,12 +5044,12 @@ async function vDiagnostico(){
   app.innerHTML=`${barra('Diagnóstico','Versión v12')}
   <div class="wrap" style="padding-top:24px">
     <div id="res" style="font-family:ui-monospace,monospace;font-size:12.5px;line-height:1.9;
-      white-space:pre-wrap;word-break:break-word;color:#A9BBD3"></div>
+      white-space:pre-wrap;word-break:break-word;color:var(--suave)"></div>
     <div id="zonaPrueba" style="margin-top:30px"></div>
   </div>`;
   app.querySelector('.vuelve').onclick=()=>ir('portada');
   const out=app.querySelector('#res');
-  const linea=(t,ok)=>{ out.innerHTML += `<div style="color:${ok===true?'#7BE0A5':ok===false?'#FF7B94':'#A9BBD3'}">${esc(t)}</div>`; };
+  const linea=(t,ok)=>{ out.innerHTML += `<div style="color:${ok===true?'var(--ok)':ok===false?'var(--mal)':'var(--suave)'}">${esc(t)}</div>`; };
   const titulo=t=>{ out.innerHTML += `<div style="color:var(--oro);margin:18px 0 6px;letter-spacing:.16em;text-transform:uppercase;font-size:10.5px">${esc(t)}</div>`; };
   /* deja anotado si algo salió mal, para el resumen del final */
   const problemas=[];
@@ -5065,7 +5140,7 @@ async function vDiagnostico(){
   /* ── la prueba de fondo: escribe de verdad y después se limpia sola ── */
   const zona=app.querySelector('#zonaPrueba');
   zona.innerHTML=`
-    <p style="font-size:13px;color:#A9BBD3;line-height:1.7;margin-bottom:16px">
+    <p style="font-size:13px;color:var(--suave);line-height:1.7;margin-bottom:16px">
       La prueba de fondo crea un evento de mentira, comprueba que los permisos
       funcionen de verdad y después lo borra. No toca ninguna fiesta tuya.</p>
     <button class="hilo-btn" id="probarTodo">Probar los permisos de verdad</button>
@@ -5083,7 +5158,7 @@ async function pruebaDeFondo(boton, salida){
   boton.dataset.ocupado='1'; boton.disabled=true; boton.textContent='Probando…';
   salida.innerHTML='';
   const fallas=[];
-  const di=(t,ok)=>{ salida.innerHTML += `<div style="color:${ok===true?'#7BE0A5':ok===false?'#FF7B94':'#A9BBD3'}">${esc(t)}</div>`; };
+  const di=(t,ok)=>{ salida.innerHTML += `<div style="color:${ok===true?'var(--ok)':ok===false?'var(--mal)':'var(--suave)'}">${esc(t)}</div>`; };
   const probar=(t,ok)=>{ di((ok?'✓ ':'✗ ')+t, ok); if(!ok) fallas.push(t); };
   /* el código lleva PRUEBA adelante: si algo queda colgado, se ve enseguida */
   const cod='PRUEBA-'+nuevaClave();
@@ -5185,7 +5260,7 @@ function pantallaError(e){
     <div class="filete" style="max-width:240px;margin:24px auto">${ESTRELLA}</div>
     <p class="espaciado">Algo se cortó</p>
     <h1 class="ital" style="font-size:clamp(30px,8vw,42px);margin:14px 0 14px">Probá de nuevo</h1>
-    <p style="color:#A9BBD3;line-height:1.8;max-width:32ch;margin:0 auto;font-size:14.5px">${esc(motivo(e))}</p>
+    <p style="color:var(--suave);line-height:1.8;max-width:32ch;margin:0 auto;font-size:14.5px">${esc(motivo(e))}</p>
     <div style="max-width:320px;margin:32px auto 0">
       <button class="oro-btn" id="recargar">Recargar</button>
       <button class="hilo-btn" id="alInicio">Volver al inicio</button>
@@ -5198,6 +5273,9 @@ function pantallaError(e){
 const PIDE_CODIGO=['evento','subir','pantalla','album','cartel','tarjetas'];
 function pintar(ruta){
   const [v,arg,extra]=String(ruta||'').split('/');
+  /* versión clara en el celular; la pantalla del salón, el cartel y las
+     hojas para imprimir siguen en tinta (ver VERSIÓN CLARA en el estilo) */
+  document.body.classList.toggle('claro',!['pantalla','cartel','tarjetas'].includes(v)&&!(HAY_DEMO&&v!=='subir'&&v!=='album'));
   window.scrollTo(0,0);
   if(PIDE_CODIGO.includes(v)&&!arg){        // enlace cortado o mal pegado
     recado('Ese enlace está incompleto');
@@ -5231,6 +5309,18 @@ function pintar(ruta){
   return p;
 }
 addEventListener('hashchange',()=>pintar(location.hash.slice(1)||'portada'));
+
+/* El logo del manual: blanco sobre la tinta, azul sobre el blanco. Se
+   cambia solo cada vez que se dibuja una pantalla o cambia la versión. */
+function logoSegunFondo(){
+  const claro=document.body.classList.contains('claro');
+  document.querySelectorAll('img[src$="logo-blanco.svg"],img[src$="logo-azul.svg"]').forEach(i=>{
+    const quiere=claro?'/iconos/logo-azul.svg':'/iconos/logo-blanco.svg';
+    if(!i.getAttribute('src').endsWith(quiere.split('/').pop())) i.setAttribute('src',quiere);
+  });
+}
+new MutationObserver(logoSegunFondo).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+
 
 /* Nada de fallos mudos: si una promesa queda sin capturar, se avisa. */
 addEventListener('unhandledrejection',e=>{

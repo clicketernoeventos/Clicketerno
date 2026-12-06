@@ -5,12 +5,12 @@
 <title>Tu panel de canciones · Click Eterno</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 /* LA GUÍA DEL PANEL DE CANCIONES · la fuente, no una página del sitio (flyer/ no se publica).
    Sirve para CUALQUIER fiesta: no nombra ninguna. La dirección del panel y la clave las pone flyer/armar-canciones.js
    al armar el PDF de cada clienta; la captura sale de la demostración del propio panel, con canciones de ejemplo. */
-:root{--papel:#F6F2EA;--papel2:#EDE6DA;--tinta:#14110F;--oro:#A87B43;--oro-claro:#D9AE72;--gris:#6B6258;--linea:rgba(20,17,15,.14);--verde:#2E7D3F}
+:root{--papel:#F5F8FC;--papel2:#E3ECF6;--tinta:#0C1A33;--oro:#1F4A8A;--oro-claro:#A8C8EA;--gris:#4A5B78;--linea:rgba(12,26,51,.14);--verde:#2E7D3F}
 *{box-sizing:border-box;margin:0;padding:0}
 @page{size:A4;margin:0}
 html,body{margin:0;padding:0;background:var(--papel);color:var(--tinta);font-family:'Hanken Grotesk',system-ui,sans-serif;font-weight:400;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -40,11 +40,20 @@ h2{font:700 16px/1.2 "Hanken Grotesk";margin:12px 0 6px}
 .aviso b{font-weight:700}
 .pie{margin-top:14px;font-size:11.5px;color:var(--gris);display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--linea);padding-top:10px}
 @media print{.hoja{margin:0}}
+
+/* Marca nueva (05/12/2026): títulos en Bricolage angosta y mayúscula,
+   la palabra destacada en cursiva Instrument Serif azul. */
+h1,h2{font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif!important;font-weight:800!important;
+  font-stretch:78%;text-transform:uppercase;letter-spacing:-.01em!important;line-height:.95!important}
+h1 span,h1 em{font-family:'Instrument Serif',Georgia,serif!important;font-style:italic;font-weight:400;
+  text-transform:none;font-stretch:100%;letter-spacing:0;color:var(--oro)}
+h2 i{font-family:'Hanken Grotesk',system-ui,sans-serif;text-transform:none}
+.btn-oro{background:var(--oro)!important;color:#fff!important}
 </style>
 </head>
 <body>
 <div class="hoja">
-  <div class="marca"><span>Click Eterno</span><span>Panel de canciones</span></div>
+  <div class="marca"><img src="../iconos/horizontal-azul.svg" alt="Click Eterno" style="width:140px;height:auto"><span>Panel de canciones</span></div>
   <h1>Las canciones de tu fiesta, <span>las elegís vos</span></h1>
   <p class="baja">Tus invitados te mandan canciones desde tu invitación. Acá aparecen solas y vos decidís cuáles entran en la lista de la noche.</p>
 
