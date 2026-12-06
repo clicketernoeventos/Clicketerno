@@ -21,6 +21,13 @@ el dueño.** Lo demás vive aparte y se lee cuando hace falta:
 
 ## Cómo trabajar con el dueño
 
+- **La marca es la nueva, en todo** (pedido fijo, 06/12/2026): lo que
+  lleve la cara de Click Eterno (web, muro, rollo, tableros, flyers,
+  placas, anuncios, WhatsApp, impresos, videos) sale con la skill `/marca`:
+  logo con punto-sello, azul/blanco/celeste/ámbar, Bricolage + Instrument
+  Serif + Hanken. El logo dorado sobre negro no vuelve nunca; si aparece
+  algo viejo con él, se pasa a la marca nueva. Las tarjetas de clientes
+  siguen con su propio diseño (solo la firma chica del pie).
 - **Todo termina PUBLICADO**: cambio, pruebas, commit, merge a `main` y
   verificar en `clicketerno.com.ar`, de corrido. No se pide permiso en el
   último paso.
