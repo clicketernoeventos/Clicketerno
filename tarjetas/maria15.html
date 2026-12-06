@@ -1796,10 +1796,12 @@ body{background-color:#474D48}
    ══════════════════════════════════════════════════════════════════ */
 const CONFIG = {
   quien: "María",
-  /* "23-01-2027": sábado 23 de enero de 2027. LA HORA NO LLEGÓ: va sin
-     hora (la cuenta llega al principio del día y no se escribe ninguna). */
-  fiesta: "2027-01-23",
-  hastaHora: "",                 // no mandaron hora de fin
+  /* "23-01-2027", a las 21 h (06/12): "Comienza 21hs y hasta que nos
+     den los pies para seguir bailando". El final no es una hora: va en
+     `hastaTexto`, con sus palabras. */
+  fiesta: "2027-01-23T21:00:00-03:00",
+  hastaHora: "",
+  hastaTexto: "hasta que nos den los pies para seguir bailando",
   confirmarHasta: "",            // HUECO · no lo mandaron
   lugar: "Salón Sueño de Ángel",
   calle: "Alberdi 654\nSan José, Entre Ríos",
@@ -2394,6 +2396,7 @@ function horaTexto(){
   if (!F || F.hora == null) return '';
   const desde = sinCeroHora(F.hora, F.min);
   const m = String(CONFIG.hastaHora||'').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m && CONFIG.hastaTexto) return 'A las ' + desde + ' h y ' + CONFIG.hastaTexto;
   return m ? 'De ' + desde + ' a ' + sinCeroHora(+m[1], +m[2]) + ' h' : desde + ' h';
 }
 
@@ -2405,7 +2408,7 @@ function horaTexto(){
        13 y eso es lo que tiene que leer el invitado. */
     $('#cuando').textContent =
       F.dia + ' de ' + MESES[F.mes-1] + ' de ' + F.anio +
-      (horaTexto() ? ', ' + horaTexto().replace(/^De /,'de ') : '') + '.';
+      (horaTexto() ? ', ' + horaTexto().replace(/^De /,'de ').replace(/^A las /,'a las ') : '') + '.';
     $('#teEspero').textContent = 'Te espero el ' + F.dia + ' de ' + MESES[F.mes-1] + '.';
     /* La fecha de la portada, en números y de la cadena: así la escribe
        su propia tarjeta y así no se queda vieja al copiar la pieza. */
