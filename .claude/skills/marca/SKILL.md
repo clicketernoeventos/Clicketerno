@@ -24,8 +24,8 @@ publicado o entregado.
 | Rearmar simplificadas, mascota y stickers | `node marca/herramientas/armar-complementos.js` y `stickers.js` (ver abajo) |
 | Sacar el PNG de una placa | `node marca/herramientas/placa.js <html> <formato>` |
 | Rearmar los logos (pasar letras a trazos) | `marca/herramientas/` (`trazar.py`, `armar-logos.js`, `png.js`) |
-| En la web (se sirven): apilado azul `marca.webp`, horizontal blanco `marca-clara.webp`, con bajada blanco `logo-claro.webp`, horizontal azul `iconos/horizontal-azul.svg`, pestaña `iconos/favicon.svg` | raíz e `iconos/` |
-| La imagen al compartir la web (`og.jpg`) y las de anuncios | `marca/placas/2026-12-05-og-web.html` y `2026-12-05-ads.html` (`node marca/herramientas/ads.js`) |
+| En la web (se sirven, porque `marca/` no se publica): `logo-azul.svg`, `logo-blanco.svg`, `horizontal-azul.svg`, `horizontal-blanco.svg`, `isotipo.svg`, `favicon.svg` y los íconos de las apps | `iconos/` |
+| La imagen al compartir la web (`og.jpg`) y las de anuncios | `marca/placas/2026-12-05-og-web.html` y `2026-12-05-ads.html` (`node marca/herramientas/ads.js`) · el instructivo del tablero: `bash flyer/armar.sh` |
 | El manual en PDF (una página por sección) | `node marca/herramientas/pdf.js http://localhost:8099/marca/ <carpeta>` y unir las páginas con `pypdf` |
 | Lo que todavía tiene la marca vieja | "Pendiente" de `PROYECTO.md` |
 

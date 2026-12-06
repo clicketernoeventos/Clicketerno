@@ -30,14 +30,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow">
 <link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/iconos/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="/iconos/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Instrument+Serif:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Instrument+Serif:ital@1&family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,800&display=swap">
 <style>
 :root{
   --negro:#FFFFFF; --carbon:#F5F8FC;
-  --oro:#1F4A8A; --oro-hondo:#1F4A8A; --champan:#2C5C96;
+  --oro:#1F4A8A; --oro-hondo:#1F4A8A; --champan:#1F4A8A;
   --texto:#0C1A33; --mute:#4A5B78;
   --gris:rgba(12,26,51,.1); --hilo:rgba(12,26,51,.16);
   --e:cubic-bezier(.22,.7,.24,1); --toque:44px;
@@ -57,10 +57,10 @@ button,a,input{-webkit-tap-highlight-color:transparent}
 .barra{border-bottom:1px solid var(--gris);padding:18px 0;position:sticky;top:0;
   background:rgba(255,255,255,.94);backdrop-filter:blur(14px);z-index:10}
 .barra .wrap{display:flex;align-items:center;gap:16px}
-.barra img{width:150px;height:auto}
+.barra img{width:104px;opacity:.9}
 .barra .wrap>a:first-child{display:inline-flex;align-items:center;min-height:var(--toque)}
 .barra .volver{margin-left:auto;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--mute);border:1px solid var(--hilo);padding:0 18px;border-radius:999px;
+  color:var(--mute);border:1px solid var(--gris);padding:0 16px;border-radius:2px;
   min-height:var(--toque);display:inline-flex;align-items:center;transition:.3s var(--e)}
 @media(hover:hover){.barra .volver:hover{border-color:var(--oro);color:var(--oro)}}
 
@@ -102,7 +102,7 @@ a.enl{color:var(--oro);border-bottom:1px solid var(--hilo);
 .tabla{margin-top:18px;border:1px solid var(--gris);overflow:hidden}
 .tabla .fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);
   border-top:1px solid var(--gris)}
-.tabla .fila:first-child{border-top:0;background:rgba(31,74,138,.05)}
+.tabla .fila:first-child{border-top:0;background:rgba(168,200,234,.06)}
 .tabla .fila>div{padding:13px 16px;font-size:14px;line-height:1.7;color:#2B3A55;min-width:0;
   overflow-wrap:anywhere}
 .tabla .fila:first-child>div{font-size:11px;letter-spacing:.2em;text-transform:uppercase;
@@ -115,7 +115,7 @@ a.enl{color:var(--oro);border-bottom:1px solid var(--hilo);
   .tabla .fila:first-child{display:none}
 }
 
-.aviso{margin-top:22px;border-left:2px solid var(--oro);background:rgba(31,74,138,.04);
+.aviso{margin-top:22px;border-left:2px solid var(--oro);background:rgba(168,200,234,.05);
   padding:16px 20px}
 .aviso p{margin-top:0}
 .aviso p+p{margin-top:12px}
@@ -127,29 +127,19 @@ footer a{color:var(--mute);display:inline-block;padding:14px 2px}
 footer .enlaces{margin-top:12px}
 footer .enlaces a{display:inline-block;padding:11px 8px;min-height:var(--toque)}
 
-/* ── Marca nueva (manual del 05/12/2026): fondo blanco, títulos en
-   Bricolage angosta y mayúscula, una palabra en cursiva Instrument Serif
-   azul, botones en pastilla azul. Va al final para ganarle a lo de arriba
-   sin reescribir cada regla. ── */
-:root{--azul:#1F4A8A;--tinta:#0C1A33;--cel:#A8C8EA;--ambar:#F7EFC6;--papel:#F5F8FC;
-  --titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
-body{font-weight:400}
-h1,h2{font-family:var(--titulos)!important;font-weight:800!important;font-stretch:78%;
-  text-transform:uppercase;letter-spacing:-.01em!important;line-height:.95!important;color:var(--tinta)}
-h1 em,h1 i,h2 em,h2 i{font-family:var(--serif);font-style:italic;font-weight:400;text-transform:none;
-  font-stretch:100%;letter-spacing:0;color:var(--azul)}
-.btn,.btn-oro{border-radius:999px;background:var(--azul);color:#fff;font-weight:500;
-  text-transform:none;letter-spacing:.01em;font-size:16px;border:0}
-.btn-hilo{background:#fff;border:2px solid var(--tinta);color:var(--tinta)}
-@media(hover:hover){.btn:hover,.btn-oro:hover{box-shadow:0 14px 30px -14px rgba(31,74,138,.7);filter:none}
-  .btn-hilo:hover{border-color:var(--azul);color:var(--azul)}}
-h2{color:var(--tinta)}
+/* ══ capa de marca (05/12/2026, manual de marca) ══
+   Blanco de fondo, tinta para leer, azul de acento. Los títulos en la
+   gruesa de la marca y una palabra en cursiva. Contrastes: tinta 17,6:1,
+   azul 8,7:1, gris 6,9:1 sobre blanco. */
+:root{--azul:#1F4A8A;--tinta:#0C1A33;--cel:#A8C8EA;--ambar:#F7EFC6;--titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif}
+body h1,body h2{font-family:var(--titulos);font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:-.005em;line-height:.95;font-style:normal;color:var(--tinta)}
+body h1 em,body h2 em,body h1 i,body h2 i,body h1 .ital,body h2 .ital{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;text-transform:none;font-stretch:100%;letter-spacing:0;color:var(--azul)}
 </style>
 </head>
 <body>
 
 <div class="barra"><div class="wrap">
-  <a href="/"><img src="/iconos/horizontal-azul.svg" alt="Click Eterno" width="150" height="22"></a>
+  <a href="/"><img src="/iconos/horizontal-azul.svg" alt="Click Eterno" width="4686" height="684" style="width:140px;height:auto"></a>
   <a class="volver" href="/">Volver al sitio</a>
 </div></div>
 

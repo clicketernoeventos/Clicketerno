@@ -5332,3 +5332,31 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 **La canción**: el audio entero del video (2:04, arranca con la música), con caída suave al final; suena una vez.
 **Lo que se veía bien y estaba mal**: (1) los números del calendario daban 2,3:1 en la prueba del fondo dibujado sin que se viera nada raro: el calendario quedó en su propia ventana de petróleo con fondo liso; (2) el papel rayado de la J-card estaba hecho con un degradé con transparente y el medidor leía el bordo de atrás (1:1): las rayas van en color macizo; (3) los textos del casete (SVG) se medían como texto: van con `aria-hidden`.
 **Faltan**: las **fotos** (las franjas `fRecuerdo`, `fBrindis` y `fHoy` y la portada esperan en el `CONFIG`), el **titular**, **hasta cuándo** se confirma, el **mail** para la contraseña y la **/exec**.
+
+**Segunda vuelta de sophia15 (05/12/2026): bola de disco.** La clienta pidió *"que sea como la de Nahi o Lucía, con bola de disco"*; el dueño: *"un modelo distinto pero con esa temática. Respetá la paleta de colores. Que la bola ilumine y se mueva."* El casete se fue entero (misma carpeta, el link no se había repartido). Lo que la hace distinta de Lucía y Nahi (plata/beige, bolas chicas que bajan quietas, texturas de foto):
+- **UNA BOLA GRANDE dibujada con baldosas de SUS cinco colores** (marino, petróleo, bordo, rosa viejo y marfil; nada de plata): las baldosas siguen la esfera y **giran de verdad** (pasan de un costado al otro y se esconden por atrás), y los destellos marfil viajan por la bola porque salen de la luz. Va agrupada por color (un `<path>` por tono) para poder redibujarla en cada cuadro.
+- **Portada**: al abrir el sobre la bola **baja de su hilo hamacándose**, da una vuelta y media frenando mientras se prenden su **resplandor**, **diez haces de luz** que giran con ella y **reflejos** que barren la pared; el nombre se prende titilando como un cartel de luz. Una vez. Después **gira con el scroll** (si frenás, frena).
+- **Sobre**: bordo, con una bolita de espejos de sello ("Tocá la bola para abrir"); al abrir llueven **espejitos** de los cinco colores.
+- **Cuenta**: cuatro tarimas marino y a cada una le cae un **reflector** rosa que se prende uno detrás del otro; el número que cambia se enciende un instante.
+- **Emblemas**: el icono en un disco con ocho haces que se encienden una vez. Los títulos se prenden letra por letra. En la cumbre de cada curva, una bolita colgando.
+- **Detalles**: un **pase a la pista** (entrada de papel marfil con talón troquelado): dress code arriba, regalo y alias abajo.
+- **Canción** ("Que suene fuerte"): una bola colgada que **gira mientras suena** (como el vinilo de Lucía) y tira reflejos sobre la sección; la punta del avance es otra bolita.
+- **Lo que baja con vos**: una bolita colgada de su hilo que baja girando al costado y se prende entera al llegar al final.
+- **Calendario**: el 25 en un círculo marfil con rayitos que se encienden.
+- **Letras**: Unbounded (títulos y números), Shrikhand (el nombre y lo destacado) y Outfit.
+- **Lo que se veía bien y estaba mal**: el pase entraba girando en 3D y la prueba medía el botón de copiar aplastado (27 px de alto) y después corrido afuera: entra subiendo y creciendo, sin girar.
+
+**Tercera vuelta (05/12/2026): la referencia de la clienta.** Sophia mandó
+una captura de Pinterest (fondo negro, un racimo de bolas de espejos
+colgando, otras asomando por los costados, estrellitas, "Mis quince años"
+en cursiva, el nombre grande, una frase en mayúsculas y la fecha partida
+por una raya con el salón al lado). Se sumó como sección nueva después de
+la portada (`#sInvita`), sin tocar el resto: cinco bolas colgando de su
+hilo arriba (bajan al entrar) y dos por los costados (entran de lado),
+todas con sus cinco colores y girando con el scroll; el nombre con
+estrellitas que titilan una vez; "Sábado / 25 / Septiembre" con la raya y
+La Mansión del Rey, la calle y "de 21 a 4 h"; botón "Ver ubicación" que
+baja al mapa. La frase ("Quiero festejar mis XV bailando con la gente que
+más quiero. ¿Venís?") es la de la referencia adaptada al voseo: si la
+quiere distinta, se cambia. Del fondo negro de la captura se tomó el
+recurso, no el color: va en marino de su paleta.

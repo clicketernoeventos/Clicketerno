@@ -2362,6 +2362,22 @@ carga rápida, `app.js` las pantallas, `estilo.css`), sin build.
   y el después: así se deshace o se corrige cualquier cosa.
 - **Una sola fiesta por fecha y turno** (noche / mediodía).
 
+**La marca nueva (propuesta del 05/12/2026)**, en `marca-mansion/` (no se
+publica en la web; el dueño la ve en su página privada de Claude, slug
+`c644c6d9-c109-4c8f-8827-be9afb87a6f1`). El dueño pidió logo nuevo, base
+negro y crema, tono XV. Idea: **la puerta coronada** (arco de la mansión,
+corona de tres puntas con perla, brillo de cuatro puntas en oro, escalón).
+Letras: Bodoni Moda 600 (títulos, logo pasado a trazos) y su cursiva 500,
+Jost para leer. Colores en `marca-mansion/tokens.css`: noche `#0F0D0C`,
+crema `#FFEEDB`, oro `#C9A35E` (solo sobre noche), terciopelo `#5E1A2A`
+(solo sobre crema), humo y piedra para texto chico. Los logos se rearman
+con `python3 marca-mansion/herramientas/trazar.py <carpeta fuentes>
+marca-mansion/herramientas/glifos.json` (Bodoni Moda y Jost en .woff2),
+`node marca-mansion/herramientas/armar-logos.js
+marca-mansion/herramientas/glifos.json marca-mansion/logos` y
+`node marca-mansion/herramientas/png.js marca-mansion/logos`. La app
+`/mansion` todavía tiene la cara vieja: se cambia cuando el dueño apruebe.
+
 ## El álbum de la fiesta (servicio futuro, NO hecho)
 
 Analizado el 23/11/2026. **Todavía no se contrató nada**: es el mapa para
@@ -2430,7 +2446,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
-- **Marca nueva (05/12/2026)**: el manual está en `marca/index.html` (no se publica; los logos en `marca/logos/`, SVG y PNG, y cómo se rearman en `marca/herramientas/`). Logo: CLICK con el punto-sello (centro ámbar) sobre ETERNO, Bricolage 800 al 78%, pasado a trazos. **Ya aplicada (05/12/2026)** en la web entera: `marca.webp` y `marca-clara.webp` (los mismos nombres, ahora el logo nuevo), `logo-claro.webp`, `iconos/` (con `favicon.svg`), `og.jpg` (sale de `marca/placas/2026-12-05-og-web.html`), 404, empezar, invitaciones y legales en blanco y azul, muro y rollo (logo, `theme-color` y manifiestos en tinta `#0C1A33`), el flyer del tablero y el de canciones, y `ads/imagenes` (sale con `node marca/herramientas/ads.js`). Queda con la marca vieja: las piezas de `video/` (no se publican; se rehacen cuando se haga un video nuevo) y las dos imágenes `ads/imagenes/*-pia.png` (muestran la invitación de Pia en un marco dorado; no las usa ninguna campaña). Las fotos de perfil de Instagram y WhatsApp las cambia el dueño con `marca/logos/icono-app.png`; los stickers de WhatsApp (`marca/stickers/`) los sube él con una app de stickers.
+- **Marca nueva (05/12/2026)**: el manual está en `marca/index.html` (no se publica; los logos en `marca/logos/`, SVG y PNG, y cómo se rearman en `marca/herramientas/`). Logo: CLICK con el punto-sello (centro ámbar) sobre ETERNO, Bricolage 800 al 78%, pasado a trazos. Aplicada el 05/12/2026 en la web (inicio, invitaciones, empezar, 404, privacidad, términos), el muro y el rollo: logos del manual copiados a `iconos/` (la carpeta `marca/` no se publica), el sobre en la pestaña y en los íconos de las apps, y `og.jpg` nuevo (`marca/placas/2026-12-05-og-web.html`). El 06/12 se sumaron: el flyer del tablero y el de canciones, `ads/imagenes` (sale con `node marca/herramientas/ads.js` desde `marca/placas/2026-12-05-ads.html`) y los archivos viejos de la raíz con el dibujo nuevo (`marca.webp` es ahora el sobre: es lo que muestra la pestaña de `app.html` sin tocar `app.html`; `marca-clara.webp`, `logo-claro.webp` y `logo.webp` ya no los usa nadie y quedaron con el logo nuevo para que no vuelva el dorado). Queda con la marca vieja: las piezas de `video/` (no se publican; se rehacen con el próximo video) y `ads/imagenes/*-pia.png` (la invitación de Pia en marco dorado; no las usa ninguna campaña). Las fotos de perfil de Instagram y WhatsApp las cambia el dueño con `marca/logos/icono-app.png`; los stickers de WhatsApp (`marca/stickers/`) los sube él con una app de stickers.
 - **`/panelmodelo` (04/12/2026)**: modelo del día de la fiesta (puerta, muro y rollo) con datos inventados. Si el dueño lo aprueba: la acción `llegada` y la pestaña Puerta en `evento-nuevo.gs.txt`, y los códigos de muro y rollo de la fiesta. Se rehace con `python3 pruebas/hacer_panelmodelo.py` cuando cambia la plantilla del panel (la prueba lo exige).
 - **maria15 EN PAUSA (05/12/2026) hasta que paguen**: está en `.assetsignore`, el link da "no existe". Cuando paguen: borrar el renglón `maria15/` de `.assetsignore` y publicar.
 - **sophia15 (05/12/2026)**, los XV de Sophia (25/09/2027, 21 a 4 h, La Mansión del Rey): faltan las **fotos** (dijeron que las mandan después; van en `CONFIG.portada` y `CONFIG.franjas`), el **titular** del alias `sophispit.mp`, **hasta cuándo** se confirma, el **mail** para la contraseña del tablero (en el punto 9 dejaron el texto de ejemplo) y la **/exec** de su planilla (después: `CONFIG.endpoint` y `sophia15/listado/` desde `plantilla-panel`).
@@ -2462,6 +2478,10 @@ menores).
 - **paula15 (01/12/2026)**, de la clienta: el **titular** del alias, **hasta cuándo** se confirma, la hora
   de fin si la hay, y confirmar **Media Agua (San Juan)** y el año **2027**. Del dueño: ver entrar una confirmación de
   prueba (la /exec ya está; tablero en `/paula15/listado`) y borrarla.
+- **Marca de La Mansión del Rey (05/12/2026)**, del lado del dueño: si
+  aprueba la propuesta; el **teléfono** y el **Instagram** del salón; si
+  queda la frase "Tu noche, tu reino". Con el sí: foto de perfil, primeras
+  placas y la cara de la app `/mansion`.
 - **La Mansión del Rey (19/11/2026)**, del lado del dueño: la **lista de
   servicios y paquetes con precios** (los de la app son de ejemplo), cómo
   se cobra (seña, cuotas, medios, recibo), los nombres y roles de quienes

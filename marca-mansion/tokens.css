@@ -1,0 +1,24 @@
+/* La Mansión del Rey · tokens de la marca (propuesta del 05/12/2026).
+   Letras: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Jost:wght@400;500&display=swap">
+   Contrastes: crema/noche 17,1 · oro/noche 8,2 · humo/noche 6,1 · terciopelo/crema 11,2 · piedra/crema 6,7 · crema/terciopelo 11,2 · oro/terciopelo 5,4.
+   NUNCA: oro sobre crema (2,1) · terciopelo sobre noche (1,5). */
+:root{
+  --noche:#0F0D0C; --crema:#FFEEDB; --oro:#C9A35E; --terciopelo:#5E1A2A;
+  --humo:#9A8E82; --piedra:#5C524A; --marfil:#FFF7EE;
+  --titulos:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --texto-f:'Jost','Futura','Century Gothic',system-ui,sans-serif;
+}
+/* título: Bodoni en mayúscula con aire */
+.rey{font-family:var(--titulos);font-weight:600;font-optical-sizing:auto;text-transform:uppercase;letter-spacing:.06em;line-height:1.02}
+/* la palabra en cursiva (una o dos, nunca la frase): oro sobre noche, terciopelo sobre crema */
+.rey em{font-style:italic;font-weight:500;text-transform:none;letter-spacing:0;color:var(--oro)}
+.sobre-crema .rey em{color:var(--terciopelo)}
+/* el arco: marco de foto o de cartel con la forma de la puerta */
+.arco{border-radius:999px 999px 0 0;overflow:hidden}
+.arco-filete{border-radius:999px 999px 0 0;outline:1px solid var(--oro);outline-offset:8px}
+/* el damero: el piso del salón */
+.damero{background:repeating-conic-gradient(var(--noche) 0 25%,var(--crema) 0 50%) 0 0/var(--c,48px) var(--c,48px)}
+/* el brillo ✦ (se dibuja en SVG; este es el del texto) */
+.brillo{color:var(--oro)}
+/* botón: rectángulo con filete, nunca pastilla */
+.boton{display:inline-flex;align-items:center;gap:.7em;min-height:3em;padding:0 1.6em;border:1px solid currentColor;font:500 .95em/1 var(--texto-f);letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
