@@ -62,6 +62,23 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   tapa texto en el celular más chico y con "menos movimiento" queda
   quieto.
 
+- **La firma del pie es el LOGO, no el texto "Click Eterno"** (pedido
+  fijo, 06/12/2026: *"así queda más profesional"*; primera: `sophia15/`).
+  Arriba, chico, "Invitación de"; abajo el enlace con el globito de
+  WhatsApp y el logo **horizontal** (`marca/logos/horizontal-blanco.svg`
+  o `horizontal-azul.svg`) **pegado adentro del HTML** como `<svg
+  class="logo-ce" aria-hidden="true">`, no como `<img>` a otra carpeta
+  (si la marca cambia un archivo, la tarjeta repartida no queda con la
+  imagen rota). El enlace lleva `aria-label="Click Eterno, escribinos por
+  WhatsApp"`, y el JS de siempre le arma el `wa.me` con el mensaje que
+  nombra de qué invitación viene. Ancho `clamp(150px,46vw,190px)`.
+  **¿Blanco o azul?** Lo decide el fondo del pie, midiendo: pie oscuro
+  (marino, negro, bordo, verde botella: contraste del blanco ≥ 3:1) →
+  **blanco**; pie claro (marfil, blanco, pastel) → **azul** (#1F4A8A).
+  Si ninguno llega a 3:1 (un pie de tono medio), se oscurece o aclara el
+  pie, no el logo: los colores del logo no se tocan. Las tarjetas viejas
+  quedan como están.
+
 ## 3. El pedido
 
 **El dato que no llegó no se inventa y tampoco queda un hueco a la
