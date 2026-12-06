@@ -5362,3 +5362,5 @@ quiere distinta, se cambia. Del fondo negro de la captura se tomó el
 recurso, no el color: va en marino de su paleta.
 
 **06/12/2026:** Sophia pidió su nombre en cursiva: va en Great Vibes (letra de firma) en el sobre, la portada, la sección de la referencia y el cierre.
+
+**06/12/2026:** llegó la `/exec` de su planilla propia: la confirmación ya manda ahí y su panel quedó en `sophia15/listado` (familias, mesas, comidas y mensajes). La contraseña la eligió la familia (un mail): se le avisó al dueño que es adivinable.
