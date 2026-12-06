@@ -1477,6 +1477,31 @@ body{background-color:#474D48}
   .js .enred .tl{stroke-dashoffset:0}.js .enred .hj,.js .enred .fl{transform:none}
   .js .player.entro .enred .fl.gran,.js .player.entro .enred .tallos{animation:none}
 }
+
+/* ══ más efecto (06/12): atado al scroll y a la música ══
+   Con la canción sonando el corazón late sin parar, le salen corazoncitos,
+   las ondas y las notas se mueven y la enredadera se mece. Y mientras se
+   baja la pantalla, las notas, el corazón y la enredadera se corren un poco. */
+.musica .mh{fill:#D19793;stroke:#7E4440;stroke-width:3;opacity:0;transform-box:fill-box}
+.musica .m-cor{translate:0 calc((var(--sp,.5) - .5) * -10px);rotate:calc((var(--sp,.5) - .5) * 8deg)}
+.musica .nt{translate:0 calc((var(--sp,.5) - .5) * var(--v,24) * 1px)}
+.musica .nt:nth-of-type(odd){--v:-26}
+.enred .tallos{rotate:calc((var(--sp,.5) - .5) * 7deg)}
+.js .suena .musica .m-cor{animation:mLate2 .92s ease-in-out infinite}
+.js .suena .musica .m-on{stroke-dashoffset:0;animation:mOnda2 1.84s ease-out infinite;animation-delay:calc(var(--k) * .46s)}
+.js .suena .musica .nt{animation:mBoya 2.6s ease-in-out infinite;animation-delay:calc(var(--k) * -.5s);opacity:1}
+.js .suena .musica .est{animation:mBrillo 1.4s ease-in-out infinite;animation-delay:calc(var(--k) * .3s)}
+.js .suena .musica .mh{animation:mCorazon 3s ease-out infinite;animation-delay:calc(var(--k) * .6s)}
+.js .suena .enred .fl{animation:eFlor 2.4s ease-in-out infinite;animation-delay:calc(var(--k) * -.4s)}
+.js .suena .enred .tallos{animation:eMece 3.2s ease-in-out infinite}
+@keyframes mLate2{0%,100%{transform:scale(1)}14%{transform:scale(1.14)}28%{transform:scale(.98)}42%{transform:scale(1.08)}60%{transform:scale(1)}}
+@keyframes mOnda2{0%{stroke-dashoffset:1;opacity:0}25%{opacity:.9}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes mBoya{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+@keyframes mCorazon{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-58px) scale(1.5) rotate(16deg)}}
+@media (prefers-reduced-motion:reduce){
+  .musica .m-cor,.musica .nt,.enred .tallos{translate:none;rotate:none}
+  .js .suena .musica .m-cor,.js .suena .musica .m-on,.js .suena .musica .nt,.js .suena .musica .est,.js .suena .musica .mh,.js .suena .enred .fl,.js .suena .enred .tallos{animation:none}
+}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -1676,6 +1701,7 @@ body{background-color:#474D48}
         <path class="m-br" d="M62 50C62 45 68 43 73 44C68 46 66 50 66 56C63 55 62 53 62 50Z"/></g>
         <g transform="translate(18 60)"><g class="nt " style="--k:0"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g><g transform="translate(160 48)"><g class="nt o" style="--k:2"><path d="M-6 0V-24L8 -28V-4"/><path d="M-6 -24L8 -28" stroke-width="3.6"/><ellipse cx="-9" cy="1" rx="4.4" ry="3.2" transform="rotate(-20 -9 1)"/><ellipse cx="5" cy="-3" rx="4.4" ry="3.2" transform="rotate(-20 5 -3)"/></g></g><g transform="translate(150 100)"><g class="nt " style="--k:4"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g><g transform="translate(34 106)"><g class="nt o" style="--k:3"><path d="M-6 0V-24L8 -28V-4"/><path d="M-6 -24L8 -28" stroke-width="3.6"/><ellipse cx="-9" cy="1" rx="4.4" ry="3.2" transform="rotate(-20 -9 1)"/><ellipse cx="5" cy="-3" rx="4.4" ry="3.2" transform="rotate(-20 5 -3)"/></g></g><g transform="translate(90 24)"><g class="nt o" style="--k:5"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g>
         <path class="est" style="--k:0" d="M104 12.4Q104 20 111.6 20Q104 20 104 27.6Q104 20 96.4 20Q104 20 104 12.4Z"/><path class="est" style="--k:1" d="M60 16.3Q60 22 65.7 22Q60 22 60 27.7Q60 22 54.3 22Q60 22 60 16.3Z"/><path class="est" style="--k:2" d="M166 72.3Q166 78 171.7 78Q166 78 166 83.7Q166 78 160.3 78Q166 78 166 72.3Z"/><path class="est" style="--k:3" d="M14 30.3Q14 36 19.7 36Q14 36 14 41.7Q14 36 8.3 36Q14 36 14 30.3Z"/>
+        <g class="mhs"><g transform="translate(78 70) scale(.34)"><path class="mh" style="--k:0;--dx:-34px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(100 66) scale(.34)"><path class="mh" style="--k:1;--dx:30px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(90 74) scale(.34)"><path class="mh" style="--k:2;--dx:4px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(70 64) scale(.34)"><path class="mh" style="--k:3;--dx:-18px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(108 72) scale(.34)"><path class="mh" style="--k:4;--dx:40px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g></g>
       </svg>
       <div class="player ap d1" id="player"></div>
     </div>
@@ -2621,6 +2647,7 @@ function enredadera(){
   const pintar = () => {
     bPlay.innerHTML = a.paused ? PLAY : PAUSA;
     caja.classList.toggle('suena', !a.paused);
+    sec.classList.toggle('suena', !a.paused);
     bPlay.setAttribute('aria-label', a.paused ? 'Escuchar la canción' : 'Pausar la canción');
   };
   const avance = pc => { llena.style.width = pc + '%'; punta.style.left = pc + '%'; };
@@ -3295,6 +3322,20 @@ function enredadera(){
     if (e.isIntersecting){ pz.classList.add('vio'); io.disconnect(); }
   }), { threshold: .45 });
   io.observe(pz);
+})();
+
+/* el corazón, las notas y la enredadera acompañan el scroll de la sección */
+(function(){
+  const sec = document.getElementById('cancion'); if (!sec) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  let pend = false;
+  const mirar = () => {
+    pend = false;
+    const r = sec.getBoundingClientRect(), t = (innerHeight - r.top) / (innerHeight + r.height);
+    sec.style.setProperty('--sp', Math.max(0, Math.min(1, t)).toFixed(3));
+  };
+  addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mirar); } }, { passive: true });
+  addEventListener('resize', mirar); mirar();
 })();
 </script>
 </body>
