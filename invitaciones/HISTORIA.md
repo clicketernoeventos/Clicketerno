@@ -5360,3 +5360,5 @@ baja al mapa. La frase ("Quiero festejar mis XV bailando con la gente que
 más quiero. ¿Venís?") es la de la referencia adaptada al voseo: si la
 quiere distinta, se cambia. Del fondo negro de la captura se tomó el
 recurso, no el color: va en marino de su paleta.
+
+**06/12/2026:** Sophia pidió su nombre en cursiva: va en Great Vibes (letra de firma) en el sobre, la portada, la sección de la referencia y el cierre.
