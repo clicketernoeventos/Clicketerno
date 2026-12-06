@@ -5365,4 +5365,4 @@ recurso, no el color: va en marino de su paleta.
 
 **06/12/2026:** llegó la `/exec` de su planilla propia: la confirmación ya manda ahí y su panel quedó en `sophia15/listado` (familias, mesas, comidas y mensajes). La contraseña la eligió la familia (un mail): se le avisó al dueño que es adivinable.
 
-**06/12/2026:** pidieron que diga que el plateado está prohibido: va en el dress code, con una muestra plateada tachada.
+**06/12/2026:** pidieron que diga que el plateado está prohibido. Tachado quedó chocante: va como en las otras, "Te pido que evites el plateado." con la bolita plateada sin tachar.
