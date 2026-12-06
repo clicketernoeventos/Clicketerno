@@ -71,7 +71,7 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   (si la marca cambia un archivo, la tarjeta repartida no queda con la
   imagen rota). El enlace lleva `aria-label="Click Eterno, escribinos por
   WhatsApp"`, y el JS de siempre le arma el `wa.me` con el mensaje que
-  nombra de qué invitación viene. Ancho `clamp(150px,46vw,190px)`.
+  nombra de qué invitación viene. Ancho `clamp(110px,32vw,130px)`: chico, es una firma (el dueño lo pidió más chiquito).
   **¿Blanco o azul?** Lo decide el fondo del pie, midiendo: pie oscuro
   (marino, negro, bordo, verde botella: contraste del blanco ≥ 3:1) →
   **blanco**; pie claro (marfil, blanco, pastel) → **azul** (#1F4A8A).
