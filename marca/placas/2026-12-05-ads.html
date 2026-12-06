@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Las imágenes de ads/imagenes (marca, sin fotos de clientes).
+     ?f=logo · ?f=cuadrada · ?f=horizontal. Se sacan con
+     node marca/herramientas/ads.js -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+html,body{margin:0}
+body{overflow:hidden;position:relative;background:#fff;color:var(--tinta);font-family:var(--texto-f);-webkit-font-smoothing:antialiased}
+body.logo,body.cuadrada{width:1200px;height:1200px}body.horizontal{width:1200px;height:628px;background:var(--azul);color:#fff}
+.f{display:none}.logo .f.logo,.cuadrada .f.cuadrada,.horizontal .f.horizontal{display:block}
+.f.logo img{position:absolute;width:640px;left:280px;top:50%;transform:translateY(-50%)}
+/* cuadrada */
+.cuadrada .aro{--g:70px;width:620px;right:-240px;top:-250px}
+.cuadrada .aro.a2{--g:50px;width:420px;left:-200px;bottom:-230px;top:auto;right:auto;border-color:var(--ambar)}
+.cuadrada h1{position:absolute;left:100px;top:150px;width:760px;font-size:132px;margin:0}
+.cuadrada .masc{position:absolute;right:90px;bottom:150px;width:400px}
+.cuadrada .st1{position:absolute;left:104px;top:640px;font-size:34px}
+.cuadrada .st2{position:absolute;left:150px;top:730px;font-size:34px}
+.cuadrada .pie{position:absolute;left:100px;bottom:100px;width:340px}
+/* horizontal */
+.horizontal .aro{--g:44px;width:420px;right:-130px;bottom:-200px}
+.horizontal .logo-b{position:absolute;left:80px;top:64px;width:200px}
+.horizontal .gordo em{color:var(--cel)}
+.horizontal h1{position:absolute;left:80px;top:268px;width:640px;font-size:84px;margin:0;color:#fff}
+.horizontal .masc{position:absolute;right:120px;bottom:40px;width:330px}
+.horizontal .st1{position:absolute;left:84px;bottom:66px;font-size:24px}
+.horizontal .st2{position:absolute;left:330px;bottom:70px;font-size:24px}
+</style>
+</head>
+<body>
+<div class="f logo"><img src="../logos/logo-azul.svg" alt=""></div>
+<div class="f cuadrada">
+  <span class="aro"></span><span class="aro a2"></span>
+  <h1 class="gordo">Tu fiesta, <em>en el celular</em> de todos</h1>
+  <span class="sticker amb st1" style="--r:-5deg">Confirma asistencia sola</span>
+  <span class="sticker az st2" style="--r:3deg">Sin instalar nada</span>
+  <img class="masc" src="../mascota/sobre-festejo.svg" alt="">
+  <img class="pie" src="../logos/horizontal-azul.svg" alt="">
+</div>
+<div class="f horizontal">
+  <span class="aro"></span>
+  <img class="logo-b" src="../logos/logo-blanco.svg" alt="">
+  <h1 class="gordo">Invitaciones que <em>confirman solas</em></h1>
+  <span class="sticker amb st1" style="--r:-4deg">Desde Rosario</span>
+  <span class="sticker cel st2" style="--r:3deg">Muro en vivo y rollo</span>
+  <img class="masc" src="../mascota/sobre-hola.svg" alt="">
+</div>
+<script>document.body.className=(new URLSearchParams(location.search).get('f')||'cuadrada')</script>
+</body>
+</html>

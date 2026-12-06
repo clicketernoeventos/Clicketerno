@@ -5345,3 +5345,18 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 - **Calendario**: el 25 en un círculo marfil con rayitos que se encienden.
 - **Letras**: Unbounded (títulos y números), Shrikhand (el nombre y lo destacado) y Outfit.
 - **Lo que se veía bien y estaba mal**: el pase entraba girando en 3D y la prueba medía el botón de copiar aplastado (27 px de alto) y después corrido afuera: entra subiendo y creciendo, sin girar.
+
+**Tercera vuelta (05/12/2026): la referencia de la clienta.** Sophia mandó
+una captura de Pinterest (fondo negro, un racimo de bolas de espejos
+colgando, otras asomando por los costados, estrellitas, "Mis quince años"
+en cursiva, el nombre grande, una frase en mayúsculas y la fecha partida
+por una raya con el salón al lado). Se sumó como sección nueva después de
+la portada (`#sInvita`), sin tocar el resto: cinco bolas colgando de su
+hilo arriba (bajan al entrar) y dos por los costados (entran de lado),
+todas con sus cinco colores y girando con el scroll; el nombre con
+estrellitas que titilan una vez; "Sábado / 25 / Septiembre" con la raya y
+La Mansión del Rey, la calle y "de 21 a 4 h"; botón "Ver ubicación" que
+baja al mapa. La frase ("Quiero festejar mis XV bailando con la gente que
+más quiero. ¿Venís?") es la de la referencia adaptada al voseo: si la
+quiere distinta, se cambia. Del fondo negro de la captura se tomó el
+recurso, no el color: va en marino de su paleta.
