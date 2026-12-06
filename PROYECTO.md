@@ -1659,6 +1659,7 @@ Se rehacen con `bash video/armar.sh <cual>` y tardan uno o dos minutos.
 | `invitaciones` | `invitaciones.mp4` | la invitación digital, 24 s |
 | `reel` | `reel-invitaciones.mp4` | el reel con música, 15 s (ver `video/DECISIONES.md`) |
 | `vivo` | `muro-vivo-comercial.mp4` | el comercial del muro, vertical, 26 s con música |
+| `bash video/panel.sh` | `panel-de-la-fiesta.mp4` y `panel-whatsapp.mp4` | el panel de la fiesta: qué trae y cómo se usa, vertical, 30 s con música, **con la marca nueva** (06/12/2026). Graba la plantilla del panel con los datos de `/panelmodelo`, sin la cinta de MODELO y sin Puerta, Muro, Rollo ni Música |
 
 **Las pantallas no se dibujan: se capturan de la app de verdad.** Mostrar
 una pantalla que no existe como si existiera es mentirle al cliente.
