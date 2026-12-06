@@ -747,6 +747,71 @@ body .hilo-btn:hover{background:#fff;color:#0C1A33;border-color:#fff}
 body .tarjeta-qr,body .cartel-hoja{background:#0C1A33}
 /* el logo del manual va pleno, sin transparencia */
 body img[src$="logo-blanco.svg"]{opacity:1!important}
+
+/* ══════════ VERSIÓN CLARA (06/12/2026, manual de marca) ══════════
+   "Cambiá todo: no tuvimos uso de rollo y muro todavía". Las pantallas
+   del celular (portada, panel, código, evento, subir, álbum; en el rollo
+   el alta y el panel) van en blanco como la web: tinta para leer, azul
+   de acento, botones azules. La pantalla del salón, el cartel, las hojas
+   para imprimir y la cámara siguen en tinta oscura (así las dibuja el
+   manual: un salón a oscuras no se encandila). La clase la pone pintar().
+   Las reglas de abajo las genera la traducción de colores conservando el
+   tono (scratchpad claro.py): letra clara -> mismo tono oscuro; fondo
+   oscuro -> mismo tono clarísimo. Lo que va sobre fotos queda como está. */
+:root{--suave:#A9BBD3;--ok:#7BE0A5;--mal:#FF7B94}
+body.claro{--negro:#FFFFFF;--carbon:#F5F8FC;--humo:#E3ECF6;--texto:#0C1A33;--mute:#4A5B78;--oro:#1F4A8A;--oro-hondo:#1F4A8A;
+  --champan:#1F4A8A;--acc:#1F4A8A;--hilo:rgba(12,26,51,.16);--hilo2:rgba(12,26,51,.4);--gris:rgba(12,26,51,.08);
+  --suave:#4A5B78;--ok:#1E7A4C;--mal:#B3264A;background:#FFFFFF;color:#0C1A33}
+html:has(body.claro){background:#FFFFFF}
+body.claro #brillo,body.claro #polvo,body.claro #grano{display:none}
+body.claro .oro-btn{background:#1F4A8A;color:#FFFFFF;box-shadow:0 12px 30px -14px rgba(12,26,51,.45),4px 4px 0 #A8C8EA}
+body.claro .oro-btn:hover{background:#0C1A33}
+body.claro .oro-btn:active{box-shadow:0 6px 16px -10px rgba(12,26,51,.45),2px 2px 0 #A8C8EA}
+body.claro .hilo-btn{border-color:#0C1A33;color:#0C1A33}
+body.claro .hilo-btn:hover{background:#0C1A33;color:#FFFFFF;border-color:#0C1A33}
+body.claro .espaciado,body.claro .cab-inv .arriba,body.claro .tapa-g .arriba{color:#1F4A8A}
+body.claro .fila-res b{color:#0C1A33}
+body.claro .acepto.falta{border-color:rgba(12,26,51,0.22)}
+body.claro .aviso-datos b{color:#1F4370}
+body.claro .centro p.info{color:#30445E}
+body.claro .cab-p{background:rgba(255,255,255,0.9)}
+body.claro .bajada{color:#30445E}
+body.claro .paso-cuerpo .sub{color:#30445E}
+body.claro .estado.vivo{color:#246B39;border-color:rgba(12,26,51,0.546)}
+body.claro .aviso-vence.tarde{border-color:rgba(12,26,51,0.65)}
+body.claro .aviso-vence.tarde b.tit{color:#791528}
+body.claro .aviso-vence p{color:#30445E}
+body.claro .punto.gris{background:#F7F6F6}
+body.claro .promesa{background:rgba(255,255,255,0.9)}
+body.claro .promesa span{color:#30445E}
+body.claro .cam-arriba .nombre-ev{color:rgba(12,26,51,0.82)}
+body.claro .girar{background:rgba(255,255,255,0.9)}
+body.claro .salir-cam{background:rgba(255,255,255,0.9)}
+body.claro .filtro-op canvas{background:#F1F5FB}
+body.claro .filtro-op span{color:rgba(12,26,51,0.6)}
+body.claro .cuadros i.gastado{background:rgba(12,26,51,0.14)}
+body.claro .rollo-cuenta{color:rgba(12,26,51,0.5)}
+body.claro .filtro-chip{background:rgba(255,255,255,0.9);border:1px solid rgba(12,26,51,0.208)}
+body.claro .filtro-chip em{color:rgba(12,26,51,0.5)}
+body.claro .disparar{border:3px solid #0C1A33}
+body.claro .native-alt{background:rgba(255,255,255,0.9)}
+body.claro .cuarto{background:#FCF1F0}
+body.claro .cuarto .luz{background:radial-gradient(78% 58% at 50% 28%,rgba(214,38,26,.5),rgba(255,255,255,0.92) 52%,#FCF1F0 100%)}
+body.claro .cuarto .rotulo p{color:rgba(121,38,21,0.75)}
+body.claro .cuarto .rotulo b{color:#792B15}
+body.claro .cuarto .saltear{color:rgba(121,38,21,0.55)}
+body.claro .grilla figure{background:#F6F6F6}
+body.claro .grilla figure::before{background:linear-gradient(105deg,transparent 30%,rgba(168,200,234,.10) 50%,transparent 70%),#F6F6F6}
+body.claro .grilla figcaption{background:linear-gradient(0deg,rgba(255,255,255,0.9),transparent);color:#644E2B}
+body.claro .hilo-btn{border:1px solid rgba(12,26,51,0.364);color:#184477;background:linear-gradient(180deg,#F1F5FB,#F1F5FC)}
+body.claro .chips button,body.claro .tabs button{border:1px solid rgba(12,26,51,0.26);color:#30445E;background:linear-gradient(180deg,#F1F5FB,#F0F5FC)}
+body.claro .rg.libre{border:1.5px dashed rgba(12,26,51,0.364);color:rgba(48,68,94,0.55)}
+body.claro .rg.hecha{background:linear-gradient(180deg,#F1F5FB,#F1F5FC)}
+body.claro .grilla figure::after{background:linear-gradient(180deg,rgba(255,255,255,0.9),transparent 38%)}
+body.claro .grilla .nro{color:#0C1A33}
+body.claro{background:radial-gradient(120% 70% at 85% -10%,rgba(240,245,252,0.6),transparent 60%),#F1F5FC}
+body.claro .hilo-btn{border:2px solid rgba(12,26,51,0.91);color:#0C1A33}
+body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
 </style>
 </head>
 <body>
@@ -3068,7 +3133,7 @@ async function vAlbum(m,guardado){
     ${HAY_DEMO?`<button class="hilo-btn" id="verRevelado"
       style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">Ver cómo se revela</button>`:''}</div>
   <div class="wrap">
-    <p style="text-align:center;color:#A9BBD3;font-size:13.5px;margin-top:6px">
+    <p style="text-align:center;color:var(--suave);font-size:13.5px;margin-top:6px">
       ${esc(datos.total_fotos!=null?datos.total_fotos:todas.length)} fotos de ${esc(datos.total_invitados!=null?datos.total_invitados:'?')} invitados esta noche</p>
     ${hayMas?`<p style="text-align:center;color:var(--mute);font-size:12.5px;margin:-4px 0 4px">
       En el álbum completo se ven las ${esc(todas.length)} últimas.</p>`:''}
@@ -3269,6 +3334,9 @@ function pintar(){
      fiesta de otro. */
   tono();
   const h=location.hash.slice(1);
+  /* versión clara para el que organiza (la puerta, el alta, su panel); el
+     invitado con su cámara y las hojas para imprimir siguen en tinta */
+  document.body.classList.toggle('claro',!HAY_DEMO&&!h.startsWith('tarjetas/')&&!(codigo&&!h));
   window.scrollTo(0,0);
   let p;
   try{
@@ -3290,6 +3358,18 @@ function pintar(){
   }catch(e){ console.error(e); return vError('Algo se cortó. Recargá la página.'); }
   if(p&&p.catch) p.catch(e=>{ console.error(e); vError('Algo se cortó. Recargá la página.'); });
 }
+
+/* El logo del manual: blanco sobre la tinta, azul sobre el blanco. Se
+   cambia solo cada vez que se dibuja una pantalla o cambia la versión. */
+function logoSegunFondo(){
+  const claro=document.body.classList.contains('claro');
+  document.querySelectorAll('img[src$="logo-blanco.svg"],img[src$="logo-azul.svg"]').forEach(i=>{
+    const quiere=claro?'/iconos/logo-azul.svg':'/iconos/logo-blanco.svg';
+    if(!i.getAttribute('src').endsWith(quiere.split('/').pop())) i.setAttribute('src',quiere);
+  });
+}
+new MutationObserver(logoSegunFondo).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+
 /* La foto del álbum se marca cuando carga y el CSS hace el resto. En
    captura: "load" de un <img> no burbujea. */
 /* En DOCUMENT, no en window. Medido: el "error" de un <img> sí llega a
