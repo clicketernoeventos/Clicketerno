@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Post de Instagram: el resumen del panel dibujado en un teléfono. Números de muestra.
+     node marca/herramientas/placa.js marca/placas/2026-12-07-post-panel-resumen.html post -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,500;12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+html,body{margin:0}
+body{width:var(--W);height:var(--H);overflow:hidden;position:relative;background:var(--ambar);color:var(--tinta);font-family:var(--texto-f);font-size:34px;-webkit-font-smoothing:antialiased}
+body.post{--W:1080px;--H:1350px}
+.caja{position:absolute;inset:90px;z-index:1}
+.titulo{font-size:128px;margin:.35em 0 0;max-width:6.2em}
+.pie{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end}
+.pie img{width:340px}
+.aro.fondo{--g:56px;width:520px;right:-270px;top:-320px;border-color:var(--cel)}
+/* el teléfono */
+.tel{position:absolute;right:80px;top:470px;width:470px;height:780px;background:#fff;border:6px solid var(--tinta);border-radius:56px;transform:rotate(3deg);box-shadow:0 30px 60px rgba(12,26,51,.18);padding:58px 34px 0;box-sizing:border-box;z-index:2;font-size:22px}
+.tel::before{content:"";position:absolute;top:18px;left:50%;width:110px;height:22px;margin-left:-55px;border-radius:99px;background:var(--tinta)}
+.tel .chico{font:700 15px/1 var(--texto-f);letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.tel h3{font:800 62px/.9 var(--titulos);font-stretch:78%;text-transform:uppercase;margin:12px 0 4px}
+.tel .num{font:800 150px/.85 var(--titulos);font-stretch:78%;color:var(--azul);margin-top:20px}
+.tel .num small{font-size:46px;color:var(--tinta)}
+.tel .de{font-size:22px;color:var(--gris);margin:6px 0 22px}
+.barra{display:flex;height:26px;border-radius:99px;overflow:hidden;border:3px solid var(--tinta)}
+.barra i{display:block}
+.ley{display:grid;gap:10px;margin-top:20px;max-width:250px}
+.ley span{display:grid;grid-template-columns:20px 1fr auto;align-items:center;column-gap:12px}
+.ley span::before{content:"";width:20px;height:20px;border-radius:50%;border:3px solid var(--tinta);background:var(--c)}
+.ley b{text-align:right}
+.prox{margin-top:24px;padding:16px 18px;border-radius:20px;background:var(--papel);border:3px solid var(--tinta);line-height:1.3}
+.prox .bt{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:99px;background:var(--azul);color:#fff;font-weight:500;font-size:19px}
+.pes{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:16px 10px 26px;border-top:3px solid var(--tinta);font-size:16px;font-weight:700}
+.pes span:first-child{color:var(--azul)}
+.lista{margin:1.1em 0 0;padding:0;list-style:none;display:grid;gap:.5em;max-width:12em;font-size:1.05em;line-height:1.25}
+.lista li::before{content:"✦ ";color:var(--azul)}
+</style>
+</head>
+<body class="post">
+<span class="aro fondo"></span>
+<div class="caja">
+  <span class="sticker az" style="--r:-6deg">Viene con tu invitación</span>
+  <h1 class="gordo titulo">Tu fiesta, <em>en el celu</em></h1>
+  <ul class="lista">
+    <li>Quién confirmó</li>
+    <li>Quién falta</li>
+    <li>Las mesas</li>
+    <li>Las comidas</li>
+    <li>Los mensajes</li>
+  </ul>
+  <div class="pie"><img src="../logos/horizontal-azul.svg" alt="Click Eterno"></div>
+</div>
+<div class="tel" aria-hidden="true">
+  <div class="chico">Panel de la fiesta</div>
+  <h3>Resumen</h3>
+  <div class="num">96<small> personas</small></div>
+  <div class="de">confirmaron, de 120 invitadas</div>
+  <div class="barra"><i style="flex:96;background:var(--azul)"></i><i style="flex:8;background:var(--cel)"></i><i style="flex:16;background:var(--ambar)"></i></div>
+  <div class="ley">
+    <span style="--c:var(--azul)">Vienen<b>96</b></span>
+    <span style="--c:var(--cel)">No vienen<b>8</b></span>
+    <span style="--c:var(--ambar)">Sin responder<b>16</b></span>
+  </div>
+  <div class="prox"><b>4 familias</b> todavía no respondieron.<br><span class="bt">Mandales su link</span></div>
+  <div class="pes"><span>Resumen</span><span>Invitados</span><span>Mesas</span><span>Comidas</span><span>Más</span></div>
+</div>
+<script>document.body.className=(new URLSearchParams(location.search).get('f')||'post')</script>
+</body>
+</html>
