@@ -78,6 +78,10 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   Si ninguno llega a 3:1 (un pie de tono medio), se oscurece o aclara el
   pie, no el logo: los colores del logo no se tocan. Las tarjetas viejas
   quedan como están.
+  **Se hace al armar la tarjeta, sin que lo pidan, y se mira antes de
+  entregar** (a `maria15/` se le pasó y el dueño lo tuvo que pedir,
+  08/12/2026). Se copia el bloque `<p class="firma">` y su CSS de
+  `sophia15/`; si el pie es oscuro va el blanco tal cual.
 
 ## 3. El pedido
 
