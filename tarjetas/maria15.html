@@ -2771,11 +2771,9 @@ function enredadera(){
       DIAS.map(x => '<th>' + x + '</th>').join('') +
     '</tr></thead><tbody>' + filas + '</tbody></table>' +
     '<hr class="corte">' +
-    /* Acá va la HORA y no el lugar: el lugar está escrito entero en la
-       sección de al lado, y repetirlo hace que la invitación parezca
-       más larga de lo que es. */
-    '<p class="hora-txt">' + esc(F.dia + ' de ' + MESES[F.mes-1] + ' de ' + F.anio) +
-    (horaTexto() ? '<br>' + esc(horaTexto()) : '') + '</p>';
+    /* Solo la fecha: la hora ya está debajo de la cuenta regresiva y
+       escrita dos veces se repetía (pedido del dueño, 09/12/2026). */
+    '<p class="hora-txt">' + esc(F.dia + ' de ' + MESES[F.mes-1] + ' de ' + F.anio) + '</p>';
 
 })();
 
