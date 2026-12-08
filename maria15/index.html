@@ -1426,13 +1426,13 @@ body{background-color:#474D48}
 /* ══════════ música y corazón (06/12/2026) ══════════
    Reemplaza a la pareja: un corazón que se dibuja y late, ondas que
    salen de él y notas que suben una vez y quedan flotando. */
-.musica{display:block;width:min(210px,56vw);margin:0 auto clamp(6px,1.4vh,14px);overflow:visible}
+.musica{display:block;width:min(64px,18vw);margin:0 auto clamp(6px,1.4vh,14px);overflow:visible}
 .musica .m-l{fill:none;stroke:#B08D57;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .musica .m-co{fill:#D19793;stroke:#7E4440;stroke-width:2;stroke-linejoin:round}
 .musica .m-br{fill:#FFFFFF;opacity:.5}
 .musica .nt path,.musica .nt .m-n{fill:none;stroke:#7E4440;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .musica .nt ellipse{fill:#7E4440}
-.musica .nt.o path{stroke:#B08D57}.musica .nt.o ellipse{fill:#B08D57}
+.musica .nt.o path{stroke:#B08D57;stroke-width:1.8}.musica .nt.o ellipse{fill:#B08D57}
 .musica .est{fill:#B08D57}
 .musica .m-todo,.musica .m-cor,.musica .nt,.musica .est{transform-box:fill-box;transform-origin:50% 50%}
 .js .musica .m-co{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}
@@ -1691,17 +1691,11 @@ body{background-color:#474D48}
   <section class="seccion claro arco" id="cancion">
     <div class="caja">
       <!-- Sin el nombre de la canción: lo pidió el dueño (12/11/2026). -->
-      <!-- Música y corazón (06/12/2026, pedido del dueño, en lugar de la pareja). -->
-      <svg class="musica" id="musica" viewBox="0 0 180 130" aria-hidden="true" style="pointer-events:none">
-        <path pathLength="1" class="m-l m-on" style="--k:0" d="M44 34A52 52 0 0 0 44 90"/>
-        <path pathLength="1" class="m-l m-on" style="--k:1" d="M30 24A68 68 0 0 0 30 100"/>
-        <path pathLength="1" class="m-l m-on" style="--k:0" d="M136 34A52 52 0 0 1 136 90"/>
-        <path pathLength="1" class="m-l m-on" style="--k:1" d="M150 24A68 68 0 0 1 150 100"/>
-        <g class="m-cor"><path pathLength="1" class="m-co" d="M90 104C50 78 46 48 66 40C79 35 88 42 90 51C92 42 101 35 114 40C134 48 130 78 90 104Z"/>
-        <path class="m-br" d="M62 50C62 45 68 43 73 44C68 46 66 50 66 56C63 55 62 53 62 50Z"/></g>
-        <g transform="translate(18 60)"><g class="nt " style="--k:0"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g><g transform="translate(160 48)"><g class="nt o" style="--k:2"><path d="M-6 0V-24L8 -28V-4"/><path d="M-6 -24L8 -28" stroke-width="3.6"/><ellipse cx="-9" cy="1" rx="4.4" ry="3.2" transform="rotate(-20 -9 1)"/><ellipse cx="5" cy="-3" rx="4.4" ry="3.2" transform="rotate(-20 5 -3)"/></g></g><g transform="translate(150 100)"><g class="nt " style="--k:4"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g><g transform="translate(34 106)"><g class="nt o" style="--k:3"><path d="M-6 0V-24L8 -28V-4"/><path d="M-6 -24L8 -28" stroke-width="3.6"/><ellipse cx="-9" cy="1" rx="4.4" ry="3.2" transform="rotate(-20 -9 1)"/><ellipse cx="5" cy="-3" rx="4.4" ry="3.2" transform="rotate(-20 5 -3)"/></g></g><g transform="translate(90 24)"><g class="nt o" style="--k:5"><path d="M3 -2V-26"/><path d="M3 -26c1 8 9 8 8 17"/><ellipse cx="0" cy="0" rx="4.6" ry="3.3" transform="rotate(-20)"/></g></g>
-        <path class="est" style="--k:0" d="M104 12.4Q104 20 111.6 20Q104 20 104 27.6Q104 20 96.4 20Q104 20 104 12.4Z"/><path class="est" style="--k:1" d="M60 16.3Q60 22 65.7 22Q60 22 60 27.7Q60 22 54.3 22Q60 22 60 16.3Z"/><path class="est" style="--k:2" d="M166 72.3Q166 78 171.7 78Q166 78 166 83.7Q166 78 160.3 78Q166 78 166 72.3Z"/><path class="est" style="--k:3" d="M14 30.3Q14 36 19.7 36Q14 36 14 41.7Q14 36 8.3 36Q14 36 14 30.3Z"/>
-        <g class="mhs"><g transform="translate(78 70) scale(.34)"><path class="mh" style="--k:0;--dx:-34px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(100 66) scale(.34)"><path class="mh" style="--k:1;--dx:30px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(90 74) scale(.34)"><path class="mh" style="--k:2;--dx:4px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(70 64) scale(.34)"><path class="mh" style="--k:3;--dx:-18px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g><g transform="translate(108 72) scale(.34)"><path class="mh" style="--k:4;--dx:40px" d="M0 8C-14 -2 -12 -14 -4 -14C-1 -14 0 -11 0 -9C0 -11 1 -14 4 -14C12 -14 14 -2 0 8Z"/></g></g>
+      <!-- Una sola nota, sutil (08/12/2026, pedido de la clienta: antes un corazón con notas). -->
+      <svg class="musica" id="musica" viewBox="0 0 60 70" aria-hidden="true" style="pointer-events:none">
+        <g transform="translate(30 50)"><g class="nt o" style="--k:0"><path d="M-6 0V-30L9 -35V-5"/><path d="M-6 -30L9 -35" stroke-width="3.6"/><ellipse cx="-9" cy="1" rx="4.8" ry="3.4" transform="rotate(-20 -9 1)"/><ellipse cx="6" cy="-4" rx="4.8" ry="3.4" transform="rotate(-20 6 -4)"/></g></g>
+        <path class="est" style="--k:0" d="M50 14Q50 19 55 19Q50 19 50 24Q50 19 45 19Q50 19 50 14Z"/>
+        <path class="est" style="--k:1" d="M9 24Q9 27 12 27Q9 27 9 30Q9 27 6 27Q9 27 9 24Z"/>
       </svg>
       <div class="player ap d1" id="player"></div>
     </div>
