@@ -5318,6 +5318,8 @@ Misma fiesta que `pia18` y `pia/` (miércoles 10 de febrero de 2027, 21 h, La Ma
 
 **Una sola nota (08/12/2026)**, de la clienta por WhatsApp: *"se puede cambiar la parte donde está el corazón con las notas musicales, arriba del disco… un corazón más sutil o solo una nota musical"*. El corazón con notas, ondas y corazoncitos se fue; quedó **una sola nota dorada** chica con dos brillitos: se dibuja al llegar, suena y se mece suave con la canción. La invitación sigue **en pausa** (no se publicó).
 
+**La planilla de maria15 (08/12/2026):** llegó la /exec; quedó en `CONFIG.endpoint` y se armó `maria15/listado/` desde `plantilla-panel` (solo `nombreEvento` y `appsScriptUrl`).
+
 ## sophia15 — Los XV de Sophia (05/12/2026)
 
 **Pidió** (el dueño, con las respuestas de la clienta y un video de TikTok con su canción): *"1. sophia · 2. 25 de septiembre · 3. mansion del rey, vera mújica 68 - 2000 rosario. De 21 a 4am · 4. sophispit.mp · 5. just the way you are, de Bruno Mars · 6. sí queremos incluir fotos, después las mandamos · 7. azul marino, azul petróleo, bordo, rosa viejo y blanco marfil · 8. elegante sport · 9. (dejaron el texto de ejemplo, sin mail) · 10. sí, formulario."* Y: *"Que sea llamativa y tenga muchas animaciones. Buscá un diseño distinto y cumplí al pie de la letra con los colores."* Confirmó que son **sus XV**. El año (2027) se dedujo: el próximo 25 de septiembre (sábado).
