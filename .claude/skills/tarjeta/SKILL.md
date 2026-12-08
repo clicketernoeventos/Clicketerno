@@ -62,6 +62,11 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   tapa texto en el celular más chico y con "menos movimiento" queda
   quieto.
 
+- **La hora se escribe UNA sola vez: debajo de la cuenta regresiva.** El
+  calendario lleva solo la fecha (el dueño, 09/12/2026: *"se repite en el
+  countdown y en el calendario, tenés que estar atento"*). Lo mismo vale
+  para cualquier dato: si ya está en una sección, no va en la de al lado.
+
 - **La firma del pie es el LOGO, no el texto "Click Eterno"** (pedido
   fijo, 06/12/2026: *"así queda más profesional"*; primera: `sophia15/`).
   "Invitación de" y, en el mismo renglón, el enlace con el globito de
