@@ -45,7 +45,7 @@ export async function rpc<T = Record<string, unknown>>(nombre: string, args: Rec
       const t = setTimeout(() => ctrl.abort(), 20000)
       const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
         method: 'POST', signal: ctrl.signal, cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, ...(SUPABASE_KEY.startsWith('sb_') ? {} : { Authorization: `Bearer ${SUPABASE_KEY}` }) },
         body: JSON.stringify(args),
       })
       clearTimeout(t)

@@ -2,6 +2,6 @@
 // La clave "anon" es pública POR DISEÑO: lo que protege los datos son las
 // políticas de la base. NUNCA pegar acá la service_role.
 window.CAPTAIN_CONFIG = {
-  supabaseUrl: "",      // ej: https://abcdefgh.supabase.co
-  supabaseAnonKey: ""   // la clave "anon public" del proyecto
+  supabaseUrl: "https://kscqsaeyuvdkqwgqdxfd.supabase.co",
+  supabaseAnonKey: "sb_publishable_OVXDjhGyf_wL9hJeOQgaCA_1GCYzhuC"
 };

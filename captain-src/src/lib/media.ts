@@ -53,7 +53,7 @@ export async function subirArchivo(ruta: string, f: Blob, mime: string, progreso
     const r = await new Promise<number>((ok) => {
       const x = new XMLHttpRequest()
       x.open('POST', `${SUPABASE_URL}/storage/v1/object/cx-media/${ruta.split('/').map(encodeURIComponent).join('/')}`)
-      x.setRequestHeader('apikey', SUPABASE_KEY); x.setRequestHeader('Authorization', `Bearer ${SUPABASE_KEY}`)
+      x.setRequestHeader('apikey', SUPABASE_KEY); if (!SUPABASE_KEY.startsWith('sb_')) x.setRequestHeader('Authorization', `Bearer ${SUPABASE_KEY}`)
       x.setRequestHeader('Content-Type', mime); x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('cache-control', 'max-age=3600')
       x.upload.onprogress = (e) => e.lengthComputable && progreso(e.loaded / e.total)
       x.onload = () => ok(x.status); x.onerror = () => ok(0); x.ontimeout = () => ok(0); x.timeout = 120000
