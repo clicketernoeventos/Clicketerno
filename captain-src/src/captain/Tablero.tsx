@@ -1,5 +1,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { rpc } from '../lib/api'
+import { WHATSAPP, esMuestra, reiniciarMuestra } from '../lib/muestra'
 import { confeti, guardarPrefs, leerPrefs, sonar, vibrar } from '../lib/fx'
 import { avisosVistos } from '../lib/store'
 import type { EstadoCapitan, Mision } from '../lib/types'
@@ -38,6 +40,24 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
     })
     setConocidos(ids)
   }, [est.avisos])  // eslint-disable-line
+
+  // subir de nivel: pantalla completa, una vez por nivel
+  const [subio, setSubio] = useState<string | null>(null)
+  const nivelAntes = useRef(est.nivel.min)
+  useEffect(() => {
+    if (est.nivel.min > nivelAntes.current) {
+      setSubio(est.nivel.nombre)
+    }
+    nivelAntes.current = est.nivel.min
+  }, [est.nivel.min])  // eslint-disable-line
+  // el festejo espera a que se cierre la misión abierta: nunca interrumpe un juego
+  const festejo = subio && !mision ? subio : null
+  useEffect(() => {
+    if (!festejo) return
+    vibrar([80, 50, 80, 50, 160]); sonar('puntos')
+    const t = setTimeout(() => confeti(['#ffffff', '#f6d7a7', '#f0a8c4', '#d4af37'], 160), 250)
+    return () => clearTimeout(t)
+  }, [festejo])
 
   const abrirAvisos = () => { setAvisos(true); avisosVistos.guardar(est.evento.slug, est.equipo.mesa, Date.now()) }
   const e = est.evento.estado
@@ -87,6 +107,20 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
       <Hoja abierta={!!mision} onCerrar={() => setSel(null)} titulo={mision?.titulo}>
         {mision && <DetalleMision key={mision.id} m={mision} sesion={sesion} ahora={ahora} onCambio={() => { refrescar() }} onCerrar={() => setSel(null)} />}
       </Hoja>
+      <AnimatePresence>
+        {festejo && (
+          <motion.div key="nivel" className="fixed inset-0 z-[70] grid place-items-center bg-bg/90 px-8 text-center backdrop-blur-md" onClick={() => setSubio(null)}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1 }}>
+            <div>
+              <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 10, stiffness: 120 }}
+                className="mx-auto mb-6 grid h-28 w-28 place-items-center rounded-full bg-primary text-onprimary shadow-[0_0_90px_-5px_var(--primary)]"><Icon n="crown" size={56} /></motion.div>
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }} className="label">¡Subieron de nivel!</motion.p>
+              <motion.h2 initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .6, type: 'spring', damping: 12 }}
+                className="glow-text mt-2 font-display text-4xl font-extrabold uppercase leading-tight">{festejo}</motion.h2>
+              <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="btn btn-primary mt-8" onClick={() => setSubio(null)}>¡Vamos!</motion.button>
+            </div>
+          </motion.div>)}
+      </AnimatePresence>
       <Hoja abierta={avisos} onCerrar={() => setAvisos(false)} titulo="Avisos">
         <h2 className="mb-4 font-display text-xl font-extrabold">Avisos</h2>
         {est.avisos.length === 0 ? <p className="py-8 text-center text-sm text-muted">Todavía no hay avisos.</p> :
@@ -119,6 +153,7 @@ function Inicio({ est, ahora, abrir, ir, verRanking }: { est: EstadoCapitan; aho
       </div>
       {total > 0 && <div><div className="mb-1.5 flex justify-between text-xs"><span className="label">Progreso de misiones</span><span className="text-muted">{Math.round((ok / total) * 100)}%</span></div><Progreso valor={ok / total} /></div>}
       <ProximosDesafios ms={est.misiones} onAbrir={abrir} />
+      {esMuestra() && <CartelMuestra />}
       <section>
         <h2 className="label mb-3">Niveles</h2>
         <div className="grid grid-cols-2 gap-2.5">
@@ -178,7 +213,7 @@ function Ranking({ est }: { est: EstadoCapitan }) {
           className={`card flex items-center gap-3 p-3 ${x.es_mia ? 'border-primary bg-primary/10' : ''}`}>
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold" style={{ background: medalla[x.pos - 1] ?? 'var(--surface2)', color: x.pos <= 3 ? '#1b1b1b' : 'var(--muted)' }}>{x.pos}</span>
           <Emblema avatar={x.avatar} color={x.color} size={38} />
-          <span className="min-w-0 flex-1"><b className="block truncate text-sm">{x.equipo}{x.es_mia ? ' (vos)' : ''}</b><span className="text-[11px] text-muted">Mesa {x.mesa} · {x.misiones} misiones</span></span>
+          <span className="min-w-0 flex-1"><b className="block truncate text-sm">{x.equipo}{x.es_mia ? ' (vos)' : ''}</b><span className="text-[11px] text-muted">Mesa {x.mesa} · {x.misiones} {x.misiones === 1 ? 'misión' : 'misiones'}</span></span>
           <span className="text-right"><b className="block font-display text-lg tabular-nums">{x.puntos.toLocaleString('es-AR')}</b>
             {x.variacion !== 0 && <span className={`text-[11px] font-bold ${x.variacion > 0 ? 'text-emerald-400' : 'text-red-400'}`}>{x.variacion > 0 ? '▲' : '▼'} {Math.abs(x.variacion)}</span>}</span>
         </motion.li>))}</ul>
@@ -204,7 +239,11 @@ function PestanaEquipo({ est, onEditar, onSalir }: { est: EstadoCapitan; onEdita
             <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${p[k] ? 'justify-end bg-primary' : 'justify-start bg-surface2'}`}><motion.span layout className="h-5 w-5 rounded-full bg-white" /></span>
           </button>))}
       </div>
-      <button className="btn btn-ghost w-full text-muted" onClick={onSalir}><Icon n="logout" size={16} /> Salir en este teléfono</button>
+      {esMuestra() ? (<>
+        <CartelMuestra />
+        <button className="btn btn-ghost w-full" onClick={async () => { await rpc('cx_muestra_final', {}); location.reload() }}><Icon n="trophy" size={16} /> Ver cómo termina la noche</button>
+        <button className="btn btn-ghost w-full text-muted" onClick={() => { reiniciarMuestra(); location.replace(location.pathname + '#/muestra'); location.reload() }}><Icon n="play" size={16} /> Empezar la muestra de nuevo</button>
+      </>) : <button className="btn btn-ghost w-full text-muted" onClick={onSalir}><Icon n="logout" size={16} /> Salir en este teléfono</button>}
     </div>)
 }
 
@@ -221,7 +260,21 @@ export function Final({ est }: { est: EstadoCapitan }) {
           <Dato t="Posición" v={est.ranking.posicion ? `#${est.ranking.posicion}` : '—'} /><Dato t="Puntos" v={String(est.puntos)} /><Dato t="Misiones" v={String(est.completadas)} />
         </div>
         <p className="mt-6 text-sm"><b>{est.equipo.nombre}</b> · Mesa {est.equipo.mesa}</p>
+        {esMuestra() && <div className="mt-8 space-y-3 text-left"><CartelMuestra />
+          <button className="btn btn-ghost w-full" onClick={async () => { await rpc('cx_muestra_final', {}); location.reload() }}>Volver a la fiesta</button></div>}
         <Marca pie />
       </div>
+    </div>)
+}
+
+/** Solo en la muestra: quién lo hace y cómo pedirlo. */
+function CartelMuestra() {
+  return (
+    <div className="card relative overflow-hidden p-5">
+      <div className="pointer-events-none absolute -left-10 -top-12 h-40 w-40 rounded-full bg-primary/25 blur-2xl" />
+      <p className="label">Esto es una muestra</p>
+      <p className="mt-1 font-display text-lg font-bold leading-snug">¿Querés Captain Experience en tu fiesta?</p>
+      <p className="mt-1 text-sm text-muted">Cada mesa recibe su QR, las misiones y la trivia se arman con datos reales de quien festeja, y el animador lo maneja todo desde la pista.</p>
+      <a href={WHATSAPP} target="_blank" rel="noopener" className="btn btn-primary mt-4 w-full"><Icon n="message" size={18} /> Escribinos por WhatsApp</a>
     </div>)
 }

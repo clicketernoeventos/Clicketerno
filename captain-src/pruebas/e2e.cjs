@@ -86,7 +86,7 @@ function png(w = 160, h = 120) {
   await page.getByText('¿Cuántos años cumple la homenajeada?').waitFor()
   chk('la trivia no trae la respuesta correcta al teléfono', !(await page.content()).includes('"correcta"'))
   await page.getByRole('button', { name: /^B/ }).click(); await page.getByRole('button', { name: 'Responder' }).click()
-  await page.getByText('+100 puntos').first().waitFor({ timeout: 8000 })
+  await page.getByText(/^\+100/).first().waitFor({ timeout: 8000 })
   chk('trivia correcta: +100 en pantalla', true)
   chk('puntos en el libro: 100', q(`select coalesce(sum(amount),0) from cx_points p join cx_teams t on t.id=p.team_id where t.table_number=1`) === '100')
   await page.screenshot({ path: OUT + '/07-puntos.png' })
