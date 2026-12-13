@@ -18,7 +18,15 @@ const RESP = ['Las tres, en ese orden', 'Los auriculares', 'Las dos últimas', '
   p.on('request', (r) => { if (/supabase/.test(r.url())) errores.push('pidió a la base: ' + r.url()) })
   const foto = (n) => p.screenshot({ path: `${OUT}/${n}.png` })
   const misiones = async () => { await p.getByRole('button', { name: 'Misiones', exact: true }).click(); await p.waitForTimeout(400) }
-  const cerrarNivel = async () => { const v = p.getByRole('button', { name: '¡Vamos!' }); if (await v.isVisible()) { await foto('12-nivel'); await v.click(); await p.waitForTimeout(500) } }
+  let festejos = 0
+  const cerrarNivel = async () => {
+    for (let i = 0; i < 8; i++) {
+      await p.waitForTimeout(300)
+      const v = p.getByRole('button', { name: /^(¡Vamos!|¡Genial!)$/ })
+      if (!(await v.isVisible())) return
+      await p.waitForTimeout(1400); await foto(`12-festejo-${++festejos}`); await v.click(); await p.waitForTimeout(600)
+    }
+  }
   const abrir = async (t) => { await cerrarNivel(); await misiones(); await p.getByRole('button', { name: new RegExp(t) }).first().click(); await p.waitForTimeout(500) }
   const seguir = async () => { await p.getByRole('dialog').getByRole('button', { name: /^(Seguir|Cerrar)$/ }).last().click(); await p.waitForTimeout(900); await cerrarNivel() }
 
@@ -46,7 +54,7 @@ const RESP = ['Las tres, en ese orden', 'Los auriculares', 'Las dos últimas', '
     await p.getByRole('button', { name: new RegExp(RESP[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click()
     if (i === 1) { await p.waitForTimeout(300); await foto('06-trivia-acierto') }
   }
-  await p.getByText('+250').waitFor({ timeout: 8000 }); await p.waitForTimeout(800); await foto('07-trivia-puntos')
+  await p.getByText('+250').first().waitFor({ timeout: 8000 }); await p.waitForTimeout(800); await foto('07-trivia-puntos')
   chk('trivia perfecta suma 250', true)
   await seguir()
 
@@ -98,11 +106,23 @@ const RESP = ['Las tres, en ese orden', 'Los auriculares', 'Las dos últimas', '
   chk('palabra equivocada avisa', await p.getByText('Respuesta incorrecta').waitFor({ timeout: 5000 }).then(() => true, () => false))
   await p.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).last().click(); await p.waitForTimeout(500)
   await abrir('palabra secreta'); await p.locator('input.input').fill('VALS'); await p.getByRole('button', { name: 'Probar' }).click()
-  await p.getByText('+100').waitFor(); await seguir()
+  await p.getByText('+100').first().waitFor(); await seguir()
 
   // deseo
   await abrir('Un deseo'); await p.locator('textarea').fill('Lola, que esta noche sea la primera de muchas. ¡Te queremos!')
-  await p.getByRole('button', { name: 'Enviar' }).click(); await p.getByText('+80').waitFor(); await seguir()
+  await p.getByRole('button', { name: 'Enviar' }).click(); await p.getByText('+80').first().waitFor(); await seguir()
+
+  // cofre sorpresa (cada dos misiones)
+  await cerrarNivel()
+  await p.getByRole('button', { name: 'Inicio', exact: true }).click(); await p.waitForTimeout(800)
+  const cofre = p.getByRole('button', { name: /Cofre sorpresa/ }).first()
+  chk('aparece un cofre sorpresa', await cofre.isVisible())
+  await foto('10b-cofre-tarjeta'); await cofre.click(); await p.waitForTimeout(700)
+  for (let i = 0; i < 3; i++) { await p.getByRole('button', { name: 'Abrir el cofre' }).click(); await p.waitForTimeout(500) }
+  await p.getByText('puntos extra').waitFor({ timeout: 8000 }); await p.waitForTimeout(700); await foto('10c-cofre-premio')
+  chk('el cofre da puntos', true)
+  await p.getByRole('button', { name: '¡A seguir sumando!' }).click(); await p.waitForTimeout(1500); await foto('10d-monedas')
+  await cerrarNivel()
 
   // selfie con foto
   if (FOTO) {
@@ -133,6 +153,7 @@ const RESP = ['Las tres, en ese orden', 'Los auriculares', 'Las dos últimas', '
   if (await vamos.isVisible()) { await foto('12-nivel'); await vamos.click() }
 
   await p.getByRole('button', { name: 'Ranking', exact: true }).click(); await p.waitForTimeout(1200); await foto('14-ranking')
+  chk('hubo festejos de logros o nivel', festejos >= 2, festejos)
   chk('el ranking muestra 9 mesas', (await p.locator('li', { hasText: 'Mesa ' }).count()) === 9)
   await p.getByRole('button', { name: 'Inicio', exact: true }).click(); await p.waitForTimeout(1500); await foto('15-inicio-final')
   chk('el cartel de la muestra lleva a WhatsApp', (await p.getByRole('link', { name: /WhatsApp/ }).first().getAttribute('href')).startsWith('https://wa.me/5493412506451'))

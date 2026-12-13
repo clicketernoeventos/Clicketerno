@@ -62,7 +62,7 @@ interface Estado {
   t0: number; aceptada: boolean; equipo: { capitan: string | null; nombre: string | null; avatar: string | null; color: string | null; grito: string | null; activo: boolean }
   equipoEn: number | null
   misiones: Record<string, { estado: Mision['estado']; intentos: number; aprobarEn?: number; limiteHasta?: string | null; puntos?: number }>
-  puntos: number; avisos: Aviso[]; final: boolean; ultimasPos: Record<number, number>
+  puntos: number; avisos: Aviso[]; final: boolean; ultimasPos: Record<number, number>; cofresAbiertos?: number
 }
 
 const nuevo = (): Estado => ({
@@ -145,6 +145,7 @@ function estado(e: Estado): EstadoCapitan {
     puntos: e.puntos, completadas: misiones.filter((m) => m.estado === 'completada').length,
     nivel: { nombre: NIVELES[i].nombre, min: NIVELES[i].min, siguiente: sig?.nombre ?? null, siguiente_min: sig?.min ?? null },
     ranking: r, misiones, avisos: e.avisos,
+    cofres: Math.max(0, Math.floor(misiones.filter((m) => m.estado === 'completada').length / 2) - (e.cofresAbiertos ?? 0)),
   }
 }
 
@@ -154,7 +155,7 @@ type R = { ok: true; [k: string]: unknown } | { ok: false; error: string }
 /** Responde lo mismo que respondería la base, con una pequeña demora para que se sienta real. */
 export async function simular(nombre: string, a: Record<string, unknown>): Promise<R> {
   await espera(nombre === 'cx_estado' ? 120 : 450)
-  if (nombre === 'cx_canjear') { reiniciarMuestra(); guardar(nuevo()); return { ok: true, sesion: 'muestra' } }
+  if (nombre === 'cx_canjear') { reiniciarMuestra(); try { sessionStorage.removeItem('cx.l.muestra.7') } catch { /* nada */ } guardar(nuevo()); return { ok: true, sesion: 'muestra' } }
   const e = leer() ?? nuevo()
   const fin = <T extends R>(x: T) => { guardar(e); return x }
   switch (nombre) {
@@ -199,6 +200,15 @@ export async function simular(nombre: string, a: Record<string, unknown>): Promi
       }
       x.estado = 'completada'; x.puntos = pts; e.puntos += pts
       return fin({ ok: true, estado: 'completada', puntos: pts, intentos: x.intentos, max_intentos: max })
+    }
+    case 'cx_abrir_cofre': {
+      const hechas = Object.values(e.misiones).filter((m) => m.estado === 'completada').length
+      if (Math.floor(hechas / 2) - (e.cofresAbiertos ?? 0) <= 0) return { ok: false, error: 'sin_cofres' }
+      e.cofresAbiertos = (e.cofresAbiertos ?? 0) + 1
+      const premios = [30, 50, 50, 75, 75, 100, 150]
+      const pts = premios[Math.floor(Math.random() * premios.length)]
+      e.puntos += pts
+      return fin({ ok: true, puntos: pts })
     }
     case 'cx_muestra_final': e.final = !e.final; return fin({ ok: true })
   }

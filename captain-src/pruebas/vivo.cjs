@@ -21,6 +21,7 @@ function png(w = 240, h = 180) {
   const ctx = await browser.newContext({ locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
   await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => console.error('CSP ' + e.violatedDirective + ' ' + e.blockedURI)))
   const page = await ctx.newPage()
+  await page.addLocatorHandler(page.getByRole('button', { name: /^(¡Genial!|¡Vamos!)$/ }), async (b) => { for (let i = 0; i < 8 && await b.first().isVisible(); i++) { await b.first().click({ force: true }).catch(() => {}); await page.waitForTimeout(800) } }, { noWaitAfter: true })
   page.on('pageerror', (e) => problemas.push('pageerror: ' + e.message))
   page.on('console', (m) => { if (m.type() === 'error') problemas.push('console: ' + m.text()) })
   page.on('response', (r) => { if (/supabase\.co/.test(r.url()) && r.status() >= 400) red.push(r.status() + ' ' + r.url().replace(/\?.*/, '')) })

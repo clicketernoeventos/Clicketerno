@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
+import { createPortal } from 'react-dom'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
@@ -20,7 +21,7 @@ export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean
     addEventListener('keydown', k); document.body.style.overflow = 'hidden'
     return () => { removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [abierta, onCerrar])
-  return (
+  return createPortal(
     <AnimatePresence>
       {abierta && (
         <motion.div className="fixed inset-0 z-50 flex items-end justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -37,7 +38,7 @@ export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>, document.body
   )
 }
 

@@ -7,6 +7,7 @@ import { avisosVistos } from '../lib/store'
 import type { EstadoCapitan, Mision } from '../lib/types'
 import { Emblema, Icon } from '../ui/Icon'
 import { Hoja, Marca, Progreso, useToast } from '../ui/bits'
+import { BannerRanking, LOGROS, Medalla, ModalCofre, ModalLogro, ModalNivel, Monedas, PildoraPuntos, TarjetaCofre, logrosVistos, type Logro } from './Recompensas'
 import { DIF, DetalleMision, Etiqueta, ProximosDesafios, mmss, useRestante } from './Mision'
 
 type Tab = 'inicio' | 'misiones' | 'ranking' | 'equipo'
@@ -41,23 +42,29 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
     setConocidos(ids)
   }, [est.avisos])  // eslint-disable-line
 
-  // subir de nivel: pantalla completa, una vez por nivel
-  const [subio, setSubio] = useState<string | null>(null)
-  const nivelAntes = useRef(est.nivel.min)
+  // ── recompensas ──
+  type Festejo = { t: 'nivel'; n: string } | { t: 'logro'; l: Logro }
+  const [cola, setCola] = useState<Festejo[]>([])
+  const [lluvia, setLluvia] = useState<{ id: number; n: number } | null>(null)
+  const [subioA, setSubioA] = useState<number | null>(null)
+  const [cofre, setCofre] = useState(false)
+  const antes = useRef({ min: est.nivel.min, puntos: est.puntos, pos: est.ranking.posicion })
+  const claveLogros = `${est.evento.slug}.${est.equipo.mesa}`
   useEffect(() => {
-    if (est.nivel.min > nivelAntes.current) {
-      setSubio(est.nivel.nombre)
-    }
-    nivelAntes.current = est.nivel.min
-  }, [est.nivel.min])  // eslint-disable-line
-  // el festejo espera a que se cierre la misión abierta: nunca interrumpe un juego
-  const festejo = subio && !mision ? subio : null
-  useEffect(() => {
-    if (!festejo) return
-    vibrar([80, 50, 80, 50, 160]); sonar('puntos')
-    const t = setTimeout(() => confeti(['#ffffff', '#f6d7a7', '#f0a8c4', '#d4af37'], 160), 250)
-    return () => clearTimeout(t)
-  }, [festejo])
+    const a = antes.current, nuevos: Festejo[] = []
+    if (est.puntos > a.puntos) setLluvia({ id: Date.now(), n: est.puntos - a.puntos })
+    if (est.nivel.min > a.min) nuevos.push({ t: 'nivel', n: est.nivel.nombre })
+    if (a.pos && est.ranking.posicion && est.ranking.posicion < a.pos && est.puntos > 0) setSubioA(est.ranking.posicion)
+    const vistos = logrosVistos.leer(claveLogros)
+    const ganados = LOGROS.filter((l) => !vistos.includes(l.id) && l.ok(est))
+    if (ganados.length) { logrosVistos.guardar(claveLogros, [...vistos, ...ganados.map((l) => l.id)]); ganados.forEach((l) => nuevos.push({ t: 'logro', l })) }
+    if (nuevos.length) setCola((c) => [...c, ...nuevos])
+    antes.current = { min: est.nivel.min, puntos: est.puntos, pos: est.ranking.posicion }
+  }, [est])  // eslint-disable-line
+  // los festejos grandes esperan a que se cierre la misión abierta: nunca interrumpen un juego
+  const festejo = !mision && !cofre ? cola[0] ?? null : null
+  const siguiente = () => setCola((c) => c.slice(1))
+  const abrirCofre = async () => { const r = await rpc<{ puntos: number }>('cx_abrir_cofre', { p_sesion: sesion }); refrescar(); return r.ok ? r.puntos : null }
 
   const abrirAvisos = () => { setAvisos(true); avisosVistos.guardar(est.evento.slug, est.equipo.mesa, Date.now()) }
   const e = est.evento.estado
@@ -71,6 +78,7 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
             <p className="truncate font-display text-sm font-bold leading-tight">{est.equipo.nombre ?? `Mesa ${est.equipo.mesa}`}</p>
             <p className="truncate text-[11px] text-muted">{est.evento.nombre} · Mesa {est.equipo.mesa}</p>
           </div>
+          <PildoraPuntos puntos={est.puntos} />
           <button onClick={abrirAvisos} className="relative grid h-10 w-10 place-items-center rounded-full border border-line" aria-label="Avisos">
             <Icon n="bell" size={19} />
             {noLeidos > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-onprimary">{noLeidos}</span>}
@@ -85,7 +93,7 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
       <main className="mx-auto max-w-xl px-4 pt-5">
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: .22 }}>
-            {tab === 'inicio' && <Inicio est={est} ahora={ahora} abrir={(m) => setSel(m.id)} ir={setTab} verRanking={verRanking} />}
+            {tab === 'inicio' && <Inicio est={est} ahora={ahora} abrir={(m) => setSel(m.id)} ir={setTab} verRanking={verRanking} onCofre={() => setCofre(true)} />}
             {tab === 'misiones' && <ListaMisiones ms={est.misiones} ahora={ahora} abrir={(m) => setSel(m.id)} />}
             {tab === 'ranking' && <Ranking est={est} />}
             {tab === 'equipo' && <PestanaEquipo est={est} onEditar={onEditarEquipo} onSalir={onSalir} />}
@@ -107,19 +115,12 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
       <Hoja abierta={!!mision} onCerrar={() => setSel(null)} titulo={mision?.titulo}>
         {mision && <DetalleMision key={mision.id} m={mision} sesion={sesion} ahora={ahora} onCambio={() => { refrescar() }} onCerrar={() => setSel(null)} />}
       </Hoja>
+      <Monedas lluvia={lluvia} />
+      <BannerRanking pos={subioA} onFin={() => setSubioA(null)} />
       <AnimatePresence>
-        {festejo && (
-          <motion.div key="nivel" className="fixed inset-0 z-[70] grid place-items-center bg-bg/90 px-8 text-center backdrop-blur-md" onClick={() => setSubio(null)}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1 }}>
-            <div>
-              <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 10, stiffness: 120 }}
-                className="mx-auto mb-6 grid h-28 w-28 place-items-center rounded-full bg-primary text-onprimary shadow-[0_0_90px_-5px_var(--primary)]"><Icon n="crown" size={56} /></motion.div>
-              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .4 }} className="label">¡Subieron de nivel!</motion.p>
-              <motion.h2 initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .6, type: 'spring', damping: 12 }}
-                className="glow-text mt-2 font-display text-4xl font-extrabold uppercase leading-tight">{festejo}</motion.h2>
-              <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="btn btn-primary mt-8" onClick={() => setSubio(null)}>¡Vamos!</motion.button>
-            </div>
-          </motion.div>)}
+        {festejo?.t === 'nivel' && <ModalNivel key={'n' + festejo.n} nombre={festejo.n} onCerrar={siguiente} />}
+        {festejo?.t === 'logro' && <ModalLogro key={'l' + festejo.l.id} logro={festejo.l} onCerrar={siguiente} />}
+        {cofre && <ModalCofre key="cofre" abrir={abrirCofre} onCerrar={() => setCofre(false)} />}
       </AnimatePresence>
       <Hoja abierta={avisos} onCerrar={() => setAvisos(false)} titulo="Avisos">
         <h2 className="mb-4 font-display text-xl font-extrabold">Avisos</h2>
@@ -132,13 +133,14 @@ export function Tablero({ est, sesion, ahora, refrescar, onEditarEquipo, onSalir
   )
 }
 
-function Inicio({ est, ahora, abrir, ir, verRanking }: { est: EstadoCapitan; ahora: () => number; abrir: (m: Mision) => void; ir: (t: Tab) => void; verRanking: boolean }) {
+function Inicio({ est, ahora, abrir, ir, verRanking, onCofre }: { est: EstadoCapitan; ahora: () => number; abrir: (m: Mision) => void; ir: (t: Tab) => void; verRanking: boolean; onCofre: () => void }) {
   const total = est.misiones.length, ok = est.misiones.filter((m) => m.estado === 'completada').length
   const n = est.nivel
   const prog = n.siguiente_min ? (est.puntos - n.min) / (n.siguiente_min - n.min) : 1
   const pend = est.misiones.filter((m) => m.estado === 'pendiente_aprobacion').length
   return (
     <div className="space-y-6">
+      <AnimatePresence>{!!est.cofres && <TarjetaCofre key="cofre" n={est.cofres} onAbrir={onCofre} />}</AnimatePresence>
       <div className="card relative overflow-hidden p-5" style={{ borderColor: est.equipo.color ?? undefined }}>
         <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full opacity-25 blur-2xl" style={{ background: est.equipo.color ?? 'var(--primary)' }} />
         <p className="label">Puntos</p>
@@ -162,6 +164,16 @@ function Inicio({ est, ahora, abrir, ir, verRanking }: { est: EstadoCapitan; aho
             return <div key={x.nombre} className={`card flex items-center gap-3 p-3 ${g ? '' : 'opacity-50'}`}><span className={`grid h-9 w-9 place-items-center rounded-lg ${g ? 'bg-primary text-onprimary' : 'bg-bg text-muted'}`}><Icon n={g ? 'trophy' : 'lock'} size={18} /></span>
               <span className="min-w-0"><b className="block truncate text-xs">{x.nombre}</b><span className="text-[10px] text-muted">{x.min} pts</span></span></div>
           })}
+        </div>
+      </section>
+      <section>
+        <div className="mb-3 flex items-baseline justify-between"><h2 className="label">Logros</h2><span className="text-xs text-muted">{LOGROS.filter((l) => l.ok(est)).length}/{LOGROS.length}</span></div>
+        <div className="grid grid-cols-3 gap-2.5">
+          {LOGROS.map((l, k) => { const g = l.ok(est); return (
+            <motion.div key={l.id} initial={{ opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: k * .05 }} className={`card flex flex-col items-center gap-2 p-3 text-center ${g ? '' : 'opacity-55'}`}>
+              <Medalla icono={l.icono} size={52} apagada={!g} />
+              <span className="text-[10px] font-bold leading-tight">{l.nombre}</span>
+            </motion.div>) })}
         </div>
       </section>
     </div>
@@ -190,7 +202,7 @@ function FilaMision({ m, i, ahora, abrir }: { m: Mision; i: number; ahora: () =>
     <motion.li initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * .04 }}>
       <button onClick={() => abrir(m)} className={`card flex w-full items-center gap-4 p-4 text-left ${bloq ? 'opacity-60' : ''}`}>
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${m.estado === 'completada' ? 'bg-emerald-500/20 text-emerald-300' : bloq ? 'bg-bg text-muted' : 'text-onprimary shadow-[0_6px_20px_-8px_var(--primary)]'}`}
-          style={m.estado !== 'completada' && !bloq ? { background: 'linear-gradient(135deg,var(--primary),var(--accent))' } : undefined}><Icon n={m.estado === 'completada' ? 'check' : m.estado === 'bloqueada' ? 'lock' : m.icono} size={24} /></span>
+          style={m.estado !== 'completada' && !bloq ? { background: 'linear-gradient(135deg,var(--primary),var(--accent))' } : undefined}><motion.span key={m.estado} className="grid place-items-center" initial={m.estado === 'completada' ? { scale: 2.4, rotate: -25, opacity: 0 } : false} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', damping: 10 }}><Icon n={m.estado === 'completada' ? 'check' : m.estado === 'bloqueada' ? 'lock' : m.icono} size={24} /></motion.span></span>
         <span className="min-w-0 flex-1">
           <span className="text-[10px] font-bold uppercase tracking-[.14em] text-primary/80">{m.categoria}</span>
           <b className="block text-[0.95rem] leading-snug">{m.titulo}</b>
