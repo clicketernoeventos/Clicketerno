@@ -2,7 +2,7 @@
  *  Cada uno termina llamando a enviar() con su resultado; los puntos los decide el servidor. */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { sonar, vibrar } from '../lib/fx'
+import { confeti, sonar, vibrar } from '../lib/fx'
 import type { Mision } from '../lib/types'
 import { Icon } from '../ui/Icon'
 
@@ -37,7 +37,8 @@ export function Trivia({ m, enviar }: { m: Mision; enviar: Enviar }) {
     if (elegida !== null) return
     setElegida(k)
     const bien = k === q.ok
-    if (bien) { setAciertos((a) => a + 1); setRacha((r) => r + 1); vibrar(25); sonar('ok') } else { setRacha(0); vibrar([60, 40, 60]); sonar('alerta') }
+    if (bien) { setAciertos((a) => a + 1); setRacha((r) => r + 1); vibrar(25); sonar(racha >= 1 ? 'puntos' : 'moneda'); confeti(['#ffffff', '#f6d7a7', '#f0a8c4'], 30, .5, .62, .6) }
+    else { setRacha(0); vibrar([60, 40, 60]); sonar('error') }
     setTimeout(() => { setElegida(null); setResto(SEG); setI((x) => x + 1) }, 1300)
   }
 
@@ -77,10 +78,12 @@ export function Trivia({ m, enviar }: { m: Mision; enviar: Enviar }) {
             return (
               <motion.button key={k} onClick={() => responder(k)} disabled={elegida !== null} whileTap={{ scale: .97 }}
                 animate={elegida !== null && k === elegida && k !== q.ok ? { x: [0, -8, 8, -5, 5, 0] } : elegida !== null && k === q.ok ? { scale: [1, 1.04, 1] } : {}}
-                className={`flex w-full items-center gap-3 rounded-xl border-2 border-line bg-bg px-4 py-3.5 text-left font-semibold transition-colors ${res}`}>
+                className={`relative flex w-full items-center gap-3 rounded-xl border-2 border-line bg-bg px-4 py-3.5 text-left font-semibold transition-colors hover:border-primary/60 ${res}`}>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface text-xs font-bold">{String.fromCharCode(65 + k)}</span>
                 <span className="flex-1">{o}</span>
                 {elegida !== null && k === q.ok && <Icon n="check" size={20} className="text-emerald-300" />}
+                {elegida !== null && k === q.ok && k === elegida && (
+                  <motion.b className="pointer-events-none absolute right-12 font-display text-2xl text-emerald-300" initial={{ y: 0, opacity: 0, scale: .5 }} animate={{ y: -34, opacity: [0, 1, 1, 0], scale: 1.2 }} transition={{ duration: 1.1 }}>+40</motion.b>)}
               </motion.button>)
           })}
         </motion.div>
@@ -106,8 +109,9 @@ export function Ruleta({ m, enviar }: { m: Mision; enviar: Enviar }) {
     const k = Math.floor(Math.random() * n)
     // la porción k tiene su centro en k*paso; la flecha está arriba (0°)
     const destino = giro - (giro % 360) + 360 * 6 + (360 - k * paso) + (Math.random() - .5) * paso * .6
-    setToco(null); setGirando(true); setGiro(destino); vibrar(20); sonar('ok')
-    setTimeout(() => { setToco(k); setGirando(false); vibrar([40, 30, 80]); sonar('puntos') }, quieto ? 300 : 4200)
+    setToco(null); setGirando(true); setGiro(destino); vibrar(20)
+    if (!quieto) { let t = 0; for (let k = 0; k < 26; k++) { t += 40 + k * k * 0.42; window.setTimeout(() => { sonar('golpe'); if (k % 3 === 0) vibrar(6) }, t) } }
+    setTimeout(() => { setToco(k); setGirando(false); vibrar([40, 30, 80]); sonar('puntos'); confeti(['#ffffff', '#f6d7a7', '#f0a8c4'], 70, .5, .45) }, quieto ? 300 : 4200)
   }
   const colores = ['var(--primary)', 'var(--surface2)', 'var(--accent)', 'var(--surface2)']
   const r = 120, porciones = useMemo(() => retos.map((_, k) => {
@@ -177,7 +181,7 @@ export function Memotest({ enviar }: { enviar: Enviar }) {
       setMov((x) => x + 1)
       if (cartas[v[0]].f === cartas[v[1]].f) {
         const nl = new Set(listas).add(cartas[k].f)
-        setTimeout(() => { setListas(nl); setVistas([]); vibrar(30); sonar('ok') }, 450)
+        setTimeout(() => { setListas(nl); setVistas([]); vibrar(30); sonar('moneda') }, 450)
         if (nl.size === FICHAS.length && !mandado.current) { mandado.current = true; setTimeout(() => enviar({ movimientos: mov + 1, segundos: Math.round((Date.now() - (empezo ?? Date.now())) / 1000) }), 1300) }
       } else setTimeout(() => setVistas([]), 800)
     }

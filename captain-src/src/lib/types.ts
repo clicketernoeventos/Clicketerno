@@ -27,5 +27,6 @@ export interface EstadoCapitan {
   nivel: { nombre: string; min: number; siguiente: string | null; siguiente_min: number | null }
   ranking: { visible: boolean; posicion: number | null; total: number | null; filas: FilaRanking[] }
   misiones: Mision[]; avisos: Aviso[]
+  cofres?: number   // cofres sorpresa por abrir (por ahora, solo en la muestra)
 }
 export type Err = { ok: false; error: string; [k: string]: unknown }

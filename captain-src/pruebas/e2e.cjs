@@ -32,6 +32,8 @@ function png(w = 160, h = 120) {
   const nueva = async (opts = {}) => {
     const ctx = await browser.newContext({ locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires', ...opts })
     const page = await ctx.newPage()
+    // los festejos (logros, nivel) se cierran solos para seguir con la prueba
+    await page.addLocatorHandler(page.getByRole('button', { name: /^(¡Genial!|¡Vamos!)$/ }), async (b) => { for (let i = 0; i < 8 && await b.first().isVisible(); i++) { await b.first().click({ force: true }).catch(() => {}); await page.waitForTimeout(800) } }, { noWaitAfter: true })
     page.on('pageerror', (e) => problemas.push('pageerror: ' + e.message))
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problemas.push('console: ' + m.text()) })
     await ctx.addInitScript(() => { document.addEventListener('securitypolicyviolation', (e) => (window.__csp = (window.__csp || []).concat(e.violatedDirective + ' ' + e.blockedURI))) })

@@ -3,7 +3,9 @@ export const menosMovimiento = () => matchMedia('(prefers-reduced-motion: reduce
 
 const K = 'cx.prefs'
 export interface Prefs { sonido: boolean; vibracion: boolean }
-export const leerPrefs = (): Prefs => { try { return { sonido: false, vibracion: true, ...JSON.parse(localStorage.getItem(K) ?? '{}') } } catch { return { sonido: false, vibracion: true } } }
+// en la muestra el sonido arranca prendido: es parte de la experiencia
+const sonidoBase = () => /^#\/muestra/.test(location.hash)
+export const leerPrefs = (): Prefs => { try { return { sonido: sonidoBase(), vibracion: true, ...JSON.parse(localStorage.getItem(K) ?? '{}') } } catch { return { sonido: sonidoBase(), vibracion: true } } }
 export const guardarPrefs = (p: Prefs) => { try { localStorage.setItem(K, JSON.stringify(p)) } catch { /* modo privado */ } }
 
 export function vibrar(patron: number | number[] = 30) {
@@ -13,23 +15,29 @@ export function vibrar(patron: number | number[] = 30) {
 
 let ctx: AudioContext | null = null
 /** Sonidos sintetizados (sin archivos). Solo suenan si el usuario los activó y tocó la pantalla antes. */
-export function sonar(tipo: 'ok' | 'puntos' | 'alerta' = 'ok') {
+export type Sonido = 'ok' | 'puntos' | 'alerta' | 'moneda' | 'nivel' | 'cofre' | 'golpe' | 'error'
+export function sonar(tipo: Sonido = 'ok') {
   if (!leerPrefs().sonido) return
   try {
     ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)()
-    const notas = tipo === 'puntos' ? [523, 659, 784, 1046] : tipo === 'alerta' ? [440, 330] : [660, 880]
+    const N: Record<Sonido, [number[], number, OscillatorType]> = {
+      ok: [[660, 880], .09, 'sine'], puntos: [[523, 659, 784, 1046], .09, 'triangle'], alerta: [[440, 330], .12, 'sine'],
+      moneda: [[988, 1319], .06, 'square'], nivel: [[523, 659, 784, 1046, 784, 1046, 1319], .11, 'triangle'],
+      cofre: [[392, 523, 659, 784, 1046, 1319, 1568], .07, 'triangle'], golpe: [[140, 90], .05, 'sine'], error: [[300, 220], .13, 'sawtooth'],
+    }
+    const [notas, paso, forma] = N[tipo]
     notas.forEach((f, i) => {
       const o = ctx!.createOscillator(), g = ctx!.createGain()
-      o.type = 'sine'; o.frequency.value = f
-      const t0 = ctx!.currentTime + i * 0.09
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25)
+      o.type = forma; o.frequency.value = f
+      const t0 = ctx!.currentTime + i * paso
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(forma === 'square' || forma === 'sawtooth' ? 0.05 : 0.12, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25)
       o.connect(g).connect(ctx!.destination); o.start(t0); o.stop(t0 + 0.3)
     })
   } catch { /* sin audio */ }
 }
 
 /** Confeti en un canvas propio. Una sola ráfaga, sin dependencias. */
-export function confeti(colores: string[], cantidad = 90) {
+export function confeti(colores: string[], cantidad = 90, ox = .5, oy = .55, fuerza = 1) {
   if (menosMovimiento()) return
   const c = document.createElement('canvas')
   Object.assign(c.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '9999' })
@@ -38,8 +46,8 @@ export function confeti(colores: string[], cantidad = 90) {
   document.body.appendChild(c)
   const g = c.getContext('2d')!; g.scale(dpr, dpr)
   const ps = Array.from({ length: cantidad }, (_, i) => ({
-    x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * 0.55,
-    vx: (Math.random() - .5) * 11, vy: -(Math.random() * 13 + 5), r: Math.random() * 6 + 3, a: Math.random() * 6, va: (Math.random() - .5) * .4,
+    x: innerWidth * ox + (Math.random() - .5) * 40, y: innerHeight * oy,
+    vx: (Math.random() - .5) * 13 * fuerza, vy: -(Math.random() * 13 + 5) * fuerza, r: Math.random() * 6 + 3, a: Math.random() * 6, va: (Math.random() - .5) * .4,
     c: colores[i % colores.length],
   }))
   const t0 = performance.now()
@@ -51,4 +59,13 @@ export function confeti(colores: string[], cantidad = 90) {
     if (dt < 2600) requestAnimationFrame(paso); else c.remove()
   }
   requestAnimationFrame(paso)
+}
+
+/** Fuegos artificiales: varias ráfagas en distintos puntos de la pantalla. */
+export function fuegos(colores: string[], rafagas = 5) {
+  if (menosMovimiento()) return
+  for (let i = 0; i < rafagas; i++) setTimeout(() => {
+    confeti(colores, 55, .2 + ((i * .37) % .6), .25 + ((i * .23) % .35), .9)
+    if (i % 2 === 0) sonar('golpe')
+  }, i * 320)
 }

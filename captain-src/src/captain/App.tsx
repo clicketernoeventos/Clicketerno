@@ -67,7 +67,7 @@ export function CapitanApp({ slug, mesa, token }: { slug: string; mesa: string; 
     <>
       <BannerRed enLinea={enLinea} fallo={fallo} />
       <AnimatePresence mode="wait">
-        <motion.div key={vista && (vista as { key?: string }).key} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: .45 }}>
+        <motion.div key={vista && (vista as { key?: string }).key} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: .45 }}>
           {vista}
         </motion.div>
       </AnimatePresence>
