@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+@import "@fontsource/poppins/latin-800.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-500.css";
+@import "@fontsource/montserrat/latin-600.css";
+@import "@fontsource/montserrat/latin-700.css";
+
+/* Los colores salen de variables: la plantilla visual las pisa sin tocar la lógica */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-onprimary: var(--on-primary);
+  --color-line: var(--line);
+  --font-display: var(--f-titulos);
+  --font-body: var(--f-texto);
+}
+
+:root {
+  --bg: #0b0a08; --surface: #17140f; --surface2: #211d15; --ink: #f6ecd6; --muted: #a89a7c;
+  --primary: #d4af37; --accent: #f1dfae; --on-primary: #17110a; --line: rgba(255,255,255,.1);
+  --f-titulos: "Poppins", system-ui, sans-serif; --f-texto: "Montserrat", system-ui, sans-serif;
+  --glow: 1;
+  color-scheme: dark;
+}
+/* Que Android/Chrome no "invierta" la pantalla: el diseño ya es oscuro o claro a propósito */
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+html, body, #root { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-texto);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none; touch-action: manipulation;
+}
+h1, h2, h3, .font-display { font-family: var(--f-titulos); letter-spacing: -.01em; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--primary); color: var(--on-primary); }
+
+.safe-b { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.safe-t { padding-top: max(env(safe-area-inset-top), 0px); }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; min-height:3.25rem; padding:0 1.5rem;
+  border-radius:999px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:.85rem; cursor:pointer;
+  border:0; transition: transform .15s ease, opacity .2s, box-shadow .2s; font-family: var(--f-titulos); }
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity:.45; cursor:not-allowed; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: var(--on-primary);
+  box-shadow: 0 8px 28px -8px color-mix(in srgb, var(--primary) calc(var(--glow) * 70%), transparent); }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-danger { background:#b3261e; color:#fff; }
+.card { background: var(--surface); border-radius: 1.25rem; border: 1px solid var(--line); }
+.input { width:100%; background: var(--surface2); color: var(--ink); border:1.5px solid var(--line); border-radius:.9rem;
+  padding:.85rem 1rem; font-size:1rem; outline:none; font-family: var(--f-texto); }
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
+.label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color: var(--muted); }
+.glow-text { background: linear-gradient(120deg, var(--primary), var(--accent), var(--primary));
+  -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+/* fondo con textura: nunca un color liso */
+.fondo { background:
+  radial-gradient(60rem 40rem at 50% -10%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+  radial-gradient(40rem 30rem at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+  var(--bg); }
+
+@keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+.skeleton { background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+  background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: .75rem; }
+@keyframes pulso { 0%,100% { opacity:1 } 50% { opacity:.4 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+.no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Cara de Click Eterno (admin y portada): títulos Bricolage 800 condensado en mayúscula, cursiva Instrument Serif. */
+html[data-cx=admin] h1, html[data-cx=admin] h2, .marca-titulo { font-weight: 800; font-stretch: 78%; text-transform: uppercase; line-height: .92; letter-spacing: 0; }
+.marca-titulo em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-stretch: 100%; text-transform: none; }

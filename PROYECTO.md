@@ -2722,3 +2722,12 @@ menores).
 - **La guía del panel de canciones** (17/11/2026) sale con `node flyer/armar-canciones.js <dirección> [clave] [salida.pdf]`: es un PDF A4 genérico (`flyer/canciones.html`, no nombra ninguna fiesta) con la dirección y la clave de cada clienta. Sin clave deja una línea en blanco. La captura sale de la demostración del propio panel. El PDF no va al repo.
 - **El respaldo de las tarjetas** (19/11/2026): `bash respaldo/armar-backup.sh` arma un .zip con las 15 tarjetas completas (lo que está en git) y un LEEME con cómo volver a subir una si algo falla. El .zip no va al repo. Lo que no cubre: las respuestas de las planillas de Google, las claves, las fotos del muro y del rollo y los originales de los clientes (ver el LEEME del zip).
 - **El álbum de la fiesta** (23/11/2026): servicio nuevo, sin contratar. Los caminos están en "El álbum de la fiesta" más arriba; falta que el dueño decida R2 o Drive y lo demás de esa lista.
+
+## Captain Experience (`/captain`)
+
+Producto nuevo (12/2026). Fuente en `captain-src/` (no se publica), build commiteado en `captain/`. Ver `captain-src/DISENO.md`. Excepción a "sin build": hay que correr `npm run build` en `captain-src/` y commitear `captain/`.
+
+**Pendiente**
+- Crear el proyecto Supabase de Captain, correr `captain-src/sql/001`–`007`, promover al dueño a superadmin, cargar `captain/config.js` y sumar el host a la CSP de `_headers`.
+- Probar con Supabase real y en un iPhone real (hoy solo Chromium contra un puente local).
+- Fase 2: juegos, Realtime, pantalla LED, premiación. Fase 3: panel del cliente, estadísticas, exportaciones. Fase 4: reventa, marca blanca, pagos.
