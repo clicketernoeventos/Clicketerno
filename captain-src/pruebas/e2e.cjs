@@ -4,7 +4,6 @@
 const { chromium } = require('playwright')
 const { execSync } = require('child_process')
 const path = require('path'), zlib = require('zlib'), fs = require('fs')
-const { arrancar } = require('./puente.cjs')
 
 const SQL = path.join(__dirname, '../sql'), DB = 'cx_e2e', PUERTO = 8097
 const env = { ...process.env, PGHOST: process.env.PGHOST || '/tmp', PGPORT: process.env.PGPORT || '54329', PGUSER: process.env.PGUSER || 'postgres', PGOPTIONS: '-c client_min_messages=warning' }
@@ -24,14 +23,9 @@ function png(w = 160, h = 120) {
 
 ;(async () => {
   // 1. base de datos limpia con el SQL real + el evento demo
-  psql('postgres', `-c "drop database if exists ${DB}" -c "create database ${DB}"`)
-  for (const f of ['tests/00_shim_supabase', '001_esquema', '002_seguridad', '003_capitan', '004_operador', '005_storage', '006_biblioteca']) psql(DB, `-f ${SQL}/${f}.sql`)
-  const salida = execSync(`psql -At -F'|' -v ON_ERROR_STOP=1 -d ${DB} -f ${SQL}/007_demo.sql`, { env, encoding: 'utf8' }).trim().split('\n').map((l) => l.split('|'))
-  const tokens = Object.fromEntries(salida.filter((r) => /^\d+$/.test(r[0])).map((r) => [r[0], r[1]]))
+  const banco = await require('./banco.cjs').preparar({ db: DB, puerto: PUERTO, postgrest: process.env.CX_SIN_POSTGREST !== '1' })
+  const { tokens, q, puente } = banco
   chk('el demo genera 10 tokens', Object.keys(tokens).length === 10)
-  const q = (sql) => psql(DB, `-At -c "${sql.replace(/"/g, '\\"')}"`).trim()
-
-  const puente = await arrancar({ puerto: PUERTO, db: DB, raiz: path.join(__dirname, '../..') })
   const URL = (m, t) => `http://127.0.0.1:${PUERTO}/captain/#/demo/m/${m}${t ? '/' + t : ''}`
   const browser = await chromium.launch()
   const problemas = []
@@ -205,7 +199,7 @@ function png(w = 160, h = 120) {
   chk('ninguna llamada del navegador falló en el servidor por error inesperado', !puente.log.some((l) => l.error && !/sesion|violat|not-null/i.test(l.error)), JSON.stringify(puente.log.filter((l) => l.error).slice(0, 3)))
   chk('sin errores de JavaScript en ninguna pantalla', problemas.length === 0, problemas.join(' | '))
 
-  await browser.close(); await puente.cerrar()
+  await browser.close(); await banco.cerrar()
   console.log(`\nRESULTADO e2e: ${ok} ok, ${mal} con falla  (capturas en ${OUT})`)
   process.exit(mal ? 1 : 0)
 })().catch((e) => { console.error('ERROR e2e:', e); process.exit(2) })

@@ -58,7 +58,7 @@ function Panel() {
   const toast = useToast()
   useEffect(() => { llamar<Perfil>('cx_mi_perfil').then(setPerfil).catch((e) => toast(e.message, 'error')) }, [])  // eslint-disable-line
   if (!perfil) return <Cargando />
-  const salir = () => supa.auth.signOut()
+  const salir = async () => { await supa.auth.signOut(); try { sessionStorage.clear() } catch { /* nada */ } ir('admin') }
   const esSuper = perfil.rol === 'superadmin'
   return (
     <div className="fondo min-h-dvh">

@@ -64,7 +64,7 @@ export function Ajustes({ ev, onGuardado }: { ev: EventoFila; onGuardado: () => 
 
       <section className="card space-y-4 p-5"><h2 className="font-display text-lg font-bold">Textos de la tarjeta impresa</h2>
         <div className="grid gap-4 sm:grid-cols-2"><Campo t="Sello"><input className="input" value={f.sello} placeholder="CONFIDENCIAL" onChange={(e) => set({ sello: e.target.value })} /></Campo>
-          <Campo t="Título"><input className="input" value={f.titulo} placeholder="Has sido elegido para una misión especial." onChange={(e) => set({ titulo: e.target.value })} /></Campo>
+          <Campo t="Título"><input className="input" value={f.titulo} placeholder="Te eligieron para una misión especial." onChange={(e) => set({ titulo: e.target.value })} /></Campo>
           <Campo t="Frase"><input className="input" value={f.linea} placeholder="Esta noche, tu mesa depende de vos." onChange={(e) => set({ linea: e.target.value })} /></Campo>
           <Campo t="Instrucción"><input className="input" value={f.instruccion} placeholder="Escaneá el código para descubrir tu misión." onChange={(e) => set({ instruccion: e.target.value })} /></Campo></div></section>
 

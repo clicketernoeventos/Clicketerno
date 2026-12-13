@@ -18,8 +18,9 @@
 
 ## Pruebas
 - `bash captain-src/sql/tests/correr.sh` → 168 pruebas contra Postgres real (aislamiento, QR revocado, duplicados, tiempo límite, fotos privadas, rate limit, idempotencia del SQL).
+- `NODE_PATH=$(npm root -g) node captain-src/pruebas/admin.cjs` → 50 comprobaciones del panel: ingreso, asistente, QR (PNG/SVG/PDF), aprobar/rechazar con foto privada, puntos, avisos, misiones, ajustes, accesos, DJ limitado a su evento, finalizar.
 - `NODE_PATH=$(npm root -g) node captain-src/pruebas/e2e.cjs` → 45 comprobaciones en Chromium contra un puente local a Postgres real (revelación, equipo, misiones, foto subida, aprobación, ranking, offline, pausa, QR revocado, 4 plantillas, 320 px/escritorio, menos movimiento, CSP real).
-- El puente (`pruebas/puente.cjs`) no es PostgREST ni Storage de Supabase: lo que no cubre se prueba al conectar el proyecto real.
+- Las dos corren contra el **PostgREST oficial** en Docker (`pruebas/banco.cjs`, necesita `dockerd` y Postgres local en 54329). El puente solo simula el login y el depósito de fotos.
 
 ## Marca
 Admin y portada: marca nueva (Bricolage 800 condensado + Instrument Serif + Hanken, logo oficial desde `/iconos/`, tinta/celeste/ámbar). La cara del capitán es la de **cada plantilla/fiesta** (como las tarjetas); de Click Eterno lleva solo la firma chica del pie con el logo.
@@ -29,7 +30,7 @@ Base + seguridad, login admin, asistente de evento (5 pasos), mesas y QR (PNG/SV
 
 ## NO implementado (Fases 2–4)
 Foto grupal del equipo · pestaña Juegos (trivia grupal, ruleta, sorpresa, bingo, batalla musical, caja fuerte, votaciones) · escáner de QR (hoy se escribe el código) · Realtime (hoy sondeo cada 15 s) · pantalla LED y escenas · premiación animada · panel del cliente · duplicar evento · estadísticas y exportaciones · insignias/poderes · ZIP de recuerdos y limpieza por retención · PWA · pagos, reventa y marca blanca.
-No probado: Safari de iPhone real, Supabase real (PostgREST/Storage), el admin en navegador.
+No probado: Safari de iPhone real.
 
 ## Poner en marcha
 1. Proyecto Supabase **nuevo** (recomendado, aparte del muro/rollo).

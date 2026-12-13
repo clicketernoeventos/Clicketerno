@@ -33,7 +33,7 @@ export function Bienvenida({ est, sesion, onAceptada }: { est: EstadoCapitan; se
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2 }}
           className="glow-text text-center text-[1.9rem] font-extrabold uppercase leading-tight">¡Felicitaciones,<br />{nombre}!</motion.h1>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .5 }}
-          className="mt-4 text-center text-sm font-bold uppercase tracking-[.12em]">Has sido elegido como capitán de la mesa {pad(est.equipo.mesa)}.</motion.p>
+          className="mt-4 text-center text-sm font-bold uppercase tracking-[.12em]">Te eligieron capitán de la mesa {pad(est.equipo.mesa)}.</motion.p>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .7 }} className="mt-4 text-center text-muted">
           {est.evento.textos.mision ?? 'Tu misión será liderar a tu equipo y convertirlo en el protagonista de esta noche.'}
         </motion.p>

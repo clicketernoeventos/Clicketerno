@@ -25,7 +25,7 @@ function envolver(g: CanvasRenderingContext2D, t: string, x: number, y: number, 
 
 /** La tarjeta física de la mesa (1000 x 1400 px = 100 x 140 mm a 254 dpi) con la estética del evento. */
 export async function dibujarTarjeta(d: TarjetaDatos): Promise<HTMLCanvasElement> {
-  await Promise.all(['800 60px Poppins', '600 30px Montserrat', '700 30px Montserrat'].map((f) => document.fonts.load(f).catch(() => null)))
+  await Promise.all(['800 60px Poppins', '700 46px Poppins', '600 30px Montserrat', '700 30px Montserrat'].map((f) => document.fonts.load(f).catch(() => null)))
   const W = 1000, H = 1400, c = document.createElement('canvas'); c.width = W; c.height = H
   const g = c.getContext('2d')!, k = d.colores
   const fondo = g.createLinearGradient(0, 0, W, H); fondo.addColorStop(0, k.fondo); fondo.addColorStop(1, k.superficie)
@@ -40,7 +40,7 @@ export async function dibujarTarjeta(d: TarjetaDatos): Promise<HTMLCanvasElement
   g.strokeStyle = k.primario; g.lineWidth = 5; g.strokeRect(-210, -48, 420, 96)
   g.fillStyle = k.primario; g.font = '800 54px Poppins, sans-serif'; g.fillText(d.textos?.sello ?? 'CONFIDENCIAL', 0, 20); g.restore()
   g.fillStyle = k.texto; g.font = '700 46px Poppins, sans-serif'
-  let y = envolver(g, d.textos?.titulo ?? 'Has sido elegido para una misión especial.', W / 2, 270, 760, 58)
+  let y = envolver(g, d.textos?.titulo ?? 'Te eligieron para una misión especial.', W / 2, 270, 760, 58)
   g.fillStyle = k.acento; g.font = '600 32px Montserrat, sans-serif'
   envolver(g, d.textos?.linea ?? 'Esta noche, tu mesa depende de vos.', W / 2, y + 14, 760, 42)
   // QR sobre blanco

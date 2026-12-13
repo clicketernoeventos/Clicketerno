@@ -2727,7 +2727,8 @@ menores).
 
 Producto nuevo (12/2026). Fuente en `captain-src/` (no se publica), build commiteado en `captain/`. Ver `captain-src/DISENO.md`. Excepción a "sin build": hay que correr `npm run build` en `captain-src/` y commitear `captain/`.
 
+Proyecto Supabase propio: `kscqsaeyuvdkqwgqdxfd` (SQL 001–007 corrido el 13/12/2026, dueño como superadmin). La clave pública está en `captain/config.js` y el host en la CSP de `_headers`.
+
 **Pendiente**
-- Crear el proyecto Supabase de Captain, correr `captain-src/sql/001`–`007`, promover al dueño a superadmin, cargar `captain/config.js` y sumar el host a la CSP de `_headers`.
-- Probar con Supabase real y en un iPhone real (hoy solo Chromium contra un puente local).
+- Probar en un iPhone real (Safari). Chromium ya probado contra el PostgREST oficial y contra el Supabase real.
 - Fase 2: juegos, Realtime, pantalla LED, premiación. Fase 3: panel del cliente, estadísticas, exportaciones. Fase 4: reventa, marca blanca, pagos.
