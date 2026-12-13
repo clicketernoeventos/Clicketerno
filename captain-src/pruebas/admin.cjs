@@ -212,7 +212,7 @@ function png(w = 200, h = 150) {
   await pc.getByRole('button', { name: 'Misiones', exact: true }).click()
   await pc.locator('main li', { hasText: 'El código del salón' }).click()
   await pc.locator('input').first().fill('ROSARIO '); await pc.getByRole('button', { name: 'Probar' }).click()
-  await pc.getByText('+200 puntos').first().waitFor({ timeout: 10000 }); await pc.getByRole('button', { name: 'Seguir' }).click()
+  await pc.getByText(/^\+200/).first().waitFor({ timeout: 10000 }); await pc.getByRole('button', { name: 'Seguir' }).click()
   chk('el capitán resuelve la misión nueva: +200', q(`select coalesce(sum(p.amount),0) from cx_points p join cx_teams t on t.id=p.team_id where t.event_id='${evId}' and t.table_number=1`) === '350')
   chk('la misión cerrada no se puede abrir', (await pc.locator('main li', { hasText: 'Foto con otro capitán' }).textContent()).match(/Vencida|Cerrada|Expirada/i) !== null, await pc.locator('main li', { hasText: 'Foto con otro capitán' }).textContent())
 

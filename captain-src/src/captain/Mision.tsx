@@ -63,13 +63,13 @@ export function DetalleMision({ m, sesion, ahora, onCambio, onCerrar }: { m: Mis
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-bg text-primary"><Icon n={m.icono} size={28} /></span>
+      <div className="flex items-start gap-4 pr-9">
+        <motion.span initial={{ scale: .5, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', damping: 12 }}
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-onprimary shadow-[0_8px_30px_-8px_var(--primary)]" style={{ background: 'linear-gradient(135deg,var(--primary),var(--accent))' }}><Icon n={m.icono} size={28} /></motion.span>
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-xl font-extrabold leading-tight">{m.titulo}</h2>
-          <p className="mt-1 text-xs text-muted">{DIF[m.dificultad]} · {m.puntos} pts{m.requiere_aprobacion ? ' · la aprueba el animador' : ''}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted"><Etiqueta estado={m.estado} /><span>{DIF[m.dificultad]} · {m.puntos} pts{m.requiere_aprobacion ? ' · la aprueba el animador' : ''}</span></div>
         </div>
-        <Etiqueta estado={m.estado} />
       </div>
       {m.descripcion && <p className="text-[0.95rem] leading-relaxed text-ink/90">{m.descripcion}</p>}
       {m.ajustes.pista && <p className="rounded-xl bg-bg px-4 py-3 text-sm"><b className="text-primary">Pista: </b>{m.ajustes.pista}</p>}
@@ -247,12 +247,14 @@ export const ProximosDesafios = ({ ms, onAbrir }: { ms: Mision[]; onAbrir: (m: M
   return (
     <section>
       <h2 className="label mb-3">Próximos desafíos</h2>
-      <div className="space-y-2.5">{prox.map((m) => (
-        <button key={m.id} onClick={() => onAbrir(m)} className="card flex w-full items-center gap-3 p-3.5 text-left">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-bg text-primary"><Icon n={m.estado === 'bloqueada' ? 'lock' : m.icono} /></span>
+      <div className="space-y-2.5">{prox.map((m, i) => (
+        <motion.button key={m.id} onClick={() => onAbrir(m)} className="card flex w-full items-center gap-3 p-3.5 text-left"
+          initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .1 + i * .08 }}>
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${m.estado === 'bloqueada' ? 'bg-bg text-muted' : 'text-onprimary'}`}
+            style={m.estado === 'bloqueada' ? undefined : { background: 'linear-gradient(135deg,var(--primary),var(--accent))' }}><Icon n={m.estado === 'bloqueada' ? 'lock' : m.icono} /></span>
           <span className="min-w-0 flex-1"><b className="block truncate text-sm">{m.titulo}</b><span className="text-xs text-muted">{m.puntos} pts · {DIF[m.dificultad]}</span></span>
           <Icon n="chevron" size={18} className="text-muted" />
-        </button>))}</div>
+        </motion.button>))}</div>
     </section>
   )
 }

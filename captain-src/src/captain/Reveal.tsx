@@ -4,7 +4,7 @@ import { sonar, vibrar } from '../lib/fx'
 import { Icon } from '../ui/Icon'
 
 type Variante = 'sobre' | 'caja' | 'credencial' | 'tarjeta'
-const DUR = 2300 // lo que dura la animación de apertura antes de pasar a la felicitación
+const DUR = 2700 // lo que dura la animación de apertura antes de pasar a la felicitación
 
 /** La primera pantalla: expectativa. La variante la decide la plantilla visual; la lógica es la misma. */
 export function Reveal({ variante, evento, onDone }: { variante: Variante; evento: string; onDone: () => void }) {
@@ -69,31 +69,78 @@ function Destellos({ activo }: { activo: boolean }) {
 type P = { abierto: boolean; quieto: boolean }
 
 function Sobre({ abierto, quieto }: P) {
+  // fases: 0 cerrado · 1 sello roto · 2 solapa abierta (pasa atrás) · 3 carta arriba · 4 carta al frente
+  const [f, setF] = useState(0)
+  useEffect(() => {
+    if (!abierto) return
+    if (quieto) { setF(4); return }
+    const ts = [[1, 0], [2, 650], [3, 900], [4, 1650]].map(([n, ms]) => window.setTimeout(() => setF(n), ms))
+    return () => ts.forEach(clearTimeout)
+  }, [abierto, quieto])
+  const W = 288, H = 190
   return (
-    <div className="relative h-52 w-72" style={{ perspective: 900 }}>
-      <motion.div className="absolute inset-0" animate={abierto ? { y: 140, opacity: 0, scale: .9 } : quieto ? {} : { y: [0, -8, 0] }}
-        transition={abierto ? { delay: 1.5, duration: .7 } : { repeat: Infinity, duration: 4, ease: 'easeInOut' }}>
-        {/* la carta que sube */}
-        <motion.div className="absolute left-4 right-4 top-3 z-10 grid h-40 place-items-center rounded-lg bg-[#fbf3de] text-center shadow-xl"
-          animate={abierto ? { y: -110, scale: 1.08 } : { y: 0 }} transition={{ delay: .7, duration: .9, type: 'spring', damping: 16 }}>
+    <div className="relative" style={{ width: W, height: H, perspective: 1100 }}>
+      {/* sombra */}
+      <motion.div className="absolute -bottom-6 left-6 right-6 h-6 rounded-[50%] bg-black/50 blur-lg" animate={{ opacity: f >= 4 ? 0 : 1 }} />
+      <motion.div className="absolute inset-0" style={{ transformStyle: 'preserve-3d' }}
+        animate={f >= 4 ? { y: 260, opacity: 0, rotate: 4 } : abierto || quieto ? { y: 0 } : { y: [0, -9, 0], rotate: [-1.2, 1.2, -1.2] }}
+        transition={f >= 4 ? { duration: .8, ease: [0.5, 0, 0.75, 0] } : { repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}>
+        {/* fondo del sobre (adentro) */}
+        <div className="absolute inset-0 rounded-xl" style={{ background: 'linear-gradient(180deg, color-mix(in srgb, var(--primary) 55%, #000), color-mix(in srgb, var(--primary) 70%, #000))' }} />
+        {/* la solapa: se da vuelta hacia arriba; cerrada va adelante de la carta, abierta queda atrás */}
+        <motion.div className="absolute inset-x-0 top-0" style={{ height: 118, originY: 0, zIndex: f >= 2 ? 1 : 30 }}
+          animate={{ scaleY: f >= 1 ? -1 : 1 }} transition={{ duration: .7, ease: [0.6, 0, 0.3, 1] }}>
+          <div className="absolute inset-0" style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+            background: f >= 2 ? 'linear-gradient(0deg, color-mix(in srgb, var(--primary) 45%, #fff), color-mix(in srgb, var(--primary) 70%, #fff))' : 'linear-gradient(180deg, color-mix(in srgb, var(--primary) 85%, #fff), var(--primary))' }} />
+        </motion.div>
+        {/* la carta */}
+        <motion.div className="absolute left-5 right-5 grid place-items-center overflow-hidden rounded-lg text-center shadow-[0_20px_50px_-10px_rgba(0,0,0,.6)]"
+          style={{ top: 14, height: 160, zIndex: 10, background: 'linear-gradient(170deg,#fffaf1,#f6ead6)', visibility: f >= 4 ? 'hidden' : 'visible' }}
+          animate={f >= 3 ? { y: -150 } : { y: 0 }} transition={{ type: 'spring', damping: 15, stiffness: 110 }}>
+          <div className="pointer-events-none absolute inset-2 rounded border border-[#d8b98a]/70" />
           <div>
-            <p className="text-[10px] font-bold tracking-[.3em] text-[#8a6d1d]">CONFIDENCIAL</p>
-            <p className="mt-1 font-display text-base font-extrabold text-[#2a2110]">MISIÓN ESPECIAL</p>
+            <p className="text-[9px] font-bold tracking-[.4em] text-[#a07a3c]">CONFIDENCIAL</p>
+            <p className="mt-2 font-display text-lg font-extrabold leading-tight text-[#2a1a10]">MISIÓN<br />ESPECIAL</p>
+            <motion.span className="mx-auto mt-3 block h-px bg-[#c9a467]" initial={{ width: 0 }} animate={{ width: f >= 3 ? 90 : 0 }} transition={{ delay: .35, duration: .6 }} />
           </div>
         </motion.div>
-        <svg viewBox="0 0 288 208" className="absolute inset-0 z-20 drop-shadow-2xl">
-          <defs><linearGradient id="sb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="var(--primary)" /><stop offset="1" stopColor="color-mix(in srgb, var(--primary) 45%, #000)" /></linearGradient></defs>
-          <path d="M0 40 L144 150 L288 40 V208 H0 Z" fill="url(#sb)" />
-          <path d="M0 208 L110 110 M288 208 L178 110" stroke="rgba(0,0,0,.22)" strokeWidth="2" fill="none" />
+        {/* el frente (bolsillo) */}
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0" style={{ zIndex: 20 }}>
+          <defs>
+            <linearGradient id="sbF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="color-mix(in srgb, var(--primary) 92%, #fff)" /><stop offset="1" stopColor="color-mix(in srgb, var(--primary) 70%, #000)" /></linearGradient>
+            <linearGradient id="sbL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="color-mix(in srgb, var(--primary) 75%, #000)" /><stop offset="1" stopColor="color-mix(in srgb, var(--primary) 88%, #fff)" /></linearGradient>
+          </defs>
+          <path d={`M0 12 Q0 0 12 0 L${W / 2} 112 L0 ${H - 12} Z`} fill="url(#sbL)" />
+          <path d={`M${W} 12 Q${W} 0 ${W - 12} 0 L${W / 2} 112 L${W} ${H - 12} Z`} fill="url(#sbL)" style={{ filter: 'brightness(1.08)' }} />
+          <path d={`M0 ${H - 12} L${W / 2} 96 L${W} ${H - 12} Q${W} ${H} ${W - 12} ${H} L12 ${H} Q0 ${H} 0 ${H - 12} Z`} fill="url(#sbF)" />
+          <path d={`M0 ${H - 12} L${W / 2} 96 L${W} ${H - 12}`} stroke="rgba(0,0,0,.18)" strokeWidth="1.5" fill="none" />
         </svg>
-        {/* la solapa */}
-        <motion.svg viewBox="0 0 288 208" className="absolute inset-0 z-30" style={{ transformOrigin: '50% 20%', transformStyle: 'preserve-3d' }}
-          animate={abierto ? { rotateX: 180 } : { rotateX: 0 }} transition={{ delay: .3, duration: .8 }}>
-          <path d="M0 40 L144 150 L288 40 L288 0 L0 0 Z" fill="color-mix(in srgb, var(--primary) 82%, #fff)" stroke="rgba(0,0,0,.2)" />
-        </motion.svg>
-        <motion.div className="absolute left-1/2 top-[45%] z-40 grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full bg-[#7a1020] text-[#f4c9d0] shadow-lg"
-          animate={abierto ? { scale: 1.6, opacity: 0 } : { scale: 1, opacity: 1 }} transition={{ duration: .4 }}><Icon n="star" size={20} /></motion.div>
+        {/* el sello de lacre */}
+        <motion.div className="absolute left-1/2 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-full text-[#f9d7de] shadow-[0_6px_16px_rgba(0,0,0,.45)]"
+          style={{ top: 88, zIndex: 40, background: 'radial-gradient(circle at 35% 30%, #b3263c, #6d0d1d 70%)' }}
+          animate={f >= 1 ? { scale: [1, 1.25, 0], rotate: 25, opacity: [1, 1, 0] } : quieto ? {} : { scale: [1, 1.06, 1] }}
+          transition={f >= 1 ? { duration: .5 } : { repeat: Infinity, duration: 2.2 }}>
+          <span className="absolute inset-1.5 rounded-full border border-[#f9d7de]/30" /><Icon n="star" size={22} />
+        </motion.div>
+        {/* chispas al romper el sello */}
+        {f >= 1 && !quieto && Array.from({ length: 10 }, (_, i) => (
+          <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full" style={{ left: '50%', top: 116, zIndex: 41, background: i % 2 ? 'var(--accent)' : '#fff' }}
+            initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: Math.cos(i * .63) * 90, y: Math.sin(i * .63) * 70, opacity: 0, scale: .4 }} transition={{ duration: .8, ease: 'easeOut' }} />))}
       </motion.div>
+      {/* la carta se separa del sobre, va al centro y crece */}
+      <AnimatePresence>
+        {f >= 4 && (
+          <motion.div className="absolute left-5 right-5 z-50 grid place-items-center rounded-lg text-center shadow-[0_30px_80px_-10px_rgba(0,0,0,.7)]"
+            style={{ top: 14, height: 160, background: 'linear-gradient(170deg,#fffaf1,#f6ead6)' }}
+            initial={{ y: -150 }} animate={{ y: [-150, -40], scale: [1, 1.35], rotate: [0, -2, 0] }} transition={{ duration: .9, ease: [0.3, 0, 0.2, 1] }}>
+            <div className="pointer-events-none absolute inset-2 rounded border border-[#d8b98a]/70" />
+            <div>
+              <p className="text-[9px] font-bold tracking-[.4em] text-[#a07a3c]">CONFIDENCIAL</p>
+              <p className="mt-2 font-display text-lg font-extrabold leading-tight text-[#2a1a10]">MISIÓN<br />ESPECIAL</p>
+              <span className="mx-auto mt-3 block h-px w-[90px] bg-[#c9a467]" />
+            </div>
+          </motion.div>)}
+      </AnimatePresence>
     </div>
   )
 }

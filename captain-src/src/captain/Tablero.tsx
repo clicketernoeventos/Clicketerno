@@ -189,12 +189,14 @@ function FilaMision({ m, i, ahora, abrir }: { m: Mision; i: number; ahora: () =>
   return (
     <motion.li initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * .04 }}>
       <button onClick={() => abrir(m)} className={`card flex w-full items-center gap-4 p-4 text-left ${bloq ? 'opacity-60' : ''}`}>
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${m.estado === 'completada' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-bg text-primary'}`}><Icon n={m.estado === 'completada' ? 'check' : m.estado === 'bloqueada' ? 'lock' : m.icono} size={24} /></span>
+        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${m.estado === 'completada' ? 'bg-emerald-500/20 text-emerald-300' : bloq ? 'bg-bg text-muted' : 'text-onprimary shadow-[0_6px_20px_-8px_var(--primary)]'}`}
+          style={m.estado !== 'completada' && !bloq ? { background: 'linear-gradient(135deg,var(--primary),var(--accent))' } : undefined}><Icon n={m.estado === 'completada' ? 'check' : m.estado === 'bloqueada' ? 'lock' : m.icono} size={24} /></span>
         <span className="min-w-0 flex-1">
-          <b className="block truncate text-[0.95rem]">{m.titulo}</b>
-          <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted"><span>{m.puntos} pts</span><span>·</span><span>{DIF[m.dificultad]}</span>{resto !== null && <b className="text-primary">⏱ {mmss(resto)}</b>}</span>
+          <span className="text-[10px] font-bold uppercase tracking-[.14em] text-primary/80">{m.categoria}</span>
+          <b className="block text-[0.95rem] leading-snug">{m.titulo}</b>
+          <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted"><Etiqueta estado={m.estado} /><span>{DIF[m.dificultad]}</span>{resto !== null && <b className="text-primary">⏱ {mmss(resto)}</b>}</span>
         </span>
-        <Etiqueta estado={m.estado} />
+        <span className="shrink-0 text-right"><b className="block font-display text-lg leading-none text-primary">{m.puntos}</b><span className="text-[10px] uppercase tracking-wider text-muted">pts</span></span>
       </button>
     </motion.li>)
 }

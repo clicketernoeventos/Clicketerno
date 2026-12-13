@@ -6,7 +6,7 @@ const FOTO = process.argv[3]
 const OUT = '/tmp/cx-muestra'; require('fs').mkdirSync(OUT, { recursive: true })
 let ok = 0, mal = 0
 const chk = (n, c, x = '') => { if (c) { ok++; console.log('  ok   ' + n) } else { mal++; console.log('  FALLA ' + n + (x ? ' → ' + String(x).slice(0, 300) : '')) } }
-const RESP = ['Milanesa con papas fritas', 'Danza', 'Simba', 'París', '😂']
+const RESP = ['Las tres, en ese orden', 'Los auriculares', 'Las dos últimas', '😂', 'Sorpresa hasta el final']
 
 ;(async () => {
   const b = await chromium.launch()
@@ -20,12 +20,12 @@ const RESP = ['Milanesa con papas fritas', 'Danza', 'Simba', 'París', '😂']
   const misiones = async () => { await p.getByRole('button', { name: 'Misiones', exact: true }).click(); await p.waitForTimeout(400) }
   const cerrarNivel = async () => { const v = p.getByRole('button', { name: '¡Vamos!' }); if (await v.isVisible()) { await foto('12-nivel'); await v.click(); await p.waitForTimeout(500) } }
   const abrir = async (t) => { await cerrarNivel(); await misiones(); await p.getByRole('button', { name: new RegExp(t) }).first().click(); await p.waitForTimeout(500) }
-  const seguir = async () => { await p.getByRole('button', { name: /^(Seguir|Cerrar)$/ }).click(); await p.waitForTimeout(900); await cerrarNivel() }
+  const seguir = async () => { await p.getByRole('dialog').getByRole('button', { name: /^(Seguir|Cerrar)$/ }).last().click(); await p.waitForTimeout(900); await cerrarNivel() }
 
   await p.goto(BASE + '/captain/#/muestra')
   await p.getByRole('button', { name: 'Descubrir mi misión' }).waitFor()
   await p.waitForTimeout(1500); await foto('01-sobre')
-  chk('abre el sobre de «Los XV de Sofi»', await p.getByText('Los XV de Sofi').isVisible())
+  chk('abre el sobre de «Los XV de Lola»', await p.getByText('Los XV de Lola').isVisible())
   await p.getByRole('button', { name: 'Descubrir mi misión' }).click()
   await p.getByRole('button', { name: 'Acepto la misión' }).waitFor({ timeout: 8000 }); await p.waitForTimeout(1800); await foto('02-bienvenida')
   await p.getByRole('button', { name: 'Acepto la misión' }).click()
@@ -52,6 +52,10 @@ const RESP = ['Milanesa con papas fritas', 'Danza', 'Simba', 'París', '😂']
 
   // ruleta
   await abrir('ruleta')
+  const desliza = await p.getByRole('dialog').locator('div.overflow-y-auto').evaluate((d) => { const a = d.scrollHeight > d.clientHeight; d.scrollTop = 400; return a && d.scrollTop > 0 })
+  await p.getByRole('dialog').locator('div.overflow-y-auto').evaluate((d) => { d.scrollTop = 0 })
+  chk('la hoja de la ruleta se desliza hasta el botón', desliza)
+  await foto('08a-ruleta-hoja')
   await p.getByRole('button', { name: 'Girar la ruleta' }).click(); await p.waitForTimeout(1500); await foto('08-ruleta-gira')
   await p.getByRole('button', { name: '¡Lo cumplimos!' }).waitFor({ timeout: 8000 }); await p.waitForTimeout(500); await foto('09-ruleta-reto')
   await p.getByRole('button', { name: '¡Lo cumplimos!' }).click(); await p.getByText('¡Enviada!').waitFor(); await seguir()
@@ -92,12 +96,12 @@ const RESP = ['Milanesa con papas fritas', 'Danza', 'Simba', 'París', '😂']
   await abrir('palabra secreta')
   await p.locator('input.input').fill('brindis'); await p.getByRole('button', { name: 'Probar' }).click()
   chk('palabra equivocada avisa', await p.getByText('Respuesta incorrecta').waitFor({ timeout: 5000 }).then(() => true, () => false))
-  await p.getByRole('button', { name: 'Cerrar' }).click(); await p.waitForTimeout(500)
+  await p.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).last().click(); await p.waitForTimeout(500)
   await abrir('palabra secreta'); await p.locator('input.input').fill('VALS'); await p.getByRole('button', { name: 'Probar' }).click()
   await p.getByText('+100').waitFor(); await seguir()
 
   // deseo
-  await abrir('Un deseo'); await p.locator('textarea').fill('Sofi, que esta noche sea la primera de muchas. ¡Te queremos!')
+  await abrir('Un deseo'); await p.locator('textarea').fill('Lola, que esta noche sea la primera de muchas. ¡Te queremos!')
   await p.getByRole('button', { name: 'Enviar' }).click(); await p.getByText('+80').waitFor(); await seguir()
 
   // selfie con foto
