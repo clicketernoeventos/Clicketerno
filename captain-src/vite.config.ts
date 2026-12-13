@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     outDir: '../captain',
-    emptyOutDir: true,
+    emptyOutDir: false,          // no borrar los archivos de versiones anteriores: un teléfono con la página vieja abierta los sigue pidiendo
     target: 'es2020',
     assetsInlineLimit: 0,        // la CSP del sitio no deja data: en scripts; fuentes y fotos van como archivos
     chunkSizeWarningLimit: 700,
