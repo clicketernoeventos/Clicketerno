@@ -7,7 +7,7 @@ const fallas=[]; const mal=m=>{fallas.push(m);console.log('  ✗ '+m);};
 const bien=m=>console.log('  ✓ '+m);
 
 /* Lo que ya usa la app. Una carpeta con uno de estos nombres la tapa. */
-const RESERVADOS=['muro','rollo','app','sql','pruebas','invitaciones',
+const RESERVADOS=['captain','captain-src','muro','rollo','app','sql','pruebas','invitaciones',
                   'logo','marca','og','index','_redirects','_headers',
                   /* las fotos de la fiesta de ejemplo: una carpeta
                      "demo" las tapa y las dos demostraciones quedan con
@@ -44,7 +44,7 @@ const NO_PUBLICADAS = fs.readFileSync(path.join(RAIZ, '.assetsignore'), 'utf8')
    demo/ las fotos de la fiesta de ejemplo. Van también en RESERVADOS,
    que es lo contrario y hace falta igual: acá para que la prueba no las
    reclame como invitación, allá para que nadie llame así a una. */
-const PUBLICADAS_NO_INVITACION = ['lib', 'iconos', 'node_modules', 'demo', 'muestra'];
+const PUBLICADAS_NO_INVITACION = ['lib', 'iconos', 'captain', 'node_modules', 'demo', 'muestra'];
 const esInvitacion=d=>{
   const p=path.join(RAIZ,d);
   return fs.statSync(p).isDirectory() && !d.startsWith('.')
