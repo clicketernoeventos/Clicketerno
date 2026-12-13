@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
+import { esMuestra } from '../lib/muestra'
 import type { EstadoCapitan } from '../lib/types'
 
 /** Mantiene el estado de la mesa al día: carga inicial, refresco periódico, y al volver la conexión
@@ -30,7 +31,7 @@ export function useCapitan(sesion: string | null, alCaer: () => void) {
     let t: number
     const ciclo = () => {
       // 15 s con buena señal; si falla, espera más (hasta 60 s) para no gastar batería ni saturar
-      const ms = Math.min(60000, 15000 * 2 ** Math.min(fallos.current, 2))
+      const ms = esMuestra() ? 4000 : Math.min(60000, 15000 * 2 ** Math.min(fallos.current, 2))
       t = window.setTimeout(async () => { if (document.visibilityState === 'visible') await refrescar(); ciclo() }, ms)
     }
     ciclo()

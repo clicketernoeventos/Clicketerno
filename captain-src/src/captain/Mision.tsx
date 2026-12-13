@@ -7,6 +7,7 @@ import { borrador, claveEnvio, soltarClaveEnvio } from '../lib/store'
 import type { Mision } from '../lib/types'
 import { Icon } from '../ui/Icon'
 import { Progreso, useToast } from '../ui/bits'
+import { Memotest, Ruleta, Trivia } from './Juegos'
 
 export const ETIQUETA: Record<string, { t: string; c: string }> = {
   bloqueada: { t: 'Bloqueada', c: 'bg-surface2 text-muted' },
@@ -101,10 +102,13 @@ function Resultado({ r, m, onCerrar }: { r: NonNullable<Resultado>; m: Mision; o
   const ok = r.estado === 'completada', pend = r.estado === 'pendiente_aprobacion'
   return (
     <motion.div initial={{ scale: .9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="space-y-4 text-center">
-      <div className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${ok ? 'bg-emerald-500/20 text-emerald-300' : pend ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/20 text-red-300'}`}>
+      <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 9, stiffness: 180 }}
+        className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${ok ? 'bg-emerald-500/20 text-emerald-300' : pend ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/20 text-red-300'}`}>
         <Icon n={ok ? 'check' : pend ? 'clock' : 'x'} size={32} />
-      </div>
-      <h3 className="font-display text-xl font-extrabold">{ok ? `¡+${r.puntos} puntos!` : pend ? '¡Enviada!' : 'Respuesta incorrecta'}</h3>
+      </motion.div>
+      {ok ? <motion.p initial={{ scale: .3, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: 'spring', damping: 11, delay: .15 }}
+          className="glow-text font-display text-6xl font-extrabold leading-none">+{r.puntos}<span className="ml-1 text-2xl">pts</span></motion.p>
+        : <h3 className="font-display text-xl font-extrabold">{pend ? '¡Enviada!' : 'Respuesta incorrecta'}</h3>}
       <p className="text-sm text-muted">{ok ? 'Misión cumplida.' : pend ? 'El animador la revisa y los puntos llegan apenas la apruebe.' : r.intentos < r.max_intentos ? `Te quedan ${r.max_intentos - r.intentos} intento(s).` : 'No te quedan intentos.'}</p>
       <button className="btn btn-primary w-full" onClick={onCerrar}>{ok || pend || r.intentos >= r.max_intentos ? 'Seguir' : 'Cerrar'}</button>
       <span className="hidden">{m.id}</span>
@@ -120,6 +124,9 @@ function Formulario({ m, sesion, enviar }: { m: Mision; sesion: string; enviar: 
   const go = async (r: Record<string, unknown>) => { setOcupado(true); const ok = await enviar(r); if (ok) borrador.borrar(k); setOcupado(false) }
 
   if (m.tipo === 'foto' || m.tipo === 'video') return <Subida m={m} sesion={sesion} enviar={enviar} />
+  if (m.tipo === 'quiz') return <Trivia m={m} enviar={enviar} />
+  if (m.tipo === 'ruleta') return <Ruleta m={m} enviar={enviar} />
+  if (m.tipo === 'memotest') return <Memotest enviar={enviar} />
   if (m.tipo === 'opcion') return (
     <div className="space-y-3">
       {m.ajustes.pregunta && <p className="font-display text-lg font-bold">{m.ajustes.pregunta}</p>}

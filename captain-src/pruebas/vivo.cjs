@@ -51,7 +51,7 @@ function png(w = 240, h = 180) {
   const triv = page.locator('main li', { hasText: 'Trivia' })
   if (!/Completada|Hecha|✓/i.test(await triv.textContent())) {
     await triv.click(); await page.getByRole('button', { name: /^B/ }).click(); await page.getByRole('button', { name: 'Responder' }).click()
-    await page.getByText('+100 puntos').first().waitFor({ timeout: 15000 }); await page.getByRole('button', { name: 'Seguir' }).click()
+    await page.getByText(/^\+100/).first().waitFor({ timeout: 15000 }); await page.getByRole('button', { name: 'Seguir' }).click()
   }
   chk('en vivo: trivia correcta suma +100', true)
   // foto real al depósito privado

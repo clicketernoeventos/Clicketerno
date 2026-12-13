@@ -1,4 +1,5 @@
 import { SUPABASE_KEY, SUPABASE_URL } from './config'
+import { esMuestra, simular } from './muestra'
 import type { Err, EstadoCapitan } from './types'
 
 /** Mensajes en castellano para cada código que devuelve el servidor. */
@@ -39,6 +40,7 @@ export const msg = (c: string) => MENSAJES[c] ?? 'Ocurrió un error inesperado.'
 
 /** Llamada a una función de la base. Nunca lanza: devuelve {ok:false,error}. */
 export async function rpc<T = Record<string, unknown>>(nombre: string, args: Record<string, unknown>, intentos = 2): Promise<(T & { ok: true }) | Err> {
+  if (esMuestra()) return simular(nombre, args) as Promise<(T & { ok: true }) | Err>
   for (let i = 0; ; i++) {
     try {
       const ctrl = new AbortController()

@@ -11,6 +11,7 @@ const AdminApp = lazy(() => import('./admin/AdminApp'))
 function Raiz() {
   const r = useRuta()
   if (r[0] === 'admin') return <Suspense fallback={<Cargando />}><AdminApp /></Suspense>
+  if (r[0] === 'muestra' && r.length === 1) return <ToastProvider><CapitanApp key="muestra/7" slug="muestra" mesa="7" token="muestra" /></ToastProvider>
   if (r.length >= 3 && r[1] === 'm') return <ToastProvider><CapitanApp key={`${r[0]}/${r[2]}`} slug={r[0]} mesa={r[2]} token={r[3]} /></ToastProvider>
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center" style={{ background: '#F5F8FC', color: '#0C1A33', fontFamily: 'var(--f-texto)' }}>

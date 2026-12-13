@@ -1,11 +1,12 @@
 export type Estado = 'bloqueada' | 'disponible' | 'en_progreso' | 'enviada' | 'pendiente_aprobacion' | 'completada' | 'rechazada' | 'expirada'
-export type Tipo = 'confirmacion' | 'foto' | 'video' | 'texto' | 'opcion' | 'numero' | 'codigo' | 'qr' | 'animador'
+export type Tipo = 'confirmacion' | 'foto' | 'video' | 'texto' | 'opcion' | 'numero' | 'codigo' | 'qr' | 'animador' | 'quiz' | 'ruleta' | 'memotest'
 
 export interface Mision {
   id: string; titulo: string; descripcion: string | null; icono: string; categoria: string
   dificultad: 'facil' | 'media' | 'dificil'; puntos: number; tipo: Tipo; requiere_aprobacion: boolean
   estado: Estado; desbloquea: string | null; vence: string | null; limite_seg: number | null; limite_hasta: string | null
-  intentos: number; max_intentos: number; ajustes: { opciones?: string[]; pregunta?: string; pista?: string; placeholder?: string; unidad?: string }
+  intentos: number; max_intentos: number; ajustes: { opciones?: string[]; pregunta?: string; pista?: string; placeholder?: string; unidad?: string
+    preguntas?: { p: string; o: string[]; ok: number }[]; retos?: string[] }
   motivo: string | null
 }
 export interface Aviso { id: string; titulo: string; mensaje: string | null; tipo: string; fecha: string }
