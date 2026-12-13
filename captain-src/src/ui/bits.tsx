@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon } from './Icon'
 
@@ -13,6 +13,7 @@ export function Progreso({ valor, className = '' }: { valor: number; className?:
 
 /** Hoja que sube desde abajo (detalle de misión, avisos). */
 export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean; onCerrar: () => void; titulo?: string; children: ReactNode }) {
+  const arrastre = useDragControls()   // se arrastra SOLO desde la manija: el resto de la hoja desliza su contenido (iPhone)
   useEffect(() => {
     if (!abierta) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar()
@@ -27,9 +28,12 @@ export function Hoja({ abierta, onCerrar, titulo, children }: { abierta: boolean
           <motion.div role="dialog" aria-modal="true" aria-label={titulo}
             className="relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[1.75rem] border border-line bg-surface safe-b"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 320 }}
-            drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => i.offset.y > 120 && onCerrar()}>
-            <div className="mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-line" />
-            <div className="overflow-y-auto overscroll-contain px-5 pb-6 pt-4">{children}</div>
+            drag="y" dragListener={false} dragControls={arrastre} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => i.offset.y > 100 && onCerrar()}>
+            <div className="flex shrink-0 cursor-grab touch-none items-center justify-center pb-1 pt-3 active:cursor-grabbing" onPointerDown={(e) => arrastre.start(e)}>
+              <span className="h-1.5 w-12 rounded-full bg-line" />
+            </div>
+            <button onClick={onCerrar} aria-label="Cerrar ventana" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-muted shadow-lg backdrop-blur transition hover:bg-bg hover:text-ink"><Icon n="x" size={18} /></button>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-3" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>{children}</div>
           </motion.div>
         </motion.div>
       )}

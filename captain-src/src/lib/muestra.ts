@@ -8,7 +8,7 @@ export const WHATSAPP = 'https://wa.me/5493412506451?text=' + encodeURIComponent
 
 const K = 'cx.muestra'
 const MESA = 7
-const HOMENAJEADA = 'Sofi'
+const HOMENAJEADA = 'Lola'
 
 const TEMA: Tema = {
   id: 'muestra-xv', reveal: 'sobre',
@@ -21,11 +21,11 @@ const MISIONES: Base[] = [
   { id: 'trivia', titulo: `Trivia: ¿cuánto conocés a ${HOMENAJEADA}?`, icono: 'puzzle', categoria: 'Juegos', dificultad: 'media', puntos: 250, tipo: 'quiz',
     descripcion: `Cinco preguntas, quince segundos cada una. Cada acierto suma 40 puntos y si tu mesa las acierta todas, se lleva 50 de regalo.`,
     ajustes: { pista: 'En la muestra las preguntas son de ejemplo: en tu fiesta las escribimos con vos.', preguntas: [
-      { p: `¿Cuál es la comida favorita de ${HOMENAJEADA}?`, o: ['Sushi', 'Pizza', 'Milanesa con papas fritas', 'Pastas'], ok: 2 },
-      { p: '¿Qué deporte hizo desde chiquita?', o: ['Hockey', 'Danza', 'Natación', 'Vóley'], ok: 1 },
-      { p: '¿Cómo se llama su perro?', o: ['Luna', 'Toto', 'Simba', 'Coco'], ok: 2 },
-      { p: '¿A qué lugar sueña viajar?', o: ['Japón', 'Grecia', 'Disney', 'París'], ok: 3 },
+      { p: '¿Cuál es el plan perfecto de Lola?', o: ['Peli y pochoclos', 'Bailar hasta que prendan las luces', 'Dormir hasta el mediodía', 'Las tres, en ese orden'], ok: 3 },
+      { p: '¿Qué no falta nunca en su mochila?', o: ['Los auriculares', 'Un cargador', 'Algo dulce', 'Las llaves (ojalá)'], ok: 0 },
+      { p: '¿Qué va a pasar a las 3 de la mañana?', o: ['Se va a dormir', 'Sigue en la pista', 'Pide otro tema', 'Las dos últimas'], ok: 3 },
       { p: '¿Qué emoji manda más por WhatsApp?', o: ['😂', '🥹', '💅', '✨'], ok: 0 },
+      { p: '¿Con qué tema entra al salón?', o: ['Uno de Taylor Swift', 'Un reggaetón', 'Uno que eligió su papá', 'Sorpresa hasta el final'], ok: 3 },
     ] } },
   { id: 'ruleta', titulo: 'La ruleta de retos', icono: 'target', categoria: 'Juegos', dificultad: 'facil', puntos: 120, tipo: 'ruleta', aprobacion: true,
     descripcion: 'Girá la ruleta y cumplí el reto que toque con toda la mesa. El animador lo ve y suma los puntos.',
@@ -36,7 +36,7 @@ const MISIONES: Base[] = [
   { id: 'selfie', titulo: `Selfie con ${HOMENAJEADA}`, icono: 'camera', categoria: 'Fotos', dificultad: 'facil', puntos: 150, tipo: 'foto', aprobacion: true,
     descripcion: `Toda la mesa en una foto con la quinceañera. Si el animador la aprueba, puede salir en la pantalla gigante.` },
   { id: 'deseo', titulo: `Un deseo para ${HOMENAJEADA}`, icono: 'heart', categoria: 'Emoción', dificultad: 'facil', puntos: 80, tipo: 'texto',
-    descripcion: 'Escribile algo lindo en nombre de la mesa. Todos los mensajes le llegan en un libro de recuerdos.', ajustes: { placeholder: `Sofi, te deseamos…` } },
+    descripcion: 'Escribile algo lindo en nombre de la mesa. Todos los mensajes le llegan en un libro de recuerdos.', ajustes: { placeholder: `Lola, te deseamos…` } },
   { id: 'palabra', titulo: 'La palabra secreta del DJ', icono: 'key', categoria: 'Desafíos', dificultad: 'media', puntos: 100, tipo: 'codigo',
     descripcion: 'En algún momento de la noche el DJ dice una palabra secreta por el micrófono. La primera mesa en escribirla gana.',
     ajustes: { pista: 'En la muestra la palabra es VALS.' } },
@@ -52,7 +52,7 @@ const RIVALES: [number, string, string, string, number, number, number][] = [
   [2, 'Los Primos', 'rocket', '#3b82f6', 90, 29, 820],
   [3, 'Mesa de la Abuela', 'heart', '#e11d48', 60, 41, 560],
   [4, 'Los del Colegio', 'bolt', '#facc15', 150, 19, 990],
-  [5, 'Team Sofi', 'crown', '#a855f7', 100, 26, 900],
+  [5, 'Team Lola', 'crown', '#a855f7', 100, 26, 900],
   [6, 'Los Tíos Rockeros', 'flame', '#f97316', 40, 37, 640],
   [8, 'Las Divinas', 'diamond', '#14b8a6', 80, 31, 760],
   [9, 'Los Amigos del Club', 'shield', '#22c55e', 30, 45, 480],

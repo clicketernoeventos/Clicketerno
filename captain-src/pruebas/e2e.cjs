@@ -97,7 +97,7 @@ function png(w = 160, h = 120) {
   await page.locator('input').first().fill('hola'); await page.getByRole('button', { name: 'Probar' }).click()
   await page.getByRole('heading',{name:'Respuesta incorrecta'}).waitFor({ timeout: 8000 })
   chk('código incorrecto: avisa y cuenta intentos', (await page.textContent('body')).includes('Te quedan 4 intento'))
-  await page.getByRole('button', { name: 'Cerrar' }).click()
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
   await page.getByRole('heading', { name: 'La palabra oculta' }).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
   await page.waitForTimeout(400)
   if (!(await page.locator('input').count())) await page.locator('main li', { hasText: 'La palabra oculta' }).click()

@@ -18,7 +18,9 @@ export function Trivia({ m, enviar }: { m: Mision; enviar: Enviar }) {
   const [resto, setResto] = useState(SEG)
   const [racha, setRacha] = useState(0)
   const mandado = useRef(false)
+  const caja = useRef<HTMLDivElement>(null)
   const q = qs[i]
+  useEffect(() => { if (i === 0) setTimeout(() => caja.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80) }, [i])
 
   useEffect(() => {
     if (i < 0 || i >= qs.length || elegida !== null) return
@@ -57,7 +59,7 @@ export function Trivia({ m, enviar }: { m: Mision; enviar: Enviar }) {
     </motion.div>)
 
   return (
-    <div className="space-y-4">
+    <div ref={caja} className="scroll-mt-2 space-y-4">
       <div className="flex items-center justify-between text-xs font-bold">
         <span className="text-muted">Pregunta {i + 1} de {qs.length}</span>
         <AnimatePresence>{racha >= 2 && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="rounded-full bg-primary/20 px-2.5 py-1 text-primary">🔥 Racha de {racha}</motion.span>}</AnimatePresence>
@@ -96,6 +98,8 @@ export function Ruleta({ m, enviar }: { m: Mision; enviar: Enviar }) {
   const [girando, setGirando] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const paso = 360 / n
+  const reto = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (toco !== null) setTimeout(() => reto.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), 350) }, [toco])
 
   const girar = () => {
     if (girando) return
@@ -137,7 +141,7 @@ export function Ruleta({ m, enviar }: { m: Mision; enviar: Enviar }) {
         {toco === null ? (
           <motion.button key="g" exit={{ opacity: 0 }} whileTap={{ scale: .95 }} className="btn btn-primary w-full" disabled={girando} onClick={girar}>{girando ? 'Girando…' : 'Girar la ruleta'}</motion.button>
         ) : (
-          <motion.div key="r" initial={{ opacity: 0, y: 20, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', damping: 14 }} className="space-y-4">
+          <motion.div key="r" ref={reto} initial={{ opacity: 0, y: 20, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', damping: 14 }} className="space-y-4">
             <div className="rounded-2xl border-2 border-primary bg-primary/10 p-5 text-center">
               <p className="label">Reto {toco + 1}</p>
               <p className="mt-1 font-display text-xl font-extrabold leading-snug">{retos[toco]}</p>
