@@ -28,7 +28,7 @@ export function EventoVista({ id, esSuper }: { id: string; esSuper: boolean }) {
       <button className="mb-4 flex items-center gap-1 text-sm text-muted" onClick={() => ir('admin')}><Icon n="chevron" size={14} className="rotate-180" /> Eventos</button>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-2xl font-extrabold">{ev.name}</h1><Chip estado={ev.status} />
-        <a className="ml-auto text-xs font-semibold text-primary underline" href={`/captain/#/${ev.slug}/m/1`} target="_blank" rel="noopener">Probar como capitán</a>
+        <ProbarCapitan ev={ev} />
       </div>
       <nav className="no-scrollbar -mx-4 mb-6 flex gap-1 overflow-x-auto border-b border-line px-4" aria-label="Secciones del evento">
         {tabs.map(([t, ic, n]) => (
@@ -43,3 +43,17 @@ export function EventoVista({ id, esSuper }: { id: string; esSuper: boolean }) {
     </div>)
 }
 
+
+/** Abre la mesa 1 con su código si los QR se generaron en esta pestaña; si no, lleva a generarlos. */
+function ProbarCapitan({ ev }: { ev: EventoFila }) {
+  const toast = useToast()
+  const abrir = () => {
+    let tok: Record<string, string> = {}
+    try { tok = JSON.parse(sessionStorage.getItem(`cx.tok.${ev.id}`) ?? '{}') } catch { /* nada */ }
+    const [mesa, t] = Object.entries(tok).sort((a, b) => Number(a[0]) - Number(b[0]))[0] ?? []
+    if (t) { window.open(`/captain/#/${ev.slug}/m/${mesa}/${t}`, '_blank', 'noopener'); return }
+    ir('admin', 'e', ev.id, 'mesas')
+    toast('Para probar como capitán, primero generá los QR (o usá el enlace de una mesa que ya tengas).', 'info')
+  }
+  return <button className="ml-auto text-xs font-semibold text-primary underline" onClick={abrir}>Probar como capitán</button>
+}
