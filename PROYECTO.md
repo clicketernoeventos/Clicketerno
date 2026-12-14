@@ -2381,6 +2381,30 @@ marca-mansion/herramientas/glifos.json marca-mansion/logos` y
 
 ## La cola de subidas y el respaldo de las fotos (14/12/2026)
 
+**Respaldo primero (pedido del dueño, 14/12/2026).** La foto sube PRIMERO a
+un depósito privado aparte, `ce-respaldo`, y después al álbum. Si el álbum
+falla (tráfico, 503, 429), la foto ya está a salvo; si el respaldo falla por
+la señal, el álbum no se frena y la cola completa el respaldo sola
+(`falta:'respaldo'`, no molesta con el cartel). Una foto del rollo queda
+privada hasta el revelado (subida 21 h, revelado 2 am). Detalle:
+- **`sql/respaldo.sql`** (pegar en Supabase; medido por
+  `sql/respaldo_probar.sql`: 18 ✓ con él, 9 ✗ sin él): bucket privado, solo
+  escritura para anon, y `ce_respaldo_estado(codigo)` que cuenta qué falta.
+  **Hasta que se corra, la app anda igual**: la primera negativa apaga el
+  respaldo en esa sesión.
+- Muro: `COD/ID.ext` + ficha `COD/ID.json`; rollo: `COD/token/id.jpg`. El
+  botón **Revisar el respaldo** (Ajustes) dice cuántas faltan en el álbum.
+- **Reponer una foto perdida**: `SUPABASE_SERVICE_KEY=... node
+  respaldo/reponer-fotos.js <muro|rollo> <CODIGO> [--hacer]` (sin `--hacer`
+  solo mira). La llave va solo por variable de entorno, nunca al repo.
+- Al borrar el evento se borra también su respaldo. Pruebas: `cola.js`
+  (orden, caídas, SQL sin correr), `reponer.js`, y **`carga.js`**: 30
+  teléfonos a la vez con 503/429/cortes al azar; al volver la señal las 30
+  están en respaldo, álbum y base, sin duplicar.
+- Pendiente del dueño: correr `sql/subida_manual.sql` y `sql/respaldo.sql`;
+  al contratar Pro, repetir una prueba real con 15–20 teléfonos.
+
+
 Salió de una prueba a fondo de las dos apps. **Lo que se midió roto:** si las
 tres tentativas de subida fallaban, la foto quedaba solo en la memoria de la
 pestaña; el invitado recargaba (o se le cerraba el navegador de adentro de
