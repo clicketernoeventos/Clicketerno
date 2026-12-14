@@ -523,9 +523,19 @@ h2{font-family:var(--titulos);font-weight:400;line-height:1.14;
 /* Las franjas con la forma de SU foto, así no queda nadie afuera. Dos a
    color —el humo lila y la portada son la paleta de la fiesta— y dos en
    blanco y negro, para no abusar de ninguna de las dos. */
-#fRecuerdo figure{height:auto;aspect-ratio:1080/615}
-#fBrindis figure{height:auto;aspect-ratio:1080/690}
-#fHoy figure{height:auto;aspect-ratio:1197/798}
+#fRecuerdo figure,#fBrindis figure,#fHoy figure,.franja.bebe figure{height:auto;aspect-ratio:4/3}
+/* Las de la sesión van a color (son la paleta de la fiesta) y el
+   encuadre se elige por donde está ella en cada una. */
+#fBrindis img,#fHoy img{filter:saturate(1.05) contrast(1.03)}
+#fBrindis img{object-position:45% 50%}
+#fHoy img{object-position:50% 50%}
+/* Las de bebé: blanco y negro suave, y la foto un poco más abajo para
+   que el borde rasgado no le coma el pelo. Son chicas (960 px): el
+   fundido de abajo es largo y tapa que no tienen más resolución. */
+.franja.bebe img{filter:grayscale(1) contrast(1.04) brightness(1.04);top:4%}
+#fBebe1 img{object-position:47% 50%}
+#fBebe2 img{object-position:58% 50%}
+#fBebe3 img{object-position:47% 50%}
 #fRecuerdo img{filter:saturate(1.05) contrast(1.03)}
 #fBrindis figure:after{background:linear-gradient(180deg,transparent 86%,var(--papel) 100%)}
 #fHoy figure:after{background:linear-gradient(180deg,transparent 84%,var(--marron-noche) 100%)}
@@ -533,7 +543,7 @@ h2{font-family:var(--titulos);font-weight:400;line-height:1.14;
    afuera"). Es apaisada y la franja era alta, así que se comía los
    costados. Ahora el marco tiene la forma de la foto, y el fundido de
    abajo es corto para no apagarles los pies. */
-#fRecuerdo img{object-position:50% 50%}
+#fRecuerdo img{object-position:52% 50%}
 #fRecuerdo figure:after{background:linear-gradient(180deg,transparent 86%,var(--papel) 100%)}
 .port-dice{font-family:var(--titulos);font-style:italic;font-weight:400;
   font-size:clamp(17px,4.6vw,22px);line-height:1.4;color:var(--crema);
@@ -1257,6 +1267,9 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
     </div>
   </section>
 
+  <!-- Foto de bebé (13/12/2026): entre la cuenta (claro) y la fecha (oscuro). -->
+  <section class="seccion franja tras-clara bebe" id="fBebe1" hidden></section>
+
   <!-- ══════════ 4 · guardá la fecha ══════════ -->
   <section class="seccion oscura arco" id="sFecha" data-ico="calendario">
     <div class="caja">
@@ -1318,6 +1331,8 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
        renglón: un número puesto a ojo acá es el invitado
        transfiriendo de menos, y un nombre inventado al lado de un
        alias es peor que ninguno. -->
+  <section class="seccion franja tras-clara bebe" id="fBebe2" hidden></section>
+
   <section class="seccion oscura arco" id="detalles">
     <div class="capsula ap">
       <div class="orla arriba" aria-hidden="true"></div>
@@ -1366,6 +1381,8 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
       <div class="player ap d1" id="player"></div>
     </div>
   </section>
+
+  <section class="seccion franja tras-clara bebe" id="fBebe3" hidden></section>
 
   <!-- ══════════ 7 · la confirmación ══════════ -->
   <section class="seccion oscura arco" id="confirmar" data-ico="sobre">
@@ -1508,7 +1525,17 @@ const CONFIG = {
   bebida: "Traé tu bebida.",
   valorTarjeta: "",
   portada: "",                   // HUECO · las fotos llegan después de la sesión
-  franjas: {},
+  /* Fotos (13/12/2026), de ida y vuelta: bebé, hoy, bebé, hoy, bebé y,
+     al final, la bola en su mano. Las de bebé van en blanco y negro
+     (son de celular viejo y así se unifican); las de la sesión, a color. */
+  franjas: {
+    fBebe1:    { foto: "fotos/bebe1.webp",   alt: "Chiara de bebé, gateando" },
+    fRecuerdo: { foto: "fotos/perfil.webp",  alt: "Chiara con su corona, sosteniendo la pelota de sus XV" },
+    fBebe2:    { foto: "fotos/bebe2.webp",   alt: "Chiara de bebé, sonriendo" },
+    fBrindis:  { foto: "fotos/espalda.webp", alt: "Chiara de espaldas, con su corona y la pelota de sus XV" },
+    fBebe3:    { foto: "fotos/bebe3.webp",   alt: "Chiara de bebé, sentada y sorprendida" },
+    fHoy:      { foto: "fotos/mano.webp",    alt: "La pelota de sus XV en la mano de Chiara" }
+  },
   logo: "",
   alias: "chiara.gmp",           // tal cual
   titular: "",                   // HUECO · no lo mandaron
