@@ -443,6 +443,10 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
 .camara .grano-visor{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   transition:opacity .25s}
+.camara .vineta-v{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.7) 100%)}
+.camara .sello-v{position:absolute;right:7%;bottom:27%;pointer-events:none;opacity:0;transition:opacity .25s;
+  font:700 15px "Courier New",monospace;color:#ff9a2e;text-shadow:0 0 8px rgba(255,110,0,.85)}
 .camara .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .camara .flash.on{animation:flashea .32s ease-out}
 @keyframes flashea{0%{opacity:.9}100%{opacity:0}}
@@ -1376,6 +1380,211 @@ if(HAY_DEMO){
   guarda.escribir('ce:rollo:'+DEMO_COD, JSON.stringify({token:TOKEN_DEMO,nombre:'Vos'}));
 }
 
+/* ══════════ la cola de subidas: la foto se guarda en el teléfono ANTES de subirla ══════════
+   Hasta acá, si las tres tentativas fallaban la foto quedaba solo en la
+   memoria de la pestaña: el invitado recargaba, o se le cerraba el navegador
+   de adentro de WhatsApp, y se perdía (medido el 14/12/2026).
+   Ahora cada envío se anota en IndexedDB —un cajón del propio teléfono— antes
+   de salir, y se borra SOLO cuando la nube confirmó. Lo que no llegó queda
+   ahí, se manda solo cuando vuelve la señal (al abrir la página, con el
+   evento "online" y cada 30 s) y, si nada anda, se puede guardar en el
+   teléfono y mandar por otro lado.
+   Está copiada tal cual en muro.html y en rollo.html: si cambia, cambia en
+   los dos (igual que normalizarCodigo). */
+const COLA=(()=>{
+  const BD='ce-cola', ALM='pend', memoria=new Map();
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false;
+  const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
+  const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
+  /* si IndexedDB no está (modo privado de algunos navegadores) queda la
+     memoria de la pestaña: peor que el cajón, mejor que nada */
+  function abrir(){
+    if(abierta) return abierta;
+    abierta=new Promise(ok=>{
+      if(!hay()) return ok(null);
+      let q; try{ q=indexedDB.open(BD,1); }catch(e){ return ok(null); }
+      q.onupgradeneeded=()=>{ try{ q.result.createObjectStore(ALM,{keyPath:'id'}); }catch(e){} };
+      q.onsuccess=()=>ok(q.result);
+      q.onerror=q.onblocked=()=>ok(null);
+    });
+    return abierta;
+  }
+  const pedir=(modo,fn)=>abrir().then(db=>{
+    if(!db) return null;
+    return new Promise(ok=>{
+      try{
+        const t=db.transaction(ALM,modo), r=fn(t.objectStore(ALM));
+        t.oncomplete=()=>ok(r&&'result' in r?r.result:true);
+        t.onerror=t.onabort=()=>ok(null);
+      }catch(e){ ok(null); }
+    });
+  });
+  const api={
+    async poner(reg){
+      reg.creado=reg.creado||Date.now();
+      memoria.set(reg.id,reg);
+      await pedir('readwrite',s=>s.put(reg));
+      /* pedirle al navegador que no tire el cajón si falta lugar */
+      try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+      refrescar();
+    },
+    ocupar(id){ enCurso.add(id); refrescar(); },
+    liberar(id){ enCurso.delete(id); refrescar(); },
+    async quitar(id){ memoria.delete(id); await pedir('readwrite',s=>s.delete(id)); refrescar(); },
+    async marcar(id,cambios){
+      const r=(await api.todos()).find(x=>x.id===id); if(!r) return;
+      Object.assign(r,cambios); memoria.set(id,r);
+      await pedir('readwrite',s=>s.put(r));
+    },
+    async todos(){
+      const d=await pedir('readonly',s=>s.getAll());
+      const m=new Map(memoria);
+      (Array.isArray(d)?d:[]).forEach(r=>m.set(r.id,r));
+      return [...m.values()].sort((a,b)=>(a.creado||0)-(b.creado||0));
+    },
+    /* Manda lo que haya. subirUno(reg) tira un error con .rechazo=true si la
+       nube dijo que NO (no cambia por insistir) y cualquier otro error si
+       fue un corte (se vuelve a intentar más tarde, y se corta la tanda: sin
+       señal, insistir con las demás es gastar batería). */
+    async drenar(){
+      if(corriendo||!config) return;
+      corriendo=true; subiendoAhora=true; refrescar();
+      try{
+        for(const r of await api.todos()){
+          if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
+          try{ await config.subir(r); await api.quitar(r.id); }
+          catch(e){
+            if(e&&e.rechazo){
+              await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
+              if(config.alRechazar){ try{ await config.alRechazar(r,e); }catch(_){} }
+            }else{
+              await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
+              break;
+            }
+          }
+        }
+      }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+    },
+    /* bajar al teléfono lo que no se pudo subir: la última salida */
+    async guardarCopias(){
+      const lista=await api.todos(); let n=0;
+      for(const r of lista){
+        if(!r.blob) continue;
+        const ext=(r.blob.type||'').includes('png')?'png':(r.blob.type||'').includes('video')?'mp4':'jpg';
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(r.blob);
+        a.download=`${String(r.codigo||'foto').replace(/[^A-Za-z0-9_-]/g,'')}-${String(r.id).replace(/[^A-Za-z0-9_-]/g,'').slice(-10)}.${ext}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href),60000); n++;
+        await new Promise(f=>setTimeout(f,350));
+      }
+      return n;
+    },
+    async descartar(){
+      for(const r of await api.todos()){
+        if(r.estado!=='rechazada') continue;
+        if(config&&config.alDescartar){ try{ await config.alDescartar(r); }catch(_){} }
+        await api.quitar(r.id);
+      }
+    },
+    armar(c){
+      config=c;
+      const tic=()=>api.drenar();
+      setTimeout(tic,1500);
+      addEventListener('online',tic);
+      addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
+      clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
+      refrescar();
+    },
+    /* el cartelito: aparece solo cuando hay algo sin subir */
+    async refrescar(){
+      if(!config||!document.body) return;
+      const lista=await api.todos();
+      /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
+         pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
+         etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
+         botón "Enviar" y no se podía tocar) */
+      const modo=(config.modo&&config.modo())||'normal';
+      if((!pend.length&&!mal.length)||modo==='oculto'){ if(chip){ chip.remove(); chip=null; } return; }
+      if(!chip){
+        if(!document.getElementById('colaEstilo')){
+          const e=document.createElement('style'); e.id='colaEstilo';
+          e.textContent=`.cola-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+            max-width:440px;margin:0 auto;z-index:9000;background:#0B2A52;color:#EAF1FB;border:1px solid #F7EFC6;
+            border-radius:16px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:400 13.5px/1.5 'Hanken Grotesk',system-ui,sans-serif;
+            animation:colaEntra .35s ease-out}
+            .cola-chip b{display:block;font-weight:600;font-size:14.5px;margin-bottom:2px;color:#fff}
+            .cola-chip p{margin:0 0 10px;color:#C9D8EE}
+            .cola-chip .fila{display:flex;gap:8px;flex-wrap:wrap}
+            .cola-chip button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid rgba(247,239,198,.55);
+            background:transparent;color:#F7EFC6;font:600 13px 'Hanken Grotesk',system-ui,sans-serif;padding:0 14px;cursor:pointer}
+            .cola-chip button.p{background:#F7EFC6;color:#0B2A52;border-color:#F7EFC6}
+            .cola-chip button:disabled{opacity:.55}
+            .cola-chip.mini{bottom:auto;top:calc(196px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:12px;pointer-events:none;animation:none}
+            @keyframes colaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+            @media (prefers-reduced-motion:reduce){.cola-chip{animation:none}}`;
+          document.head.appendChild(e);
+        }
+        chip=document.createElement('div'); chip.className='cola-chip'+(''); chip.setAttribute('role','status');
+        document.body.appendChild(chip);
+      }
+      chip.classList.toggle('mini',modo==='mini');
+      const una=config.cosa, varias=config.cosas;
+      if(modo==='mini'){
+        chip.innerHTML=`${pend.length+mal.length} ${pend.length+mal.length===1?una:varias} sin subir · se manda${pend.length+mal.length===1?'':'n'} sola${pend.length+mal.length===1?'':'s'}`;
+        return;
+      }
+      let titulo, texto;
+      if(pend.length){
+        titulo=`${pend.length} ${pend.length===1?una:varias} sin subir`;
+        texto=subiendoAhora?'Subiendo…':'Está guardada en tu teléfono y se manda sola apenas haya señal.';
+        if(mal.length) texto+=` Además ${mal.length} no se pudo${mal.length===1?'':'ieron'} subir.`;
+      }else{
+        titulo=`${mal.length} ${mal.length===1?una:varias} no se pudo subir`;
+        texto='La fiesta no la aceptó. Guardala en tu teléfono y mandásela por WhatsApp a quien organiza.';
+      }
+      chip.innerHTML=`<b>${titulo}</b><p>${texto}</p><div class="fila">
+        ${pend.length?`<button class="p" data-a="reintentar"${subiendoAhora?' disabled':''}>Reintentar ahora</button>`:''}
+        <button data-a="guardar">Guardar en el teléfono</button>
+        ${mal.length&&!pend.length?`<button data-a="descartar">Descartar</button>`:''}</div>`;
+      chip.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+        const a=b.dataset.a;
+        if(a==='reintentar'){ b.disabled=true; b.textContent='Subiendo…'; await api.drenar(); }
+        else if(a==='guardar'){ b.disabled=true; await api.guardarCopias(); b.disabled=false; }
+        else if(a==='descartar'){ await api.descartar(); }
+      });
+    }
+  };
+  const refrescar=()=>{ try{ api.refrescar(); }catch(e){} };
+  addEventListener('hashchange',refrescar);
+  return api;
+})();
+
+/* Lo que la cola le pide al rollo: subir de nuevo UNA foto guardada, a la
+   misma ruta que ya tiene reservada (no gasta otra del cupo). Una negativa
+   de la nube devuelve el cupo y deja la foto aparte para guardarla a mano. */
+const devolverCupo=async r=>{
+  try{ await SB.rpc('ce_devolver_foto',{p_codigo:r.codigo,p_token:r.token,p_ruta:r.ruta}); }catch(_){}
+};
+const COLA_ROLLO_CONFIG={
+  cosa:'foto', cosas:'fotos',
+  modo:()=>document.querySelector('#disparo')?'mini':'normal',
+  async subir(r){
+    try{ await SB.subir(r.ruta,r.blob); }
+    catch(e){
+      /* "ya existe" = llegó y se perdió la respuesta: es un éxito */
+      if(e&&e.estado===409) return;
+      const n=e&&typeof e.estado==='number'?e.estado:null;
+      if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
+      throw e;
+    }
+  },
+  alRechazar:devolverCupo,
+  alDescartar:devolverCupo
+};
+
 /* "grano" es cuánta textura de película lleva cada uno. Sin esto un filtro
    es apenas un cambio de color; el grano es lo que hace que parezca film. */
 /* "corto" es el nombre que va debajo de la muestra en la tira: con el
@@ -1388,6 +1597,15 @@ const FILTROS=[
   {id:'bn',      nombre:'Blanco y negro', corto:'B y N',   css:'grayscale(1) contrast(1.15) brightness(1.05)', grano:20, muestra:'linear-gradient(135deg,#111,#ccc)'},
   {id:'flash',   nombre:'Flash',          corto:'Flash',   css:'contrast(1.28) brightness(1.15) saturate(.85)', grano:8,  muestra:'linear-gradient(135deg,#20242c,#eef2f8)'},
   {id:'dorado',  nombre:'Dorado',         corto:'Dorado',  css:'sepia(.35) saturate(1.4) hue-rotate(-8deg) contrast(1.05) brightness(1.02)', grano:16, muestra:'linear-gradient(135deg,#6FA3DC,#D7E6F7)'}
+,
+  /* Los de acá abajo son de la tanda del 14/12/2026. "base" es el filtro
+     que la base de datos ya conoce y se anota si todavía no sabe el nuevo
+     (ver tomarFoto). "vineta" oscurece los bordes y "fecha" estampa el
+     día en naranja, como las descartables de verdad. */
+  {id:'descartable', nombre:'Descartable',  corto:'Descart.', css:'contrast(1.12) saturate(1.3) sepia(.18) brightness(1.05)', grano:18, vineta:.45, fecha:true, base:'clasico', muestra:'linear-gradient(135deg,#8a4b12,#ff9a2e)'},
+  {id:'polaroid', nombre:'Polaroid',        corto:'Polaroid', css:'contrast(.92) brightness(1.1) saturate(1.15) sepia(.14) hue-rotate(-6deg)', grano:10, base:'clasico', muestra:'linear-gradient(135deg,#d9c3a0,#f6efe2)'},
+  {id:'cine',     nombre:'Cine',            corto:'Cine',     css:'contrast(1.2) saturate(.8) hue-rotate(-16deg) brightness(.96)', grano:22, vineta:.6, base:'flash', muestra:'linear-gradient(135deg,#0d2b3a,#4a8fa8)'},
+  {id:'verano',   nombre:'Verano',          corto:'Verano',   css:'saturate(1.55) contrast(1.06) brightness(1.08) sepia(.1) hue-rotate(-10deg)', grano:6, base:'dorado', muestra:'linear-gradient(135deg,#ff7a3d,#ffd36e)'}
 ];
 
 /* ══════════ el filtro de la foto guardada ══════════
@@ -1438,6 +1656,30 @@ function matricesDe(css){
   return lista;
 }
 const lim=v=>v<0?0:v>255?255:v;
+/* Lo que no es color: la viñeta (bordes oscuros) y la fecha estampada. Va
+   DESPUÉS del color y del grano, igual en la muestra, en la foto de la
+   cámara y en la que se importa. */
+function adornar(ctx,w,h,f){
+  if(f.vineta){
+    const g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.32,w/2,h/2,Math.hypot(w,h)/2);
+    g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${f.vineta})`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
+  }
+  if(f.fecha){
+    const d=new Date();                 // la hora del teléfono, que es la de la fiesta
+    const t=`'${String(d.getFullYear()).slice(2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`;
+    const px=Math.max(12,Math.round(h*.045));
+    ctx.save();
+    ctx.font=`700 ${px}px "Courier New",monospace`; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
+    ctx.shadowColor='rgba(255,110,0,.85)'; ctx.shadowBlur=px*.45;
+    ctx.fillStyle='#ff9a2e'; ctx.fillText(t,w-px*.9,h-px*.9);
+    ctx.restore();
+  }
+}
+function aplicarFiltroDe(ctx,w,h,f){
+  aplicarFiltro(ctx,w,h,f.css,f.grano);
+  adornar(ctx,w,h,f);
+}
 function aplicarFiltro(ctx,w,h,css,grano){
   const ms=matricesDe(css);
   const gr=grano||0;
@@ -1876,6 +2118,7 @@ async function vCamara(m,guardado,estado){
     <div class="lente">
       <video id="video" autoplay playsinline muted></video>
       <div class="grano-visor" id="granoVisor"></div>
+      <div class="vineta-v" id="vinetaV"></div><div class="sello-v" id="selloV"></div>
       <div class="flash" id="flash"></div>
       <div class="velo-arr"></div><div class="velo-aba"></div>
     </div>
@@ -1956,11 +2199,20 @@ async function vCamara(m,guardado,estado){
       if(!usarTrasera){ x.translate(c.width,0); x.scale(-1,1); }
       x.drawImage(video, cx,cy,lado,lado, 0,0,c.width,c.height);
       x.restore();
-      aplicarFiltro(x,c.width,c.height,f.css,f.grano);
+      aplicarFiltroDe(x,c.width,c.height,f);
     });
   }
   const granoVisor=app.querySelector('#granoVisor');
-  const pintarGranoVisor=()=>{ if(granoVisor) granoVisor.style.opacity=String((filtroActual.grano||0)/26); };
+  const vinetaV=app.querySelector('#vinetaV'), selloV=app.querySelector('#selloV');
+  const pintarGranoVisor=()=>{
+    if(granoVisor) granoVisor.style.opacity=String((filtroActual.grano||0)/26);
+    if(vinetaV) vinetaV.style.opacity=String(filtroActual.vineta?Math.min(1,filtroActual.vineta/.6):0);
+    if(selloV){
+      const d=new Date();
+      selloV.textContent=`'${String(d.getFullYear()).slice(2)} ${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getDate()).padStart(2,'0')}`;
+      selloV.style.opacity=filtroActual.fecha?'1':'0';
+    }
+  };
   /* ── la tira se pliega ──
      Los cinco filtros en vivo son lo mejor que tiene esta pantalla, pero
      el filtro se elige UNA vez y el disparador se toca veinticuatro. Con
@@ -2082,6 +2334,7 @@ async function vCamara(m,guardado,estado){
   function flash(){
     const f=app.querySelector('#flash'); if(!f) return;
     f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(_){}   // el clic del obturador
   }
   /* ── el rollo y la línea que guía ──
      Las dos cosas que faltaban en esta pantalla: VER que las fotos se
@@ -2136,6 +2389,22 @@ async function vCamara(m,guardado,estado){
     }
   }
 
+  /* Una negativa de la nube (un 4xx que no es 408 ni 429) no cambia por
+     insistir. Todo lo demás —un corte, un 5xx, un tiempo agotado— sí. */
+  const esNegativa=e=>{ const n=e&&typeof e.estado==='number'?e.estado:null;
+    return n!==null && n>=400 && n<500 && n!==408 && n!==429; };
+  /* La base solo conoce cinco ids de filtro. El filtro se aplica en el
+     teléfono, así que lo que se anota es una etiqueta: si la base todavía
+     no conoce uno nuevo, se anota el más parecido que sí conoce. */
+  async function tomarFoto(filtro,ruta){
+    const args=f=>({p_codigo:m.codigo,p_token:token,p_filtro:f,p_ruta:ruta});
+    try{ return await SB.rpc('ce_tomar_foto',args(filtro)); }
+    catch(e){
+      const f=FILTROS.find(x=>x.id===filtro);
+      if(f&&f.base&&/filtro/i.test(String((e&&e.message)||''))) return SB.rpc('ce_tomar_foto',args(f.base));
+      throw e;
+    }
+  }
   async function subirDisparo(canvas){
     const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',.86));
     if(!blob) throw new Error('No se pudo preparar la foto');
@@ -2144,22 +2413,35 @@ async function vCamara(m,guardado,estado){
        orden en que la base puede garantizar el cupo. Si la subida falla, hay
        que devolver la foto, si no el invitado la pierde sin haber sacado nada
        (en un salón con mala señal, pasa todo el tiempo). */
-    const r=await SB.rpc('ce_tomar_foto',{p_codigo:m.codigo,p_token:token,p_filtro:filtroActual.id,p_ruta:ruta});
+    const r=await tomarFoto(filtroActual.id,ruta);
+    /* La foto se guarda en el teléfono ANTES de subirla (ver COLA): si el
+       wifi del salón no da, no se pierde ni ella ni el lugar del cupo. */
+    if(!HAY_DEMO){ await COLA.poner({id:ruta, codigo:m.codigo, token, ruta, filtro:filtroActual.id, blob, estado:'enviando'}); COLA.ocupar(ruta); }
+    let enCola=false;
     try{
-      await SB.subir(ruta,blob);
+      try{ await SB.subir(ruta,blob); } finally{ if(!HAY_DEMO) COLA.liberar(ruta); }
+      if(!HAY_DEMO) await COLA.quitar(ruta);
     }catch(e){
-      /* Si la devolución tampoco se pudo, el mensaje NO puede decir que se
-         devolvió: es la regla de no mentirle al usuario. Le decimos que la
-         intente de nuevo, que es lo único cierto que le sirve. */
-      let devuelta=false;
-      try{ await SB.rpc('ce_devolver_foto',{p_codigo:m.codigo,p_token:token,p_ruta:ruta}); devuelta=true; }
-      catch(_){}
-      throw new Error(devuelta ? 'no se pudo subir, la foto te la devolvimos'
-                               : 'no se pudo subir, probá de nuevo');
+      if(!HAY_DEMO && !esNegativa(e)){
+        /* Un corte, no una negativa: la foto SÍ se sacó. Queda guardada y
+           se sube sola; el cupo ya está tomado, no se devuelve. */
+        enCola=true;
+      }else{
+        /* Una negativa de verdad: se devuelve el cupo, como siempre. Si la
+           devolución tampoco se pudo, el mensaje NO puede decir que se
+           devolvió: es la regla de no mentirle al usuario. */
+        let devuelta=false;
+        try{ await SB.rpc('ce_devolver_foto',{p_codigo:m.codigo,p_token:token,p_ruta:ruta}); devuelta=true; }
+        catch(_){}
+        if(!HAY_DEMO) await COLA.quitar(ruta);
+        throw new Error(devuelta ? 'no se pudo subir, la foto te la devolvimos'
+                                 : 'no se pudo subir, probá de nuevo');
+      }
     }
     const quedan=Number(r&&r.restantes);
     restantes=Number.isFinite(quedan)?quedan:Math.max(0,restantes-1);
     pintarContador(true); flash();
+    if(enCola) avisar('La foto quedó guardada en tu teléfono y se sube sola cuando haya señal.');
     /* Sacada la primera, el filtro ya está elegido: abajo queda una sola
        cosa para tocar. */
     if(filtrosAbiertos) mostrarFiltros(false);
@@ -2188,7 +2470,7 @@ async function vCamara(m,guardado,estado){
       if(!usarTrasera){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
       ctx.drawImage(video,0,0,canvas.width,canvas.height);
       ctx.setTransform(1,0,0,1,0,0);
-      aplicarFiltro(ctx,canvas.width,canvas.height,filtroActual.css,filtroActual.grano);
+      aplicarFiltroDe(ctx,canvas.width,canvas.height,filtroActual);
       await subirDisparo(canvas);
     }catch(e){ avisar('No se pudo tomar la foto: '+(e.message||e)); }
     disparando=false; btnDisparo.disabled=false;
@@ -2215,7 +2497,7 @@ async function vCamara(m,guardado,estado){
       canvas.width=ancho; canvas.height=Math.round(ancho*img.naturalHeight/img.naturalWidth);
       const ctx=canvas.getContext('2d');
       ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      aplicarFiltro(ctx,canvas.width,canvas.height,filtroActual.css,filtroActual.grano);
+      aplicarFiltroDe(ctx,canvas.width,canvas.height,filtroActual);
       await subirDisparo(canvas);
     }catch(err){ avisar('No se pudo usar esa foto: '+(err.message||err)); }
     e.target.value=''; disparando=false;
@@ -2933,6 +3215,16 @@ async function vAjustes(codigo){
         direcciones de las fotos se firman por ese rato y no se pueden anular
         antes.</p>`:''}
 
+    <!-- Cuando a un invitado no le subió una foto y te la mandó por otro
+         lado: la sumás vos, con la clave del rollo. Aparece en el álbum a
+         nombre de "Subida a mano". Necesita sql/subida_manual.sql. -->
+    <p class="rotulito">Subir fotos a mano</p>
+    <p class="ayudita" style="margin:0 0 12px">Si un invitado no pudo subir su foto y te la mandó por WhatsApp,
+      sumala vos: aparece en el álbum como "Subida a mano" y no gasta fotos de nadie.</p>
+    <label class="hilo-btn" for="manoArchivos" style="display:block;text-align:center;cursor:pointer">Elegir fotos</label>
+    <input id="manoArchivos" type="file" accept="image/*" multiple hidden>
+    <p class="ayudita" id="manoEstado" role="status" style="margin:10px 0 0"></p>
+
     <p class="rotulito">La clave de este rollo</p>
     ${clave?`<p class="clave-gr">${esc(clave)}</p>
       <p class="ayudita">Guardala. Desde otro teléfono te la vamos a pedir para manejar este rollo.</p>
@@ -2986,6 +3278,43 @@ async function vAjustes(codigo){
   const bO=$('#ocultar'); if(bO) bO.onclick=()=>guardar({revelado:false,revela_en:null},'Oculto de nuevo');
   const bC=$('#copiarClave'); if(bC) bC.onclick=()=>copiar(clave,'Clave copiada');
   $('#cerrar').onclick=()=>guardar({cerrado:!m.cerrado}, m.cerrado?'Rollo abierto':'Rollo cerrado');
+  /* ── subir fotos a mano ── */
+  const manoIn=$('#manoArchivos'), manoEst=$('#manoEstado');
+  manoIn.onchange=async ev=>{
+    const lista=[...ev.target.files]; if(!lista.length) return;
+    let hechas=0, falló=0, sinSql=false;
+    for(let i=0;i<lista.length;i++){
+      manoEst.textContent=`Subiendo ${i+1} de ${lista.length}…`;
+      try{
+        const dir=URL.createObjectURL(lista[i]);
+        let img;
+        try{ img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im);
+              im.onerror=()=>rej(new Error('no pude abrir esa foto')); im.src=dir; }); }
+        finally{ URL.revokeObjectURL(dir); }
+        const ancho=Math.min(img.naturalWidth,1600);
+        const c=document.createElement('canvas');
+        c.width=ancho; c.height=Math.round(ancho*img.naturalHeight/img.naturalWidth);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.86));
+        if(!blob) throw new Error('no pude preparar la foto');
+        const token='manual-'+codigo, ruta=`${codigo}/${token}/${nuevoId()}.jpg`;
+        await SB.rpc('ce_reservar_manual',{p_codigo:codigo,p_ruta:ruta},clave);
+        if(!HAY_DEMO){ await COLA.poner({id:ruta, codigo, token, ruta, blob, estado:'enviando'}); COLA.ocupar(ruta); }
+        try{ await SB.subir(ruta,blob); } finally{ if(!HAY_DEMO) COLA.liberar(ruta); }
+        if(!HAY_DEMO) await COLA.quitar(ruta);
+        hechas++;
+      }catch(err){
+        const t=String((err&&err.message)||err);
+        if(/PGRST202|does not exist|Could not find the function/i.test(t)){ sinSql=true; break; }
+        console.error('mano',err); falló++;
+      }
+    }
+    ev.target.value='';
+    manoEst.textContent = sinSql
+      ? 'Todavía no está activada en la base: avisá a Click Eterno.'
+      : falló ? `Subió ${hechas}. ${falló} no se pudo${falló===1?'':'ieron'}: si quedó guardada en este teléfono, se manda sola cuando haya señal.`
+              : `Listo: ${hechas} ${hechas===1?'foto subida':'fotos subidas'}. Ya están en el álbum.`;
+  };
   /* Primero la web y después el SQL: mientras camaras.sql no esté corrido
      la función no existe y PostgREST contesta PGRST202. Eso no es un error
      del organizador y no se le puede mostrar como tal. */
@@ -3458,6 +3787,8 @@ if(HAY_DEMO){
   }
 }
 pintar();
+/* lo que quedó sin subir se manda solo (ver COLA) */
+if(!HAY_DEMO) COLA.armar(COLA_ROLLO_CONFIG);
 addEventListener('pagehide',detenerCamara);
 addEventListener('unhandledrejection',e=>{ console.error(e.reason); avisar('Algo falló: probá de nuevo'); e.preventDefault(); });
 /* Y lo que revienta SIN promesa de por medio. El muro ya lo tenía y el

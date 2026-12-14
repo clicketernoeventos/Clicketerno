@@ -2379,6 +2379,76 @@ marca-mansion/herramientas/glifos.json marca-mansion/logos` y
 `node marca-mansion/herramientas/png.js marca-mansion/logos`. La app
 `/mansion` todavía tiene la cara vieja: se cambia cuando el dueño apruebe.
 
+## La cola de subidas y el respaldo de las fotos (14/12/2026)
+
+Salió de una prueba a fondo de las dos apps. **Lo que se midió roto:** si las
+tres tentativas de subida fallaban, la foto quedaba solo en la memoria de la
+pestaña; el invitado recargaba (o se le cerraba el navegador de adentro de
+WhatsApp) y se perdía. En el rollo, además, se devolvía el lugar del cupo.
+
+**Lo que hay ahora, en `muro.html` y `rollo.html`** (el bloque `COLA` está
+copiado igual en los dos, como `normalizarCodigo`: si cambia, cambia en los
+dos):
+
+- **La foto se guarda en el teléfono ANTES de subir** (IndexedDB, base
+  `ce-cola`) y se borra solo cuando la nube confirmó. Es el respaldo
+  "al mismo tiempo" que se pidió.
+- **Lo que no llegó se manda solo**: al abrir la página, con el evento
+  `online`, al volver a la pestaña y cada 30 s. Si nada anda, un cartelito
+  ofrece **Reintentar ahora**, **Guardar en el teléfono** (baja el archivo
+  para mandarlo por WhatsApp a quien organiza) y **Descartar**.
+- **El cartel NUNCA tapa lo que hay que tocar**: no se muestra en la pantalla
+  de enviar del muro ni en la del salón, y en la cámara del rollo es una
+  etiqueta que no recibe toques. (Lo encontró `pruebas/cola.js`: tapaba el
+  botón "Enviar".)
+- **Una negativa de la fiesta (4xx salvo 408/429) no se insiste**: queda
+  marcada "rechazada" con salida manual, y en el rollo ahí sí se devuelve el
+  lugar. **Un corte NO es una negativa**: la foto del rollo se sacó, se queda
+  guardada y el lugar del cupo se queda tomado (reintentar la misma ruta no
+  gasta otra).
+- **Un "ya existe" en un reintento es éxito** también en el muro
+  (`SB.archivo(..., esReintento)`), y el id del envío se queda con la foto:
+  tocar "Enviar" dos veces es el mismo recuerdo, no dos. Lo que el invitado
+  está mandando AHORA (`COLA.ocupar`) la cola no lo toca.
+- **Subir a mano** (organizador): muro → Ajustes → "Subir fotos a mano"
+  (anda ya, sin SQL); rollo → Ajustes → "Subir fotos a mano", que necesita
+  **`sql/subida_manual.sql`** (función `ce_reservar_manual`, con la clave del
+  evento; aparecen en el álbum como "Subida a mano" y no gastan cupo). Sin el
+  SQL el botón avisa "todavía no está activada". Medida por
+  `sql/subida_manual_probar.sql` (12 fallas sin la función, 0 con ella).
+- **Respaldo en la compu**: `node respaldo/bajar-fotos.js <muro|rollo>
+  <CODIGO> <CLAVE> [carpeta]` baja todo (pagina, firma de a 100, reintenta,
+  no repite lo ya bajado) y deja `manifiesto.json` + `recuerdos.csv` (los
+  saludos escritos). La clave no queda escrita. El rollo se baja recién
+  revelado. La carpeta de salida (`respaldo-fotos/`) está en `.gitignore` y
+  `.assetsignore`: son fotos de personas. Correrlo la madrugada de la fiesta
+  y antes de la limpieza de los 90 días. **El plan Pro de Supabase guarda
+  copias de la base (7 días) pero NO de los archivos del depósito**: este
+  script es esa copia.
+- **Filtros nuevos del rollo**: Descartable (fecha naranja estampada +
+  viñeta), Polaroid, Cine (viñeta) y Verano, al final de la tira (los cinco
+  de siempre no se movieron de lugar). La base solo conoce cinco ids de
+  filtro: si rechaza uno nuevo (`Filtro inválido`), `tomarFoto()` reintenta
+  con el `base` del filtro, así que **no hizo falta SQL** y una foto nunca se
+  pierde por eso. Vibración corta al disparar. El estampado y la viñeta se
+  hacen en `adornar()`, igual en la muestra, en la foto de la cámara y en la
+  importada.
+
+Pruebas: `pruebas/cola.js` (43 comprobaciones; contra el código anterior
+falla), `pruebas/respaldo.js` y `sql/subida_manual_probar.sql`.
+`rollo_navegador` cambió de criterio a propósito: un corte ya no devuelve el
+lugar (solo una negativa).
+
+**Plan para contratar Supabase Pro** (el dueño contrata en unas semanas):
+1) Pro (USD 25/mes: 100 GB de archivos, 250 GB de descargas, no se pausa;
+verificar precios en supabase.com/pricing el día que se pague); dejar el
+*spend cap* prendido. 2) Correr `sql/subida_manual.sql` y después
+`sql/estado.sql` (todo `true`). 3) Una prueba real con 15–20 teléfonos en un
+wifi parecido al del salón: es lo único que no se puede simular. 4) El día
+antes de cada fiesta, mirar que el proyecto esté activo. 5) La madrugada
+después, `bajar-fotos.js`. Cuentas: una foto ≈ 441 KB, 100 invitados × 24 ≈
+1 GB por fiesta → ~90 fiestas vivas en 100 GB.
+
 ## El álbum de la fiesta (servicio futuro, NO hecho)
 
 Analizado el 23/11/2026. **Todavía no se contrató nada**: es el mapa para
@@ -2679,7 +2749,7 @@ menores).
   la propuesta técnica sobre la mesa y comprobada: canvas + `MediaRecorder`
   da un mp4 de ~2,5 MB para 30 segundos, sin servidor. No insistir sin que
   lo pida él.
-- **Contratar Supabase Pro.** Decidido por el dueño: las fotos se quedan
+- **Contratar Supabase Pro** (en unas semanas; el plan paso a paso está en "La cola de subidas y el respaldo de las fotos"). Decidido por el dueño: las fotos se quedan
   donde están, no se mudan a R2. Hay DOS motivos, y el segundo es peor que
   el primero.
   **El depósito**: una foto pesa ~441 KB y un evento de 100 invitados con

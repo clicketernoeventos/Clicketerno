@@ -1725,7 +1725,7 @@ const SB = {
      cerrado— y repetirla es hacerlo esperar para darle el mismo error.
      Y si el teléfono está sin señal, no se gasta un intento al vidrio:
      espera a que vuelva. */
-  async archivo(ruta, blob, alAvanzar){
+  async archivo(ruta, blob, alAvanzar, esReintento){
     const ESPERAS=[1200,3500], ARRANQUE=Date.now(), TOPE_TOTAL=240000;
     let ultimo=null;
     for(let i=0;i<=ESPERAS.length;i++){
@@ -1738,7 +1738,13 @@ const SB = {
         await esperarRed(ESPERAS[i-1]);
       }
       try{ return await this.unArchivo(ruta, blob, alAvanzar); }
-      catch(e){ ultimo=e; if(!seVuelveAIntentar(e)) throw e; }
+      catch(e){
+        /* Un "ya existe" en un REINTENTO es un éxito: el archivo llegó y lo
+           que se perdió fue la respuesta (o la cola lo mandó dos veces).
+           En el primer intento no: ahí es un choque de nombre de verdad. */
+        if(e&&e.estado===409&&(i>0||esReintento)) return `${NUBE.url}/storage/v1/object/public/ce-medios/${ruta}`;
+        ultimo=e; if(!seVuelveAIntentar(e)) throw e;
+      }
     }
     throw ultimo;
   },
@@ -1779,9 +1785,207 @@ const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':
            'audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3',
            'audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-m4a':'m4a'};
 const MAX_MB=60;
-async function subirArchivo(blob, base, alAvanzar){
-  return SB.archivo(`${base}.${EXT[blob.type]||'jpg'}`, blob, alAvanzar);
+async function subirArchivo(blob, base, alAvanzar, esReintento){
+  return SB.archivo(`${base}.${EXT[blob.type]||'jpg'}`, blob, alAvanzar, esReintento);
 }
+
+/* ══════════ la cola de subidas: la foto se guarda en el teléfono ANTES de subirla ══════════
+   Hasta acá, si las tres tentativas fallaban la foto quedaba solo en la
+   memoria de la pestaña: el invitado recargaba, o se le cerraba el navegador
+   de adentro de WhatsApp, y se perdía (medido el 14/12/2026).
+   Ahora cada envío se anota en IndexedDB —un cajón del propio teléfono— antes
+   de salir, y se borra SOLO cuando la nube confirmó. Lo que no llegó queda
+   ahí, se manda solo cuando vuelve la señal (al abrir la página, con el
+   evento "online" y cada 30 s) y, si nada anda, se puede guardar en el
+   teléfono y mandar por otro lado.
+   Está copiada tal cual en muro.html y en rollo.html: si cambia, cambia en
+   los dos (igual que normalizarCodigo). */
+const COLA=(()=>{
+  const BD='ce-cola', ALM='pend', memoria=new Map();
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false;
+  const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
+  const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
+  /* si IndexedDB no está (modo privado de algunos navegadores) queda la
+     memoria de la pestaña: peor que el cajón, mejor que nada */
+  function abrir(){
+    if(abierta) return abierta;
+    abierta=new Promise(ok=>{
+      if(!hay()) return ok(null);
+      let q; try{ q=indexedDB.open(BD,1); }catch(e){ return ok(null); }
+      q.onupgradeneeded=()=>{ try{ q.result.createObjectStore(ALM,{keyPath:'id'}); }catch(e){} };
+      q.onsuccess=()=>ok(q.result);
+      q.onerror=q.onblocked=()=>ok(null);
+    });
+    return abierta;
+  }
+  const pedir=(modo,fn)=>abrir().then(db=>{
+    if(!db) return null;
+    return new Promise(ok=>{
+      try{
+        const t=db.transaction(ALM,modo), r=fn(t.objectStore(ALM));
+        t.oncomplete=()=>ok(r&&'result' in r?r.result:true);
+        t.onerror=t.onabort=()=>ok(null);
+      }catch(e){ ok(null); }
+    });
+  });
+  const api={
+    async poner(reg){
+      reg.creado=reg.creado||Date.now();
+      memoria.set(reg.id,reg);
+      await pedir('readwrite',s=>s.put(reg));
+      /* pedirle al navegador que no tire el cajón si falta lugar */
+      try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+      refrescar();
+    },
+    ocupar(id){ enCurso.add(id); refrescar(); },
+    liberar(id){ enCurso.delete(id); refrescar(); },
+    async quitar(id){ memoria.delete(id); await pedir('readwrite',s=>s.delete(id)); refrescar(); },
+    async marcar(id,cambios){
+      const r=(await api.todos()).find(x=>x.id===id); if(!r) return;
+      Object.assign(r,cambios); memoria.set(id,r);
+      await pedir('readwrite',s=>s.put(r));
+    },
+    async todos(){
+      const d=await pedir('readonly',s=>s.getAll());
+      const m=new Map(memoria);
+      (Array.isArray(d)?d:[]).forEach(r=>m.set(r.id,r));
+      return [...m.values()].sort((a,b)=>(a.creado||0)-(b.creado||0));
+    },
+    /* Manda lo que haya. subirUno(reg) tira un error con .rechazo=true si la
+       nube dijo que NO (no cambia por insistir) y cualquier otro error si
+       fue un corte (se vuelve a intentar más tarde, y se corta la tanda: sin
+       señal, insistir con las demás es gastar batería). */
+    async drenar(){
+      if(corriendo||!config) return;
+      corriendo=true; subiendoAhora=true; refrescar();
+      try{
+        for(const r of await api.todos()){
+          if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
+          try{ await config.subir(r); await api.quitar(r.id); }
+          catch(e){
+            if(e&&e.rechazo){
+              await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
+              if(config.alRechazar){ try{ await config.alRechazar(r,e); }catch(_){} }
+            }else{
+              await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
+              break;
+            }
+          }
+        }
+      }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+    },
+    /* bajar al teléfono lo que no se pudo subir: la última salida */
+    async guardarCopias(){
+      const lista=await api.todos(); let n=0;
+      for(const r of lista){
+        if(!r.blob) continue;
+        const ext=(r.blob.type||'').includes('png')?'png':(r.blob.type||'').includes('video')?'mp4':'jpg';
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(r.blob);
+        a.download=`${String(r.codigo||'foto').replace(/[^A-Za-z0-9_-]/g,'')}-${String(r.id).replace(/[^A-Za-z0-9_-]/g,'').slice(-10)}.${ext}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href),60000); n++;
+        await new Promise(f=>setTimeout(f,350));
+      }
+      return n;
+    },
+    async descartar(){
+      for(const r of await api.todos()){
+        if(r.estado!=='rechazada') continue;
+        if(config&&config.alDescartar){ try{ await config.alDescartar(r); }catch(_){} }
+        await api.quitar(r.id);
+      }
+    },
+    armar(c){
+      config=c;
+      const tic=()=>api.drenar();
+      setTimeout(tic,1500);
+      addEventListener('online',tic);
+      addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
+      clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
+      refrescar();
+    },
+    /* el cartelito: aparece solo cuando hay algo sin subir */
+    async refrescar(){
+      if(!config||!document.body) return;
+      const lista=await api.todos();
+      /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
+         pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
+         etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
+         botón "Enviar" y no se podía tocar) */
+      const modo=(config.modo&&config.modo())||'normal';
+      if((!pend.length&&!mal.length)||modo==='oculto'){ if(chip){ chip.remove(); chip=null; } return; }
+      if(!chip){
+        if(!document.getElementById('colaEstilo')){
+          const e=document.createElement('style'); e.id='colaEstilo';
+          e.textContent=`.cola-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+            max-width:440px;margin:0 auto;z-index:9000;background:#0B2A52;color:#EAF1FB;border:1px solid #F7EFC6;
+            border-radius:16px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:400 13.5px/1.5 'Hanken Grotesk',system-ui,sans-serif;
+            animation:colaEntra .35s ease-out}
+            .cola-chip b{display:block;font-weight:600;font-size:14.5px;margin-bottom:2px;color:#fff}
+            .cola-chip p{margin:0 0 10px;color:#C9D8EE}
+            .cola-chip .fila{display:flex;gap:8px;flex-wrap:wrap}
+            .cola-chip button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid rgba(247,239,198,.55);
+            background:transparent;color:#F7EFC6;font:600 13px 'Hanken Grotesk',system-ui,sans-serif;padding:0 14px;cursor:pointer}
+            .cola-chip button.p{background:#F7EFC6;color:#0B2A52;border-color:#F7EFC6}
+            .cola-chip button:disabled{opacity:.55}
+            .cola-chip.mini{bottom:auto;top:calc(196px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:12px;pointer-events:none;animation:none}
+            @keyframes colaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+            @media (prefers-reduced-motion:reduce){.cola-chip{animation:none}}`;
+          document.head.appendChild(e);
+        }
+        chip=document.createElement('div'); chip.className='cola-chip'+(''); chip.setAttribute('role','status');
+        document.body.appendChild(chip);
+      }
+      chip.classList.toggle('mini',modo==='mini');
+      const una=config.cosa, varias=config.cosas;
+      if(modo==='mini'){
+        chip.innerHTML=`${pend.length+mal.length} ${pend.length+mal.length===1?una:varias} sin subir · se manda${pend.length+mal.length===1?'':'n'} sola${pend.length+mal.length===1?'':'s'}`;
+        return;
+      }
+      let titulo, texto;
+      if(pend.length){
+        titulo=`${pend.length} ${pend.length===1?una:varias} sin subir`;
+        texto=subiendoAhora?'Subiendo…':'Está guardada en tu teléfono y se manda sola apenas haya señal.';
+        if(mal.length) texto+=` Además ${mal.length} no se pudo${mal.length===1?'':'ieron'} subir.`;
+      }else{
+        titulo=`${mal.length} ${mal.length===1?una:varias} no se pudo subir`;
+        texto='La fiesta no la aceptó. Guardala en tu teléfono y mandásela por WhatsApp a quien organiza.';
+      }
+      chip.innerHTML=`<b>${titulo}</b><p>${texto}</p><div class="fila">
+        ${pend.length?`<button class="p" data-a="reintentar"${subiendoAhora?' disabled':''}>Reintentar ahora</button>`:''}
+        <button data-a="guardar">Guardar en el teléfono</button>
+        ${mal.length&&!pend.length?`<button data-a="descartar">Descartar</button>`:''}</div>`;
+      chip.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+        const a=b.dataset.a;
+        if(a==='reintentar'){ b.disabled=true; b.textContent='Subiendo…'; await api.drenar(); }
+        else if(a==='guardar'){ b.disabled=true; await api.guardarCopias(); b.disabled=false; }
+        else if(a==='descartar'){ await api.descartar(); }
+      });
+    }
+  };
+  const refrescar=()=>{ try{ api.refrescar(); }catch(e){} };
+  addEventListener('hashchange',refrescar);
+  return api;
+})();
+
+/* Lo que la cola le pide al muro: mandar de nuevo UN recuerdo guardado.
+   Un 4xx (salvo 408/429) es una negativa de la fiesta —cerrada, muy pesado—
+   y no cambia por insistir: esa queda aparte para guardarla a mano. */
+const COLA_MURO_CONFIG={
+  cosa:'recuerdo', cosas:'recuerdos',
+  modo:()=>/^#(pantalla|proyector|subir)\b/.test(location.hash)?'oculto':'normal',
+  async subir(r){
+    try{ await sumar(r.codigo, {...r.item, blob:r.blob||null}, null, true); }
+    catch(e){
+      const n=e&&typeof e.estado==='number'?e.estado:null;
+      if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
+      throw e;
+    }
+  }
+};
 
 /* ══════════ lo que manda el visitante en la demostración se borra solo ══════════
    La demostración ya vive entera en memoria: se recarga y no queda nada,
@@ -2116,7 +2320,7 @@ async function anotarItem(fila, clave){
   }
   throw ultimo;
 }
-async function sumar(c,it,alAvanzar){
+async function sumar(c,it,alAvanzar,esReintento){
   if(!HAY_NUBE){
     /* Sin nube se guarda en el propio navegador, y ahí un Blob no sobrevive
        a JSON.stringify (quedaba {} y la foto se perdía). Lo pasamos a texto. */
@@ -2135,7 +2339,7 @@ async function sumar(c,it,alAvanzar){
   let url='';
   if(it.blob){
     try{
-      url = await subirArchivo(it.blob, `${c}/${it.id}`, alAvanzar);
+      url = await subirArchivo(it.blob, `${c}/${it.id}`, alAvanzar, esReintento);
     }catch(e){ e.paso='subir el archivo'; throw e; }
     /* La miniatura va aparte y NO es crítica: si falla, el álbum baja la
        foto entera como toda la vida. Lo que no puede pasar es que un
@@ -2144,7 +2348,7 @@ async function sumar(c,it,alAvanzar){
     if(it.kind==='foto'){
       try{
         const chica=await miniaturaBlob(it.blob);
-        if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica);
+        if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica, null, esReintento);
       }catch(e){ console.warn('la foto subió pero sin miniatura',e); }
     }
   }
@@ -3536,6 +3740,18 @@ async function vEvento(codigo, abrirEn){
     </section>
 
     <section class="panel-ev" id="pAjustes" hidden>
+      <div class="tarjeta" id="subidaMano">
+        <p class="titu-s">Subir fotos a mano</p>
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:16px">
+          Si un invitado no pudo subir su foto y te la mandó por WhatsApp, o la querés sumar vos:
+          elegila acá y aparece en la pantalla como cualquier otra.
+          ${m.cerrado?'<b style="color:var(--oro)">El muro está cerrado:</b> reabrilo antes (más abajo) o la fiesta no la acepta.':''}</p>
+        <div class="campo"><label for="manoAutor">Quién la sacó</label>
+          <input id="manoAutor" type="text" maxlength="40" placeholder="Opcional"></div>
+        <label class="hilo-btn" for="manoArchivos" style="display:block;text-align:center;cursor:pointer">Elegir fotos o videos</label>
+        <input id="manoArchivos" type="file" accept="image/*,video/*" multiple hidden>
+        <p class="pie-nota" id="manoEstado" role="status" style="text-align:left;margin-top:12px"></p>
+      </div>
       <div class="tarjeta">
         <p class="titu-s">Datos del evento</p>
         <div class="campo"><label for="edNombre">Nombre</label>
@@ -3724,6 +3940,35 @@ async function vEvento(codigo, abrirEn){
     app.querySelectorAll('#pAjustes .tono').forEach(x=>x.setAttribute('aria-pressed','false'));
     b.setAttribute('aria-pressed','true'); tonoEd=b.dataset.c; tono(tonoEd);
   });
+  /* ── subir fotos a mano ──
+     Cada archivo se anota en la cola del teléfono igual que una subida de
+     invitado: si se corta la señal a la mitad, lo que falta no se pierde y
+     se manda solo. Con la clave del evento puesta, entra aprobada. */
+  const manoIn=app.querySelector('#manoArchivos'), manoEst=app.querySelector('#manoEstado');
+  if(manoIn) manoIn.onchange=async ev=>{
+    const lista=[...ev.target.files]; if(!lista.length) return;
+    const autor=(app.querySelector('#manoAutor').value||'').trim()||'Subida a mano';
+    let hechas=0, falló=0;
+    for(let i=0;i<lista.length;i++){
+      const a=lista[i], esVideo=a.type.startsWith('video');
+      manoEst.textContent=`Subiendo ${i+1} de ${lista.length}…`;
+      try{
+        const blob=esVideo? a : await comprimirBlob(a);
+        if(blob.size>MAX_MB*1024*1024) throw new Error('pesa más de '+MAX_MB+' MB');
+        const id=idNuevo();
+        const item={id, kind:esVideo?'video':'foto', data:'', autor, texto:'', ts:Date.now(), estado:'aprobado'};
+        if(HAY_NUBE){ await COLA.poner({id, codigo, item, blob, estado:'enviando'}); COLA.ocupar(id); }
+        try{ await sumar(codigo,{...item,blob}); } finally{ if(HAY_NUBE) COLA.liberar(id); }
+        if(HAY_NUBE) await COLA.quitar(id);
+        hechas++;
+      }catch(e){ console.error('mano',e); falló++; }
+    }
+    ev.target.value='';
+    manoEst.textContent = falló
+      ? `Subió ${hechas}. ${falló} no se pudo${falló===1?'':'ieron'}: ${HAY_NUBE?'quedó guardada en este teléfono y se manda sola cuando haya señal.':'probá de nuevo.'}`
+      : `Listo: ${hechas} ${hechas===1?'archivo subido':'archivos subidos'}. Ya están en la pantalla y en el álbum.`;
+    if(hechas) recado('Subido');
+  };
   const bDatos=app.querySelector('#guardarDatos');
   if(bDatos) bDatos.onclick=async e=>{
     const b=e.currentTarget;
@@ -4204,6 +4449,7 @@ async function vSubir(codigo){
       };
       const x=zona.querySelector('.x'); if(x) x.onclick=()=>{
         if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
+        if(medio&&medio.id) COLA.quitar(medio.id);   // lo quitó él: no se manda solo
         medio=null;pintarZona();
       };
       contador('#pie');
@@ -4229,6 +4475,7 @@ async function vSubir(codigo){
     /* soltar la foto sin liberar su memoria dejaba el video entero colgado
        del navegador: en un celular, probando de a una, se nota */
     if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
+    if(medio&&medio.id) COLA.quitar(medio.id);
     medio=null;            // lo elegido en la otra solapa no se manda por error
     app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     pintarZona();
@@ -4283,11 +4530,23 @@ async function vSubir(codigo){
       btn.textContent=f>=1?'Revelando…':`Subiendo ${Math.round(f*100)}%`;
     };
     try{
-      const idNuevoItem=idNuevo();
-      await sumar(codigo,{id:idNuevoItem,
+      /* El id se queda con ESTE envío: si falla y el invitado toca de nuevo,
+         es el mismo recuerdo y no uno repetido (la base lo reconoce). */
+      const idNuevoItem=(medio&&medio.id)||idNuevo();
+      if(medio) medio.id=idNuevoItem;
+      const item={id:idNuevoItem,
         kind:medio?medio.kind:'mensaje', blob:medio?medio.blob:null, data:'', autor, texto, ts:Date.now(),
-        estado:m.moderar?'pendiente':'aprobado'},
-        avance);
+        estado:m.moderar?'pendiente':'aprobado'};
+      /* Copia en el teléfono ANTES de salir: es el respaldo para cuando la
+         subida falla. Se borra solo cuando la nube confirmó. */
+      if(HAY_NUBE){
+        const {blob,...sinBlob}=item;
+        await COLA.poner({id:idNuevoItem, codigo, item:sinBlob, blob:blob||null, estado:'enviando'});
+        COLA.ocupar(idNuevoItem);
+      }
+      try{ await sumar(codigo,item,avance); }
+      finally{ if(HAY_NUBE) COLA.liberar(idNuevoItem); }
+      if(HAY_NUBE) await COLA.quitar(idNuevoItem);
       borrarseSolo(codigo, idNuevoItem);
       if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
       vMomento(m,autor);
@@ -4296,7 +4555,9 @@ async function vSubir(codigo){
       btn.disabled=false; btn.classList.remove('subiendo');
       btn.style.removeProperty('--avance');
       btn.textContent='Enviar a la pantalla';
-      recado('Falló al '+(e.paso||'preparar')+' · '+(e.name||'')+' · '+motivo(e));
+      recado((HAY_NUBE
+        ? 'No se pudo enviar ahora. Quedó guardada en tu teléfono y se manda sola cuando haya señal. '
+        : '')+'Falló al '+(e.paso||'preparar')+' · '+(e.name||'')+' · '+motivo(e));
     }
   };
 }
@@ -5309,6 +5570,8 @@ function pintar(ruta){
   return p;
 }
 addEventListener('hashchange',()=>pintar(location.hash.slice(1)||'portada'));
+/* lo que quedó sin subir se manda solo (ver COLA) */
+if(HAY_NUBE) COLA.armar(COLA_MURO_CONFIG);
 
 /* El logo del manual: blanco sobre la tinta, azul sobre el blanco. Se
    cambia solo cada vez que se dibuja una pantalla o cambia la versión. */
