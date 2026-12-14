@@ -88,7 +88,7 @@ console.log('\n─── el alta, paso por paso ───');
      sin el espacio obliga a borrar y volver a escribir. */
   if(arranque!=='Casamiento de ') mal(`la sugerencia deja "${arranque}"`);
   else bien('la sugerencia deja el nombre empezado, listo para seguir');
-  await p.fill('#dato','Flor y Juan'); await p.click('#sig'); await p.waitForTimeout(900);
+  await p.fill('#dato','Flor y Juan'); await p.fill('#act','CE-PRUEBA01'); await p.click('#sig'); await p.waitForTimeout(900);
 
   /* 2 · tipo y fecha */
   await p.click('[data-t="Casamiento"]').catch(()=>{});
