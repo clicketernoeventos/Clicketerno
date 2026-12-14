@@ -17,6 +17,7 @@ function fake({niegaBorrado=false}={}){
   return {db,borrado,instalar:async p=>{
     await p.route('**/storage/v1/object/list/**',r=>r.fulfill({status:200,contentType:'application/json',
       body:JSON.stringify([{name:'f0.jpg'},{name:'f1.jpg'},{name:'f2.jpg'},{name:'portada.jpg'}])}));
+    await p.route('**/storage/v1/object/ce-respaldo/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
     await p.route('**/storage/v1/object/ce-medios**',r=>{
       const req=r.request();
       if(req.method()==='DELETE'){

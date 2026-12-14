@@ -44,6 +44,7 @@ async function montarRutas(page, cfg) {
       st.disparos++;
       return route.fulfill({status:200, contentType:'application/json', body: JSON.stringify({restantes: st.cupo - st.disparos})});
     }
+    if (url.includes('/storage/v1/object/ce-respaldo/')) { llamadas.respaldos=(llamadas.respaldos||0)+1; return route.fulfill({status:200, contentType:'application/json', body:'{}'}); }
     if (url.includes('/storage/v1/object/ce-rollos/')) {
       llamadas.subidas = (llamadas.subidas||0)+1;
       if (cfg.fallaSubida) return route.fulfill({status:500, body:'boom'});
@@ -226,6 +227,7 @@ async function montarRutas(page, cfg) {
     const llamadas={}, estado={...estadoBase(), cupo:10};
     const subidas=[];
     await montarRutas(page,{estado,llamadas});
+    await page.route('**/storage/v1/object/ce-respaldo/**', r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
     await page.route('**/storage/v1/object/ce-rollos/**', async r=>{
       subidas.push((r.request().postDataBuffer()||Buffer.alloc(0)).length);
       return r.fulfill({status:200,contentType:'application/json',body:'{}'});

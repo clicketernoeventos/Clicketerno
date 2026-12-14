@@ -54,8 +54,15 @@ async function muro(browser, subida) {
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route('**/cdnjs.cloudflare.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript',
     body: 'window.QRCode=function(n){n.innerHTML="";};window.QRCode.CorrectLevel={M:0};' }));
+  await p.route('**/storage/v1/object/ce-respaldo/**', r => {
+    est.respaldos = est.respaldos || []; est.orden = est.orden || [];
+    est.respaldos.push(r.request().url().split('/ce-respaldo/')[1]); est.orden.push('R');
+    if (est.respModo === 'cae') return r.abort('connectionfailed');
+    if (est.respModo === '400') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no existe el depósito"}' });
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
+  });
   await p.route('**/storage/v1/object/ce-medios/**', r => {
-    est.subidas.push(r.request().url().split('/ce-medios/')[1]);
+    est.orden = est.orden || []; est.orden.push('A'); est.subidas.push(r.request().url().split('/ce-medios/')[1]);
     if (est.modo === 'cae') return r.abort('connectionfailed');
     if (est.modo === '409') return r.fulfill({ status: 409, contentType: 'application/json', body: '{"message":"The resource already exists"}' });
     if (est.modo === '400') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"fiesta cerrada"}' });
@@ -220,7 +227,15 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
         est.tomar++; est.disparos++;
         return json({ restantes: CUPO - est.disparos });
       }
+      if (u.includes('/storage/v1/object/ce-respaldo/')) {
+        est.respaldos = est.respaldos || []; est.orden = est.orden || [];
+        est.respaldos.push(u); est.orden.push('R');
+        if (est.respModo === 'cae') return route.abort('failed');
+        if (est.respModo === '400') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no existe"}' });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
+      }
       if (u.includes('/storage/v1/object/ce-rollos/')) {
+        est.orden = est.orden || []; est.orden.push('A');
         est.subidas.push(u);
         if (est.modo === 'cae') return route.abort('failed');
         if (est.modo === '400') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"cerrado"}' });

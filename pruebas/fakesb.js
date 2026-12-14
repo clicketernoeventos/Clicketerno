@@ -63,6 +63,11 @@ function crearFake(modo = 'ok', cerrada = true) {
       return route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify(archivosFalsos.slice(desde, desde + Math.min(cuerpo.limit || TOPE, TOPE))) });
     }
+    // ── el respaldo: un depósito aparte, no cuenta como subida del álbum ──
+    if (url.includes('/storage/v1/object/ce-respaldo/')) {
+      pedidos.respaldos = (pedidos.respaldos || 0) + 1;
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
+    }
     // ── storage ──
     if (url.includes('/storage/v1/object/')) {
       subidas++;
