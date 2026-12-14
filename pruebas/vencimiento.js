@@ -68,6 +68,7 @@ function fake({niega=[],relleno=0}={}){
       r.fulfill({status:200,contentType:'application/json',
         body:JSON.stringify(pre?[{name:'f.jpg'}]:[])});
     });
+    await p.route('**/storage/v1/object/ce-respaldo/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
     await p.route('**/storage/v1/object/ce-medios**',r=>{
       const req=r.request();
       if(req.method()==='DELETE'){

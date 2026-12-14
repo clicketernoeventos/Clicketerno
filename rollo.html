@@ -1165,10 +1165,27 @@ const SB = {
     }
     throw ultimo;
   },
-  unaSubida(ruta,blob){
+  /* La copia de respaldo: un depósito aparte (ce-respaldo) donde el teléfono
+     solo puede ESCRIBIR —no leer, no pisar, no borrar—. Mismo camino que la
+     foto del rollo, así que sigue siendo privado hasta el revelado y más
+     allá. Dos intentos y no más: no puede hacerle esperar al invitado más
+     de lo que lo hace esperar el rollo. "Ya existe" es éxito. */
+  async respaldo(ruta,blob){
+    let ultimo=null;
+    for(let i=0;i<2;i++){
+      if(i) await esperarRed(1200);
+      try{ await this.unaSubida(ruta,blob,'ce-respaldo'); return true; }
+      catch(e){
+        if(e&&e.estado===409) return true;
+        ultimo=e; if(!seVuelveAIntentar(e)) throw e;
+      }
+    }
+    throw ultimo;
+  },
+  unaSubida(ruta,blob,bucket){
     return new Promise((res,rej)=>{
       const x=new XMLHttpRequest();
-      x.open('POST', `${NUBE.url}/storage/v1/object/ce-rollos/${ruta}`);
+      x.open('POST', `${NUBE.url}/storage/v1/object/${bucket||'ce-rollos'}/${ruta}`);
       x.setRequestHeader('apikey',NUBE.clave);
       x.setRequestHeader('Authorization','Bearer '+NUBE.clave);
       x.setRequestHeader('Content-Type', blob.type||'image/jpeg');
@@ -1452,7 +1469,13 @@ const COLA=(()=>{
       try{
         for(const r of await api.todos()){
           if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
-          try{ await config.subir(r); await api.quitar(r.id); }
+          try{
+            const res=await config.subir(r);
+            /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
+               se queda anotado para completar el respaldo en silencio */
+            if(res==='parcial'){ await api.marcar(r.id,{falta:'respaldo'}); continue; }
+            await api.quitar(r.id);
+          }
           catch(e){
             if(e&&e.rechazo){
               await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
@@ -1501,7 +1524,7 @@ const COLA=(()=>{
       if(!config||!document.body) return;
       const lista=await api.todos();
       /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
-      const pend=lista.filter(r=>r.estado!=='rechazada'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&r.falta!=='respaldo'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
       /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
          pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
          etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
@@ -1565,6 +1588,20 @@ const COLA=(()=>{
 /* Lo que la cola le pide al rollo: subir de nuevo UNA foto guardada, a la
    misma ruta que ya tiene reservada (no gasta otra del cupo). Una negativa
    de la nube devuelve el cupo y deja la foto aparte para guardarla a mano. */
+/* Respalda UNA foto antes de mandarla al rollo. true = respaldada (o el
+   respaldo no está disponible: la web va antes que el SQL y una negativa
+   —4xx— no cambia por insistir); false = fue un corte, se completa solo.
+   Nunca tira: el respaldo no frena al rollo. */
+const RESPALDO={apagado:false};
+async function respaldarFoto(ruta,blob){
+  if(RESPALDO.apagado) return true;
+  try{ await SB.respaldo(ruta,blob); return true; }
+  catch(e){
+    const n=e&&typeof e.estado==='number'?e.estado:null;
+    if(n!==null && n>=400 && n<500 && n!==408 && n!==429){ RESPALDO.apagado=true; return true; }
+    return false;
+  }
+}
 const devolverCupo=async r=>{
   try{ await SB.rpc('ce_devolver_foto',{p_codigo:r.codigo,p_token:r.token,p_ruta:r.ruta}); }catch(_){}
 };
@@ -1572,10 +1609,15 @@ const COLA_ROLLO_CONFIG={
   cosa:'foto', cosas:'fotos',
   modo:()=>document.querySelector('#disparo')?'mini':'normal',
   async subir(r){
-    try{ await SB.subir(r.ruta,r.blob); }
+    if(r.falta==='respaldo'){
+      if(!(await respaldarFoto(r.ruta,r.blob))) throw conEstado(new Error('sin señal para el respaldo'),0);
+      return;
+    }
+    const resp=await respaldarFoto(r.ruta,r.blob);
+    try{ await SB.subir(r.ruta,r.blob); if(!resp) return 'parcial'; }
     catch(e){
       /* "ya existe" = llegó y se perdió la respuesta: es un éxito */
-      if(e&&e.estado===409) return;
+      if(e&&e.estado===409) return resp?undefined:'parcial';
       const n=e&&typeof e.estado==='number'?e.estado:null;
       if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
       throw e;
@@ -2419,8 +2461,11 @@ async function vCamara(m,guardado,estado){
     if(!HAY_DEMO){ await COLA.poner({id:ruta, codigo:m.codigo, token, ruta, filtro:filtroActual.id, blob, estado:'enviando'}); COLA.ocupar(ruta); }
     let enCola=false;
     try{
+      /* 1) PRIMERO el respaldo, 2) después el rollo. */
+      const resp = HAY_DEMO ? true : await respaldarFoto(ruta,blob);
       try{ await SB.subir(ruta,blob); } finally{ if(!HAY_DEMO) COLA.liberar(ruta); }
-      if(!HAY_DEMO) await COLA.quitar(ruta);
+      /* en el rollo, pero si el respaldo no llegó queda anotado para completarlo */
+      if(!HAY_DEMO){ if(resp) await COLA.quitar(ruta); else await COLA.marcar(ruta,{falta:'respaldo'}); }
     }catch(e){
       if(!HAY_DEMO && !esNegativa(e)){
         /* Un corte, no una negativa: la foto SÍ se sacó. Queda guardada y
@@ -3225,6 +3270,12 @@ async function vAjustes(codigo){
     <input id="manoArchivos" type="file" accept="image/*" multiple hidden>
     <p class="ayudita" id="manoEstado" role="status" style="margin:10px 0 0"></p>
 
+    <p class="rotulito">Respaldo de las fotos</p>
+    <p class="ayudita" style="margin:0 0 12px">Cada foto se guarda dos veces: primero en un depósito privado de respaldo
+      —que nadie ve, ni siquiera después del revelado— y después en el rollo. Si alguna no llegó al rollo, acá se ve.</p>
+    <button class="hilo-btn" id="revisarResp">Revisar el respaldo</button>
+    <p class="ayudita" id="respEstado" role="status" style="margin:10px 0 0"></p>
+
     <p class="rotulito">La clave de este rollo</p>
     ${clave?`<p class="clave-gr">${esc(clave)}</p>
       <p class="ayudita">Guardala. Desde otro teléfono te la vamos a pedir para manejar este rollo.</p>
@@ -3278,6 +3329,22 @@ async function vAjustes(codigo){
   const bO=$('#ocultar'); if(bO) bO.onclick=()=>guardar({revelado:false,revela_en:null},'Oculto de nuevo');
   const bC=$('#copiarClave'); if(bC) bC.onclick=()=>copiar(clave,'Clave copiada');
   $('#cerrar').onclick=()=>guardar({cerrado:!m.cerrado}, m.cerrado?'Rollo abierto':'Rollo cerrado');
+  /* ── revisar el respaldo ── */
+  $('#revisarResp').onclick=async(e)=>{
+    const b=e.currentTarget, est=$('#respEstado'); b.disabled=true; est.textContent='Revisando…';
+    try{
+      const r=await SB.rpc('ce_respaldo_estado',{p_codigo:codigo},clave);
+      const f=Number(r&&r.faltan_en_el_rollo)||0, n=Number(r&&r.en_respaldo)||0;
+      est.textContent = f
+        ? `${f} foto${f===1?'':'s'} ${f===1?'está':'están'} en el respaldo y NO en el rollo. Avisá a Click Eterno: se reponen desde el respaldo. (Si hay teléfonos con poca señal, algunas pueden estar todavía en camino: volvé a revisar en unos minutos.)`
+        : `Todo en orden: ${n} foto${n===1?'':'s'} respaldada${n===1?'':'s'} y ninguna falta en el rollo.`;
+    }catch(err){
+      const t=String((err&&err.message)||err);
+      est.textContent=/PGRST202|does not exist|Could not find the function/i.test(t)
+        ? 'Todavía no está activado el respaldo en la base: avisá a Click Eterno.' : 'No se pudo revisar: '+t;
+    }
+    b.disabled=false;
+  };
   /* ── subir fotos a mano ── */
   const manoIn=$('#manoArchivos'), manoEst=$('#manoEstado');
   manoIn.onchange=async ev=>{
@@ -3300,8 +3367,9 @@ async function vAjustes(codigo){
         const token='manual-'+codigo, ruta=`${codigo}/${token}/${nuevoId()}.jpg`;
         await SB.rpc('ce_reservar_manual',{p_codigo:codigo,p_ruta:ruta},clave);
         if(!HAY_DEMO){ await COLA.poner({id:ruta, codigo, token, ruta, blob, estado:'enviando'}); COLA.ocupar(ruta); }
+        const resp = HAY_DEMO ? true : await respaldarFoto(ruta,blob);
         try{ await SB.subir(ruta,blob); } finally{ if(!HAY_DEMO) COLA.liberar(ruta); }
-        if(!HAY_DEMO) await COLA.quitar(ruta);
+        if(!HAY_DEMO){ if(resp) await COLA.quitar(ruta); else await COLA.marcar(ruta,{falta:'respaldo'}); }
         hechas++;
       }catch(err){
         const t=String((err&&err.message)||err);

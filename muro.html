@@ -1748,12 +1748,30 @@ const SB = {
     }
     throw ultimo;
   },
+  /* La copia de respaldo: un depósito aparte (ce-respaldo) donde el teléfono
+     solo puede ESCRIBIR —no leer, no pisar, no borrar—, así que lo que cae
+     ahí queda guardado y privado pase lo que pase con el álbum. Dos
+     intentos y no más: el respaldo no puede hacerle esperar al invitado
+     lo que no le hace esperar el álbum. "Ya existe" es éxito. */
+  async respaldo(ruta, blob){
+    let ultimo=null;
+    for(let i=0;i<2;i++){
+      if(i) await esperarRed(1200);
+      try{ await this.unArchivo(ruta, blob, null, 'ce-respaldo'); return true; }
+      catch(e){
+        if(e&&e.estado===409) return true;
+        ultimo=e; if(!seVuelveAIntentar(e)) throw e;
+      }
+    }
+    throw ultimo;
+  },
   /* XHR en vez de fetch para poder mostrar el avance y cortar si se cuelga:
      en un salón con mala señal, "Revelando…" quedaba girando sin fin. */
-  unArchivo(ruta, blob, alAvanzar){
+  unArchivo(ruta, blob, alAvanzar, bucket){
+    bucket=bucket||'ce-medios';
     return new Promise((res,rej)=>{
       const x=new XMLHttpRequest();
-      x.open('POST',`${NUBE.url}/storage/v1/object/ce-medios/${ruta}`);
+      x.open('POST',`${NUBE.url}/storage/v1/object/${bucket}/${ruta}`);
       x.setRequestHeader('apikey',NUBE.clave);
       x.setRequestHeader('Authorization','Bearer '+NUBE.clave);
       x.setRequestHeader('Content-Type',blob.type||'application/octet-stream');
@@ -1769,7 +1787,7 @@ const SB = {
         if(e.lengthComputable) alAvanzar(e.loaded/e.total);
       };
       x.onload=()=>{
-        if(x.status>=200&&x.status<300) res(`${NUBE.url}/storage/v1/object/public/ce-medios/${ruta}`);
+        if(x.status>=200&&x.status<300) res(`${NUBE.url}/storage/v1/object/public/${bucket}/${ruta}`);
         else rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), x.status));
       };
       x.onerror=()=>rej(conEstado(new Error('Failed to fetch'), 0));
@@ -1785,6 +1803,27 @@ const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':
            'audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3',
            'audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-m4a':'m4a'};
 const MAX_MB=60;
+/* Respalda UN recuerdo antes de mandarlo al álbum: el archivo (si tiene) y una
+   fichita .json con quién lo mandó, qué escribió y cuándo, para poder
+   reponerlo entero si al álbum no llega. Devuelve true si quedó respaldado
+   —o si el respaldo no está disponible: la web va antes que el SQL, y una
+   negativa (4xx) no cambia por insistir— y false si fue un corte (queda
+   anotado y se completa solo). Nunca tira: el respaldo no frena al álbum. */
+const RESPALDO={apagado:false};
+async function respaldarItem(c,it){
+  if(RESPALDO.apagado) return true;
+  try{
+    const ext=it.blob?(EXT[it.blob.type]||'jpg'):'';
+    if(it.blob) await SB.respaldo(`${c}/${it.id}.${ext}`, it.blob);
+    const ficha={id:it.id,kind:it.kind,autor:it.autor||'',texto:it.texto||'',estado:it.estado,ts:it.ts,ext};
+    await SB.respaldo(`${c}/${it.id}.json`, new Blob([JSON.stringify(ficha)],{type:'application/json'}));
+    return true;
+  }catch(e){
+    const n=e&&typeof e.estado==='number'?e.estado:null;
+    if(n!==null && n>=400 && n<500 && n!==408 && n!==429){ RESPALDO.apagado=true; return true; }
+    return false;
+  }
+}
 async function subirArchivo(blob, base, alAvanzar, esReintento){
   return SB.archivo(`${base}.${EXT[blob.type]||'jpg'}`, blob, alAvanzar, esReintento);
 }
@@ -1861,7 +1900,13 @@ const COLA=(()=>{
       try{
         for(const r of await api.todos()){
           if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
-          try{ await config.subir(r); await api.quitar(r.id); }
+          try{
+            const res=await config.subir(r);
+            /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
+               se queda anotado para completar el respaldo en silencio */
+            if(res==='parcial'){ await api.marcar(r.id,{falta:'respaldo'}); continue; }
+            await api.quitar(r.id);
+          }
           catch(e){
             if(e&&e.rechazo){
               await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
@@ -1910,7 +1955,7 @@ const COLA=(()=>{
       if(!config||!document.body) return;
       const lista=await api.todos();
       /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
-      const pend=lista.filter(r=>r.estado!=='rechazada'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&r.falta!=='respaldo'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
       /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
          pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
          etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
@@ -1978,7 +2023,9 @@ const COLA_MURO_CONFIG={
   cosa:'recuerdo', cosas:'recuerdos',
   modo:()=>/^#(pantalla|proyector|subir)\b/.test(location.hash)?'oculto':'normal',
   async subir(r){
-    try{ await sumar(r.codigo, {...r.item, blob:r.blob||null}, null, true); }
+    if(r.falta==='respaldo'){ await sumar(r.codigo,{...r.item,blob:r.blob||null},null,true,{soloRespaldo:true}); return; }
+    const it={...r.item, blob:r.blob||null};
+    try{ await sumar(r.codigo, it, null, true); if(it.resp===false) return 'parcial'; }
     catch(e){
       const n=e&&typeof e.estado==='number'?e.estado:null;
       if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
@@ -2320,7 +2367,7 @@ async function anotarItem(fila, clave){
   }
   throw ultimo;
 }
-async function sumar(c,it,alAvanzar,esReintento){
+async function sumar(c,it,alAvanzar,esReintento,opc){
   if(!HAY_NUBE){
     /* Sin nube se guarda en el propio navegador, y ahí un Blob no sobrevive
        a JSON.stringify (quedaba {} y la foto se perdía). Lo pasamos a texto. */
@@ -2336,6 +2383,13 @@ async function sumar(c,it,alAvanzar,esReintento){
     await local.set(kIndex(c),idx); cacheItem[c+g.id]=g;
     return;
   }
+  /* Solo completar el respaldo de algo que ya está en el álbum */
+  if(opc&&opc.soloRespaldo){
+    if(!(await respaldarItem(c,it))) throw conEstado(new Error('sin señal para el respaldo'),0);
+    return;
+  }
+  /* 1) PRIMERO el respaldo, 2) después el álbum. */
+  it.resp=await respaldarItem(c,it);
   let url='';
   if(it.blob){
     try{
@@ -2408,6 +2462,14 @@ async function borrarEvento(codigo,avisar){
     try{ await SB.borrarArchivos(rutasRollo,clave,'ce-rollos'); }
     catch(e){ console.warn('quedaron fotos del rollo sin borrar',e); }
   }
+  /* y la copia de respaldo: si el evento se borra, TODO se borra (los 90
+     días también valen para el respaldo). Con el evento ya borrado la base
+     deja listar y borrar esa carpeta. */
+  try{
+    const enResp=(await SB.listarArchivos(codigo+'/','ce-respaldo')).filter(x=>x&&x.name&&x.id).map(x=>codigo+'/'+x.name);
+    const todas=enResp.concat(rutasRollo);
+    if(todas.length) await SB.borrarArchivos(todas,clave,'ce-respaldo');
+  }catch(e){ console.warn('quedó copia de respaldo sin borrar',e); }
   olvidarClaveDe(codigo);
   for(const k of Object.keys(cacheItem)) if(k.startsWith(codigo)) delete cacheItem[k];
   return {archivos:rutas.length};
@@ -3753,6 +3815,14 @@ async function vEvento(codigo, abrirEn){
         <p class="pie-nota" id="manoEstado" role="status" style="text-align:left;margin-top:12px"></p>
       </div>
       <div class="tarjeta">
+        <p class="titu-s">Respaldo de las fotos</p>
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:16px">
+          Cada foto se guarda dos veces: primero en un depósito privado de respaldo y después en el muro.
+          Si alguna no llegó al muro, acá se ve.</p>
+        <button class="hilo-btn" id="revisarResp">Revisar el respaldo</button>
+        <p class="pie-nota" id="respEstado" role="status" style="text-align:left;margin-top:12px"></p>
+      </div>
+      <div class="tarjeta">
         <p class="titu-s">Datos del evento</p>
         <div class="campo"><label for="edNombre">Nombre</label>
           <input id="edNombre" type="text" maxlength="60" value="${esc(m.nombre||'')}"></div>
@@ -3958,8 +4028,9 @@ async function vEvento(codigo, abrirEn){
         const id=idNuevo();
         const item={id, kind:esVideo?'video':'foto', data:'', autor, texto:'', ts:Date.now(), estado:'aprobado'};
         if(HAY_NUBE){ await COLA.poner({id, codigo, item, blob, estado:'enviando'}); COLA.ocupar(id); }
-        try{ await sumar(codigo,{...item,blob}); } finally{ if(HAY_NUBE) COLA.liberar(id); }
-        if(HAY_NUBE) await COLA.quitar(id);
+        const itm={...item,blob};
+        try{ await sumar(codigo,itm); } finally{ if(HAY_NUBE) COLA.liberar(id); }
+        if(HAY_NUBE){ if(itm.resp===false) await COLA.marcar(id,{falta:'respaldo'}); else await COLA.quitar(id); }
         hechas++;
       }catch(e){ console.error('mano',e); falló++; }
     }
@@ -3968,6 +4039,23 @@ async function vEvento(codigo, abrirEn){
       ? `Subió ${hechas}. ${falló} no se pudo${falló===1?'':'ieron'}: ${HAY_NUBE?'quedó guardada en este teléfono y se manda sola cuando haya señal.':'probá de nuevo.'}`
       : `Listo: ${hechas} ${hechas===1?'archivo subido':'archivos subidos'}. Ya están en la pantalla y en el álbum.`;
     if(hechas) recado('Subido');
+  };
+  /* ── revisar el respaldo: cuenta lo que está respaldado y NO llegó al muro ── */
+  const bResp=app.querySelector('#revisarResp');
+  if(bResp) bResp.onclick=async()=>{
+    const est=app.querySelector('#respEstado'); bResp.disabled=true; est.textContent='Revisando…';
+    try{
+      const r=await SB.rpc('ce_respaldo_estado',{p_codigo:codigo},claveDe(codigo));
+      const f=Number(r&&r.faltan_en_el_muro)||0, n=Number(r&&r.recuerdos_en_el_muro)||0;
+      est.textContent = f
+        ? `${f} recuerdo${f===1?'':'s'} ${f===1?'está':'están'} en el respaldo y NO en el muro. Avisá a Click Eterno: se reponen desde el respaldo. (Si hay teléfonos con poca señal, algunos pueden estar todavía en camino: volvé a revisar en unos minutos.)`
+        : `Todo en orden: ${n} recuerdo${n===1?'':'s'} en el muro y ninguno que falte del respaldo.`;
+    }catch(e){
+      const t=String((e&&e.message)||e);
+      est.textContent=/PGRST202|does not exist|Could not find the function/i.test(t)
+        ? 'Todavía no está activado el respaldo en la base: avisá a Click Eterno.' : 'No se pudo revisar: '+t;
+    }
+    bResp.disabled=false;
   };
   const bDatos=app.querySelector('#guardarDatos');
   if(bDatos) bDatos.onclick=async e=>{
@@ -4546,7 +4634,8 @@ async function vSubir(codigo){
       }
       try{ await sumar(codigo,item,avance); }
       finally{ if(HAY_NUBE) COLA.liberar(idNuevoItem); }
-      if(HAY_NUBE) await COLA.quitar(idNuevoItem);
+      /* en el álbum, pero si el respaldo no llegó queda anotado para completarlo */
+      if(HAY_NUBE){ if(item.resp===false) await COLA.marcar(idNuevoItem,{falta:'respaldo'}); else await COLA.quitar(idNuevoItem); }
       borrarseSolo(codigo, idNuevoItem);
       if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
       vMomento(m,autor);

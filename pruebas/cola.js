@@ -54,8 +54,15 @@ async function muro(browser, subida) {
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route('**/cdnjs.cloudflare.com/**', r => r.fulfill({ status: 200, contentType: 'application/javascript',
     body: 'window.QRCode=function(n){n.innerHTML="";};window.QRCode.CorrectLevel={M:0};' }));
+  await p.route('**/storage/v1/object/ce-respaldo/**', r => {
+    est.respaldos = est.respaldos || []; est.orden = est.orden || [];
+    est.respaldos.push(r.request().url().split('/ce-respaldo/')[1]); est.orden.push('R');
+    if (est.respModo === 'cae') return r.abort('connectionfailed');
+    if (est.respModo === '400') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no existe el depósito"}' });
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
+  });
   await p.route('**/storage/v1/object/ce-medios/**', r => {
-    est.subidas.push(r.request().url().split('/ce-medios/')[1]);
+    est.orden = est.orden || []; est.orden.push('A'); est.subidas.push(r.request().url().split('/ce-medios/')[1]);
     if (est.modo === 'cae') return r.abort('connectionfailed');
     if (est.modo === '409') return r.fulfill({ status: 409, contentType: 'application/json', body: '{"message":"The resource already exists"}' });
     if (est.modo === '400') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"fiesta cerrada"}' });
@@ -220,7 +227,15 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
         est.tomar++; est.disparos++;
         return json({ restantes: CUPO - est.disparos });
       }
+      if (u.includes('/storage/v1/object/ce-respaldo/')) {
+        est.respaldos = est.respaldos || []; est.orden = est.orden || [];
+        est.respaldos.push(u); est.orden.push('R');
+        if (est.respModo === 'cae') return route.abort('failed');
+        if (est.respModo === '400') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no existe"}' });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
+      }
       if (u.includes('/storage/v1/object/ce-rollos/')) {
+        est.orden = est.orden || []; est.orden.push('A');
         est.subidas.push(u);
         if (est.modo === 'cae') return route.abort('failed');
         if (est.modo === '400') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"cerrado"}' });
@@ -301,6 +316,57 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     ok(est.filtros[0] === 'descartable' && est.filtros[1] === 'clasico' && est.tomar === 1,
       'la base rechaza "descartable" y se anota con el más parecido ("clasico"): la foto no se pierde', JSON.stringify(est.filtros));
     ok(((await cola(p)) || []).length === 0, 'y subió');
+    await ctx.close();
+  }
+
+  titulo('muro: la foto va PRIMERO al respaldo y después al álbum');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    await mandar(p); await p.waitForTimeout(4000);
+    const o = (est.orden || []).join('');
+    ok(est.respaldos && est.respaldos.length >= 2, 'subió el archivo y su ficha al respaldo (' + (est.respaldos || []).length + ')', 'respaldos: ' + JSON.stringify(est.respaldos));
+    ok(o[0] === 'R' && o.indexOf('A') > o.lastIndexOf('R') - 1 && o.includes('A'), 'el respaldo va antes que el álbum: ' + o, 'orden: ' + o);
+    ok(est.filas.length === 1, 'y se anotó en la base');
+    ok(((await cola(p)) || []).length === 0, 'sin nada pendiente');
+    await ctx.close();
+  }
+
+  titulo('muro: el álbum cae pero el respaldo ya la tiene');
+  {
+    const { ctx, p, est } = await muro(browser, 'cae');
+    await mandar(p); await p.waitForTimeout(14000);
+    ok(est.respaldos && est.respaldos.length >= 1, 'la foto ya estaba en el respaldo aunque el álbum no anduvo', 'respaldos: ' + JSON.stringify(est.respaldos));
+    ok(((await cola(p)) || []).length === 1, 'y en el teléfono sigue guardada para reintentar');
+    await ctx.close();
+  }
+
+  titulo('muro: el respaldo falla por la señal, el álbum no se frena y se completa solo');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    est.respModo = 'cae';
+    await mandar(p); await p.waitForTimeout(9000);
+    ok(est.filas.length === 1, 'la foto llegó igual al álbum', 'filas: ' + est.filas.length);
+    const q1 = await cola(p);
+    ok(q1 && q1.length === 1, 'queda anotada para completar el respaldo', JSON.stringify(q1));
+    ok(!(await chip(p)), 'y no molesta con el cartel (el invitado ya la ve subida)');
+    est.respModo = 'ok';
+    await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    await p.waitForTimeout(4000);
+    ok(((await cola(p)) || []).length === 0, 'al volver la señal el respaldo se completa y la cola queda vacía');
+    ok(est.filas.length === 1, 'sin duplicar nada en el álbum', 'filas: ' + est.filas.length);
+    await ctx.close();
+  }
+
+  titulo('muro: si el respaldo no existe todavía (SQL sin correr), el álbum anda igual');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    est.respModo = '400';
+    await mandar(p); await p.waitForTimeout(4000);
+    ok(est.filas.length === 1, 'la foto llegó al álbum', 'filas: ' + est.filas.length);
+    ok(((await cola(p)) || []).length === 0, 'sin cola trabada');
+    await mandar(p).catch(() => {}); await p.waitForTimeout(3000);
+    const n = (est.respaldos || []).length;
+    ok(n <= 6, 'dejó de insistir con el respaldo en la sesión (' + n + ' intentos)', 'intentos: ' + n);
     await ctx.close();
   }
 
