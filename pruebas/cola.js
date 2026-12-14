@@ -319,6 +319,57 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     await ctx.close();
   }
 
+  titulo('muro: la foto va PRIMERO al respaldo y después al álbum');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    await mandar(p); await p.waitForTimeout(4000);
+    const o = (est.orden || []).join('');
+    ok(est.respaldos && est.respaldos.length >= 2, 'subió el archivo y su ficha al respaldo (' + (est.respaldos || []).length + ')', 'respaldos: ' + JSON.stringify(est.respaldos));
+    ok(o[0] === 'R' && o.indexOf('A') > o.lastIndexOf('R') - 1 && o.includes('A'), 'el respaldo va antes que el álbum: ' + o, 'orden: ' + o);
+    ok(est.filas.length === 1, 'y se anotó en la base');
+    ok(((await cola(p)) || []).length === 0, 'sin nada pendiente');
+    await ctx.close();
+  }
+
+  titulo('muro: el álbum cae pero el respaldo ya la tiene');
+  {
+    const { ctx, p, est } = await muro(browser, 'cae');
+    await mandar(p); await p.waitForTimeout(14000);
+    ok(est.respaldos && est.respaldos.length >= 1, 'la foto ya estaba en el respaldo aunque el álbum no anduvo', 'respaldos: ' + JSON.stringify(est.respaldos));
+    ok(((await cola(p)) || []).length === 1, 'y en el teléfono sigue guardada para reintentar');
+    await ctx.close();
+  }
+
+  titulo('muro: el respaldo falla por la señal, el álbum no se frena y se completa solo');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    est.respModo = 'cae';
+    await mandar(p); await p.waitForTimeout(9000);
+    ok(est.filas.length === 1, 'la foto llegó igual al álbum', 'filas: ' + est.filas.length);
+    const q1 = await cola(p);
+    ok(q1 && q1.length === 1, 'queda anotada para completar el respaldo', JSON.stringify(q1));
+    ok(!(await chip(p)), 'y no molesta con el cartel (el invitado ya la ve subida)');
+    est.respModo = 'ok';
+    await p.evaluate(() => window.dispatchEvent(new Event('online')));
+    await p.waitForTimeout(4000);
+    ok(((await cola(p)) || []).length === 0, 'al volver la señal el respaldo se completa y la cola queda vacía');
+    ok(est.filas.length === 1, 'sin duplicar nada en el álbum', 'filas: ' + est.filas.length);
+    await ctx.close();
+  }
+
+  titulo('muro: si el respaldo no existe todavía (SQL sin correr), el álbum anda igual');
+  {
+    const { ctx, p, est } = await muro(browser, 'ok');
+    est.respModo = '400';
+    await mandar(p); await p.waitForTimeout(4000);
+    ok(est.filas.length === 1, 'la foto llegó al álbum', 'filas: ' + est.filas.length);
+    ok(((await cola(p)) || []).length === 0, 'sin cola trabada');
+    await mandar(p).catch(() => {}); await p.waitForTimeout(3000);
+    const n = (est.respaldos || []).length;
+    ok(n <= 6, 'dejó de insistir con el respaldo en la sesión (' + n + ' intentos)', 'intentos: ' + n);
+    await ctx.close();
+  }
+
   await browser.close();
   console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');
   process.exit(fallas.length ? 1 : 0);
