@@ -1422,13 +1422,6 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
           </select>
         </div>
 
-        <div class="campo">
-          <label for="fComida">¿Algún requerimiento en tu comida?</label>
-          <select id="fComida" name="Comida"></select>
-          <input id="fComidaOtro" type="text" placeholder="Contanos cuál"
-                 style="margin-top:10px;display:none" aria-label="Qué comida">
-        </div>
-
         <!-- Los que vienen con él: uno por uno, con su nombre y su comida. -->
         <div id="acomp"></div>
 
@@ -1449,12 +1442,12 @@ html:not(.js) .bola{opacity:1;transform:none;animation:none}
         <details class="aviso-datos">
           <summary>Qué pasa con lo que escribís acá</summary>
           <p>Lo que ponés se usa <b>solo para organizar la fiesta</b>: saber cuántos
-          son, armar las mesas, pasarle al salón las comidas especiales y darle a
+          son, armar las mesas y darle a
           <span class="elNom"></span> los mensajes que le dejen.
           La lista la tiene <b><span class="elNom"></span> y su familia</b>, que son quienes organizan;
           Click Eterno solo la guarda por su cuenta y orden.
           Contestar es <b>voluntario</b> —podés confirmar sin decir nada de la
-          comida ni de la música— y la lista <b>se borra cuando pasa la fiesta</b>.
+          música— y la lista <b>se borra cuando pasa la fiesta</b>.
           Si querés que borremos lo tuyo antes, escribinos a
           <a href="mailto:clicketernoeventos@gmail.com">clicketernoeventos@gmail.com</a>.</p>
         </details>
@@ -2586,7 +2579,7 @@ function horaTexto(){
     if (!sel || !caja) return;
     const viene = () => { const r = $('input[name="Confirma"]:checked');
       return !r || r.value === 'Sí'; };
-    const soloSiViene = ['#fLugares', '#fComida', '#fTema'];
+    const soloSiViene = ['#fLugares', '#fTema'];
     /* Es una ELECCIÓN y no un campo libre: escrito a mano llegan
        "celiaco", "CELÍACA", "sin tacc" y "no como gluten" en la misma
        columna, y el que le pasa las comidas al salón las tiene que
@@ -2613,17 +2606,12 @@ function horaTexto(){
         /* Los nombres de los campos SON los títulos de las columnas, y el
            Apps Script crea la columna sola la primera vez que llega una
            que no conocía: del otro lado no hay nada que tocar. */
-        const nom = 'Invitado ' + k, com = 'Comida ' + k;
+        const nom = 'Invitado ' + k;
         h += '<div class="persona">' +
                '<div class="quien">Invitado ' + k + '</div>' +
                '<div class="campo"><label for="fInv' + k + '">Nombre y apellido</label>' +
                  '<input id="fInv' + k + '" name="' + nom + '" type="text" autocomplete="name"' +
                  ' value="' + esc(tenia[nom] || '') + '"></div>' +
-               '<div class="campo"><label for="fCom' + k + '">¿Algún requerimiento en su comida?</label>' +
-                 '<select id="fCom' + k + '" name="' + com + '">' + opciones() + '</select>' +
-                 '<input id="fCom' + k + 'Otro" type="text" placeholder="Contanos cuál"' +
-                 ' style="margin-top:10px;display:none" aria-label="Qué comida">' +
-               '</div>' +
              '</div>';
       }
       caja.innerHTML = h;
@@ -2641,12 +2629,6 @@ function horaTexto(){
       if (!hay) otro.value = '';
     }
     caja.addEventListener('change', e => { if (e.target.tagName === 'SELECT') verOtro(e.target); });
-
-    const comida1 = $('#fComida');
-    if (comida1){
-      comida1.innerHTML = opciones();
-      comida1.addEventListener('change', () => verOtro(comida1));
-    }
 
     sel.addEventListener('change', pintar);
     $$('input[name="Confirma"]').forEach(r => r.addEventListener('change', pintar));
