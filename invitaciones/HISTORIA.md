@@ -5386,3 +5386,19 @@ recurso, no el color: va en marino de su paleta.
 **06/12/2026:** el dueño pidió el logo de Click Eterno en el pie en vez del texto, y que quede como regla para todas las nuevas (skill `/tarjeta`). Sophia es la primera: logo horizontal blanco sobre el pie marino, sigue llevando a WhatsApp con el mensaje de siempre.
 
 **06/12/2026:** sumaron el rosa y el dorado a los colores que no van: "Te pido que evites el plateado, el rosa y el dorado.", con las tres bolitas tachadas.
+
+### `malena15/`: los 15 de Malena (16/12/2026), tarjeta chica, celeste y plateado
+
+**Qué pidió el dueño**: *"esta es más barata por lo tanto tiene menos contenido"*; celeste y plateado, *"fijate cómo se puede combinar sin que quede feo"*; una animación llamativa; después: *"jugar un poco más con el sobre"* y *"alguna animación que se mantenga mientras baja"*. Datos: Malena, 12/02/2027, de 21 a 5 h, Jesaal (Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires), confirmar por WhatsApp al 11 4495-8606.
+
+**Cómo se combinó**: el celeste es el aire y la plata lo que brilla. La plata no lleva texto chico sobre celeste claro (no da contraste): va en dibujos y en letras grandes sobre azul profundo; en lo claro el texto va en tinta marino. Secciones que alternan celeste claro y azul profundo.
+
+**Qué tiene**: sobre celeste con sello de plata (late con un aro, brilla): al tocarlo el sello se parte en dos, salta una ráfaga de chispas, la tapa se da vuelta, la carta sube y se entra en ella. Portada con aro de plata que se traza, el nombre cae letra por letra con un destello que las recorre, chispas en dos capas con paralaje. Calendario con el día en un anillo de plata que se dibuja, cuenta regresiva con la hora ("De 21 a 5 h") debajo, una sola vez. Lugar con pin que cae y ondas. Confirmar por WhatsApp (el botón tira chispas). **Lo que baja con vos**: un hilo de plata en el borde que se dibuja con el scroll, con una estrella que lo recorre girando; deja tres luces prendidas y al llegar al final se abre.
+
+**Sin planilla ni tablero ni formulario** (como `julieta/`): se confirma con `wa.me/5491144958606` y el mensaje armado. Sin fotos, sin canción, sin regalo ni dress code: no los mandaron y no se dibujan.
+
+**Se descartó**: el mapa dibujado con calles reales (queda el botón "Cómo llegar" a Google Maps; es una tarjeta chica); el botón de pulso con `transform` (la prueba no podía tocarlo porque "no está estable": el latido va en un aro aparte).
+
+**Lo que se veía bien y estaba mal**: el aro de la portada era más angosto que el nombre y le cruzaba las letras (ahora es un halo más grande que la pantalla); la portada aparecía de golpe al abrir el sobre (ahora se funde mientras el sobre se va).
+
+**Faltan**: dress code, alias, hasta cuándo confirmar, permiso de la familia para la galería.
