@@ -17,7 +17,7 @@
 <meta property="og:image" content="og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&amp;family=Jost:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&amp;family=Jost:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 /* ══════════════════════════════════════════════════════════════
    Malena · 15 · celeste y plateado.
@@ -36,7 +36,7 @@
   --cielo:#DCEEFB; --cielo-2:#EEF7FD; --celeste:#7FBDEB; --celeste-2:#A9D6F5;
   --profundo:#16365A; --profundo-2:#0F2742; --tinta:#14304F;
   --plata-1:#F6F9FC; --plata-2:#C4CDD6; --plata-3:#8E9AA7; --acero:#5C7088;
-  --titulos:'Italiana','Cormorant Garamond',Georgia,serif;
+  --titulos:'Bodoni Moda',Didot,Georgia,serif;
   --texto-f:Jost,system-ui,-apple-system,'Segoe UI',sans-serif;
   --e:cubic-bezier(.22,.7,.24,1);
   --gutter:clamp(22px,6vw,44px);
@@ -180,12 +180,12 @@ body.cerrado #portada{opacity:0}
 .js .entro-port .estr{animation:titila 1.3s var(--d) both}
 html:not(.js) .estr{opacity:.8}
 .port{position:relative;z-index:2;transform:translate3d(0,calc(var(--sy) * .22px),0)}
-.aro{position:absolute;left:50%;top:50%;width:min(128vw,620px);height:min(128vw,620px);margin:calc(min(128vw,620px) / -2) 0 0 calc(min(128vw,620px) / -2);z-index:1;pointer-events:none}
-.aro circle{fill:none;stroke:url(#gPl);stroke-width:1.4;opacity:.6;stroke-dasharray:880;stroke-dashoffset:880}
-.aro circle+circle{stroke-width:.8;stroke-dasharray:3 9;stroke-dashoffset:0;opacity:0;transition:opacity 1.2s 1.6s}
-.entro-port .aro circle:first-child{animation:traza 2.2s .3s var(--e) forwards}
-.entro-port .aro circle+circle{opacity:.8}
-html:not(.js) .aro circle:first-child{stroke-dashoffset:0}
+.aro{position:absolute;left:50%;top:50%;width:min(96vw,500px);height:min(128vw,660px);margin:calc(min(128vw,660px) / -2) 0 0 calc(min(96vw,500px) / -2);z-index:1;pointer-events:none;overflow:visible}
+.aro ellipse{fill:none;stroke:url(#gPl);stroke-width:1.4;opacity:.6;stroke-dasharray:1100;stroke-dashoffset:1100;vector-effect:none}
+.aro ellipse+ellipse{stroke-width:.8;stroke-dasharray:3 9;stroke-dashoffset:0;opacity:0;transition:opacity 1.2s 1.6s}
+.entro-port .aro ellipse:first-child{animation:traza 2.2s .3s var(--e) forwards}
+.entro-port .aro ellipse+ellipse{opacity:.8}
+html:not(.js) .aro ellipse:first-child{stroke-dashoffset:0}
 @keyframes traza{to{stroke-dashoffset:0}}
 .mis{font-family:var(--titulos);font-size:clamp(22px,6.4vw,32px);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--celeste-2)}
 .nombre{font-family:var(--titulos);font-weight:400;font-size:clamp(66px,23vw,150px);line-height:1;margin:14px 0 18px;white-space:nowrap}
@@ -196,7 +196,8 @@ html:not(.js) .aro circle:first-child{stroke-dashoffset:0}
 .js .nombre.entro .l{animation:cae .9s calc(var(--i) * .13s + .4s) var(--e) both,destello 1.6s calc(var(--i) * .15s + 1.5s) ease-in-out both}
 @keyframes cae{0%{opacity:0;transform:translateY(-.5em) rotate(-8deg)}60%{opacity:1;transform:translateY(.06em) rotate(2deg)}100%{opacity:1;transform:none}}
 @keyframes destello{0%{background-position:100% 0}100%{background-position:0% 0}}
-.fecha-p{font-size:clamp(14px,4vw,17px);letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:#E3EBF2}
+.fecha-p .anio{display:inline-block;margin-top:8px;font-family:var(--titulos);font-size:1.7em;letter-spacing:.2em;color:#fff}
+.fecha-p{font-size:clamp(13px,3.8vw,16px);line-height:1.6;letter-spacing:.26em;text-transform:uppercase;font-weight:500;color:#E3EBF2}
 .baja{margin-top:44px;color:var(--celeste-2);font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px}
 .baja svg{width:20px;height:20px;animation:rebota 1.8s 2.8s ease-in-out 2}
 @keyframes rebota{50%{transform:translateY(6px)}}
@@ -229,18 +230,39 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 .reloj.entro .casilla:nth-child(2){transition-delay:.12s}.reloj.entro .casilla:nth-child(3){transition-delay:.24s}.reloj.entro .casilla:nth-child(4){transition-delay:.36s}
 
 /* ══════════ el lugar ══════════ */
-.pin{width:54px;height:54px;margin:0 auto 6px;display:block;overflow:visible}
-.pin .cuerpo{fill:var(--plata-1);stroke:var(--celeste-2);stroke-width:1.4}
-.pin .ojo{fill:var(--profundo)}
-.js .pin .cuerpo,.js .pin .ojo{opacity:0;transform:translateY(-34px);transform-box:fill-box}
-.pin.entro .cuerpo,.pin.entro .ojo{animation:aterriza .9s .2s var(--e) forwards}
-@keyframes aterriza{0%{opacity:0;transform:translateY(-34px)}55%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
-.pin .onda{fill:none;stroke:var(--celeste-2);stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
-.pin.entro .onda{animation:onda 1.5s 1s ease-out 1 both}
-.pin.entro .onda+.onda{animation-delay:1.35s}
-@keyframes onda{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
 .sitio{font-family:var(--titulos);font-size:clamp(36px,10.4vw,54px);line-height:1.05;color:#fff;margin-top:6px}
 .dir{margin:14px auto 28px;max-width:330px;font-size:16.5px;line-height:1.6;color:#DCE6EE}
+
+/* ══════════ el mapa: las calles de verdad ══════════
+   El plano dibujado de siempre (el de pia18), de noche y en azul: se ACUESTA
+   al bajar como apoyado en una mesa, la ruta se dibuja por calles reales y un
+   punto de luz la recorre hasta el pin; al llegar aparece "La fiesta es acá". */
+.mapa-c{position:relative;margin:26px auto 28px;max-width:440px;aspect-ratio:360/374;border-radius:26px;overflow:hidden;
+  background:#0B1E34;box-shadow:0 26px 50px -26px rgba(0,0,0,.7),inset 0 0 0 1px rgba(196,205,214,.35);perspective:620px;perspective-origin:50% 0;pointer-events:none;text-align:left}
+.mapa-c .plano{position:absolute;inset:-8% -14% 0;transform-origin:50% 100%;will-change:transform}
+.mapa-c .plano>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa-c .calles path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mapa-c .calles .fino{stroke:#2F5079;stroke-width:1.1}
+.mapa-c .calles .grueso{stroke:#6F97BF;stroke-width:2.6}
+.mapa-c .nombres text{overflow:hidden;font-family:var(--texto-f);font-size:6.4px;letter-spacing:.16em;fill:#A9D6F5;text-anchor:middle}
+.mapa-c .ruta-fondo{fill:none;stroke:#2A4B73;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7}
+.mapa-c .ruta{fill:none;stroke:#F6F9FC;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.mapa-c .auto{fill:#fff}
+.mapa-c .halo{fill:url(#haloG)}
+.mapa-c .pin{fill:#E3EAF0;stroke:#fff;stroke-width:1}
+.mapa-c .pin-c{fill:#16365A}
+.mapa-c .aro{fill:none;stroke:#C4CDD6;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.mapa-c.entro .aro{animation:aroM 1.6s .5s ease-out 2}
+.mapa-c.entro .aro+.aro{animation-delay:1.3s}
+@keyframes aroM{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.mapa-c .rosa{position:absolute;right:16px;top:14px;width:40px;height:40px;color:#A9D6F5}
+.mapa-c .coords{position:absolute;left:18px;top:20px;font-size:10px;letter-spacing:.14em;color:#C9D6E2;background:#0B1E34;padding:3px 6px}
+.mapa-c .aca{position:absolute;left:52%;top:30%;background:#0B1E34;border:1px solid #5C7FA6;border-radius:10px;padding:7px 10px;color:#F6F9FC;
+  font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;text-align:left;line-height:1.3;
+  opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mapa-c .aca b{display:block;font-family:var(--titulos);font-weight:500;font-size:15px;letter-spacing:.02em;text-transform:none;margin-top:2px}
+.mapa-c .aca.llego{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.mapa-c .plano{transform:none!important}.mapa-c .aca{opacity:1;transform:none}}
 
 /* ══════════ confirmar ══════════ */
 #confirmar p.txt{margin:16px auto 28px;max-width:360px;font-size:16.5px;line-height:1.7}
@@ -255,6 +277,31 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 .firma a{color:#fff;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:10px;text-decoration:none}
 .firma .logo-ce{width:86px;height:auto;display:block}
 .firma .ico-wsp{width:15px;height:15px;flex:none;fill:currentColor}
+
+/* ══════════ lo que se mueve mientras deslizás ══════════
+   `--k` lo pone el JS en cada sección: 0 cuando está en el centro de la
+   pantalla, negativo cuando falta llegar, positivo cuando ya pasó. Todo lo
+   de abajo cuelga de ese número, así que se mueve con el dedo y se frena
+   cuando el dedo frena (nada corre solo). */
+.capa-s{position:absolute;inset:-12% 0;pointer-events:none;z-index:1}
+.capa-s.a{transform:translate3d(0,calc(var(--k,0) * -70px),0)}
+.capa-s.b{transform:translate3d(0,calc(var(--k,0) * -160px),0)}
+.capa-s .e{position:absolute;width:var(--t);height:var(--t);left:var(--x);top:var(--y);fill:#fff;stroke:var(--plata-3);stroke-width:1.3;opacity:0}
+.os .capa-s .e{fill:var(--plata-1);stroke:none}
+.js .capa-s.entro .e{animation:titila 1.3s var(--d) both}
+html:not(.js) .capa-s .e{opacity:.8}
+/* el 15 gigante de plata detrás de "¿Venís?": sube, gira un poco y se asienta */
+.giga{position:absolute;left:50%;top:50%;z-index:0;pointer-events:none;user-select:none;
+  font-family:var(--titulos);font-weight:500;font-size:min(88vw,430px);line-height:1;letter-spacing:-.04em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1.5px #9DB6CF;paint-order:stroke fill;opacity:.4;
+  transform:translate3d(-50%,calc(-50% + var(--k,0) * -150px),0) rotate(calc(var(--k,0) * 9deg)) scale(calc(1.12 - var(--k,0) * var(--k,0) * .12))}
+/* las tarjetas se enderezan al llegar al centro y flotan a distinta altura */
+.calen{rotate:calc(var(--k,0) * -5deg)}
+.reloj .casilla{translate:0 calc(var(--k,0) * -22px)}
+.reloj .casilla:nth-child(2){translate:0 calc(var(--k,0) * -34px)}
+.reloj .casilla:nth-child(3){translate:0 calc(var(--k,0) * -46px)}
+.reloj .casilla:nth-child(4){translate:0 calc(var(--k,0) * -58px)}
+.sitio{letter-spacing:calc(.01em + var(--k,0) * var(--k,0) * .05em)}
 
 /* ══════════ lo que baja con vos ══════════
    Un hilo de plata en el borde que se dibuja a medida que se baja, con una
@@ -284,10 +331,13 @@ body.cerrado #hilo{opacity:0}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .ap,.js .reloj .casilla,.js .nombre .l,.js .pin .cuerpo,.js .pin .ojo{opacity:1!important;transform:none!important}
   .filo i{transform:none}.filo svg{opacity:1;transform:none}
-  .aro circle:first-child{stroke-dashoffset:0}
+  .aro ellipse:first-child{stroke-dashoffset:0}
   .calen .elDia svg circle{stroke-dashoffset:0}.calen .elDia svg .rell{opacity:1}
   .estr{opacity:.8}
-  .capa,.port{transform:none!important}
+  .capa,.port,.capa-s{transform:none!important}
+  .calen,.casilla{rotate:none!important;translate:none!important}
+  .giga{transform:translate(-50%,-50%)!important}
+  .capa-s .e{opacity:.8}
   #hilo .astro{transform:none}
 }
 </style>
@@ -341,8 +391,8 @@ body.cerrado #hilo{opacity:0}
   <section id="portada">
     <div class="capa a" id="capaA" aria-hidden="true"></div>
     <div class="capa b" id="capaB" aria-hidden="true"></div>
-    <svg class="aro" viewBox="0 0 300 300" aria-hidden="true">
-      <circle cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="147"/>
+    <svg class="aro" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+      <ellipse cx="150" cy="200" rx="140" ry="190"/><ellipse cx="150" cy="200" rx="146" ry="196"/>
     </svg>
     <div class="port">
       <p class="mis ap" id="mis">Mis quince</p>
@@ -356,7 +406,8 @@ body.cerrado #hilo{opacity:0}
   </section>
 
   <!-- ══════════ 2 · la cuenta ══════════ -->
-  <section id="cuenta" class="cl">
+  <section id="cuenta" class="cl" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div><div class="capa-s b" data-estrellas="4:10:16" aria-hidden="true"></div>
     <div class="centro">
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="rot ap d1">Guardá la fecha</p>
@@ -373,16 +424,18 @@ body.cerrado #hilo{opacity:0}
   </section>
 
   <!-- ══════════ 3 · el lugar ══════════ -->
-  <section id="donde" class="os">
+  <section id="donde" class="os" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div><div class="capa-s b" data-estrellas="4:10:16" aria-hidden="true"></div>
     <div class="centro">
-      <svg class="pin ap" viewBox="0 0 54 54" aria-hidden="true">
-        <circle class="onda" cx="27" cy="46" r="16"/><circle class="onda" cx="27" cy="46" r="16"/>
-        <path class="cuerpo" d="M27 4C17.6 4 10 11.4 10 20.6c0 11.6 17 27.4 17 27.4s17-15.8 17-27.4C44 11.4 36.4 4 27 4z"/>
-        <circle class="ojo" cx="27" cy="20" r="6"/>
-      </svg>
       <p class="rot ap d1">Te espero en</p>
       <h2 class="sitio ap d1" id="lugarNom"></h2>
       <p class="dir ap d2" id="lugarDir"></p>
+      <div class="mapa-c ap d3" id="mapaC" aria-hidden="true">
+        <div class="plano" id="plano"><!--PLANO--><svg viewBox="0 0 360 374" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="haloG"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><!-- LAS CALLES DE VERDAD alrededor de Jesaal, Belice 4001, Manuel Alberti (OpenStreetMap, bajadas una vez con Nominatim y guardadas acá: la página no llama a ningún servicio de mapas). El punto es el de Google Maps (34,4153° S · 58,7754° O). --><g class="calles"><path class="fino" d="M-195.0 580.1L-141.2 545.1L-87.3 510.0L-31.8 474.1L22.3 438.9L99.1 390.2L155.7 352.5M34.4 578.0L-31.8 474.1L-75.9 404.6L-153.7 283.7L-231.9 161.3M123.7 557.5L143.2 578.4M323.0 602.4L377.9 566.5L433.0 530.5L487.3 494.9M151.2 471.0L160.5 474.2L162.7 476.4L203.4 538.9M323.0 602.4L258.8 502.8L195.1 403.9L187.3 392.7L179.1 383.1M204.0 303.3L209.8 307.7L213.0 311.3L249.9 368.4L314.0 467.6L377.9 566.5M433.0 530.5L369.5 431.7L305.5 332.0L251.1 248.9L239.7 232.4L235.9 227.9L228.5 223.0M256.9 136.0L265.0 147.5L305.5 213.2L359.5 297.3L367.2 309.2L423.4 396.2L487.3 494.9L547.7 588.8L550.8 593.4M-184.7 475.4L-141.2 545.1M-208.8 319.5L-130.7 440.2L-87.3 510.0L-19.2 614.5M-19.2 614.5L34.4 578.0L90.2 543.0M90.2 543.0L107.8 568.5L111.5 572.4L117.8 576.2M143.2 578.4L203.4 538.9L258.8 502.8L314.0 467.6L369.5 431.7L423.4 396.2M-184.7 475.4L-130.7 440.2L-75.9 404.6L-21.7 369.3L55.2 319.7L111.2 282.3M-205.3 82.9L-196.2 97.1L-177.3 126.4L-99.2 248.4L-21.7 369.3L22.3 438.9L90.2 543.0M153.4 464.3L144.4 459.8L141.7 456.5L99.1 390.2L55.2 319.7L-22.9 198.4L-101.7 78.0L-179.3 -43.2M34.0 162.4L-22.9 198.4L-99.2 248.4L-153.7 283.7L-208.8 319.5M-199.4 -197.5L-154.0 -129.1L-123.7 -80.1L-119.7 -74.0L-83.3 -18.6L-44.2 39.6L-16.3 84.2L23.8 146.6L34.0 162.4L61.7 203.3L95.9 256.8L111.2 282.3L130.9 312.3L155.7 352.5L172.9 377.5L179.1 383.1M195.1 403.9L249.9 368.4L305.5 332.0L359.5 297.3M536.8 322.6L567.0 302.9M599.5 353.6L567.0 302.9L543.7 266.7L507.4 210.1L429.5 88.6L364.5 -12.8L360.2 -17.1L322.8 -31.2L315.9 -33.8M130.9 312.3L206.9 251.9M303.4 21.0L312.5 26.0L315.6 28.6L376.8 124.1L452.6 245.4L470.2 272.5M562.1 173.3L507.4 210.1L452.6 245.4L418.0 273.3L397.7 288.1L367.2 309.2M95.9 256.8L104.1 251.3L171.0 194.9M-39.7 -132.4L-36.3 -127.3L-3.2 -77.6L0.1 -72.8L64.8 31.8L103.0 86.0L106.0 90.7L136.4 139.8L171.0 194.9L206.9 251.9L209.9 253.8L218.0 257.7M305.5 213.2L251.1 248.9M598.8 230.7L562.1 173.3L484.9 53.2L415.7 -53.0L367.3 -126.7L364.7 -129.7L359.5 -132.6M-44.2 39.6L-101.7 78.0L-177.3 126.4L-231.9 161.3M61.7 203.3L136.4 139.8M538.9 17.0L484.9 53.2L429.5 88.6L376.8 124.1L351.9 140.1M23.8 146.6L103.0 86.0M49.1 -188.6L84.3 -134.7L112.9 -90.0L176.6 10.4L191.5 34.5L256.9 136.0M-16.3 84.2L64.8 31.8M106.0 90.7L191.5 34.5M-179.3 -43.2L-123.7 -80.1M113.1 -228.2L176.8 -130.2L240.5 -30.5L276.3 26.0L280.9 31.4L289.3 38.1M-83.3 -18.6L0.1 -72.8M176.6 10.4L240.5 -30.5L303.2 -71.3M470.4 -89.0L415.7 -53.0L360.2 -17.1M524.1 -5.8L587.6 -47.2M587.6 -47.2L531.9 -135.0L491.6 -198.3M-119.7 -74.0L-36.3 -127.3M-3.2 -77.6L84.3 -134.7M112.9 -90.0L176.8 -130.2L239.9 -170.1L303.7 -212.0M327.5 -44.9L321.2 -48.4L313.8 -54.6L303.2 -71.3L239.9 -170.1M596.9 -172.8L531.9 -135.0L466.8 -94.6M-154.0 -129.1L-71.6 -183.4M-39.7 -132.4L43.9 -186.8L49.1 -188.6M353.6 -137.0L347.6 -142.9L343.3 -148.4L303.7 -212.0M428.1 -155.8L491.6 -198.3L554.7 -239.2M-74.9 -188.5L-71.6 -183.4L-39.7 -132.4M49.1 -188.6L54.8 -190.5L113.1 -228.2M554.7 -239.2L596.9 -172.8"/><path class="grueso" d="M117.8 576.2L123.7 557.5M123.7 557.5L151.2 471.0L153.4 464.3L179.1 383.1M179.1 383.1L204.0 303.3M204.0 303.3L218.0 257.7M228.5 223.0L256.9 136.0M256.9 136.0L264.5 125.1L297.0 38.2L303.4 21.0L320.2 -24.6L322.8 -31.2L327.5 -44.9L331.3 -56.1L348.1 -104.8L359.5 -132.6L387.5 -207.1L391.0 -216.1M572.9 69.6L538.9 17.0L524.1 -5.8L470.4 -89.0L466.8 -94.6L428.1 -155.8L391.0 -216.1L386.0 -223.7M386.0 -223.7L382.4 -214.0L353.6 -137.0L325.1 -58.7L321.2 -48.4L315.9 -33.8L313.5 -27.3L289.3 38.1L259.1 120.0L256.9 136.0"/></g><g class="nombres"><text aria-hidden="true" transform="translate(224.2 85.3) rotate(57.2)" dy="-3">BELIERA</text><text aria-hidden="true" transform="translate(63.4 116.3) rotate(-37.4)" dy="-3">ALEMANIA</text><text aria-hidden="true" transform="translate(278.3 290.4) rotate(56.8)" dy="-3">HONDURAS</text><text aria-hidden="true" transform="translate(242.7 179.5) rotate(-71.9)" dy="-3">AVENIDA CONSTITUCIÓN</text><text aria-hidden="true" transform="translate(137.5 223.1) rotate(-40.2)" dy="-3">ALBANIA</text><text aria-hidden="true" transform="translate(83.2 301.0) rotate(-33.8)" dy="-3">RUMANIA</text></g><!-- la ruta va por calles reales hasta la cuadra del salón --><path class="ruta-fondo" d="M377.9 566.5L314.0 467.6L249.9 368.4L213.0 311.3L209.8 307.7L204.0 303.3L218.0 257.7L209.9 253.8L206.9 251.9L171.0 194.9L180.0 200.0"/><path class="ruta" id="ruta" d="M377.9 566.5L314.0 467.6L249.9 368.4L213.0 311.3L209.8 307.7L204.0 303.3L218.0 257.7L209.9 253.8L206.9 251.9L171.0 194.9L180.0 200.0"/><circle class="halo" id="halo" cx="377.9" cy="566.5" r="16"/><circle class="auto" id="auto" cx="377.9" cy="566.5" r="4.5"/><circle class="aro" cx="180" cy="200" r="12"/><circle class="aro" cx="180" cy="200" r="12"/><path class="pin" id="pinMapa" d="M180 200c-8-11-13-17-13-24a13 13 0 1 1 26 0c0 7-5 13-13 24z"/><circle class="pin-c" cx="180" cy="176" r="4.8"/></svg><!--/PLANO--></div>
+        <svg class="rosa" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="22" cy="24" r="13"/><path d="M22 13l4 11-4 11-4-11z" fill="currentColor" fill-opacity=".25"/><path d="M18 8V1l6 7V1"/></svg>
+        <p class="coords">34,4153° S · 58,7754° O</p>
+        <p class="aca" id="aca">La fiesta es acá<b>Jesaal</b></p>
+      </div>
       <a class="btn pl ap d3" id="comoLlegar" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         Cómo llegar</a>
@@ -390,7 +443,9 @@ body.cerrado #hilo{opacity:0}
   </section>
 
   <!-- ══════════ 4 · confirmar ══════════ -->
-  <section id="confirmar" class="cl">
+  <section id="confirmar" class="cl" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div>
+    <span class="giga" aria-hidden="true">15</span>
     <div class="centro">
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="rot ap d1">Te espero</p>
@@ -403,7 +458,8 @@ body.cerrado #hilo{opacity:0}
   </section>
 
   <!-- ══════════ 5 · cierre ══════════ -->
-  <footer id="cierre" class="os">
+  <footer id="cierre" class="os" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div><div class="capa-s b" data-estrellas="4:10:16" aria-hidden="true"></div>
     <div class="centro">
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="quince ap d1">Mis quince</p>
@@ -452,7 +508,7 @@ const [AN, ME, DI] = CONFIG.fecha.split('-').map(Number);
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const diaSem = SEMANA[new Date(AN, ME - 1, DI).getDay()];
-$('#fechaPort').textContent = diaSem + ' ' + DI + ' de ' + MESES[ME - 1] + ' · ' + AN;
+$('#fechaPort').innerHTML = diaSem + ' ' + DI + ' de ' + MESES[ME - 1] + '<br><span class="anio">' + AN + '</span>';
 $('#cierreFecha').textContent = DI + ' · ' + String(ME).padStart(2, '0') + ' · ' + AN;
 
 /* El nombre cae letra por letra. El h1 conserva su texto para quien lee en voz alta. */
@@ -476,6 +532,16 @@ $('#cierreFecha').textContent = DI + ' · ' + String(ME).padStart(2, '0') + ' ·
   poner($('#capaA'), 16, 5, 9);
   poner($('#capaB'), 9, 10, 18);
 })();
+
+/* Estrellitas de cada sección (semilla fija): dos capas que se mueven distinto al deslizar. */
+$$('[data-estrellas]').forEach(caja => {
+  const [n, a, b] = caja.dataset.estrellas.split(':').map(Number);
+  let h = '';
+  for (let i = 0; i < n; i++)
+    h += '<svg class="e" viewBox="0 0 24 24" style="--x:' + (rnd() * 94).toFixed(1) + '%;--y:' + (rnd() * 96).toFixed(1) +
+      '%;--t:' + (a + rnd() * (b - a)).toFixed(1) + 'px;--d:' + (.2 + rnd() * 1.6).toFixed(2) + 's"><use href="#astro"/></svg>';
+  caja.innerHTML = h;
+});
 
 /* Las chispas del sobre (quietas, titilan una vez al cargar). */
 (function(){
@@ -574,7 +640,7 @@ else $('#horas').remove();
 /* ══════════ aparecer al llegar + lo que baja con vos ══════════
    UN solo oyente de scroll con requestAnimationFrame. */
 (function(){
-  const aps = $$('.ap, .filo, .pin, .calen, .reloj').filter(n => !n.closest('#portada'));
+  const aps = $$('.ap, .filo, .calen, .reloj, .capa-s, .mapa-c').filter(n => !n.closest('#portada'));
   if (menos || !('IntersectionObserver' in window)) aps.forEach(n => n.classList.add('entro'));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -582,7 +648,7 @@ else $('#horas').remove();
     }), {rootMargin:'0px 0px -12% 0px', threshold:.08});
     aps.forEach(n => io.observe(n));
   }
-  const raiz = document.documentElement, hilo = $('#hilo'), luces = $$('#hilo .luz');
+  const secs = $$('[data-par]'), raiz = document.documentElement, hilo = $('#hilo'), luces = $$('#hilo .luz');
   let pedido = false;
   function pintar(){
     pedido = false;
@@ -592,10 +658,42 @@ else $('#horas').remove();
     raiz.style.setProperty('--p', p.toFixed(4));
     luces.forEach((l, i) => l.classList.toggle('on', p >= (i + 1) * .25 - .02));
     hilo.classList.toggle('fin', p > .985);
+    /* --k de cada sección: 0 en el centro de la pantalla, ±1 a una pantalla de distancia */
+    secs.forEach(s => { const q = s.getBoundingClientRect();
+      s.style.setProperty('--k', Math.max(-1.6, Math.min(1.6, (q.top + q.height / 2 - innerHeight / 2) / innerHeight)).toFixed(3)); });
   }
   addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(pintar); } }, {passive:true});
   addEventListener('resize', pintar);
   pintar();
+})();
+
+/* ══════════ el mapa: se acuesta, la ruta se dibuja, el punto viaja y llega ══════════ */
+(function(){
+  const c = $('#mapaC'), ruta = $('#ruta');
+  if (!c || !ruta) return;
+  const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca'), pin = $('#pinMapa');
+  const entre = v => Math.max(0, Math.min(1, v)), suave = t => t * t * (3 - 2 * t);
+  let largo = 0; try{ largo = ruta.getTotalLength(); }catch(e){}
+  const cartel = () => { const p = pin.getBoundingClientRect(), m = c.getBoundingClientRect(); if (!m.width) return;
+    let x = p.right - m.left + 8; if (x + aca.offsetWidth > m.width - 10) x = p.left - m.left - 12 - aca.offsetWidth;
+    aca.style.left = Math.max(10, x) + 'px'; aca.style.top = Math.max(10, p.top - m.top - 34) + 'px'; };
+  const ponerEn = k => { if (!largo) return; ruta.style.strokeDasharray = largo; ruta.style.strokeDashoffset = largo * (1 - k);
+    const q = ruta.getPointAtLength(largo * k); [auto, halo].forEach(e => { e.setAttribute('cx', q.x.toFixed(1)); e.setAttribute('cy', q.y.toFixed(1)); }); };
+  if (menos){ ponerEn(1); cartel(); aca.classList.add('llego'); return; }
+  let pend = false, llego = false;
+  const mover = () => {
+    pend = false;
+    const H = innerHeight, r = c.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H) return;
+    const p = entre((H * .95 - r.top) / (r.height * .95));
+    plano.style.transform = 'rotateX(' + ((1 - suave(entre(p * 1.6))) * 52).toFixed(2) + 'deg) scale(' + (1.12 - .12 * entre(p * 1.6)).toFixed(3) + ')';
+    const k = entre((p - .25) / .6); ponerEn(k);
+    if (k >= .999 && !llego){ llego = true; cartel(); aca.classList.add('llego'); }
+    else if (k < .9 && llego){ llego = false; aca.classList.remove('llego'); }
+  };
+  addEventListener('scroll', () => { if (!pend){ pend = true; requestAnimationFrame(mover); } }, { passive:true });
+  addEventListener('resize', () => { cartel(); mover(); });
+  mover();
 })();
 
 /* ══════════ el botón de confirmar tira chispas ══════════ */
