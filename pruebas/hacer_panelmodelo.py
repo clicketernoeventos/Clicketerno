@@ -15,7 +15,7 @@ def cambia(a, b):
 # 1 · el CONFIG del modelo: todo prendido, con direcciones de mentira
 i = t.index('const CONFIG = {'); j = t.index('\n};', i) + 3
 cfg = '''const CONFIG = {
-  nombreEvento: "Los 18 de Emilia (MODELO)",
+  nombreEvento: "Los 18 de Violeta (MODELO)",
   evento: "",
   appsScriptUrl: "https://modelo.invalid/exec",   // no existe: la atiende el servidor de mentira de arriba
   puerta: true,
