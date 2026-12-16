@@ -168,6 +168,17 @@ Lo fijo está en CLAUDE.md. Lo que suma esto:
   `PROYECTO.md`, "Probar el listado"). Lo que se escribe queda en la
   planilla del cliente: la fila de prueba se borra a mano.
 
+- **SIEMPRE, al entregar una tarjeta (pedido fijo del dueño, 16/12/2026):**
+  (1) **el link clickeable**, completo y pelado en su propio renglón
+  (`https://clicketerno.com.ar/<carpeta>`), además del texto en la voz de
+  quien invita; (2) **el script del Apps Script PEGADO ENTERO en el chat**,
+  listo para copiar (no solo una ruta ni un adjunto): copia de
+  `apps-script/evento-nuevo.gs.txt` con `CLAVE_MAESTRA_ELEGIDA` (la
+  maestra que el dueño usa, **la sabe él y está en el chat; el número NO se
+  escribe acá ni en ningún archivo del repo**) y `CLAVE_ELEGIDA` (la
+  contraseña/correo que mandó quien contrata). Si falta alguna de las dos,
+  se pregunta antes de armarlo. Nunca queda en el repo.
+
 ## 7. Publicar y verificar
 
 Los pasos están en CLAUDE.md. Dos cosas más:
