@@ -26,7 +26,7 @@ const FPS = 30, DPR = 2, VW = 390, VH = 693;   // 9:16 → 780x1386
 
 function cambiar(html){
   const pares = [
-    ['nombreEvento: "Los 18 de Emilia (MODELO)"', 'nombreEvento: "Los 18 de Emilia"'],
+    ['nombreEvento: "Los 18 de Violeta (MODELO)"', 'nombreEvento: "Los 18 de Violeta"'],
     ['puerta: true,', 'puerta: false,'],
     ['muro: "/muro?demo=1",', 'muro: "",'],
     ['rollo: "/rollo?demo=1",', 'rollo: "",'],
