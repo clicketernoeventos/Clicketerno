@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- El modo oscuro de Android da vuelta una invitación clara. Se declara que
+     esta pieza SABE de oscuro y que su versión oscura es la misma. -->
+<meta name="color-scheme" content="light dark">
+<style>@media (prefers-color-scheme: dark){:root{color-scheme:light dark}}</style>
+<meta name="robots" content="noindex">
+<title>Malena · Mis 15</title>
+<meta name="description" content="Malena te invita a sus 15. Viernes 12 de febrero de 2027.">
+<meta name="theme-color" content="#16365A">
+<meta property="og:title" content="Malena · Mis 15">
+<meta property="og:description" content="Viernes 12 de febrero de 2027">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&amp;family=Jost:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   Malena · 15 · celeste y plateado.
+
+   La idea: el cielo y el metal. El celeste es el aire; la plata es lo que
+   brilla en él. Para que no quede "gris sobre azul" la plata NUNCA lleva
+   texto chico sobre celeste claro (no da contraste): la plata va en
+   dibujos y en letras grandes sobre el azul profundo, y todo texto que se
+   lee sobre fondo claro va en tinta azul marino.
+
+   Tarjeta de menos contenido: sin fotos, sin canción, sin planilla. Se
+   confirma por WhatsApp. Lo que no mandaron (hora, dress code, alias) no
+   se dibuja.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --cielo:#DCEEFB; --cielo-2:#EEF7FD; --celeste:#7FBDEB; --celeste-2:#A9D6F5;
+  --profundo:#16365A; --profundo-2:#0F2742; --tinta:#14304F;
+  --plata-1:#F6F9FC; --plata-2:#C4CDD6; --plata-3:#8E9AA7; --acero:#5C7088;
+  --titulos:'Italiana','Cormorant Garamond',Georgia,serif;
+  --texto-f:Jost,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --e:cubic-bezier(.22,.7,.24,1);
+  --gutter:clamp(22px,6vw,44px);
+  --sy:0; --p:0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:var(--texto-f);font-size:16px;line-height:1.6;color:var(--tinta);background:var(--profundo-2);overflow-x:hidden}
+body.cerrado{overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+html:not(.js) #sobre{display:none}
+
+/* el degradé de plata: el mismo en todo lo que "brilla" */
+.plata{background:linear-gradient(100deg,#8E9AA7 0%,#F6F9FC 28%,#C4CDD6 48%,#FFFFFF 66%,#9AA7B4 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+section{position:relative;padding:clamp(72px,12vh,116px) var(--gutter);overflow:hidden}
+.centro{max-width:560px;margin:0 auto;text-align:center;position:relative;z-index:2}
+.rot{font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:600}
+h2{font-family:var(--titulos);font-weight:400;font-size:clamp(36px,10vw,56px);line-height:1.08;margin-top:10px}
+.cl{background:linear-gradient(180deg,var(--cielo) 0%,var(--cielo-2) 100%);color:var(--tinta)}
+.cl .rot{color:var(--acero)}
+.os{background:linear-gradient(180deg,var(--profundo) 0%,var(--profundo-2) 100%);color:#E3EBF2}
+.os .rot{color:var(--celeste-2)}
+.os h2{color:#fff}
+
+/* el filo: una línea de plata con una estrella al medio, que se dibuja al llegar */
+.filo{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 26px;width:min(240px,70%)}
+.filo i{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--plata-3),var(--plata-1));transform:scaleX(0);transform-origin:right;transition:transform 1s var(--e)}
+.filo i+svg+i{background:linear-gradient(270deg,transparent,var(--plata-3),var(--plata-1));transform-origin:left}
+.filo svg{width:16px;height:16px;flex:none;fill:var(--plata-2);stroke:var(--acero);stroke-width:1.2;opacity:0;transform:scale(.2) rotate(-90deg);transition:opacity .5s .5s,transform .9s .5s var(--e)}
+.cl .filo svg{fill:var(--plata-3);stroke:var(--profundo)}
+.filo.entro i{transform:scaleX(1)}
+.filo.entro svg{opacity:1;transform:none}
+
+/* entrada: una vez, atada a llegar. Sin JS todo está visible. */
+.js .ap{opacity:0;transform:translateY(26px);transition:opacity .9s var(--e),transform .9s var(--e);transition-delay:var(--d,0s)}
+.js .ap.entro{opacity:1;transform:none}
+.d1{--d:.12s}.d2{--d:.24s}.d3{--d:.36s}.d4{--d:.5s}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 30px;border-radius:999px;
+  font-weight:600;font-size:15px;letter-spacing:.04em;text-decoration:none;position:relative;overflow:hidden;
+  transition:transform .3s var(--e),box-shadow .3s}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:scale(.97)}
+/* botón de plata sobre azul profundo: letra marino sobre plata = 9:1 */
+.btn.pl{background:linear-gradient(100deg,#AEB9C5,#F6F9FC 40%,#C4CDD6 70%,#EEF3F7);color:var(--profundo-2);box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.btn.az{background:var(--profundo);color:#fff;box-shadow:0 8px 22px rgba(22,54,90,.3)}
+/* el destello pasa una vez cuando el botón entra */
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);opacity:0}
+.ap.entro .btn::after,.btn.ap.entro::after{animation:pasa 1.3s .8s ease-out 1}
+@keyframes pasa{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
+
+/* ══════════ el sobre ══════════
+   Un sobre celeste con sello de plata. Se toca el sello: se parte en dos,
+   la tapa se da vuelta, la carta sube, y se entra en ella. */
+#sobre{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+  background:radial-gradient(ellipse at 50% 38%,#CBE6F9 0%,#8CC6EE 55%,#4F95C9 100%);
+  transition:opacity .45s linear,visibility 0s .5s;overflow:hidden}
+#sobre.abierto{opacity:0;visibility:hidden;pointer-events:none}
+#sobre .est{position:absolute;width:var(--t);height:var(--t);left:var(--x);top:var(--y);fill:#fff;opacity:0;animation:titila 1.4s var(--d) both;pointer-events:none}
+.sobre-caja{display:flex;flex-direction:column;align-items:center;gap:26px;position:relative;z-index:2}
+.sobre-t{font-family:var(--titulos);font-size:clamp(26px,8vw,34px);color:var(--profundo-2);letter-spacing:.04em;text-align:center;line-height:1.1}
+.sobre-t small{display:block;font-family:var(--texto-f);font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:600;color:var(--profundo);margin-bottom:8px}
+.env{position:relative;width:min(80vw,340px);aspect-ratio:1.5/1;perspective:900px;
+  animation:flota 1.2s var(--e) both;transition:transform .8s .1s cubic-bezier(.5,0,.2,1),opacity .6s .25s}
+@keyframes flota{0%{transform:translateY(40px) rotate(-3deg);opacity:0}100%{transform:none;opacity:1}}
+.env .dentro{position:absolute;inset:0;background:linear-gradient(180deg,#2C6E9F,#1C4A74);border-radius:6px}
+.env .carta{position:absolute;left:7%;right:7%;top:7%;bottom:7%;z-index:1;border-radius:4px;
+  background:linear-gradient(180deg,#FFFFFF,#E6EEF5);box-shadow:0 2px 10px rgba(15,39,66,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1),opacity .5s .5s}
+.env .carta b{font-family:var(--titulos);font-weight:400;font-size:clamp(28px,9vw,40px);color:var(--profundo);line-height:1}
+.env .carta span{font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:var(--acero)}
+.env .carta::before{content:"";position:absolute;inset:6px;border:1px solid var(--plata-2);border-radius:2px}
+.env .frente{position:absolute;inset:0;z-index:3;border-radius:6px;
+  background:linear-gradient(165deg,#B9DDF6 0%,#86C1EC 55%,#6CAEE0 100%);
+  clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);
+  filter:drop-shadow(0 14px 22px rgba(15,39,66,.35))}
+/* el borde de plata del pliegue de abajo y los costados */
+.env .frente::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(to top right,transparent 49.4%,rgba(246,249,252,.9) 49.8%,transparent 50.4%) left bottom/50% 54% no-repeat,
+             linear-gradient(to top left,transparent 49.4%,rgba(246,249,252,.9) 49.8%,transparent 50.4%) right bottom/50% 54% no-repeat}
+.env .frente::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);
+  background-size:300% 100%;background-position:130% 0;animation:brilla 3.6s 1.2s ease-in-out infinite}
+@keyframes brilla{0%{background-position:130% 0}45%,100%{background-position:-60% 0}}
+.env .tapa{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:50% 0;
+  background:linear-gradient(180deg,#D3EBFB,#9ACBF0);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  filter:drop-shadow(0 3px 0 #E7EDF3);
+  transition:transform .8s .12s cubic-bezier(.5,0,.25,1)}
+.env.abre .tapa{transform:rotateX(180deg);filter:brightness(.88)}
+.env.atras .tapa{z-index:0}
+.env.abre .carta{transform:translateY(-64%) scale(1.04)}
+/* y se entra en la carta */
+.env.entra{transform:scale(2.6) translateY(8%);opacity:0}
+.env.entra .carta{transform:translateY(-64%) scale(1.04)}
+
+.sello{position:absolute;left:50%;top:54%;z-index:5;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%}
+/* el aro que late: va en un pseudo-elemento para que el botón quede quieto y se pueda tocar sin errar */
+.sello::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #fff;opacity:0;animation:late 2.2s 1.4s ease-out infinite;pointer-events:none}
+@keyframes late{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+.sello.rota::before{display:none}
+.sello .mitad{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 30deg,#F6F9FC,#9AA7B4,#EEF3F7,#7E8B98,#E3EAF0,#9AA7B4,#F6F9FC);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 0 5px rgba(80,98,118,.35),0 4px 10px rgba(15,39,66,.4);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .6s cubic-bezier(.4,0,.3,1),opacity .5s .1s}
+.sello .mitad svg{width:26px;height:26px;fill:var(--profundo);stroke:var(--profundo);stroke-width:.6}
+.sello .i{clip-path:inset(0 50% 0 0)}
+.sello .d{clip-path:inset(0 0 0 50%)}
+.sello.rota{animation:none}
+.sello.rota .i{transform:translate(-18px,16px) rotate(-26deg);opacity:0}
+.sello.rota .d{transform:translate(18px,22px) rotate(30deg);opacity:0}
+/* destello que cruza el sello */
+.sello::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.9) 50%,transparent 65%);
+  background-size:300% 100%;background-position:150% 0;animation:brilla 3.6s 1.2s ease-in-out infinite;pointer-events:none}
+.sello.rota::after{display:none}
+.sello:focus-visible{outline:3px solid var(--profundo-2);outline-offset:6px}
+.toca{font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:600;color:var(--profundo-2)}
+
+/* las chispas que salen al romper el sello y al tocar el botón */
+.chispa{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:9;
+  fill:#fff;stroke:#8E9AA7;stroke-width:1;animation:sale .9s var(--e) forwards}
+@keyframes sale{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(180deg);opacity:0}}
+@keyframes titila{0%{opacity:0;transform:scale(.2) rotate(-60deg)}60%{opacity:1;transform:scale(1.2) rotate(0)}100%{opacity:.9;transform:scale(1)}}
+
+/* ══════════ la portada ══════════ */
+#portada{transition:opacity .8s ease-in;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px var(--gutter) 90px;
+  background:radial-gradient(ellipse at 50% 28%,#3C86BD 0%,#1F5688 38%,#16365A 70%,#0F2742 100%)}
+body.cerrado #portada{opacity:0}
+.capa{position:absolute;inset:-10% 0;pointer-events:none;z-index:1}
+.capa.a{transform:translate3d(0,calc(var(--sy) * -.07px),0)}
+.capa.b{transform:translate3d(0,calc(var(--sy) * -.18px),0)}
+.estr{position:absolute;width:var(--t);height:var(--t);left:var(--x);top:var(--y);fill:var(--plata-1);opacity:0}
+.js .entro-port .estr{animation:titila 1.3s var(--d) both}
+html:not(.js) .estr{opacity:.8}
+.port{position:relative;z-index:2;transform:translate3d(0,calc(var(--sy) * .22px),0)}
+.aro{position:absolute;left:50%;top:50%;width:min(128vw,620px);height:min(128vw,620px);margin:calc(min(128vw,620px) / -2) 0 0 calc(min(128vw,620px) / -2);z-index:1;pointer-events:none}
+.aro circle{fill:none;stroke:url(#gPl);stroke-width:1.4;opacity:.6;stroke-dasharray:880;stroke-dashoffset:880}
+.aro circle+circle{stroke-width:.8;stroke-dasharray:3 9;stroke-dashoffset:0;opacity:0;transition:opacity 1.2s 1.6s}
+.entro-port .aro circle:first-child{animation:traza 2.2s .3s var(--e) forwards}
+.entro-port .aro circle+circle{opacity:.8}
+html:not(.js) .aro circle:first-child{stroke-dashoffset:0}
+@keyframes traza{to{stroke-dashoffset:0}}
+.mis{font-family:var(--titulos);font-size:clamp(22px,6.4vw,32px);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--celeste-2)}
+.nombre{font-family:var(--titulos);font-weight:400;font-size:clamp(66px,23vw,150px);line-height:1;margin:14px 0 18px;white-space:nowrap}
+.nombre .l{display:inline-block;padding:0 .02em;
+  background:linear-gradient(100deg,#8E9AA7 0%,#F6F9FC 28%,#C4CDD6 48%,#FFFFFF 66%,#9AA7B4 100%);
+  background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.js .nombre .l{opacity:0;transform:translateY(-.5em) rotate(-8deg)}
+.js .nombre.entro .l{animation:cae .9s calc(var(--i) * .13s + .4s) var(--e) both,destello 1.6s calc(var(--i) * .15s + 1.5s) ease-in-out both}
+@keyframes cae{0%{opacity:0;transform:translateY(-.5em) rotate(-8deg)}60%{opacity:1;transform:translateY(.06em) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes destello{0%{background-position:100% 0}100%{background-position:0% 0}}
+.fecha-p{font-size:clamp(14px,4vw,17px);letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:#E3EBF2}
+.baja{margin-top:44px;color:var(--celeste-2);font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px}
+.baja svg{width:20px;height:20px;animation:rebota 1.8s 2.8s ease-in-out 2}
+@keyframes rebota{50%{transform:translateY(6px)}}
+
+/* ══════════ la cuenta ══════════ */
+.calen{max-width:340px;margin:30px auto 0;background:#F6FAFE;border-radius:18px;padding:22px 18px 20px;
+  border:1px solid #C4D6E6;box-shadow:0 14px 34px rgba(22,54,90,.14);color:var(--tinta)}
+.calen .mes{font-family:var(--titulos);font-size:28px;letter-spacing:.04em}
+.calen table{width:100%;border-collapse:collapse;margin-top:10px}
+.calen th{font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--acero);padding:6px 0}
+.calen td{height:38px;text-align:center;font-size:15px;position:relative}
+.calen td i{font-style:normal;position:relative;z-index:2}
+.calen .elDia{font-weight:600}
+.calen .elDia svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;z-index:1;overflow:visible}
+.calen .elDia svg circle{fill:none;stroke:url(#gPl2);stroke-width:3;stroke-dasharray:110;stroke-dashoffset:110;transform:rotate(-90deg);transform-origin:50% 50%}
+.calen .elDia svg .rell{fill:#C9D3DD;stroke:none;stroke-dasharray:none;opacity:0;transition:opacity .6s 1s}
+.calen.entro .elDia svg circle{animation:traza2 1.2s .5s var(--e) forwards}
+.calen.entro .elDia svg .rell{opacity:1}
+html:not(.js) .calen .elDia svg circle{stroke-dashoffset:0}
+html:not(.js) .calen .elDia svg .rell{opacity:1}
+@keyframes traza2{to{stroke-dashoffset:0}}
+.horas{margin-top:22px;font-family:var(--titulos);font-size:clamp(26px,7.4vw,32px);letter-spacing:.06em;color:var(--profundo)}
+.reloj{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:26px auto 0}
+.casilla{background:linear-gradient(180deg,var(--profundo),var(--profundo-2));border-radius:14px;padding:14px 4px 10px;
+  border:1px solid #3B5F86;box-shadow:0 8px 20px rgba(22,54,90,.25)}
+.casilla b{display:block;font-family:var(--titulos);font-weight:400;font-size:clamp(28px,8.4vw,36px);line-height:1.1;color:#F6F9FC}
+.casilla small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--celeste-2)}
+.js .reloj .casilla{opacity:0;transform:translateY(20px) scale(.9);transition:opacity .7s var(--e),transform .7s var(--e)}
+.js .reloj.entro .casilla{opacity:1;transform:none}
+.reloj.entro .casilla:nth-child(2){transition-delay:.12s}.reloj.entro .casilla:nth-child(3){transition-delay:.24s}.reloj.entro .casilla:nth-child(4){transition-delay:.36s}
+
+/* ══════════ el lugar ══════════ */
+.pin{width:54px;height:54px;margin:0 auto 6px;display:block;overflow:visible}
+.pin .cuerpo{fill:var(--plata-1);stroke:var(--celeste-2);stroke-width:1.4}
+.pin .ojo{fill:var(--profundo)}
+.js .pin .cuerpo,.js .pin .ojo{opacity:0;transform:translateY(-34px);transform-box:fill-box}
+.pin.entro .cuerpo,.pin.entro .ojo{animation:aterriza .9s .2s var(--e) forwards}
+@keyframes aterriza{0%{opacity:0;transform:translateY(-34px)}55%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
+.pin .onda{fill:none;stroke:var(--celeste-2);stroke-width:1.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.pin.entro .onda{animation:onda 1.5s 1s ease-out 1 both}
+.pin.entro .onda+.onda{animation-delay:1.35s}
+@keyframes onda{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+.sitio{font-family:var(--titulos);font-size:clamp(36px,10.4vw,54px);line-height:1.05;color:#fff;margin-top:6px}
+.dir{margin:14px auto 28px;max-width:330px;font-size:16.5px;line-height:1.6;color:#DCE6EE}
+
+/* ══════════ confirmar ══════════ */
+#confirmar p.txt{margin:16px auto 28px;max-width:360px;font-size:16.5px;line-height:1.7}
+
+/* ══════════ el cierre ══════════ */
+#cierre{padding-bottom:30px;text-align:center}
+#cierre h2{font-size:clamp(54px,17vw,92px);margin:4px 0 4px}
+#cierre .quince{font-family:var(--titulos);font-size:clamp(20px,5.6vw,26px);letter-spacing:.4em;text-indent:.4em;text-transform:uppercase;color:var(--celeste-2)}
+#cierre .f{font-size:14px;letter-spacing:.3em;text-transform:uppercase;font-weight:500;color:#DCE6EE;margin-top:14px}
+.firma{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px;margin-top:48px;
+  font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:#C9D6E2}
+.firma a{color:#fff;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:10px;text-decoration:none}
+.firma .logo-ce{width:86px;height:auto;display:block}
+.firma .ico-wsp{width:15px;height:15px;flex:none;fill:currentColor}
+
+/* ══════════ lo que baja con vos ══════════
+   Un hilo de plata en el borde que se dibuja a medida que se baja, con una
+   estrella que lo recorre girando. Lo que va quedando atrás se prende. Al
+   llegar al final la estrella se abre. Atado al scroll: no tapa nada. */
+#hilo{position:fixed;right:3px;top:11vh;height:78vh;width:18px;z-index:40;pointer-events:none;display:none}
+.js #hilo{display:block}
+body.cerrado #hilo{opacity:0}
+#hilo .linea{position:absolute;left:8.25px;top:0;bottom:0;width:1.5px;border-radius:2px;
+  background:linear-gradient(180deg,#F6F9FC,#8EA3B8);box-shadow:0 0 0 .5px rgba(22,54,90,.45);
+  transform:scaleY(var(--p));transform-origin:top}
+#hilo .luz{position:absolute;left:3px;width:12px;height:12px;margin-top:-6px;fill:var(--plata-3);stroke:var(--profundo);stroke-width:1.4;
+  opacity:.28;transform:scale(.55);transition:opacity .5s,transform .6s var(--e),fill .5s}
+#hilo .luz.on{opacity:1;transform:none;fill:#F6F9FC}
+#hilo .astro{position:absolute;left:0;top:calc(var(--p) * 100%);width:18px;height:18px;margin-top:-9px;
+  transform:rotate(calc(var(--p) * 900deg))}
+#hilo .astro svg{width:100%;height:100%;fill:#fff;stroke:var(--profundo);stroke-width:1.6;
+  filter:drop-shadow(0 0 4px rgba(127,189,235,.95));transition:transform .8s var(--e)}
+#hilo.fin .astro svg{transform:scale(1.9)}
+#hilo .halo{position:absolute;left:-3px;top:calc(var(--p) * 100%);width:24px;height:24px;margin-top:-12px;border-radius:50%;
+  border:1.5px solid #fff;box-shadow:0 0 0 1px var(--profundo);opacity:0;transform:scale(.4)}
+#hilo.fin .halo{animation:halo 1.6s .3s ease-out 1 both}
+@keyframes halo{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .ap,.js .reloj .casilla,.js .nombre .l,.js .pin .cuerpo,.js .pin .ojo{opacity:1!important;transform:none!important}
+  .filo i{transform:none}.filo svg{opacity:1;transform:none}
+  .aro circle:first-child{stroke-dashoffset:0}
+  .calen .elDia svg circle{stroke-dashoffset:0}.calen .elDia svg .rell{opacity:1}
+  .estr{opacity:.8}
+  .capa,.port{transform:none!important}
+  #hilo .astro{transform:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<!-- degradés de plata: viven acá, sueltos, para que no desaparezcan con el sobre -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="gPl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8E9AA7"/><stop offset=".4" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#C4CDD6"/><stop offset="1" stop-color="#F6F9FC"/>
+    </linearGradient>
+    <linearGradient id="gPl2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8E9AA7"/><stop offset=".5" stop-color="#E7EDF2"/><stop offset="1" stop-color="#7C8A99"/>
+    </linearGradient>
+    <symbol id="astro" viewBox="0 0 24 24"><path d="M12 0C12.8 7.2 16.8 11.2 24 12 16.8 12.8 12.8 16.8 12 24 11.2 16.8 7.2 12.8 0 12 7.2 11.2 11.2 7.2 12 0Z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ══════════ 0 · el sobre ══════════ -->
+<div id="sobre" role="dialog" aria-label="Invitación cerrada">
+  <div class="sobre-caja">
+    <p class="sobre-t"><small>Mis quince</small>Malena</p>
+    <div class="env" id="env">
+      <div class="dentro"></div>
+      <div class="carta" aria-hidden="true"><span>Mis 15</span><b>Malena</b></div>
+      <div class="frente"></div>
+      <div class="tapa"></div>
+      <button class="sello" id="abrir" type="button" aria-label="Abrir la invitación">
+        <span class="mitad i"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#astro"/></svg></span>
+        <span class="mitad d"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#astro"/></svg></span>
+      </button>
+    </div>
+    <p class="toca">Tocá el sello</p>
+  </div>
+</div>
+
+<div id="hilo" aria-hidden="true">
+  <div class="linea"></div>
+  <svg class="luz" style="top:25%" viewBox="0 0 24 24"><use href="#astro"/></svg>
+  <svg class="luz" style="top:50%" viewBox="0 0 24 24"><use href="#astro"/></svg>
+  <svg class="luz" style="top:75%" viewBox="0 0 24 24"><use href="#astro"/></svg>
+  <div class="halo"></div>
+  <div class="astro"><svg viewBox="0 0 24 24"><use href="#astro"/></svg></div>
+</div>
+
+<main>
+
+  <!-- ══════════ 1 · portada ══════════ -->
+  <section id="portada">
+    <div class="capa a" id="capaA" aria-hidden="true"></div>
+    <div class="capa b" id="capaB" aria-hidden="true"></div>
+    <svg class="aro" viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="147"/>
+    </svg>
+    <div class="port">
+      <p class="mis ap" id="mis">Mis quince</p>
+      <h1 class="nombre" id="nombre">Malena</h1>
+      <p class="fecha-p ap d3" id="fechaPort"></p>
+      <div class="baja ap d4" aria-hidden="true">
+        <span>Deslizá</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 2 · la cuenta ══════════ -->
+  <section id="cuenta" class="cl">
+    <div class="centro">
+      <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
+      <p class="rot ap d1">Guardá la fecha</p>
+      <h2 class="ap d1">Falta poco</h2>
+      <div class="calen ap d2" id="calendario"></div>
+      <div class="reloj ap d3" id="reloj" aria-live="off">
+        <div class="casilla"><b id="cD">—</b><small>Días</small></div>
+        <div class="casilla"><b id="cH">—</b><small>Horas</small></div>
+        <div class="casilla"><b id="cM">—</b><small>Min</small></div>
+        <div class="casilla"><b id="cS">—</b><small>Seg</small></div>
+      </div>
+      <p class="horas ap d4" id="horas"></p>
+    </div>
+  </section>
+
+  <!-- ══════════ 3 · el lugar ══════════ -->
+  <section id="donde" class="os">
+    <div class="centro">
+      <svg class="pin ap" viewBox="0 0 54 54" aria-hidden="true">
+        <circle class="onda" cx="27" cy="46" r="16"/><circle class="onda" cx="27" cy="46" r="16"/>
+        <path class="cuerpo" d="M27 4C17.6 4 10 11.4 10 20.6c0 11.6 17 27.4 17 27.4s17-15.8 17-27.4C44 11.4 36.4 4 27 4z"/>
+        <circle class="ojo" cx="27" cy="20" r="6"/>
+      </svg>
+      <p class="rot ap d1">Te espero en</p>
+      <h2 class="sitio ap d1" id="lugarNom"></h2>
+      <p class="dir ap d2" id="lugarDir"></p>
+      <a class="btn pl ap d3" id="comoLlegar" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Cómo llegar</a>
+    </div>
+  </section>
+
+  <!-- ══════════ 4 · confirmar ══════════ -->
+  <section id="confirmar" class="cl">
+    <div class="centro">
+      <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
+      <p class="rot ap d1">Te espero</p>
+      <h2 class="ap d1">¿Venís?</h2>
+      <p class="txt ap d2">Confirmame por WhatsApp: se abre el chat conmigo con el mensaje listo, solo agregá tu nombre.</p>
+      <a class="btn az ap d3" id="confirmarWsp" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+        Confirmar por WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- ══════════ 5 · cierre ══════════ -->
+  <footer id="cierre" class="os">
+    <div class="centro">
+      <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
+      <p class="quince ap d1">Mis quince</p>
+      <h2 class="ap d1"><span class="plata" id="cierreNombre">Malena</span></h2>
+      <p class="f ap d2" id="cierreFecha"></p>
+      <p class="firma">
+        <span class="firma-de">Invitación de</span>
+        <a href="https://clicketerno.com.ar" target="_blank" rel="noopener" aria-label="Click Eterno, escribinos por WhatsApp"><svg class="logo-ce" aria-hidden="true" focusable="false" viewBox="0 0 4686 684"><g transform="translate(0 672)"><path transform="translate(-17.2 0)" fill="#FFFFFF" d="M238.91943359375 12.239990234375Q174.279541015625 12.239990234375 130.9996337890625 -11.239990234375Q87.7197265625 -34.719970703125 62.9197998046875 -78.75994873046875Q38.119873046875 -122.7999267578125 27.659912109375 -185.61993408203125Q17.199951171875 -248.43994140625 17.199951171875 -328.0Q17.199951171875 -401.6400146484375 26.83990478515625 -464.6400146484375Q36.4798583984375 -527.6400146484375 60.33978271484375 -573.8200073242188Q84.19970703125 -620.0 127.359619140625 -645.6799926757812Q170.51953125 -671.3599853515625 236.7994384765625 -671.3599853515625Q299.119384765625 -671.3599853515625 339.23931884765625 -649.5399780273438Q379.3592529296875 -627.719970703125 399.85919189453125 -590.8999633789062Q420.359130859375 -554.0799560546875 424.4390869140625 -507.199951171875Q428.51904296875 -460.3199462890625 419.8790283203125 -410.3199462890625L275.279052734375 -394.0799560546875Q280.799072265625 -443.239990234375 277.53912353515625 -478.6400146484375Q274.2791748046875 -514.0400390625 262.41925048828125 -532.800048828125Q250.559326171875 -551.56005859375 230.0394287109375 -551.56005859375Q214.6395263671875 -551.56005859375 204.099609375 -539.8800659179688Q193.5596923828125 -528.2000732421875 187.05975341796875 -503.52008056640625Q180.559814453125 -478.840087890625 177.27984619140625 -439.4600830078125Q173.9998779296875 -400.080078125 173.9998779296875 -344.6800537109375Q173.9998779296875 -257.5599365234375 180.31982421875 -205.09991455078125Q186.6397705078125 -152.639892578125 200.2796630859375 -129.659912109375Q213.9195556640625 -106.679931640625 234.87939453125 -106.679931640625Q260.6392822265625 -106.679931640625 272.17919921875 -135.15997314453125Q283.7191162109375 -163.6400146484375 285.47906494140625 -209.00006103515625Q287.239013671875 -254.360107421875 281.47900390625 -303.880126953125L430.0789794921875 -285.60009765625Q441.239013671875 -212.1199951171875 434.45904541015625 -156.3399658203125Q427.6790771484375 -100.5599365234375 403.09912109375 -63.199951171875Q378.5191650390625 -25.8399658203125 337.21923828125 -6.79998779296875Q295.9193115234375 12.239990234375 238.91943359375 12.239990234375Z M461.39990234375 0.0V-660.0H618.119873046875V0.0ZM487.639892578125 0.0V-130.9599609375H781.119384765625V0.0Z M798.39990234375 0.0V-660.0H956.9998779296875V0.0Z M1207.91943359375 12.239990234375Q1143.279541015625 12.239990234375 1099.9996337890625 -11.239990234375Q1056.7197265625 -34.719970703125 1031.9197998046875 -78.75994873046875Q1007.119873046875 -122.7999267578125 996.659912109375 -185.61993408203125Q986.199951171875 -248.43994140625 986.199951171875 -328.0Q986.199951171875 -401.6400146484375 995.8399047851562 -464.6400146484375Q1005.4798583984375 -527.6400146484375 1029.3397827148438 -573.8200073242188Q1053.19970703125 -620.0 1096.359619140625 -645.6799926757812Q1139.51953125 -671.3599853515625 1205.7994384765625 -671.3599853515625Q1268.119384765625 -671.3599853515625 1308.2393188476562 -649.5399780273438Q1348.3592529296875 -627.719970703125 1368.8591918945312 -590.8999633789062Q1389.359130859375 -554.0799560546875 1393.4390869140625 -507.199951171875Q1397.51904296875 -460.3199462890625 1388.8790283203125 -410.3199462890625L1244.279052734375 -394.0799560546875Q1249.799072265625 -443.239990234375 1246.5391235351562 -478.6400146484375Q1243.2791748046875 -514.0400390625 1231.4192504882812 -532.800048828125Q1219.559326171875 -551.56005859375 1199.0394287109375 -551.56005859375Q1183.6395263671875 -551.56005859375 1173.099609375 -539.8800659179688Q1162.5596923828125 -528.2000732421875 1156.0597534179688 -503.52008056640625Q1149.559814453125 -478.840087890625 1146.2798461914062 -439.4600830078125Q1142.9998779296875 -400.080078125 1142.9998779296875 -344.6800537109375Q1142.9998779296875 -257.5599365234375 1149.31982421875 -205.09991455078125Q1155.6397705078125 -152.639892578125 1169.2796630859375 -129.659912109375Q1182.9195556640625 -106.679931640625 1203.87939453125 -106.679931640625Q1229.6392822265625 -106.679931640625 1241.17919921875 -135.15997314453125Q1252.7191162109375 -163.6400146484375 1254.4790649414062 -209.00006103515625Q1256.239013671875 -254.360107421875 1250.47900390625 -303.880126953125L1399.0789794921875 -285.60009765625Q1410.239013671875 -212.1199951171875 1403.4590454101562 -156.3399658203125Q1396.6790771484375 -100.5599365234375 1372.09912109375 -63.199951171875Q1347.5191650390625 -25.8399658203125 1306.21923828125 -6.79998779296875Q1264.9193115234375 12.239990234375 1207.91943359375 12.239990234375Z M1430.39990234375 0.0V-660.0H1585.35986328125V-363.919921875Q1606.0797119140625 -387.8399658203125 1621.4595947265625 -416.4599609375Q1636.8394775390625 -445.0799560546875 1647.87939453125 -480.87994384765625Q1658.9193115234375 -516.679931640625 1666.2392578125 -561.0599365234375Q1673.5592041015625 -605.43994140625 1678.1591796875 -660.0H1850.4791259765625Q1846.399169921875 -603.8800048828125 1833.5792236328125 -552.9400024414062Q1820.75927734375 -502.0 1797.7593383789062 -459.1199951171875Q1774.7593994140625 -416.239990234375 1741.6394653320312 -382.8599853515625Q1708.51953125 -349.47998046875 1663.839599609375 -327.5999755859375V-320.47998046875Q1699.3194580078125 -320.199951171875 1727.87939453125 -313.41998291015625Q1756.4393310546875 -306.6400146484375 1777.4793090820312 -291.00006103515625Q1798.519287109375 -275.360107421875 1811.6992797851562 -247.06011962890625Q1824.8792724609375 -218.7601318359375 1829.5992431640625 -175.4400634765625L1851.799072265625 0.0H1689.399169921875L1676.9193115234375 -124.119873046875Q1672.3193359375 -178.5999755859375 1664.1793823242188 -208.58001708984375Q1656.0394287109375 -238.56005859375 1640.5994873046875 -250.320068359375Q1625.1595458984375 -262.080078125 1599.2396240234375 -262.080078125H1585.35986328125V0.0Z"/><circle cx="2006.4" cy="-112.2" r="81.9" fill="#F7EFC6" stroke="#FFFFFF" stroke-width="60.6"/><path transform="translate(2263.4 0)" fill="#FFFFFF" d="M22.39990234375 0.0V-660.0H178.2398681640625V0.0ZM133.7198486328125 0.0V-127.0799560546875H335.9990234375V0.0ZM133.7198486328125 -277.280029296875V-393.0H307.59912109375V-277.280029296875ZM133.7198486328125 -532.9200439453125V-660.0H335.9990234375V-532.9200439453125Z M456.919677734375 0.0V-660.0H611.879638671875V0.0ZM344.0799560546875 -533.4400634765625V-660.0H723.83935546875V-533.4400634765625Z M742.39990234375 0.0V-660.0H898.2398681640625V0.0ZM853.7198486328125 0.0V-127.0799560546875H1055.9990234375V0.0ZM853.7198486328125 -277.280029296875V-393.0H1027.59912109375V-277.280029296875ZM853.7198486328125 -532.9200439453125V-660.0H1055.9990234375V-532.9200439453125Z M1080.39990234375 0.0V-660.0H1273.439453125Q1308.639404296875 -660.0 1340.6593627929688 -652.5Q1372.6793212890625 -645.0 1399.019287109375 -629.1199951171875Q1425.3592529296875 -613.239990234375 1444.959228515625 -590.239990234375Q1464.5592041015625 -567.239990234375 1475.3591918945312 -535.739990234375Q1486.1591796875 -504.239990234375 1486.1591796875 -464.239990234375Q1486.1591796875 -431.47998046875 1477.8591918945312 -402.65997314453125Q1469.5592041015625 -373.8399658203125 1451.459228515625 -351.39996337890625Q1433.3592529296875 -328.9599609375 1406.2192993164062 -313.5799560546875Q1379.079345703125 -298.199951171875 1341.5194091796875 -292.199951171875V-283.3199462890625Q1395.83935546875 -281.199951171875 1423.79931640625 -260.9599609375Q1451.75927734375 -240.719970703125 1463.5392456054688 -207.219970703125Q1475.3192138671875 -173.719970703125 1480.7991943359375 -130.3199462890625L1499.9591064453125 0.0H1337.67919921875L1326.75927734375 -108.9998779296875Q1323.3992919921875 -142.9998779296875 1317.4993286132812 -169.71990966796875Q1311.599365234375 -196.43994140625 1296.9594116210938 -211.719970703125Q1282.3194580078125 -227.0 1251.3594970703125 -227.8800048828125H1235.35986328125V0.0ZM1235.35986328125 -332.639892578125H1257.199462890625Q1293.7193603515625 -332.639892578125 1311.7192993164062 -358.0399169921875Q1329.71923828125 -383.43994140625 1329.71923828125 -439.6400146484375Q1329.71923828125 -491.9200439453125 1314.1593017578125 -514.0400390625Q1298.599365234375 -536.1600341796875 1264.719482421875 -536.1600341796875H1235.35986328125Z M1521.39990234375 0.0V-660.0H1695.2796630859375L1832.59912109375 -258.76025390625H1835.4791259765625V-660.0H1982.279052734375V0.0H1809.0792236328125L1671.9598388671875 -403.0396728515625H1669.079833984375V0.0Z M2224.439453125 12.239990234375Q2167.6395263671875 12.239990234375 2127.0396118164062 -8.8800048828125Q2086.439697265625 -30.0 2061.0797729492188 -72.55999755859375Q2035.7198486328125 -115.1199951171875 2024.0198974609375 -178.67999267578125Q2012.3199462890625 -242.239990234375 2012.3199462890625 -327.0Q2012.3199462890625 -445.8800048828125 2034.099853515625 -521.9400024414062Q2055.8797607421875 -598.0 2103.8196411132812 -635.1199951171875Q2151.759521484375 -672.239990234375 2227.7994384765625 -672.239990234375Q2285.4793701171875 -672.239990234375 2326.4592895507812 -651.6199951171875Q2367.439208984375 -631.0 2393.6791381835938 -589.3200073242188Q2419.9190673828125 -547.6400146484375 2432.4990234375 -483.1400146484375Q2445.0789794921875 -418.6400146484375 2445.0789794921875 -331.8800048828125Q2445.0789794921875 -245.0 2432.3790283203125 -180.44000244140625Q2419.6790771484375 -115.8800048828125 2392.8191528320312 -73.32000732421875Q2365.959228515625 -30.760009765625 2324.4193115234375 -9.260009765625Q2282.87939453125 12.239990234375 2224.439453125 12.239990234375ZM2227.7994384765625 -107.5599365234375Q2249.039306640625 -107.5599365234375 2262.2592163085938 -129.179931640625Q2275.4791259765625 -150.7999267578125 2281.6190795898438 -198.49993896484375Q2287.759033203125 -246.199951171875 2287.759033203125 -324.0Q2287.759033203125 -405.800048828125 2281.4990844726562 -456.00006103515625Q2275.2391357421875 -506.2000732421875 2261.8992309570312 -528.9400634765625Q2248.559326171875 -551.6800537109375 2227.199462890625 -551.6800537109375Q2206.9595947265625 -551.6800537109375 2194.1196899414062 -528.6200561523438Q2181.27978515625 -505.56005859375 2175.5198364257812 -455.48004150390625Q2169.7598876953125 -405.4000244140625 2169.7598876953125 -323.9599609375Q2169.7598876953125 -265.679931640625 2172.9798583984375 -224.35992431640625Q2176.1998291015625 -183.0399169921875 2182.6997680664062 -157.419921875Q2189.19970703125 -131.7999267578125 2200.6796264648438 -119.679931640625Q2212.1595458984375 -107.5599365234375 2227.7994384765625 -107.5599365234375Z"/></g></svg></a>
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   LO ÚNICO QUE SE TOCA. Lo que está vacío no se dibuja.
+   Falta de su lado (no mandaron): dress code, alias/regalo, hasta
+   cuándo confirmar. Ningún renglón los dice.
+   ══════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  quien: "Malena",
+  fecha: "2027-02-12",
+  fiesta: "2027-02-12T21:00:00-03:00",   // de 21 a 5 h: lo mandó el dueño el 16/12/2026
+  desde: "21", hasta: "5",              // las 5 son del día siguiente
+  lugar: "Jesaal",
+  calle: "Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires",
+  mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jesaal, Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires"),
+  whatsapp: "5491144958606",     // 11 4495-8606, tal cual lo mandaron
+  mensaje: "¡Hola Malena! Confirmo mi asistencia a tus 15 del 12 de febrero. Mi nombre es: "
+};
+
+const $  = (s, d) => (d || document).querySelector(s);
+const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.classList.add('js');
+const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Lo aleatorio sale de una semilla fija: la fecha de la fiesta. */
+function semilla(n){ return function(){ n |= 0; n = n + 0x6D2B79F5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = semilla(+CONFIG.fecha.replace(/-/g, ''));
+
+/* La fecha sale de la CADENA, no de new Date(cadena): un invitado en otra zona vería otro día. */
+const [AN, ME, DI] = CONFIG.fecha.split('-').map(Number);
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const diaSem = SEMANA[new Date(AN, ME - 1, DI).getDay()];
+$('#fechaPort').textContent = diaSem + ' ' + DI + ' de ' + MESES[ME - 1] + ' · ' + AN;
+$('#cierreFecha').textContent = DI + ' · ' + String(ME).padStart(2, '0') + ' · ' + AN;
+
+/* El nombre cae letra por letra. El h1 conserva su texto para quien lee en voz alta. */
+(function(){
+  const h = $('#nombre'), t = CONFIG.quien;
+  h.setAttribute('aria-label', t);
+  h.innerHTML = [...t].map((c, i) => '<span class="l" aria-hidden="true" style="--i:' + i + '">' + esc(c) + '</span>').join('');
+})();
+
+/* Chispas de la portada: dos capas que se mueven distinto al bajar. */
+(function(){
+  const poner = (caja, n, tMin, tMax) => {
+    let h = '';
+    for (let i = 0; i < n; i++){
+      const t = tMin + rnd() * (tMax - tMin);
+      h += '<svg class="estr" viewBox="0 0 24 24" style="--x:' + (rnd() * 96).toFixed(1) + '%;--y:' + (rnd() * 96).toFixed(1) +
+        '%;--t:' + t.toFixed(1) + 'px;--d:' + (1.6 + rnd() * 2.4).toFixed(2) + 's"><use href="#astro"/></svg>';
+    }
+    caja.innerHTML = h;
+  };
+  poner($('#capaA'), 16, 5, 9);
+  poner($('#capaB'), 9, 10, 18);
+})();
+
+/* Las chispas del sobre (quietas, titilan una vez al cargar). */
+(function(){
+  const s = $('#sobre'); if (!s) return;
+  let h = '';
+  for (let i = 0; i < 14; i++)
+    h += '<svg class="est" viewBox="0 0 24 24" style="--x:' + (rnd() * 96).toFixed(1) + '%;--y:' + (rnd() * 96).toFixed(1) +
+      '%;--t:' + (7 + rnd() * 12).toFixed(0) + 'px;--d:' + (0.3 + rnd() * 1.6).toFixed(2) + 's"><use href="#astro"/></svg>';
+  s.insertAdjacentHTML('afterbegin', h);
+})();
+
+/* ══════════ lo que sale de CONFIG ══════════ */
+$('#lugarNom').textContent = CONFIG.lugar;
+$('#lugarDir').textContent = CONFIG.calle;
+$('#comoLlegar').href = CONFIG.mapa;
+$('#confirmarWsp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(CONFIG.mensaje);
+
+/* ══════════ ráfaga de chispas ══════════ */
+function rafaga(caja, x, y, n){
+  if (menos) return;
+  let h = '';
+  for (let i = 0; i < n; i++){
+    const a = rnd() * Math.PI * 2, d = 60 + rnd() * 120;
+    h += '<svg class="chispa" viewBox="0 0 24 24" style="left:' + x + 'px;top:' + y + 'px;--dx:' + (Math.cos(a) * d).toFixed(0) +
+      'px;--dy:' + (Math.sin(a) * d - 20).toFixed(0) + 'px;animation-delay:' + (rnd() * .15).toFixed(2) + 's"><use href="#astro"/></svg>';
+  }
+  const n0 = document.createElement('div'); n0.innerHTML = h;
+  const nodos = [...n0.children]; nodos.forEach(c => caja.appendChild(c));
+  setTimeout(() => nodos.forEach(c => c.remove()), 1300);
+}
+
+/* ══════════ el sobre ══════════ */
+(function(){
+  const sobre = $('#sobre'), boton = $('#abrir'), env = $('#env');
+  const portada = $('#portada');
+  const entrarPortada = () => {
+    portada.classList.add('entro-port');
+    $$('#portada .ap, #nombre').forEach(n => n.classList.add('entro'));
+  };
+  if (!sobre || !boton){ requestAnimationFrame(entrarPortada); return; }
+  document.body.classList.add('cerrado');
+  let abierto = false;
+  boton.addEventListener('click', () => {
+    if (abierto) return; abierto = true;
+    if (menos){ sobre.remove(); document.body.classList.remove('cerrado'); entrarPortada(); return; }
+    const r = env.getBoundingClientRect(), b = boton.getBoundingClientRect();
+    boton.classList.add('rota');
+    rafaga(sobre, b.left + b.width / 2, b.top + b.height / 2, 16);
+    setTimeout(() => env.classList.add('abre'), 250);
+    setTimeout(() => env.classList.add('atras'), 500);
+    setTimeout(() => rafaga(sobre, r.left + r.width / 2, r.top, 12), 1000);
+    setTimeout(() => { env.classList.add('entra'); sobre.classList.add('abierto'); document.body.classList.remove('cerrado'); }, 1350);
+    setTimeout(entrarPortada, 1400);
+    setTimeout(() => { try{ sobre.remove(); }catch(e){} }, 2150);
+    setTimeout(() => { try{ portada.setAttribute('tabindex', '-1'); portada.focus({preventScroll:true}); }catch(e){} }, 1600);
+  });
+})();
+
+/* La hora se escribe UNA sola vez: debajo de la cuenta. */
+if (CONFIG.desde) $('#horas').textContent = 'De ' + CONFIG.desde + (CONFIG.hasta ? ' a ' + CONFIG.hasta : '') + ' h';
+else $('#horas').remove();
+
+/* ══════════ el calendario (solo la fecha) ══════════ */
+(function(){
+  const caja = $('#calendario'); if (!caja) return;
+  const DIAS = ['L','M','M','J','V','S','D'];
+  const primero = (new Date(AN, ME - 1, 1).getDay() + 6) % 7;
+  const cuantos = new Date(AN, ME, 0).getDate();
+  let celdas = [];
+  for (let i = 0; i < primero; i++) celdas.push('');
+  for (let d = 1; d <= cuantos; d++) celdas.push(d);
+  while (celdas.length % 7) celdas.push('');
+  let filas = '';
+  for (let i = 0; i < celdas.length; i += 7)
+    filas += '<tr>' + celdas.slice(i, i + 7).map(d => d === '' ? '<td></td>' :
+      d === DI ? '<td class="elDia"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="rell" cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="17.5"/></svg><i>' + d + '</i></td>'
+               : '<td><i>' + d + '</i></td>').join('') + '</tr>';
+  const nom = MESES[ME - 1];
+  caja.innerHTML = '<p class="mes">' + nom.charAt(0).toUpperCase() + nom.slice(1) + ' ' + AN + '</p>' +
+    '<table role="presentation"><thead><tr>' + DIAS.map(d => '<th>' + d + '</th>').join('') + '</tr></thead><tbody>' + filas + '</tbody></table>';
+})();
+
+/* ══════════ la cuenta regresiva ══════════ */
+(function(){
+  const fin = new Date(CONFIG.fiesta).getTime(); if (isNaN(fin)) return;
+  const d = $('#cD'), h = $('#cH'), m = $('#cM'), s = $('#cS');
+  const dos = n => String(n).padStart(2, '0');
+  function pintar(){
+    const seg = Math.floor(Math.max(0, fin - Date.now()) / 1000);
+    d.textContent = dos(Math.floor(seg / 86400)); h.textContent = dos(Math.floor(seg / 3600) % 24);
+    m.textContent = dos(Math.floor(seg / 60) % 60); s.textContent = dos(seg % 60);
+  }
+  pintar(); setInterval(pintar, 1000);
+})();
+
+/* ══════════ aparecer al llegar + lo que baja con vos ══════════
+   UN solo oyente de scroll con requestAnimationFrame. */
+(function(){
+  const aps = $$('.ap, .filo, .pin, .calen, .reloj').filter(n => !n.closest('#portada'));
+  if (menos || !('IntersectionObserver' in window)) aps.forEach(n => n.classList.add('entro'));
+  else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting){ e.target.classList.add('entro'); io.unobserve(e.target); }
+    }), {rootMargin:'0px 0px -12% 0px', threshold:.08});
+    aps.forEach(n => io.observe(n));
+  }
+  const raiz = document.documentElement, hilo = $('#hilo'), luces = $$('#hilo .luz');
+  let pedido = false;
+  function pintar(){
+    pedido = false;
+    const alto = raiz.scrollHeight - innerHeight;
+    const p = alto > 0 ? Math.min(1, Math.max(0, scrollY / alto)) : 0;
+    raiz.style.setProperty('--sy', Math.round(scrollY));
+    raiz.style.setProperty('--p', p.toFixed(4));
+    luces.forEach((l, i) => l.classList.toggle('on', p >= (i + 1) * .25 - .02));
+    hilo.classList.toggle('fin', p > .985);
+  }
+  addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(pintar); } }, {passive:true});
+  addEventListener('resize', pintar);
+  pintar();
+})();
+
+/* ══════════ el botón de confirmar tira chispas ══════════ */
+(function(){
+  const b = $('#confirmarWsp'); if (!b) return;
+  b.addEventListener('click', () => {
+    const r = b.getBoundingClientRect();
+    b.style.position = 'relative';
+    rafaga(document.body, r.left + r.width / 2 + scrollX, r.top + scrollY + r.height / 2, 10);
+  });
+})();
+
+/* ══════════ la firma: enlace al WhatsApp del negocio ══════════ */
+(function(){
+  const a = $('.firma a'); if (!a) return;
+  const TEL = '5493412506451';   /* 341 250-6451, el del negocio */
+  a.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent('Hola Click Eterno! Vi la invitación de ' + CONFIG.quien + ' y quiero consultar por una invitación para mi fiesta.');
+  a.insertAdjacentHTML('afterbegin',
+    '<svg class="ico-wsp" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">' +
+    '<path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2"/></svg>');
+})();
+</script>
+</body>
+</html>
