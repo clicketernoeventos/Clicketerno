@@ -5404,6 +5404,28 @@ Viernes 19 de febrero de 2027, de 21:30 a 5:30, **Ibiza Eventos (Av. Avellaneda 
 - **No se copió el icono de perfil** que traía la foto 4 (recorte en el archivo). Sin foto de la fiesta en el `og.jpg`: tipográfica.
 - **Cambio al pasar**: el panel modelo (`panelmodelo`) usaba "Emilia" de nombre de ejemplo y la prueba de nombres lo marcó; ahora dice "Violeta".
 
+### `malena15/`: los 15 de Malena (16/12/2026), tarjeta chica, celeste y plateado
+
+**Qué pidió el dueño**: *"esta es más barata por lo tanto tiene menos contenido"*; celeste y plateado, *"fijate cómo se puede combinar sin que quede feo"*; una animación llamativa; después: *"jugar un poco más con el sobre"* y *"alguna animación que se mantenga mientras baja"*. Datos: Malena, 12/02/2027, de 21 a 5 h, Jesaal (Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires), confirmar por WhatsApp al 11 4495-8606.
+
+**Cómo se combinó**: el celeste es el aire y la plata lo que brilla. La plata no lleva texto chico sobre celeste claro (no da contraste): va en dibujos y en letras grandes sobre azul profundo; en lo claro el texto va en tinta marino. Secciones que alternan celeste claro y azul profundo.
+
+**Qué tiene**: sobre celeste con sello de plata (late con un aro, brilla): al tocarlo el sello se parte en dos, salta una ráfaga de chispas, la tapa se da vuelta, la carta sube y se entra en ella. Portada con aro de plata que se traza, el nombre cae letra por letra con un destello que las recorre, chispas en dos capas con paralaje. Calendario con el día en un anillo de plata que se dibuja, cuenta regresiva con la hora ("De 21 a 5 h") debajo, una sola vez. Lugar con pin que cae y ondas. Confirmar por WhatsApp (el botón tira chispas). **Lo que baja con vos**: un hilo de plata en el borde que se dibuja con el scroll, con una estrella que lo recorre girando; deja tres luces prendidas y al llegar al final se abre.
+
+**Sin planilla ni tablero ni formulario** (como `julieta/`): se confirma con `wa.me/5491144958606` y el mensaje armado. Sin fotos, sin canción, sin regalo ni dress code: no los mandaron y no se dibujan.
+
+**Se descartó**: el mapa dibujado con calles reales (queda el botón "Cómo llegar" a Google Maps; es una tarjeta chica); el botón de pulso con `transform` (la prueba no podía tocarlo porque "no está estable": el latido va en un aro aparte).
+
+**Lo que se veía bien y estaba mal**: el aro de la portada era más angosto que el nombre y le cruzaba las letras (ahora es un halo más grande que la pantalla); la portada aparecía de golpe al abrir el sobre (ahora se funde mientras el sobre se va).
+
+**Faltan**: dress code, alias, hasta cuándo confirmar, permiso de la familia para la galería.
+
+**Segunda vuelta de malena15 (17/12/2026).** El sobre *"está buenísimo"* (no se toca). Pidió: *"mejorá las fuentes"*, *"el mapa, acordate que sea el diseño que me gusta a mí, con las calles reales"* y *"alguna animación más al deslizar"*.
+- **Fuentes**: se compararon cinco parejas mirando (Bodoni Moda, Cormorant, Marcellus, Playfair e Italiana, la de antes) con `letras.js`. Italiana era demasiado fina (el "21 a 5" se leía "2I a 5") y Marcellus dibuja el cero como una O. Quedó **Bodoni Moda** (títulos, nombre y números, contraste alto y cifras de molde) con **Jost** de texto.
+- **El mapa dibujado de siempre** (el de `pia18/`): las calles reales de Manuel Alberti sacadas de Nominatim una sola vez (grilla de 55 m) y guardadas en el HTML, nombres a máquina (Albania, Rumania, Honduras, Av. Constitución…), rosa de los vientos, coordenadas 34,4153° S · 58,7754° O (las de Google Maps para "Jesaal, Belice 4001"), el plano que se acuesta al bajar, la ruta por calles reales con el punto de luz y, al llegar, los aros y "La fiesta es acá · Jesaal". En azul de noche con la ruta en plata. Se sacó el pinito chico de la sección: el mapa trae el suyo. *Lección*: en la primera vuelta se dejó afuera "porque era una tarjeta barata" y era una regla fija: el mapa va siempre.
+- **Más al deslizar** (todo atado al scroll con una variable por sección, nada corre solo): estrellitas en cada sección en dos capas que suben a distinta velocidad; un **15 gigante de plata** detrás de "¿Venís?" que sube, gira y se asienta; el calendario llega torcido y se endereza; los cuatro tiempos de la cuenta flotan a distinta altura; el nombre del salón respira. La portada ganó un aro elíptico de plata que se traza (el redondo cruzaba las letras) y la fecha en dos renglones.
+- **Lo que se veía bien y estaba mal**: el 15 gigante sin `paint-order:stroke` tenía el borde comido (la prueba lo marcó).
+
 ### emilia15 — segunda vuelta (17/12/2026)
 
 La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le gustó al dueño**: *"No me gusta el principio. Volvamos al impacto como había antes. El cuenta kilómetros es malísimo."* Se rehízo **partiendo de `pia18/`** y en negro y plata (sin azul):
