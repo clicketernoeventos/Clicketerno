@@ -5426,4 +5426,20 @@ Viernes 19 de febrero de 2027, de 21:30 a 5:30, **Ibiza Eventos (Av. Avellaneda 
 - **Más al deslizar** (todo atado al scroll con una variable por sección, nada corre solo): estrellitas en cada sección en dos capas que suben a distinta velocidad; un **15 gigante de plata** detrás de "¿Venís?" que sube, gira y se asienta; el calendario llega torcido y se endereza; los cuatro tiempos de la cuenta flotan a distinta altura; el nombre del salón respira. La portada ganó un aro elíptico de plata que se traza (el redondo cruzaba las letras) y la fecha en dos renglones.
 - **Lo que se veía bien y estaba mal**: el 15 gigante sin `paint-order:stroke` tenía el borde comido (la prueba lo marcó).
 
+### emilia15 — segunda vuelta (17/12/2026)
+
+La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le gustó al dueño**: *"No me gusta el principio. Volvamos al impacto como había antes. El cuenta kilómetros es malísimo."* Se rehízo **partiendo de `pia18/`** y en negro y plata (sin azul):
+
+- **Se vuelve a la entrada de Pia**: fotos de chiquita que caen con fogonazo y obturador, "Ayer / Hoy / cumple / 15", la foto de hoy (la portada) en blanco y negro, nombre que se aplasta y salta "Quince". Portada de afiche ("Mis quince años"), cortes en diagonal, mapa de Chivilcoy, dress code con percha y "A brillar toda la noche", confirmación y regalo como Pia, bolita de espejos que baja (en plata).
+- **El 15 de puntos de plata con contador 01→14** (en lugar del cuentakilómetros). Se descartó el dial.
+- **Las fotos**: se queda la forma pedida (marcos de plata apilados), **sin títulos**. Más lindas: esquinas con doble filete y rombito, doble borde, leve inclinación que se endereza una vez, centella que cruza el vidrio, solo el número.
+- **Se quedan** (*"la fecha y el horario está bueno, el final está bueno"*): el 19 grande con calendario, la hora **una sola vez** bajo la cuenta regresiva (21:30 — 05:30 con la luna que cruza) y el cierre con iris.
+- **Música, otra vuelta de tuerca** ("las dos juntas"): un **tocadiscos** (vinilo atado al tiempo con arranque y freno, aguja que baja y avanza hacia el centro, barras que bailan con la canción de verdad, tres mandos y línea de tiempo) y debajo **"Vos elegís la música"** de Pia (la lista se lee en el panel; sin `/exec` avisa que es vista previa).
+- Se sacó el cine (sin videos), el rollo, la trivia y el plan.
+- Lección: el CSS de `pia18/` ya usa `.noche` y `.riel` para otras cosas; al reutilizar nombres de clase de una tarjeta madre, buscar que no existan.
+
+### emilia15 — tercera vuelta (17/12/2026)
+
+*"Saca lo de la música… me refiero al apartado para sugerir música. La intro hacela un poco distinta a la de Pia."* Se sacó "Vos elegís la música" (`canciones:false`); el tocadiscos queda. Entrada propia: palabras "Antes / Hoy / y cumple / 15" ("Chiquita" no gustó), fotos que entran de costado alternando lados en marcos de plata, "Hoy" que se abre como iris, visor con "XV" y "Álbum · Emilia".
+
 **Tercera vuelta de malena15 (17/12/2026): todo celeste.** Pidió *"todo celeste, no con otros tonos"*: se sacó el azul marino de todo (portada, lugar, cierre, cuenta regresiva, botones, mapa y logo del pie). Los fondos son tres celestes (claro, medio y cielo) y la plata va en el brillo: el nombre y el cierre en plata cromada con borde de acero para que se lean sobre el celeste. Lo único más hondo es la **tinta del texto** (un celeste oscuro, #1D4E78): sin eso no hay contraste para leer. El mapa pasó a plano claro con la ruta en celeste fuerte; el logo del pie, al **azul** (pie claro). Se mantiene el sobre.
