@@ -5440,8 +5440,4 @@ La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le 
 
 ### emilia15 — tercera vuelta (17/12/2026)
 
-*"Saca lo de la música. La intro hacela un poco distinta a la de Pia."* Se sacaron el tocadiscos y "Vos elegís la música" (la canción de fondo y el botón de la esquina siguen; `canciones:false`). Entrada propia: palabras "Chiquita / Hoy / y cumple / 15", fotos que entran de costado alternando lados en marcos de plata, "Hoy" que se abre como iris, visor con "XV" y "Álbum · Emilia".
-
-### emilia15 — tercera vuelta (17/12/2026)
-
 *"Saca lo de la música… me refiero al apartado para sugerir música. La intro hacela un poco distinta a la de Pia."* Se sacó "Vos elegís la música" (`canciones:false`); el tocadiscos queda. Entrada propia: palabras "Chiquita / Hoy / y cumple / 15", fotos que entran de costado alternando lados en marcos de plata, "Hoy" que se abre como iris, visor con "XV" y "Álbum · Emilia".
