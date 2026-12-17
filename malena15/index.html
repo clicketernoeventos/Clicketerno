@@ -35,8 +35,8 @@
    ══════════════════════════════════════════════════════════════ */
 :root{
   --cielo:#DCEEFB; --cielo-2:#EEF7FD; --celeste:#7FBDEB; --celeste-2:#A9D6F5;
-  --profundo:#1D4E78; --profundo-2:#123F66; --tinta:#1D4E78;   /* la tinta: el celeste más hondo, lo único que da contraste para leer */
-  --plata-1:#F6F9FC; --plata-2:#C4CDD6; --plata-3:#8E9AA7; --acero:#3F6F9B;
+  --profundo:#1F66A3; --profundo-2:#1F66A3; --tinta:#1F66A3;   /* la tinta: el celeste más hondo, lo único que da contraste para leer */
+  --plata-1:#F6F9FC; --plata-2:#C4CDD6; --plata-3:#8E9AA7; --acero:#1F66A3;
   --titulos:'Bodoni Moda',Didot,Georgia,serif;
   --texto-f:Jost,system-ui,-apple-system,'Segoe UI',sans-serif;
   --e:cubic-bezier(.22,.7,.24,1);
@@ -52,7 +52,7 @@ a{color:inherit}
 html:not(.js) #sobre{display:none}
 
 /* el degradé de plata: el mismo en todo lo que "brilla" */
-.plata{background:linear-gradient(100deg,#52758F 0%,#FFFFFF 25%,#86A2BA 47%,#FFFFFF 65%,#5A7E9B 100%);filter:drop-shadow(1px 0 0 #2A5A87) drop-shadow(-1px 0 0 #2A5A87) drop-shadow(0 1px 0 #2A5A87) drop-shadow(0 -1px 0 #2A5A87) drop-shadow(0 3px 3px rgba(29,78,120,.45));
+.plata{background:linear-gradient(100deg,#9CBBD6 0%,#FFFFFF 25%,#C3D6E7 47%,#FFFFFF 65%,#9CBBD6 100%);filter:drop-shadow(1px 0 0 #2F86CF) drop-shadow(-1px 0 0 #2F86CF) drop-shadow(0 1px 0 #2F86CF) drop-shadow(0 -1px 0 #2F86CF) drop-shadow(0 3px 3px rgba(31,102,163,.45));
   background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 
 section{position:relative;padding:clamp(72px,12vh,116px) var(--gutter);overflow:hidden}
@@ -61,7 +61,7 @@ section{position:relative;padding:clamp(72px,12vh,116px) var(--gutter);overflow:
 h2{font-family:var(--titulos);font-weight:400;font-size:clamp(36px,10vw,56px);line-height:1.08;margin-top:10px}
 .cl{background:linear-gradient(180deg,var(--cielo) 0%,var(--cielo-2) 100%);color:var(--tinta)}
 .cl .rot{color:var(--acero)}
-.os{background:linear-gradient(180deg,#A9D6F5 0%,#8CC8F0 100%);color:var(--tinta)}
+.os{background:linear-gradient(180deg,#D6EBFB 0%,#C2E2F8 100%);color:var(--tinta)}
 .os .rot{color:var(--profundo)}
 .os h2{color:var(--tinta)}
 
@@ -85,8 +85,8 @@ h2{font-family:var(--titulos);font-weight:400;font-size:clamp(36px,10vw,56px);li
 .btn svg{width:20px;height:20px;flex:none}
 .btn:active{transform:scale(.97)}
 /* botón de plata sobre celeste: letra en celeste hondo sobre plata */
-.btn.pl{background:linear-gradient(100deg,#AEB9C5,#F6F9FC 40%,#C4CDD6 70%,#EEF3F7);color:var(--profundo-2);box-shadow:0 8px 22px rgba(29,78,120,.3);border:1px solid rgba(255,255,255,.7)}
-.btn.az{background:linear-gradient(100deg,#B4DBF6,#8CC8F0 55%,#A9D6F5);color:var(--profundo-2);box-shadow:0 8px 22px rgba(29,78,120,.28);border:1px solid rgba(255,255,255,.8)}
+.btn.pl{background:linear-gradient(100deg,#AEB9C5,#F6F9FC 40%,#C4CDD6 70%,#EEF3F7);color:var(--profundo-2);box-shadow:0 8px 22px rgba(31,102,163,.3);border:1px solid rgba(255,255,255,.7)}
+.btn.az{background:linear-gradient(100deg,#FFFFFF,#DDEFFC 55%,#F2F9FE);color:var(--profundo-2);box-shadow:0 8px 22px rgba(31,102,163,.28);border:1.5px solid #5AA5DD}
 /* el destello pasa una vez cuando el botón entra */
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);opacity:0}
@@ -172,7 +172,7 @@ h2{font-family:var(--titulos);font-weight:400;font-size:clamp(36px,10vw,56px);li
 
 /* ══════════ la portada ══════════ */
 #portada{transition:opacity .8s ease-in;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px var(--gutter) 90px;
-  background:radial-gradient(ellipse at 50% 26%,#F2F9FE 0%,#D6EBFB 34%,#B1DAF6 66%,#8CC8F0 100%)}
+  background:radial-gradient(ellipse at 50% 26%,#F6FBFF 0%,#E1F0FC 38%,#C9E5F9 70%,#B1DAF6 100%)}
 body.cerrado #portada{opacity:0}
 .capa{position:absolute;inset:-10% 0;pointer-events:none;z-index:1}
 .capa.a{transform:translate3d(0,calc(var(--sy) * -.07px),0)}
@@ -191,8 +191,8 @@ html:not(.js) .aro ellipse:first-child{stroke-dashoffset:0}
 .mis{font-family:var(--titulos);font-size:clamp(22px,6.4vw,32px);letter-spacing:.42em;text-indent:.42em;text-transform:uppercase;color:var(--tinta)}
 .nombre{font-family:var(--titulos);font-weight:400;font-size:clamp(66px,23vw,150px);line-height:1;margin:14px 0 18px;white-space:nowrap}
 .nombre .l{display:inline-block;padding:0 .02em;
-  background:linear-gradient(100deg,#52758F 0%,#FFFFFF 25%,#86A2BA 47%,#FFFFFF 65%,#5A7E9B 100%);
-  background-size:300% 100%;background-position:100% 0;filter:drop-shadow(1px 0 0 #2A5A87) drop-shadow(-1px 0 0 #2A5A87) drop-shadow(0 1px 0 #2A5A87) drop-shadow(0 -1px 0 #2A5A87) drop-shadow(0 3px 3px rgba(29,78,120,.45));-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(100deg,#9CBBD6 0%,#FFFFFF 25%,#C3D6E7 47%,#FFFFFF 65%,#9CBBD6 100%);
+  background-size:300% 100%;background-position:100% 0;filter:drop-shadow(1px 0 0 #2F86CF) drop-shadow(-1px 0 0 #2F86CF) drop-shadow(0 1px 0 #2F86CF) drop-shadow(0 -1px 0 #2F86CF) drop-shadow(0 3px 3px rgba(31,102,163,.45));-webkit-background-clip:text;background-clip:text;color:transparent}
 .js .nombre .l{opacity:0;transform:translateY(-.5em) rotate(-8deg)}
 .js .nombre.entro .l{animation:cae .9s calc(var(--i) * .13s + .4s) var(--e) both,destello 1.6s calc(var(--i) * .15s + 1.5s) ease-in-out both}
 @keyframes cae{0%{opacity:0;transform:translateY(-.5em) rotate(-8deg)}60%{opacity:1;transform:translateY(.06em) rotate(2deg)}100%{opacity:1;transform:none}}
@@ -223,7 +223,7 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 .horas{margin-top:22px;font-family:var(--titulos);font-size:clamp(26px,7.4vw,32px);letter-spacing:.06em;color:var(--profundo)}
 .reloj{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:340px;margin:26px auto 0}
 .casilla{background:linear-gradient(180deg,#FFFFFF,#E4F1FB);border-radius:14px;padding:14px 4px 10px;
-  border:1px solid #A9CBE6;box-shadow:0 8px 20px rgba(29,78,120,.18)}
+  border:1px solid #A9CBE6;box-shadow:0 8px 20px rgba(31,102,163,.18)}
 .casilla b{display:block;font-family:var(--titulos);font-weight:400;font-size:clamp(28px,8.4vw,36px);line-height:1.1;color:var(--tinta)}
 .casilla small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--acero)}
 .js .reloj .casilla{opacity:0;transform:translateY(20px) scale(.9);transition:opacity .7s var(--e),transform .7s var(--e)}
@@ -239,26 +239,26 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
    al bajar como apoyado en una mesa, la ruta se dibuja por calles reales y un
    punto de luz la recorre hasta el pin; al llegar aparece "La fiesta es acá". */
 .mapa-c{position:relative;margin:26px auto 28px;max-width:440px;aspect-ratio:360/374;border-radius:26px;overflow:hidden;
-  background:#EAF5FD;box-shadow:0 26px 50px -26px rgba(29,78,120,.55),inset 0 0 0 1px rgba(63,111,155,.4);perspective:620px;perspective-origin:50% 0;pointer-events:none;text-align:left}
+  background:#EAF5FD;box-shadow:0 26px 50px -26px rgba(31,102,163,.55),inset 0 0 0 1px rgba(63,111,155,.4);perspective:620px;perspective-origin:50% 0;pointer-events:none;text-align:left}
 .mapa-c .plano{position:absolute;inset:-8% -14% 0;transform-origin:50% 100%;will-change:transform}
 .mapa-c .plano>svg{position:absolute;inset:0;width:100%;height:100%}
 .mapa-c .calles path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mapa-c .calles .fino{stroke:#B3D2EA;stroke-width:1.1}
 .mapa-c .calles .grueso{stroke:#6FAEDF;stroke-width:2.6}
-.mapa-c .nombres text{overflow:hidden;font-family:var(--texto-f);font-size:6.4px;letter-spacing:.16em;fill:#3F6F9B;text-anchor:middle}
+.mapa-c .nombres text{overflow:hidden;font-family:var(--texto-f);font-size:6.4px;letter-spacing:.16em;fill:#2F7DBB;text-anchor:middle}
 .mapa-c .ruta-fondo{fill:none;stroke:#9CC3E3;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7}
 .mapa-c .ruta{fill:none;stroke:#2F86CF;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
 .mapa-c .auto{fill:#fff;stroke:#2F86CF;stroke-width:1.6}
 .mapa-c .halo{fill:url(#haloG)}
-.mapa-c .pin{fill:#E3EAF0;stroke:#3F6F9B;stroke-width:1.2}
-.mapa-c .pin-c{fill:#3F6F9B}
+.mapa-c .pin{fill:#E3EAF0;stroke:#2F7DBB;stroke-width:1.2}
+.mapa-c .pin-c{fill:#2F7DBB}
 .mapa-c .aro{fill:none;stroke:#2F86CF;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
 .mapa-c.entro .aro{animation:aroM 1.6s .5s ease-out 2}
 .mapa-c.entro .aro+.aro{animation-delay:1.3s}
 @keyframes aroM{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
-.mapa-c .rosa{position:absolute;right:16px;top:14px;width:40px;height:40px;color:#3F6F9B}
-.mapa-c .coords{position:absolute;left:18px;top:20px;font-size:10px;letter-spacing:.14em;color:#3F6F9B;background:#EAF5FD;padding:3px 6px}
-.mapa-c .aca{position:absolute;left:52%;top:30%;background:#F6FAFE;border:1px solid #8DB8DE;border-radius:10px;padding:7px 10px;color:var(--tinta);box-shadow:0 6px 16px rgba(29,78,120,.2);
+.mapa-c .rosa{position:absolute;right:16px;top:14px;width:40px;height:40px;color:#2F7DBB}
+.mapa-c .coords{position:absolute;left:18px;top:20px;font-size:10px;letter-spacing:.14em;color:#2F7DBB;background:#EAF5FD;padding:3px 6px}
+.mapa-c .aca{position:absolute;left:52%;top:30%;background:#F6FAFE;border:1px solid #8DB8DE;border-radius:10px;padding:7px 10px;color:var(--tinta);box-shadow:0 6px 16px rgba(31,102,163,.2);
   font-size:10.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;text-align:left;line-height:1.3;
   opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
 .mapa-c .aca b{display:block;font-family:var(--titulos);font-weight:500;font-size:15px;letter-spacing:.02em;text-transform:none;margin-top:2px}
@@ -349,7 +349,7 @@ body.cerrado #hilo{opacity:0}
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
     <linearGradient id="gPl" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#6B879F"/><stop offset=".4" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#9DB2C5"/><stop offset="1" stop-color="#F6F9FC"/>
+      <stop offset="0" stop-color="#8FB3D3"/><stop offset=".4" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#9DB2C5"/><stop offset="1" stop-color="#F6F9FC"/>
     </linearGradient>
     <linearGradient id="gPl2" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#8E9AA7"/><stop offset=".5" stop-color="#E7EDF2"/><stop offset="1" stop-color="#7C8A99"/>
