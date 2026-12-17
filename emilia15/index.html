@@ -889,7 +889,59 @@ html.cerrado .guia{opacity:0}
   </section>
 
   <!-- ══════════ 2d · el tocadiscos ══════════ -->
-  
+  <section class="seccion negra" id="tocadiscos" hidden>
+    <div class="fila ap"><p class="mini">Lado A · 33⅓ rpm</p><p class="mini der">La canción<br>de la noche</p></div>
+    <h2 class="tit" style="margin-top:14px" aria-label="Dale play">
+      <span class="ln" style="--f:21;--i:0"><i>Dale</i></span>
+      <span class="ln" style="--f:23;--i:1"><i>play</i></span>
+    </h2>
+    <div class="giradiscos ap" id="giradiscos">
+      <svg viewBox="0 0 320 290" role="img" aria-label="Un tocadiscos con la canción de la fiesta">
+        <defs>
+          <linearGradient id="gPlata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6F7178"/><stop offset=".35" stop-color="#FAFAFB"/><stop offset=".6" stop-color="#9A9CA3"/><stop offset=".82" stop-color="#EDEDEF"/><stop offset="1" stop-color="#707279"/></linearGradient>
+          <radialGradient id="gEtiq" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#C9CACE"/><stop offset="1" stop-color="#8E9097"/></radialGradient>
+        </defs>
+        <rect x="4" y="4" width="312" height="282" rx="16" fill="#0E0E10" stroke="#2C2D31"/>
+        <rect x="11" y="11" width="298" height="268" rx="11" fill="none" stroke="#1D1E21"/>
+        <circle cx="142" cy="148" r="122" fill="#141416" stroke="url(#gPlata)" stroke-width="2.2"/>
+        <g transform="translate(142 148)">
+          <g id="vinilo">
+            <circle r="112" fill="#050506"/>
+            <g fill="none" stroke="#2A2B2F" stroke-width=".7"><circle r="40"/><circle r="44"/><circle r="48"/><circle r="52"/><circle r="56"/><circle r="60"/><circle r="64"/><circle r="68"/><circle r="72"/><circle r="76"/><circle r="80"/><circle r="84"/><circle r="88"/><circle r="92"/><circle r="96"/></g>
+            <circle r="38" fill="url(#gEtiq)"/>
+            <circle r="30" fill="none" stroke="#6C6E75" stroke-width=".6"/>
+            <path d="M0-37V-26" stroke="#0A0A0B" stroke-width="2"/>
+            <text y="-12" text-anchor="middle" font-family="Archivo,Arial Black,sans-serif" font-size="8" font-weight="900" letter-spacing="1.4" fill="#0A0A0B">EMILIA</text>
+            <text y="6" text-anchor="middle" font-family="Archivo,Arial Black,sans-serif" font-size="15" font-weight="900" letter-spacing="1" fill="#0A0A0B">XV</text>
+            <text y="19" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="4.6" letter-spacing="1.2" fill="#2A2B2F">19 · 02 · 27</text>
+            <circle r="3.2" fill="#050506"/>
+          </g>
+          <path d="M-96-40A104 104 0 0 1-40-96" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="9" stroke-linecap="round"/>
+          <path d="M96 40A104 104 0 0 1 40 96" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g id="brazo" transform="translate(284 46)">
+          <rect x="-12" y="-7" width="30" height="14" rx="4" fill="url(#gPlata)" transform="rotate(0)"/>
+          <path d="M0 0H-168" stroke="#E9EAEC" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M0 0H-168" stroke="#7B7D84" stroke-width="1" stroke-linecap="round"/>
+          <g transform="translate(-168 0) rotate(-14)"><rect x="-8" y="-6" width="22" height="12" rx="2.5" fill="#101012" stroke="#D5D6D9" stroke-width="1"/><path d="M-8 6l-2 8" stroke="#F4F4F5" stroke-width="1.4" stroke-linecap="round"/></g>
+          <circle r="15" fill="url(#gPlata)" stroke="#202124"/><circle r="6" fill="#101012"/>
+        </g>
+        <g fill="#C6C7CB"><circle cx="30" cy="268" r="2"/><circle cx="290" cy="268" r="2"/><circle cx="290" cy="24" r="0"/></g>
+      </svg>
+    </div>
+    <div class="eq ap" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="linea ap">
+      <span class="mini" id="dTiempo">0:00</span>
+      <input id="dLinea" type="range" min="0" max="1000" value="0" aria-label="Ir a otro momento de la canción">
+      <span class="mini" id="dTotal">0:00</span>
+    </div>
+    <div class="mandos-d ap">
+      <button type="button" id="dAtras" aria-label="Atrasar diez segundos"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11a10 10 0 1 1-1.6 8"/><path d="M7 5v6h6"/></svg><b>10</b></button>
+      <button type="button" id="dPlay" class="grande" aria-label="Poner la canción"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="ico-play" d="M7 4l14 8-14 8z"/><path class="ico-pausa" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      <button type="button" id="dAdelante" aria-label="Adelantar diez segundos"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M25 11a10 10 0 1 0 1.6 8"/><path d="M25 5v6h-6"/></svg><b>10</b></button>
+    </div>
+    <p class="mini ap dPie" id="dPie">La música también suena arriba, en el botón de la esquina</p>
+  </section>
 
   <!-- ══════════ 3 · guardá la fecha ══════════ -->
   <section class="seccion azul" id="sFecha">
