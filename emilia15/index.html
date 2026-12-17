@@ -165,15 +165,16 @@ html.cerrado #portada{opacity:0}
    torcida encima de la anterior. La <img> la pone el JS y el marco se ve
    recién cuando la foto cargó. */
 .carrete{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.carrete figure{position:absolute;left:50%;top:44%;width:calc(var(--u)*58);margin:0;background:#F4F4F5;
-  padding:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*8);box-shadow:0 24px 60px rgba(0,0,0,.7);opacity:0;visibility:hidden;
+.carrete figure{position:absolute;left:50%;top:44%;width:calc(var(--u)*58);margin:0;background:linear-gradient(135deg,#9A9CA3,#FAFAFB 30%,#86888F 55%,#ECECEE 78%,#8D8F96);
+  padding:calc(var(--u)*2.6) calc(var(--u)*2.6) calc(var(--u)*8);box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px #000,0 0 0 3px #55575C;opacity:0;visibility:hidden;
   transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r))}
 .carrete figure.lista{visibility:visible}
+.carrete figure:nth-child(odd){--d:-1}.carrete figure:nth-child(even){--d:1}
 .carrete img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.12) brightness(1.04)}
 .carrete figcaption{position:absolute;left:calc(var(--u)*2.4);bottom:calc(var(--u)*2.3);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#3E3F44}
 #sobre.va .carrete figure{animation:foto .62s var(--t) cubic-bezier(.2,.9,.2,1) both}
 @keyframes foto{
-  0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(calc(var(--r) * 2.2)) scale(1.5);filter:brightness(5)}
+  0%{opacity:0;transform:translate(-50%,-50%) translate(calc(var(--x) + var(--d,1) * 70vw),calc(var(--y) - 12vh)) rotate(calc(var(--r) * 6)) scale(1.15);filter:brightness(5)}
   12%{opacity:1}
   45%{filter:brightness(1.6)}
   100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1);filter:brightness(1)}
@@ -186,8 +187,9 @@ html.cerrado #portada{opacity:0}
 .hoy img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%;filter:grayscale(1) contrast(1.1)}
 #sobre.va .hoy.lista{animation:hoy 2.4s 3.62s cubic-bezier(.2,.9,.2,1) both}
 @keyframes hoy{
-  0%{opacity:0;transform:scale(1.3);filter:brightness(5) saturate(0)}
+  0%{opacity:1;clip-path:circle(0% at 50% 42%);transform:scale(1.3);filter:brightness(5) saturate(0)}
   8%{opacity:1}
+  30%{clip-path:circle(150% at 50% 42%)}
   30%{filter:brightness(1.05) saturate(1)}
   52%{opacity:1;transform:scale(1.08)}
   60%{opacity:.4;filter:brightness(.75) saturate(.8)}
@@ -779,11 +781,11 @@ html.cerrado .guia{opacity:0}
   <div class="carrete" id="carrete" aria-hidden="true"></div>
   <div class="hoy" id="hoy" aria-hidden="true"></div>
   <div class="visor" aria-hidden="true"><i></i><i></i><i></i><i></i>
-    <p class="mini"><b></b>Rec</p><p class="mini der">Archivo · Emilia</p></div>
+    <p class="mini"><b></b>XV</p><p class="mini der">Álbum · Emilia</p></div>
   <div class="golpes" aria-hidden="true">
-    <span style="--s:22">Ayer</span>
-    <span style="--s:28">Hoy</span>
-    <span style="--s:15">cumple</span>
+    <span style="--s:15">Chiquita</span>
+    <span style="--s:34">Hoy</span>
+    <span style="--s:13">y cumple</span>
     <span class="ocho plata" style="--s:50">15</span>
   </div>
   <div class="flash" aria-hidden="true"></div>
@@ -1202,7 +1204,7 @@ const CONFIG = {
   /* la canción es la de pia18; `entra` es donde entra el bajo (1,77 s) */
   cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: 1.77 },
   regaloFrase: "Lo más importante es que estés. Si además querés hacerme un regalo, te dejo mis datos.",
-  canciones: true,
+  canciones: false,
   alias: "emilia.pose.mp",
   cbu: "",
   titular: "",                              // PENDIENTE: no lo mandó la familia
