@@ -5437,3 +5437,7 @@ La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le 
 - **Música, otra vuelta de tuerca** ("las dos juntas"): un **tocadiscos** (vinilo atado al tiempo con arranque y freno, aguja que baja y avanza hacia el centro, barras que bailan con la canción de verdad, tres mandos y línea de tiempo) y debajo **"Vos elegís la música"** de Pia (la lista se lee en el panel; sin `/exec` avisa que es vista previa).
 - Se sacó el cine (sin videos), el rollo, la trivia y el plan.
 - Lección: el CSS de `pia18/` ya usa `.noche` y `.riel` para otras cosas; al reutilizar nombres de clase de una tarjeta madre, buscar que no existan.
+
+### emilia15 — tercera vuelta (17/12/2026)
+
+*"Saca lo de la música. La intro hacela un poco distinta a la de Pia."* Se sacaron el tocadiscos y "Vos elegís la música" (la canción de fondo y el botón de la esquina siguen; `canciones:false`). Entrada propia: palabras "Chiquita / Hoy / y cumple / 15", fotos que entran de costado alternando lados en marcos de plata, "Hoy" que se abre como iris, visor con "XV" y "Álbum · Emilia".
