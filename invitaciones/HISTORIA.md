@@ -5447,3 +5447,7 @@ La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le 
 **17/12/2026:** pidió bordes en "Malena" porque no se notaba: el nombre (portada y cierre) lleva un contorno de acero de 1 px y una sombra suave.
 
 **17/12/2026:** *"todo celeste"* otra vez: se sacó el azul oscuro también del texto y los bordes. La tinta pasó a un celeste fuerte (#1F66A3), el borde del nombre a celeste (#2F86CF), el nombre en plata clara, y los fondos se aclararon para que el texto siga leyéndose (la prueba de contraste pasa). Lo único oscuro que queda es el logo de Click Eterno del pie (los colores del logo no se tocan).
+
+### emilia15 — planilla conectada (17/12/2026)
+
+Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia de `plantilla-panel`, `nombreEvento` "Los 15 de Emilia", `appsScriptUrl` propio, `canciones:false`).
