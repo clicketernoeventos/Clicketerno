@@ -5441,3 +5441,9 @@ La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le 
 ### emilia15 — tercera vuelta (17/12/2026)
 
 *"Saca lo de la música… me refiero al apartado para sugerir música. La intro hacela un poco distinta a la de Pia."* Se sacó "Vos elegís la música" (`canciones:false`); el tocadiscos queda. Entrada propia: palabras "Antes / Hoy / y cumple / 15" ("Chiquita" no gustó), fotos que entran de costado alternando lados en marcos de plata, "Hoy" que se abre como iris, visor con "XV" y "Álbum · Emilia".
+
+**Tercera vuelta de malena15 (17/12/2026): todo celeste.** Pidió *"todo celeste, no con otros tonos"*: se sacó el azul marino de todo (portada, lugar, cierre, cuenta regresiva, botones, mapa y logo del pie). Los fondos son tres celestes (claro, medio y cielo) y la plata va en el brillo: el nombre y el cierre en plata cromada con borde de acero para que se lean sobre el celeste. Lo único más hondo es la **tinta del texto** (un celeste oscuro, #1D4E78): sin eso no hay contraste para leer. El mapa pasó a plano claro con la ruta en celeste fuerte; el logo del pie, al **azul** (pie claro). Se mantiene el sobre.
+
+**17/12/2026:** pidió bordes en "Malena" porque no se notaba: el nombre (portada y cierre) lleva un contorno de acero de 1 px y una sombra suave.
+
+**17/12/2026:** *"todo celeste"* otra vez: se sacó el azul oscuro también del texto y los bordes. La tinta pasó a un celeste fuerte (#1F66A3), el borde del nombre a celeste (#2F86CF), el nombre en plata clara, y los fondos se aclararon para que el texto siga leyéndose (la prueba de contraste pasa). Lo único oscuro que queda es el logo de Click Eterno del pie (los colores del logo no se tocan).
