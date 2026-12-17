@@ -5403,3 +5403,15 @@ Viernes 19 de febrero de 2027, de 21:30 a 5:30, **Ibiza Eventos (Av. Avellaneda 
 - **Planilla propia** (todavía sin `/exec`): mientras no esté, el formulario avisa que no se manda. El `listado/` se arma con la `/exec`. La copia del Apps Script se entregó aparte con el correo que mandó como clave del tablero (se le avisó que es público y adivinable).
 - **No se copió el icono de perfil** que traía la foto 4 (recorte en el archivo). Sin foto de la fiesta en el `og.jpg`: tipográfica.
 - **Cambio al pasar**: el panel modelo (`panelmodelo`) usaba "Emilia" de nombre de ejemplo y la prueba de nombres lo marcó; ahora dice "Violeta".
+
+### emilia15 — segunda vuelta (17/12/2026)
+
+La primera versión ("exposición", Bodoni, puertas, cuentakilómetros) **no le gustó al dueño**: *"No me gusta el principio. Volvamos al impacto como había antes. El cuenta kilómetros es malísimo."* Se rehízo **partiendo de `pia18/`** y en negro y plata (sin azul):
+
+- **Se vuelve a la entrada de Pia**: fotos de chiquita que caen con fogonazo y obturador, "Ayer / Hoy / cumple / 15", la foto de hoy (la portada) en blanco y negro, nombre que se aplasta y salta "Quince". Portada de afiche ("Mis quince años"), cortes en diagonal, mapa de Chivilcoy, dress code con percha y "A brillar toda la noche", confirmación y regalo como Pia, bolita de espejos que baja (en plata).
+- **El 15 de puntos de plata con contador 01→14** (en lugar del cuentakilómetros). Se descartó el dial.
+- **Las fotos**: se queda la forma pedida (marcos de plata apilados), **sin títulos**. Más lindas: esquinas con doble filete y rombito, doble borde, leve inclinación que se endereza una vez, centella que cruza el vidrio, solo el número.
+- **Se quedan** (*"la fecha y el horario está bueno, el final está bueno"*): el 19 grande con calendario, la hora **una sola vez** bajo la cuenta regresiva (21:30 — 05:30 con la luna que cruza) y el cierre con iris.
+- **Música, otra vuelta de tuerca** ("las dos juntas"): un **tocadiscos** (vinilo atado al tiempo con arranque y freno, aguja que baja y avanza hacia el centro, barras que bailan con la canción de verdad, tres mandos y línea de tiempo) y debajo **"Vos elegís la música"** de Pia (la lista se lee en el panel; sin `/exec` avisa que es vista previa).
+- Se sacó el cine (sin videos), el rollo, la trivia y el plan.
+- Lección: el CSS de `pia18/` ya usa `.noche` y `.riel` para otras cosas; al reutilizar nombres de clase de una tarjeta madre, buscar que no existan.
