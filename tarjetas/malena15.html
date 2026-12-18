@@ -373,7 +373,7 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 /* ══════════ las fotos: portada y cierre ══════════
    Portada: la foto entra en un óvalo que se abre desde el centro, se
    mueve despacio y se corre con el scroll; la pisa el nombre.
-   Cierre: la foto del vestido sube dentro de un arco, un destello la
+   Cierre: la foto del vestido se revela de arriba hacia abajo, un destello la
    cruza una vez y se mueve con el scroll. La foto solo aparece si cargó. */
 .retrato{position:relative;z-index:2;width:100%;height:clamp(300px,50svh,460px);flex:none;margin:0 0 6px;filter:drop-shadow(0 10px 12px rgba(31,102,163,.28))}
 .retrato:not(.ok){display:none}
@@ -390,19 +390,18 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 #portada.con-foto{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0 0 56px;overflow:hidden}
 #portada.con-foto .port{padding:30px var(--gutter) 0}
 #portada.con-foto .aro{display:none}
-.arco{position:relative;width:min(74vw,320px);aspect-ratio:3/4;margin:0 auto 30px;border-radius:999px 999px 22px 22px;overflow:hidden;
-  border:3px solid #fff;box-shadow:0 0 0 1.5px #5AA5DD,0 26px 44px -16px rgba(31,102,163,.6);background:#CFE6F8}
-.arco:not(.ok){display:none}
-.arco img{display:block;width:100%;height:112%;object-fit:cover;object-position:50% 30%;translate:0 calc(var(--k,0) * -22px)}
-.arco::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.8) 50%,transparent 62%);background-size:300% 100%;background-position:140% 0;pointer-events:none}
-.arco.ok img{clip-path:inset(100% 0 0 0);transition:clip-path 1.5s cubic-bezier(.3,.7,.2,1)}
-.arco.ok.entro img{clip-path:inset(0 0 0 0)}
-.arco.entro::after{animation:brilla-t 1.6s 1.2s ease-in-out 1 both}
+.banda{position:relative;width:100%;margin:0 0 26px;height:clamp(320px,52svh,480px);filter:drop-shadow(0 10px 12px rgba(31,102,163,.28))}
+.banda:not(.ok){display:none}
+.banda .rasgo-in img{height:116%;top:-8%;object-position:50% 30%;transform:scale(1.14);translate:0 calc(var(--k,0) * -26px)}
+.banda.ok .rasgo-in img{clip-path:inset(0 0 100% 0);transition:clip-path 1.6s cubic-bezier(.3,.7,.2,1)}
+.banda.ok.entro .rasgo-in img{clip-path:inset(0 0 0 0);animation:zoom-b 12s ease-out both}
+.banda.entro .rasgo-in::after{animation:brilla-t 1.8s 1.3s ease-in-out 1 both}
+@keyframes zoom-b{0%{transform:scale(1.2)}100%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){
-  .arco.ok img{clip-path:none!important}
-  .retrato.ok,.arco.ok{clip-path:none!important;animation:none!important;transition:none!important}
-  .retrato img,.arco img{animation:none!important;translate:none!important}
-  .rasgo-in::after,.arco::after{display:none}
+  .banda.ok .rasgo-in img{clip-path:none!important}
+  .retrato.ok,.banda.ok{clip-path:none!important;animation:none!important;transition:none!important}
+  .retrato img,.banda img{animation:none!important;translate:none!important}
+  .rasgo-in::after{display:none}
 }
 
 /* ══════════ confirmar ══════════ */
@@ -799,8 +798,8 @@ body.cerrado #hilo{opacity:0}
   <!-- ══════════ 5 · cierre ══════════ -->
   <footer id="cierre" class="os" data-par>
     <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div><div class="capa-s b" data-estrellas="4:10:16" aria-hidden="true"></div>
+    <div class="banda" id="banda" aria-hidden="true"><div class="rasgo"><div class="rasgo-in" id="bandaIn"></div></div></div>
     <div class="centro">
-      <div class="arco" id="arco" aria-hidden="true"></div>
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="quince ap d1">Mis quince</p>
       <h2 class="ap d1"><span class="plata" id="cierreNombre">Malena</span></h2>
@@ -1016,7 +1015,7 @@ else $('#horas').remove();
 /* ══════════ aparecer al llegar + lo que baja con vos ══════════
    UN solo oyente de scroll con requestAnimationFrame. */
 (function(){
-  const aps = $$('.ap, .ya-fue, .filo, .calen, .reloj, .capa-s, .mapa-c, .nopes, .tarj, .arco').filter(n => !n.closest('#portada'));
+  const aps = $$('.ap, .ya-fue, .filo, .calen, .reloj, .capa-s, .mapa-c, .nopes, .tarj, .banda').filter(n => !n.closest('#portada'));
   if (menos || !('IntersectionObserver' in window)) aps.forEach(n => n.classList.add('entro'));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -1160,10 +1159,10 @@ else $('#horas').remove();
 })();
 
 /* ══════════ las fotos (la caja aparece cuando la foto cargó) ══════════ */
-[['#retrato', CONFIG.fotoPortada], ['#arco', CONFIG.fotoCierre]].forEach(([sel, src]) => {
+[['#retrato', CONFIG.fotoPortada], ['#banda', CONFIG.fotoCierre]].forEach(([sel, src]) => {
   const caja = $(sel); if (!caja || !src) return;
   const im = new Image(); im.alt = ''; im.decoding = 'async';
-  im.onload = () => { (sel === '#retrato' ? $('#retratoIn') : caja).appendChild(im); caja.classList.add('ok'); if (sel === '#retrato') $('#portada').classList.add('con-foto'); };
+  im.onload = () => { (sel === '#retrato' ? $('#retratoIn') : $('#bandaIn')).appendChild(im); caja.classList.add('ok'); if (sel === '#retrato') $('#portada').classList.add('con-foto'); };
   im.src = src;
 });
 
