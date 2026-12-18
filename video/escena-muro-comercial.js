@@ -15,6 +15,10 @@
    dibujado es el vuelo de la foto del celular a la pantalla, que es el
    gráfico que cuenta lo que la app hace.
 
+   c1 y c2 son la pantalla del salón DESPUÉS de que el invitado mandó
+   (la foto de demo/05.jpg y una dedicatoria): lo que se ve proyectado es
+   lo que mandó, no otra cosa.
+
    Qué promete (todo sale de la web): código en cada mesa, moderación
    antes de proyectar, álbum para descargar. Sin precio: en la web es
    "Según tu fiesta".
@@ -24,13 +28,13 @@
      0,0  portada: TODOS SACAN FOTOS. Y TODOS LAS ven
      2,5  la pantalla del salón sube, proyectando
      5,0  un QR y listo
-     7,5  el celular: eligen una foto
-    10,0  la mandan
-    12,5  "Ya está en la pantalla"
-    14,2  la foto sale del celular y vuela a la pantalla
-    17,5  la pared de fotos: todo queda en un álbum
-    22,5  tres pasos sobre azul
-    25,0  cierre: logo, MURO en vivo, contacto
+     7,5  el celular: eligen una foto, ponen su nombre, la mandan
+    10,0  "Ya está en la pantalla"; la foto sale del celular y vuela
+    12,5  EL SALÓN MUESTRA ESA FOTO (grabación real, c1)
+    15,0  el celular otra vez: escriben un mensaje
+    17,4  el mensaje vuela y el salón lo muestra (grabación real, c2)
+    20,0  la pared de fotos: todo queda en un álbum
+    22,5  cierre: logo, MURO en vivo, contacto
    ═══════════════════════════════════════════════════════════════ */
 const W = 1080, H = 1920, DUR = 30, FPS = 30;
 const NEGRA = 60 / 96, COMPAS = NEGRA * 4;
@@ -55,24 +59,30 @@ const TOQUES = () => window.__TOQUES || {a: {toques: [], cuadros: 1, marcas: {}}
    a = la pantalla del salón (16 s; las fotos arrancan en el 5) · b = el
    invitado (11,6 s). Marcas de b: subir 1,26 · eligió 2,77 · envió 7,0. */
 const TRAMOS = [
-  {k: 'a', a0: 2.5,  a1: 5.0,  c0: 5.0,  c1: 7.6},
-  {k: 'a', a0: 5.0,  a1: 7.5,  c0: 7.6,  c1: 10.0},
-  {k: 'b', a0: 7.5,  a1: 10.0, c0: 2.2,  c1: 4.4},
-  {k: 'b', a0: 10.0, a1: 12.5, c0: 4.4,  c1: 6.9},
-  {k: 'b', a0: 12.5, a1: 15.0, c0: 6.9,  c1: 9.4},
-  {k: 'a', a0: 15.0, a1: 17.5, c0: 10.0, c1: 12.6},
+  {k: 'a',  a0: 2.5,  a1: 5.0,  c0: 5.0,  c1: 7.6},
+  {k: 'a',  a0: 5.0,  a1: 7.5,  c0: 7.6,  c1: 10.0},
+  {k: 'b',  a0: 7.5,  a1: 8.5,  c0: 2.2,  c1: 3.4},      // elige la foto
+  {k: 'b',  a0: 8.5,  a1: 10.0, c0: 5.0,  c1: 6.9},      // pone el nombre y la manda
+  {k: 'b',  a0: 10.0, a1: 11.8, c0: 7.6,  c1: 8.9},      // "Ya está en la pantalla"
+  {k: 'c1', a0: 11.8, a1: 15.0, c0: 0.2,  c1: 3.4},      // el salón con SU foto
+  {k: 'b2', a0: 15.0, a1: 15.8, c0: 2.0,  c1: 3.4},      // abre "Dedicatoria"
+  {k: 'b2', a0: 15.8, a1: 16.7, c0: 4.6,  c1: 6.4},      // escribe el mensaje
+  {k: 'b2', a0: 16.7, a1: 17.4, c0: 8.7,  c1: 9.5},      // nombre y enviar
+  {k: 'c2', a0: 17.4, a1: 20.0, c0: 0.2,  c1: 2.8},      // el salón con SU mensaje
 ];
+const esTV = k => k === 'a' || k === 'c1' || k === 'c2';
 const tramoDe = t => TRAMOS.find(s => t >= s.a0 && t < s.a1) || null;
 const tiempoClip = (s, t) => s.c0 + (s.c1 - s.c0) * inv(t, s.a0, s.a1);
 
 const TITULOS = [
   {t0: 2.75, t1: 5.0,  tag: 'La pantalla', l: [['EL SALÓN'], [{em: 'en vivo'}]], sub: 'Las fotos de tus invitados, proyectadas.'},
   {t0: 5.0,  t1: 7.5,  tag: 'Un QR', l: [['UN QR'], [{em: 'y listo'}]], sub: 'Cada invitado entra desde su celular.'},
-  {t0: 7.5,  t1: 10.0, tag: 'El invitado', l: [['ELIGE'], [{em: 'una foto'}]], sub: 'Sin instalar nada. Sin registrarse.'},
-  {t0: 10.0, t1: 12.5, tag: 'El invitado', l: [['PONE SU'], [{em: 'nombre'}]], sub: 'Y la manda a la pantalla.'},
-  {t0: 12.5, t1: 14.7, tag: 'Listo', l: [['YA ESTÁ EN'], [{em: 'la pantalla'}]], sub: 'Aparece en el salón en segundos.'},
-  {t0: 15.0, t1: 17.3, tag: 'En el salón', l: [['SE VE'], [{em: 'enorme'}]], sub: 'Todos levantan la vista.'},
-  {t0: 17.5, t1: 22.2, tag: 'El álbum', l: [['TODO QUEDA'], ['EN UN ', {em: 'álbum'}]], sub: 'Para descargar cuando termina la fiesta.'},
+  {t0: 7.5,  t1: 10.0, tag: 'El invitado', l: [['ELIGE'], [{em: 'una foto'}]], sub: 'Sin instalar nada. Pone su nombre y la manda.'},
+  {t0: 10.0, t1: 12.4, tag: 'Listo', l: [['YA ESTÁ EN'], [{em: 'la pantalla'}]], sub: 'Aparece en el salón en segundos.'},
+  {t0: 12.5, t1: 14.7, tag: 'En el salón', l: [['SE VE'], [{em: 'enorme'}]], sub: 'Su foto, con su nombre, para todos.'},
+  {t0: 15.0, t1: 17.3, tag: 'Dedicatoria', l: [['O ESCRIBE'], [{em: 'un mensaje'}]], sub: 'Un saludo para los festejados.'},
+  {t0: 17.5, t1: 19.8, tag: 'En el salón', l: [['Y SE LEE'], [{em: 'en grande'}]], sub: 'Se proyecta apenas lo manda.'},
+  {t0: 20.0, t1: 22.2, tag: 'El álbum', l: [['TODO QUEDA'], ['EN UN ', {em: 'álbum'}]], sub: 'Para descargar cuando termina la fiesta.'},
 ];
 
 /* ── los cuadros grabados, cargados a demanda ── */
@@ -142,27 +152,33 @@ function fondo(t){
 const TW = 940, TH = Math.round(TW * 9 / 16), TB = 22;            // pantalla del salón
 const SH = 1100, SW = Math.round(SH * 780 / 1386), BORDE = 20;      // celular
 const PW = SW + BORDE * 2, PH = SH + BORDE * 2;
+/* ventanas: [entra0, entra1, sale0, sale1] */
+const V_TV = [[2.45, 3.6, 7.2, 7.8, 'izq'], [11.8, 12.5, 14.6, 15.0, 'abajo'], [17.4, 18.1, 19.7, 20.1, 'abajo']];
+const V_CEL = [[7.35, 8.15, 11.3, 11.8], [14.95, 15.6, 16.9, 17.4]];
 function posTV(t){
-  let cy = 1130, cx = 540, rot = 0, s = 1;
-  const e1 = sale5(inv(t, 2.45, 3.6));
-  if (t < 8){ cy = 1130 + (1 - e1) * 1400; rot = (1 - e1) * -5; const sa = entra(inv(t, 7.2, 7.8)); cx -= sa * 1300; rot += sa * -8; }
-  else { const e2 = resorte(inv(t, 14.9, 15.6)); cy = 1130 + (1 - e2) * 1300; const sa = entra(inv(t, 17.2, 17.6)); cy += sa * 1200; rot = sa * 6; }
+  const i = Math.max(0, V_TV.findIndex(w => t < w[3]));
+  const [a0, a1, o0, o1, dir] = V_TV[i];
+  const e = i === 0 ? sale5(inv(t, a0, a1)) : resorte(inv(t, a0, a1));
+  const sa = entra(inv(t, o0, o1));
+  let cx = 540, cy = 1130 + (1 - e) * 1400, rot = (1 - e) * -5;
+  if (dir === 'izq'){ cx -= sa * 1300; rot += sa * -8; } else { cy += sa * 1300; rot += sa * 6; }
   cy += Math.sin(t * 2 * Math.PI / 4.3) * 6; rot += Math.sin(t * 2 * Math.PI / 5.7) * .3;
-  for (const c of [5.0]){ const p = inv(t, c, c + .45); if (p > 0 && p < 1) s *= 1 + .025 * Math.sin(p * Math.PI); }
+  let s = 1; const p = inv(t, 5.0, 5.45); if (p > 0 && p < 1) s *= 1 + .025 * Math.sin(p * Math.PI);
   return {cx, cy, s, rot: rot * Math.PI / 180};
 }
 function posCel(t){
-  const e = sale5(inv(t, 7.35, 8.15)), sa = entra(inv(t, 14.45, 15.0));
+  const i = Math.max(0, V_CEL.findIndex(w => t < w[3]));
+  const [a0, a1, o0, o1] = V_CEL[i];
+  const e = sale5(inv(t, a0, a1)), sa = entra(inv(t, o0, o1));
   let cx = 540 + (1 - e) * 1300, cy = 1250 + sa * 1300, rot = (1 - e) * 9 + sa * 9, s = 1;
   cy += Math.sin(t * 2 * Math.PI / 4.3) * 7; rot += Math.sin(t * 2 * Math.PI / 5.7) * .45;
-  for (const c of [10.0, 12.5]){ const p = inv(t, c, c + .45); if (p > 0 && p < 1) s *= 1 + .025 * Math.sin(p * Math.PI); }
   return {cx, cy, s, rot: rot * Math.PI / 180};
 }
 
 async function dibujarPantalla(t){
   const s = tramoDe(t);
   if (!s) return;
-  const tv = s.k === 'a';
+  const tv = esTV(s.k);
   const g = tv ? posTV(t) : posCel(t);
   const ct = tiempoClip(s, t);
   const img = await cuadro(s.k, ct);
@@ -238,16 +254,30 @@ function qr(t){
   ctx.restore();
 }
 
-/* la foto que mandó el invitado (demo/05.jpg, la misma que sube la
-   grabación): sale del celular, flota y vuela a la pantalla */
-function vuelo(t){
-  if (t < 14.2 || t > 15.75) return;
-  const im = IMG.demo[4];
-  const a = sale5(inv(t, 14.2, 14.9)), b = suave(inv(t, 14.95, 15.55)), fin = inv(t, 15.5, 15.75);
-  let x = 540, y = lerp(1250, 940, a), esc = lerp(.35, 1, a), rot = lerp(.2, -.09, a);
+/* lo que mandó el invitado sale del celular, flota y vuela a la pantalla.
+   Dibujado: es el gráfico que cuenta lo que la app hace; lo que se ve
+   proyectado después es la grabación real. */
+function chispas(t, t0){
+  const k = inv(t, t0, t0 + .6);
+  if (k > 0 && k < 1){
+    for (let i = 0; i < 8; i++){
+      const an = i / 8 * Math.PI * 2 + .3, r = 120 + 360 * sale(k);
+      estrella(540 + Math.cos(an) * r * 1.3, 1130 + Math.sin(an) * r * .7, 22 * (1 - k) + 6, an);
+    }
+  }
+}
+function trayecto(t, t0){
+  const a = sale5(inv(t, t0, t0 + .7)), b = suave(inv(t, t0 + .75, t0 + 1.35)), fin = inv(t, t0 + 1.3, t0 + 1.55);
+  let y = lerp(1250, 940, a), esc = lerp(.35, 1, a), rot = lerp(.2, -.09, a);
   y = lerp(y, 1130, b); esc = lerp(esc, .72, b); rot = lerp(rot, 0, b);
+  return {y, esc, rot, fin};
+}
+function vueloFoto(t){
+  const t0 = 11.1;
+  if (t < t0 || t > t0 + 1.6) return;
+  const im = IMG.demo[4], {y, esc, rot, fin} = trayecto(t, t0);
   const w = 360, h = 450, borde = 16;
-  ctx.save(); ctx.globalAlpha = 1 - fin; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(esc, esc);
+  ctx.save(); ctx.globalAlpha = 1 - fin; ctx.translate(540, y); ctx.rotate(rot); ctx.scale(esc, esc);
   ctx.shadowColor = 'rgba(12,26,51,.4)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 24;
   ctx.fillStyle = BLANCO; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = 'transparent';
   const iw = w - borde * 2, ih = h - borde * 2 - 50, ar = iw / ih, br = im.width / im.height;
@@ -257,14 +287,22 @@ function vuelo(t){
   puntoSello(-w / 2 + borde + 14, h / 2 - 32, 11, AZUL);
   fuente(700, 24, TXT, false); ctx.letterSpacing = '3px'; ctx.fillStyle = GRIS; ctx.textBaseline = 'middle'; ctx.fillText('SOFI', -w / 2 + borde + 38, h / 2 - 31);
   ctx.restore();
-  // las chispas del aterrizaje
-  const k = inv(t, 15.5, 16.1);
-  if (k > 0 && k < 1){
-    for (let i = 0; i < 8; i++){
-      const an = i / 8 * Math.PI * 2 + .3, r = 120 + 360 * sale(k);
-      estrella(540 + Math.cos(an) * r * 1.3, 1130 + Math.sin(an) * r * .7, 22 * (1 - k) + 6, an);
-    }
-  }
+  chispas(t, t0 + 1.3);
+}
+function vueloMensaje(t){
+  const t0 = 16.8;
+  if (t < t0 || t > t0 + 1.6) return;
+  const {y, esc, rot, fin} = trayecto(t, t0);
+  const w = 700, h = 330;
+  ctx.save(); ctx.globalAlpha = 1 - fin; ctx.translate(540, y); ctx.rotate(rot); ctx.scale(esc, esc);
+  ctx.shadowColor = 'rgba(12,26,51,.4)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 24;
+  rr(-w / 2, -h / 2, w, h, 36); ctx.fillStyle = AZUL; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = BLANCO; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `italic 400 50px ${SERIF}`; ctx.fontStretch = 'normal';
+  ctx.fillText('“Gracias por hacernos parte', 0, -40); ctx.fillText('de esta noche. ¡Los queremos!”', 0, 28);
+  fuente(700, 26, TXT, false); ctx.letterSpacing = '3px'; ctx.fillStyle = CEL; ctx.fillText('SOFI', 0, 100);
+  ctx.restore();
+  chispas(t, t0 + 1.3);
 }
 
 /* ── texto: pedazos gordos y cursivos ── */
@@ -390,11 +428,11 @@ const PARED = [
 ];
 const ORDEN = [3, 6, 9, 0, 7, 2, 8, 1, 5];       // qué foto de demo/ va en cada lugar
 function pared(t){
-  if (t < 17.4 || t > 23.0) return;
-  const sal = inv(t, 22.0, 22.5);
+  if (t < 19.9 || t > 22.9) return;
+  const sal = inv(t, 22.1, 22.5);
   PARED.forEach(([x, y, rot, lado], i) => {
-    const t0 = 17.75 + i * NEGRA / 2;
-    const k = inv(t, t0, t0 + .62);
+    const t0 = 20.1 + i * .2;
+    const k = inv(t, t0, t0 + .55);
     if (k <= 0) return;
     const e = sale5(k), r = resorte(clamp(k * 1.1, 0, 1));
     const ox = lado * (700 + (i % 3) * 160) * (1 - e) - sal * lado * 1500;
@@ -417,9 +455,9 @@ function pared(t){
     ctx.restore();
   });
   // el contador que sube: 14 fotos de 7 invitados (los números de la demostración)
-  const kc = resorte(inv(t, 19.2, 19.9)) * (1 - sale(inv(t, 22.0, 22.4)));
+  const kc = resorte(inv(t, 20.8, 21.4)) * (1 - sale(inv(t, 22.1, 22.4)));
   if (kc > 0){
-    const n = Math.round(14 * sale(inv(t, 19.3, 20.6)));
+    const n = Math.round(14 * sale(inv(t, 20.9, 21.9)));
     sticker(`${n} FOTOS EN EL MURO`, 330, 700, 38, .05, kc, AMBAR, TINTA);
   }
 }
@@ -461,7 +499,8 @@ function pasos(t){
 }
 
 /* ── el cierre (25,0–30): logo, ROLLO eterno, lo que trae y el contacto ── */
-function cierre(t){
+function cierre(t0){
+  const t = t0 + 2.0;
   if (t < 24.9) return;
   const kl = resorte(inv(t, 25.0, 25.9));
   if (kl > 0){
@@ -527,10 +566,12 @@ function cierre(t){
   }
 }
 
-/* un destello blanco cortito cuando la foto aterriza en la pantalla */
+/* un destello blanco cortito cuando aterriza en la pantalla */
 function destello(t){
-  const k = 1 - inv(t, 15.5, 15.72);
-  if (t >= 15.5 && k > 0){ ctx.fillStyle = `rgba(255,255,255,${.55 * k})`; ctx.fillRect(0, 0, W, H); }
+  for (const t0 of [12.4, 18.1]){
+    const k = 1 - inv(t, t0, t0 + .22);
+    if (t >= t0 && k > 0){ ctx.fillStyle = `rgba(255,255,255,${.55 * k})`; ctx.fillRect(0, 0, W, H); }
+  }
 }
 
 async function dibujar(t){
@@ -541,11 +582,11 @@ async function dibujar(t){
   await dibujarPantalla(t);
   qr(t);
   titulos(t);
-  vuelo(t);
+  vueloFoto(t);
+  vueloMensaje(t);
   destello(t);
   pared(t);
   azul(t);
-  pasos(t);
   cierre(t);
   portada(t);
 }
