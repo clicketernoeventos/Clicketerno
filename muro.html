@@ -1415,6 +1415,21 @@ body.claro .chips button,body.claro .tabs button{border:1px solid rgba(12,26,51,
 body.claro{background:radial-gradient(120% 70% at 85% -10%,rgba(240,245,252,0.6),transparent 60%),#F1F5FC}
 body.claro .hilo-btn{border:2px solid rgba(12,26,51,0.91);color:#0C1A33}
 body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
+
+/* ── Pulido de botones (18/12/2026): se siente vivo, no pesado ──
+   Solo con mouse (hover:hover) y sin "menos movimiento": en el teléfono el
+   toque ya tiene su propio apretón. Cada efecto pasa una vez por gesto. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .oro-btn:not(:disabled),.hilo-btn:not(:disabled){transition:transform .22s var(--e),box-shadow .3s,filter .3s,border-color .3s,color .3s,background .3s}
+  .oro-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(168,200,234,.55)}
+  .hilo-btn:not(:disabled):hover{transform:translateY(-1px)}
+  .oro-btn:not(:disabled):active,.hilo-btn:not(:disabled):active{transform:translateY(0) scale(.975);transition-duration:.08s}
+  .tabs button,.chips button{transition:transform .2s var(--e),background .25s,color .25s,border-color .25s}
+  .tabs button:hover,.chips button:hover{transform:translateY(-1px)}
+}
+/* el foco del teclado se ve siempre, con el azul de la marca */
+.oro-btn:focus-visible,.hilo-btn:focus-visible,.tabs button:focus-visible,.chips button:focus-visible{
+  outline:2px solid #A8C8EA;outline-offset:3px}
 </style>
 </head>
 <body>
