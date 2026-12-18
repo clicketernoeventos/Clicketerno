@@ -5506,3 +5506,5 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **La música**: la del video que mandó (15,7 s), pasada a AAC y Opus con entrada y salida suaves; suena una vez, se rebobina y arranca con el toque del sobre. No se sabe el nombre del tema: no se escribe.
 **Cierre**: cinco bolas que cuelgan con rebote, "Nos vemos en la pista · Stella · a bailar". Frases NUESTRAS (es una muestra).
 **og.jpg** tipográfica. Pruebas: `invitacion_mirar` y `invitaciones` sin fallas.
+
+**malena15 — decimoquinta vuelta (18/12/2026).** El dueño pidió sacar la foto de portada y dejar solo la de cierre: la portada vuelve a ser la dibujada (óvalo con el nombre) y se borró `foto1.webp` del repo.
