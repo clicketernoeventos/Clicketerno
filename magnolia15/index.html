@@ -142,8 +142,18 @@ html:not(.js) #sobre{display:none}
 .baja{position:absolute;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:var(--hueso);text-shadow:0 1px 6px #000}
 
 /* ══════════ 2 · la cuenta (el cartel de llegadas) ══════════ */
+.llegadas{margin-top:26px;background:#07080C;border:1px solid var(--linea);border-radius:12px;padding:18px 16px 20px;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.llegadas .fila{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--linea);color:var(--gris)}
+.llegadas .fila .bala{width:30px;height:30px;font-size:13px;margin:0;flex:none}
+.llegadas .dest{font-family:var(--mono);color:var(--taxi);font-size:14px;letter-spacing:.12em;font-weight:500;flex:1;min-width:0}
+.llegadas .estado{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#7BD88F}
+.cuenta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px;text-align:center}
+.cuenta b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(28px,8.6vw,46px);color:var(--taxi);line-height:1;
+  text-shadow:0 0 12px rgba(247,195,27,.45);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cuenta span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--gris);margin-top:8px;text-transform:uppercase}
 .hora{margin-top:24px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.hora .tit{font-size:clamp(40px,12vw,64px);color:var(--asfalto)}
+.hora .tit{font-size:clamp(40px,12vw,64px);color:var(--hueso)}
+.hora .mini{color:var(--gris)}
 
 /* ══════════ 3 · el calendario ══════════ */
 .mes{font-size:clamp(70px,24vw,140px);margin-top:4px}
@@ -251,6 +261,58 @@ html:not(.js) .sky-cierre .xv{opacity:1}
   display:grid;place-items:center;font-family:var(--titulos);font-size:11px;color:var(--gris);transform:scale(.7);transition:transform .5s cubic-bezier(.3,1.6,.5,1),background .3s,color .3s,border-color .3s}
 #linea .fin.llego{transform:scale(1);background:var(--taxi);color:var(--asfalto);border-color:var(--asfalto)}
 
+/* ══════════ la canción: el boombox ══════════
+   Un grabador de los 80, el de las esquinas de Nueva York. Los carretes
+   giran y los parlantes laten SOLO mientras suena (lo prende el toque
+   del boleto o el invitado); con "menos movimiento" quedan quietos. */
+#cancion{text-align:center;padding-top:40px}
+.repro{position:relative;margin:34px auto 0;max-width:430px}
+.repro .asa{display:block;width:62%;height:34px;margin:0 auto -2px;fill:none;stroke:#3A4358;stroke-width:5;stroke-linecap:round}
+.boom{background:linear-gradient(#1C2130,#121520);border:1.5px solid #3A4358;border-radius:18px;padding:16px 12px 14px;box-shadow:0 20px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.boom .tope{display:flex;justify-content:space-between;align-items:center;padding:0 6px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--gris)}
+.boom .led{color:var(--taxi);text-shadow:0 0 8px rgba(247,195,27,.5)}
+.boom .cuerpo-b{display:flex;align-items:center;gap:10px}
+.parlante{flex:none;width:min(21vw,104px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:repeating-radial-gradient(circle,#0B0D12 0 2px,#202638 2px 4px);border:3px solid #2C3346;box-shadow:inset 0 0 0 6px #151924}
+.parlante i{width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3A4358,#0B0D12 70%);border:2px solid var(--taxi)}
+.repro.suena .parlante i{animation:late .48s ease-in-out infinite alternate}
+.repro.suena .parlante+.cassette+.parlante i{animation-delay:.24s}
+@keyframes late{to{transform:scale(1.14)}}
+.cassette{flex:1;min-width:0;background:var(--taxi);border-radius:8px;padding:8px 8px 10px;color:var(--asfalto)}
+.cassette .rot{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-align:center;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cassette .ventana{margin-top:6px;background:#0B0D12;border-radius:20px;height:clamp(30px,9vw,40px);display:flex;justify-content:space-between;align-items:center;padding:0 10%;position:relative}
+.carrete{width:clamp(20px,6.4vw,28px);aspect-ratio:1;border-radius:50%;border:2px solid var(--hueso);
+  background:conic-gradient(var(--hueso) 0 8%,transparent 0 33%,var(--hueso) 0 41%,transparent 0 66%,var(--hueso) 0 74%,transparent 0);position:relative;z-index:1}
+.repro.suena .carrete{animation:carrete 1.6s linear infinite}
+@keyframes carrete{to{transform:rotate(360deg)}}
+.cassette .barra{position:relative;height:3px;background:rgba(11,13,18,.25);border-radius:2px;margin-top:8px}
+.cassette .barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--asfalto);border-radius:2px}
+.mandos{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.mandos button{width:58px;height:48px;border-radius:8px;border:0;background:#2A3040;color:var(--hueso);cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 4px 0 #0B0D12,inset 0 1px 0 rgba(255,255,255,.08);transition:transform .1s,box-shadow .1s}
+.mandos button:active{transform:translateY(3px);box-shadow:0 1px 0 #0B0D12}
+.mandos button.play{background:var(--taxi);color:var(--asfalto);width:72px}
+.mandos button:focus-visible{outline:2px solid var(--taxi);outline-offset:3px}
+.mandos svg{width:22px;height:22px}
+.repro-pie{margin-top:16px;color:var(--gris);font-style:italic}
+@media (prefers-reduced-motion: reduce){.repro.suena .parlante i,.repro.suena .carrete{animation:none!important}}
+
+/* ══════════ postales de la ciudad ══════════
+   Las fotos pasan como por la ventanilla del subte: la tira corre de
+   costado ATADA al scroll. En blanco y negro por CSS con un baño de
+   amarillo taxi encima (duotono), así las tres hablan la misma paleta.
+   La sección aparece recién cuando cargó una foto. */
+#postales{padding-left:0;padding-right:0}
+#postales .in{padding:0 var(--m)}
+.vagon-fotos{margin-top:30px;overflow:hidden}
+.tira{display:flex;gap:14px;padding:0 var(--m);width:max-content;will-change:transform}
+.ventanilla{position:relative;flex:none;width:min(72vw,380px);aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#151924;
+  border:6px solid #2A3040;box-shadow:inset 0 0 0 2px #0B0D12,0 14px 30px rgba(0,0,0,.45)}
+.ventanilla img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15) brightness(1.05)}
+.ventanilla::after{content:"";position:absolute;inset:0;background:var(--taxi);mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+.ventanilla figcaption{position:absolute;left:12px;bottom:12px;z-index:1;background:var(--asfalto);color:var(--hueso);padding:5px 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
+.creditos{margin-top:14px;padding:0 var(--m);color:var(--gris);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -299,6 +361,34 @@ html:not(.js) .sky-cierre .xv{opacity:1}
     <p class="mini baja" aria-hidden="true">Bajá</p>
   </section>
 
+  <!-- ══════════ 2 · la cuenta ══════════ -->
+  <section class="seccion" id="sCuenta">
+    <div class="in">
+      <div class="bala ap" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
+      <p class="mini ap" style="color:var(--gris)">Próximo destino</p>
+      <h2 class="tit ap" style="font-size:clamp(44px,13vw,76px);margin-top:10px">Falta <span class="serif-i" style="color:var(--taxi)">poco</span></h2>
+      <div class="llegadas ap">
+        <div class="fila"><span class="bala" aria-hidden="true">XV</span><span class="dest" data-c="quien">MAGNOLIA</span><span class="estado">A HORARIO</span></div>
+        <div class="cuenta" role="timer" aria-label="Cuenta regresiva">
+          <div><b id="cD">--</b><span>Días</span></div>
+          <div><b id="cH">--</b><span>Horas</span></div>
+          <div><b id="cM">--</b><span>Min</span></div>
+          <div><b id="cS">--</b><span>Seg</span></div>
+        </div>
+      </div>
+      <div class="hora ap" data-c-caja="hora"><span class="tit" data-c="hora">21 a 4 h</span><span class="mini">Horario de la fiesta</span></div>
+    </div>
+  </section>
+
+  <!-- ══════════ la canción ══════════ -->
+  <section class="seccion" id="cancion">
+    <div class="in">
+      <div class="bala ap" aria-hidden="true" style="margin-left:auto;margin-right:auto"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+      <p class="mini ap" style="color:var(--gris)">La banda sonora</p>
+      <div class="repro ap" id="player"></div>
+    </div>
+  </section>
+
   <!-- ══════════ 3 · el calendario ══════════ -->
   <section class="seccion claro" id="sFecha">
     <div class="in">
@@ -307,8 +397,18 @@ html:not(.js) .sky-cierre .xv{opacity:1}
       <h2 class="tit mes ap" id="mesTit">Abril <span class="serif-i">2027</span></h2>
       <table id="calendario" class="ap" aria-label="Abril de 2027, la fiesta es el martes 13"></table>
       <p class="dia-texto ap" id="diaTexto">Martes 13 de abril</p>
-      <div class="hora ap" data-c-caja="hora"><span class="tit" data-c="hora">21 a 4 h</span><span class="mini">Horario de la fiesta</span></div>
     </div>
+  </section>
+
+  <!-- ══════════ postales ══════════ -->
+  <section class="seccion" id="postales" hidden>
+    <div class="in">
+      <div class="bala ap" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>
+      <p class="mini ap" style="color:var(--gris)">Postales de la ciudad</p>
+      <h2 class="tit ap" style="font-size:clamp(48px,15vw,88px);margin-top:10px">Nueva York <span class="serif-i" style="color:var(--taxi)">de noche</span></h2>
+    </div>
+    <div class="vagon-fotos"><div class="tira" id="tiraFotos"></div></div>
+    <p class="creditos" id="creditos"></p>
   </section>
 
   <!-- ══════════ 4 · dónde ══════════ -->
@@ -402,10 +502,13 @@ const CONFIG = {
   calle: "Vera Mujica 68, Rosario",
   mapa: "https://www.google.com/maps/search/?api=1&query=La+Mansi%C3%B3n+del+Rey%2C+Vera+Mujica+68%2C+Rosario",
   whatsapp: "5493412506451",
+  cancion: { dura: 28.1, archivos: ["musica.m4a", "musica.ogg"] },
+  /* fotos de paisaje con licencia libre: archivo, epígrafe y crédito */
+  postales: [],
   mensaje: "¡Hola Magnolia! Confirmo mi asistencia a tus XV del 13 de abril. Mi nombre es: "
 };
 
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const $ = (s, r) => (r || document).querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* lo aleatorio sale de una semilla fija: la fecha de la fiesta */
 function semilla(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
@@ -414,7 +517,7 @@ const azar = semilla(+CONFIG.dia.replace(/-/g, ''));
 
 /* ══════════ los datos ══════════ */
 $$('[data-c]').forEach(n => { const v = CONFIG[n.dataset.c];
-  if (v) n.textContent = n.dataset.c === 'quien' && n.closest('.boleto') ? v.toUpperCase() : v;
+  if (v) n.textContent = n.dataset.c === 'quien' && n.closest('.boleto,.llegadas') ? v.toUpperCase() : v;
   else (n.closest('[data-c-caja]') || n).hidden = true; });
 if (CONFIG.mapa) $('#comoLlegar').href = CONFIG.mapa; else $('#comoLlegar').hidden = true;
 if (CONFIG.whatsapp) $('#confirmarWsp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(CONFIG.mensaje || '');
@@ -447,6 +550,20 @@ if (CONFIG.quien){ const t = $('#tablero'); t.setAttribute('aria-label', CONFIG.
   }
   h += '</tr></tbody>';
   $('#calendario').innerHTML = h;
+})();
+
+/* ══════════ la cuenta regresiva ══════════ */
+(function(){
+  const fin = Date.parse(CONFIG.fiesta);
+  const dos = n => String(n).padStart(2, '0');
+  function tic(){
+    let s = Math.max(0, Math.floor((fin - Date.now()) / 1000));
+    $('#cD').textContent = Math.floor(s / 86400); s %= 86400;
+    $('#cH').textContent = dos(Math.floor(s / 3600)); s %= 3600;
+    $('#cM').textContent = dos(Math.floor(s / 60));
+    $('#cS').textContent = dos(s % 60);
+  }
+  tic(); setInterval(tic, 1000);
 })();
 
 /* ══════════ lo que aparece al llegar (una vez) ══════════ */
@@ -484,6 +601,85 @@ function prenderPortada(){
   setTimeout(() => p.classList.add('cruza'), 2900);
 }
 
+/* ══════════ el reproductor: el boombox ══════════
+   Tres mandos y los tres hacen algo (con una sola canción, los de los
+   costados vuelven al principio). Suena UNA vez y se rebobina. Arranca
+   con el toque que corta el boleto. */
+(function(){
+  const caja = $('#player'), sec = $('#cancion'), c = CONFIG.cancion || {};
+  if (!caja || !sec) return;
+  if (!(c.archivos || []).length){ sec.remove(); return; }
+  const a = document.createElement('audio');
+  a.preload = 'metadata';
+  a.addEventListener('error', () => { try{ sec.remove(); }catch(e){} });
+  c.archivos.forEach(u => { const f = document.createElement('source'); f.src = u;
+    if (/\.ogg$/i.test(u)) f.type = 'audio/ogg; codecs=opus'; else if (/\.m4a$/i.test(u)) f.type = 'audio/mp4; codecs="mp4a.40.2"';
+    a.appendChild(f); });
+  caja.appendChild(a);
+  const ico = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + '</svg>';
+  const PLAY = ico('<path d="M7 4.6l12 7.4-12 7.4z"/>');
+  const PAUSA = ico('<rect x="6.6" y="4.8" width="3.8" height="14.4" rx="1.2"/><rect x="13.6" y="4.8" width="3.8" height="14.4" rx="1.2"/>');
+  const salto = g => '<svg viewBox="0 0 24 24" aria-hidden="true"' + (g ? ' transform="scale(-1,1)"' : '') + '><path d="M17 4h2v16h-2zM5 4l10 8-10 8z" fill="currentColor"/></svg>';
+  caja.insertAdjacentHTML('beforeend',
+    '<svg class="asa" viewBox="0 0 200 34" aria-hidden="true"><path d="M8 34V14C8 8 12 4 18 4h164c6 0 10 4 10 10v20"/></svg>' +
+    '<div class="boom">' +
+      '<div class="tope" aria-hidden="true"><span>STEREO</span><span class="led">● NYC · XV</span><span>SIDE A</span></div>' +
+      '<div class="cuerpo-b" aria-hidden="true" style="pointer-events:none">' +
+        '<div class="parlante"><i></i></div>' +
+        '<div class="cassette"><p class="rot">' + (CONFIG.quien || '').toUpperCase() + '</p>' +
+          '<div class="ventana"><span class="carrete"></span><span class="carrete"></span></div><div class="barra"><i></i></div></div>' +
+        '<div class="parlante"><i></i></div>' +
+      '</div>' +
+      '<div class="mandos">' +
+        '<button type="button" class="salto" id="rAtras" aria-label="Volver al principio">' + salto(true) + '</button>' +
+        '<button type="button" class="play" id="rPlay" aria-label="Escuchar la canción">' + PLAY + '</button>' +
+        '<button type="button" class="salto" id="rAde" aria-label="Volver al principio">' + salto(false) + '</button>' +
+      '</div>' +
+    '</div>');
+  const bPlay = $('#rPlay'), llena = $('.barra i', caja);
+  const pintar = () => { bPlay.innerHTML = a.paused ? PLAY : PAUSA; caja.classList.toggle('suena', !a.paused);
+    bPlay.setAttribute('aria-label', a.paused ? 'Escuchar la canción' : 'Pausar la canción'); };
+  const avance = pc => { llena.style.width = pc + '%'; };
+  a.addEventListener('play', pintar); a.addEventListener('pause', pintar);
+  a.addEventListener('ended', () => { a.pause(); a.currentTime = 0; avance(0); pintar(); });
+  const total = () => (isFinite(a.duration) && a.duration) || +c.dura || 0;
+  a.addEventListener('timeupdate', () => { const d = total(); if (d) avance(Math.max(0, Math.min(100, a.currentTime / d * 100))); });
+  bPlay.addEventListener('click', () => { if (a.paused) a.play().catch(() => {}); else a.pause(); });
+  const alPrincipio = () => { a.currentTime = 0; a.play().catch(() => {}); };
+  $('#rAtras').addEventListener('click', alPrincipio); $('#rAde').addEventListener('click', alPrincipio);
+  const abrir = $('#abrir');
+  if (abrir) abrir.addEventListener('click', () => { a.play().catch(() => {}); });
+  avance(0); pintar();
+})();
+
+/* ══════════ postales: se crean acá y la sección aparece cuando cargó una ══════════ */
+(function(){
+  const sec = $('#postales'), tira = $('#tiraFotos'), lista = CONFIG.postales || [];
+  if (!sec || !lista.length) return;
+  const cred = [];
+  lista.forEach(p => {
+    const fig = document.createElement('figure'); fig.className = 'ventanilla'; fig.hidden = true;
+    const img = new Image(); img.alt = p.alt || ''; img.decoding = 'async';
+    img.onload = () => { fig.hidden = false; sec.hidden = false; dispatchEvent(new Event('resize')); };
+    img.onerror = () => fig.remove();
+    img.src = p.archivo;
+    fig.appendChild(img);
+    if (p.pie){ const c = document.createElement('figcaption'); c.textContent = p.pie; fig.appendChild(c); }
+    tira.appendChild(fig);
+    if (p.credito) cred.push(p.credito);
+  });
+  if (cred.length) $('#creditos').textContent = 'Fotos: ' + cred.join(' · ');
+  if (menosMovimiento) return;
+  let ya = false;
+  const mover = () => { ya = false; const r = sec.getBoundingClientRect(), H = innerHeight;
+    if (r.bottom < 0 || r.top > H) return;
+    const p = Math.max(0, Math.min(1, (H - r.top) / (H + r.height)));
+    const sobra = Math.max(0, tira.scrollWidth - tira.parentElement.clientWidth);
+    tira.style.transform = 'translateX(' + (-p * sobra).toFixed(1) + 'px)'; };
+  addEventListener('scroll', () => { if (!ya){ ya = true; requestAnimationFrame(mover); } }, {passive:true});
+  addEventListener('resize', mover);
+})();
+
 /* ══════════ el boleto: se corta el talón y entramos ══════════ */
 (function(){
   const sobre = $('#sobre');
@@ -517,7 +713,7 @@ function prenderPortada(){
   if (menosMovimiento) ventC.forEach(r => r.classList.add('on'));
 
   const linea = $('#linea'), vagon = $('#vagon'), hecho = $('#hecho'), finXV = $('#finXV');
-  const secs = ['#sFecha', '#donde', '#confirmar'].map(s => $(s)).filter(Boolean);
+  const secs = ['#sCuenta', '#cancion', '#sFecha', '#donde', '#confirmar'].map(s => $(s)).filter(Boolean);
   const est = secs.map(() => { const e = document.createElement('span'); e.className = 'est'; linea.appendChild(e); return e; });
   let posEst = [];
   function medir(){
