@@ -344,6 +344,123 @@ html:not(.js) .mapa .aca{opacity:1;transform:none}
 .creditos{margin-top:14px;padding:0 var(--m);color:var(--gris);font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
 
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
+/* ══════════ 5b · el boleto de respuesta ══════════
+   Papel hueso con tinta asfalto sobre el amarillo: 15,9:1. Las etiquetas
+   van en gris-h sobre hueso (7,3:1). Cada animación pasa UNA vez y el
+   estado de base ES el final: con "menos movimiento" se ve ya terminado. */
+html:not(.js) #pase{display:none}
+.pase{margin-top:30px;position:relative;text-align:left}
+#rsvp{position:relative;background:var(--hueso);color:var(--asfalto);border-radius:14px;
+  box-shadow:0 22px 40px rgba(11,13,18,.32),0 2px 0 rgba(11,13,18,.9);overflow:hidden}
+.js .pase.ap{transform:translateY(40px) rotate(-1.2deg)}
+.js .pase.ap.entro{transform:none}
+.pr-cab{background:var(--asfalto);color:var(--taxi);padding:22px 24px 20px;text-align:center}
+.pr-cab .adm{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.2em;font-weight:500}
+.pr-nom{font-family:var(--titulos);text-transform:uppercase;font-size:clamp(44px,13vw,58px);line-height:1;margin:12px 0 4px}
+.pr-que{font-family:var(--texto-f);font-style:italic;font-size:21px;line-height:1.1;color:var(--hueso)}
+.perf{position:relative;height:0;border-top:2px dashed rgba(11,13,18,.5);margin:0}
+.perf::before,.perf::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--taxi)}
+.perf::before{left:-12px}.perf::after{right:-12px}
+.pr-cuerpo{padding:24px 24px 6px}
+#rsvp .campo{margin-bottom:22px}
+#rsvp .campo[hidden]{display:none}
+#rsvp .campo>label,#rsvp .quien{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:var(--gris-h);margin-bottom:8px}
+#rsvp input[type=text],#rsvp select,#rsvp textarea{width:100%;min-height:50px;background:transparent;border:0;border-bottom:2px solid var(--asfalto);
+  border-radius:0;padding:8px 2px;font-family:var(--texto-f);font-size:22px;color:var(--asfalto);transition:background-color .3s,border-color .3s}
+#rsvp textarea{min-height:92px;resize:vertical;line-height:1.35;border:2px solid var(--asfalto);border-radius:8px;padding:10px 12px;font-size:20px}
+#rsvp input::placeholder,#rsvp textarea::placeholder{color:#656b7a;font-style:italic}
+#rsvp input[type=text]:focus,#rsvp select:focus,#rsvp textarea:focus{outline:none;background:rgba(247,195,27,.28);border-color:var(--asfalto)}
+#rsvp select{appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230B0D12' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 4px center}
+#fComidaOtro{margin-top:8px}
+#rsvp select.oculto{position:absolute;left:50%;margin-left:-32px;width:64px;min-height:50px;height:50px;opacity:0;pointer-events:none}
+#campoCuantos{position:relative}
+/* sí / no: una pastilla que se desliza */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--asfalto);border-radius:999px;padding:3px;background:rgba(11,13,18,.05)}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--asfalto);
+  transform:translateX(100%);opacity:0;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.seg[data-v]::before{opacity:1}
+.seg[data-v="Sí"]::before{transform:translateX(0)}
+.seg label{position:relative;display:grid;place-items:center;min-height:50px;margin:0;cursor:pointer;border-radius:999px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.06em;font-weight:500;text-transform:none;color:var(--asfalto);transition:color .3s}
+.seg[data-v="Sí"] label:first-child,.seg[data-v="No"] label:last-child{color:var(--taxi)}
+.seg input{position:absolute;width:1px;height:1px;opacity:0}
+.seg label:has(input:focus-visible){outline:3px solid var(--asfalto);outline-offset:2px}
+/* cuántos: sin tope duro, con aviso */
+.cant{display:flex;align-items:center;justify-content:space-between;border:2px solid var(--asfalto);border-radius:999px;padding:4px}
+.cant button{width:50px;height:50px;border-radius:50%;border:0;background:var(--asfalto);color:var(--taxi);font:400 26px/1 var(--mono);cursor:pointer;transition:transform .2s,opacity .2s}
+.cant button:active{transform:scale(.9)}
+.cant button:disabled{opacity:.25;cursor:default}
+.cant button:focus-visible{outline:3px solid var(--taxi);outline-offset:2px;box-shadow:0 0 0 5px var(--asfalto)}
+.cant output{font-family:var(--titulos);font-size:44px;line-height:1;min-width:2.2ch;text-align:center}
+.cant output.sube{animation:cuenta .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cuenta{from{transform:translateY(-14px) scale(.8);opacity:.3}}
+#rsvp .nota{font-family:var(--texto-f);font-style:italic;font-size:17px;color:var(--gris-h);margin-top:8px;min-height:0}
+#rsvp .nota:empty{display:none}
+/* los que vienen conmigo: un renglón del boleto cada uno */
+.persona{border-top:2px dashed rgba(11,13,18,.35);padding-top:16px;margin-top:2px}
+#rsvp .persona .quien{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.persona .quien b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--asfalto);color:var(--taxi);font:400 15px var(--titulos);letter-spacing:0}
+.js .persona{animation:renglon .45s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes renglon{from{opacity:0;transform:translateY(-12px)}}
+.aviso-datos{margin:4px 0 6px;border-top:2px solid var(--asfalto);padding-top:4px}
+.aviso-datos summary{cursor:pointer;list-style:none;min-height:46px;display:flex;align-items:center;font-family:var(--mono);font-size:12px;letter-spacing:.06em;font-weight:500}
+.aviso-datos summary::-webkit-details-marker{display:none}
+.aviso-datos summary::before{content:"+";margin-right:10px;font-size:18px}
+.aviso-datos[open] summary::before{content:"−"}
+.aviso-datos p{font-size:17px;line-height:1.45;color:#2A3040;margin:2px 0 8px}
+.aviso-datos a{color:var(--asfalto);display:inline-block;min-height:44px;line-height:44px}
+.barras{height:38px;margin:6px 24px 0;opacity:.85;background:repeating-linear-gradient(90deg,var(--asfalto) 0 2px,transparent 2px 5px,var(--asfalto) 5px 6px,transparent 6px 10px,var(--asfalto) 10px 13px,transparent 13px 15px,var(--asfalto) 15px 16px,transparent 16px 20px)}
+.pr-pie{padding:16px 24px 24px}
+#enviar{position:relative;overflow:hidden;width:100%;min-height:58px;border:0;border-radius:6px;background:var(--asfalto);color:var(--taxi);cursor:pointer;
+  font-family:var(--titulos);font-size:21px;letter-spacing:.14em;text-transform:uppercase;transition:transform .2s}
+#enviar:active{transform:scale(.98)}
+#enviar:disabled{opacity:.6;cursor:wait}
+#enviar:focus-visible{outline:3px solid var(--asfalto);outline-offset:3px}
+#enviar::after{content:"";position:absolute;top:0;bottom:0;left:-60px;width:44px;background:linear-gradient(100deg,transparent,rgba(247,195,27,.55),transparent);transform:skewX(-20deg)}
+.js .ap.entro #enviar::after{animation:brillo 1.3s 1.2s ease-in-out 1 both}
+@keyframes brillo{from{left:-60px}to{left:110%}}
+.aviso{font-family:var(--texto-f);font-style:italic;font-size:18px;margin-top:12px;min-height:1.4em;color:var(--asfalto)}
+.aviso.mal{color:#8A1D12;font-style:normal;font-weight:400;font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+/* el sello que cae cuando llegó */
+.sello-conf{position:absolute;left:50%;top:44%;z-index:4;pointer-events:none;display:none;white-space:nowrap;
+  font-family:var(--titulos);text-transform:uppercase;font-size:clamp(38px,12vw,54px);letter-spacing:.06em;color:var(--asfalto);
+  border:5px solid var(--asfalto);border-radius:10px;padding:6px 18px 4px;background:rgba(243,238,227,.82);transform:translate(-50%,-50%) rotate(-11deg)}
+.pase.sellando .sello-conf{display:block;animation:sello .5s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes sello{from{opacity:0;transform:translate(-50%,-50%) rotate(-11deg) scale(2.8)}}
+.pase.sellando #rsvp{animation:golpe .3s .42s ease-out}
+@keyframes golpe{30%{transform:translateY(5px) scale(.992)}}
+/* el boleto entra al sobre */
+.escena{text-align:center;padding-top:6px}
+.sobre-r{position:relative;width:min(100%,340px);height:236px;margin:0 auto;perspective:900px}
+.sobre-r>*{position:absolute}
+.e-fondo{inset:50px 0 0;background:#D9D1BC;border-radius:6px}
+.e-boleto{left:34px;right:34px;top:62px;height:150px;border-radius:8px;background:var(--asfalto);color:var(--taxi);padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2;
+  animation:entra 1s .25s cubic-bezier(.5,0,.2,1) backwards}
+.e-boleto span{font-family:var(--mono);font-size:11px;letter-spacing:.22em}
+.e-boleto b{font-family:var(--titulos);font-weight:400;font-size:38px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;margin-top:8px}
+@keyframes entra{from{transform:translateY(-170px) rotate(-6deg);opacity:0}30%{opacity:1}}
+.e-frente{inset:50px 0 0;z-index:3;border-radius:6px;background:linear-gradient(135deg,#EFE9DA 0 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(225deg,#E6DFCB 0 50%,transparent 50%) right/50% 100% no-repeat,#EFE9DA;
+  clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.e-solapa{left:0;right:0;top:50px;height:122px;z-index:4;background:#CFC6AD;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;
+  animation:cierra .8s 1.3s cubic-bezier(.4,0,.2,1) backwards}
+@keyframes cierra{from{transform:rotateX(180deg);z-index:1}49%{z-index:1}50%{z-index:4}}
+.e-sello{left:50%;top:150px;width:58px;height:58px;margin-left:-29px;z-index:5;border-radius:50%;background:var(--taxi);color:var(--asfalto);
+  display:grid;place-items:center;font:400 24px var(--titulos);box-shadow:0 4px 0 var(--asfalto),0 8px 14px rgba(11,13,18,.35);border:3px solid var(--asfalto);
+  animation:pega .45s 2.05s cubic-bezier(.2,1.7,.4,1) backwards}
+@keyframes pega{from{transform:scale(2.4);opacity:0}}
+.gracias{margin-top:22px;animation:aparece .8s 2.35s ease backwards}
+@keyframes aparece{from{opacity:0;transform:translateY(14px)}}
+.gracias .mini{color:var(--asfalto)}
+.gracias h3{font-family:var(--titulos);font-weight:400;text-transform:uppercase;font-size:clamp(40px,12vw,58px);line-height:.95;margin:8px 0 10px}
+.gracias p.dato{font-size:21px;max-width:26ch;margin:0 auto}
+.gracias p.muestra{font-family:var(--mono);font-size:12px;letter-spacing:.04em;margin:14px auto 0;padding:8px 12px;border:1.5px dashed var(--asfalto);border-radius:8px;display:block;max-width:92%}
+.gracias .acc{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:18px}
+.taxi .boton{background:var(--asfalto);color:var(--taxi)}
+.taxi .boton:focus-visible{outline-color:var(--asfalto)}
+.link-suave{background:none;border:0;font:italic 19px var(--texto-f);color:var(--asfalto);text-decoration:underline;text-underline-offset:4px;min-height:44px;cursor:pointer}
+.o-wsp{margin-top:34px;font-size:19px;font-style:italic;text-align:center}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .js .ap,.js .port-centro>*{opacity:1!important;transform:none!important}
@@ -479,13 +596,98 @@ html:not(.js) .mapa .aca{opacity:1;transform:none}
     </div>
   </section>
 
-  <!-- ══════════ 5 · confirmar ══════════ -->
+  <!-- ══════════ 5 · confirmar: el boleto de respuesta ══════════
+       Sale del mismo "ADMIT ONE" de la entrada. Los id y los nombres de los
+       campos son los de todas las invitaciones (#rsvp, #fNombre, #fLugares,
+       #fComida, #fMensaje, #enviar, #aviso): la planilla y el panel los
+       leen tal cual. -->
   <section class="seccion taxi" id="confirmar">
     <div class="damero" aria-hidden="true"></div>
     <div class="in">
       <div class="bala ap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
       <h2 class="tit venis ap"><span class="serif-i">y vos,</span>¿Venís?</h2>
-      <p class="txt ap">Confirmame por WhatsApp: se abre el chat con el mensaje listo, solo agregás tu nombre.</p>
+      <p class="txt ap">Completá tu entrada y quedás anotado en la lista de la noche.</p>
+
+      <div class="pase" id="pase">
+        <form id="rsvp" novalidate>
+          <div class="pr-cab">
+            <p class="adm"><span>ADMIT ONE</span><span>Nº 0015</span></p>
+            <p class="pr-nom" data-c="quien">Magnolia</p>
+            <p class="pr-que">XV · 13 de abril · <span data-c="hora">21 a 4 h</span></p>
+          </div>
+          <div class="perf" aria-hidden="true"></div>
+          <div class="pr-cuerpo">
+            <div class="campo">
+              <label for="fNombre">Nombre y apellido</label>
+              <input id="fNombre" name="Nombre" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="campo">
+              <label id="lblAsiste">¿Vas a asistir?</label>
+              <div class="seg radios" id="seg" role="radiogroup" aria-labelledby="lblAsiste">
+                <label><input type="radio" name="Confirma" value="Sí"><span>Sí, ahí voy</span></label>
+                <label><input type="radio" name="Confirma" value="No"><span>No puedo</span></label>
+              </div>
+            </div>
+
+            <div class="campo soloSi" id="campoCuantos">
+              <label for="fLugares">¿Cuántos son?</label>
+              <div class="cant">
+                <button type="button" id="cantMenos" aria-label="Uno menos">−</button>
+                <output id="cantN" for="fLugares" aria-live="polite">1</output>
+                <button type="button" id="cantMas" aria-label="Uno más">+</button>
+              </div>
+              <select id="fLugares" name="Cuántos" class="oculto" tabindex="-1" aria-hidden="true"><option>1</option></select>
+              <p class="nota" id="cantNota" role="status"></p>
+            </div>
+
+            <div class="campo soloSi">
+              <label for="fComida">¿Algún requerimiento en tu comida?</label>
+              <select id="fComida" name="Comida"></select>
+              <input id="fComidaOtro" type="text" placeholder="Contanos cuál" aria-label="Qué comida" hidden>
+            </div>
+
+            <div id="acomp"></div>
+
+            <div class="campo">
+              <label for="fMensaje">Un mensaje para <span data-c="quien">Magnolia</span></label>
+              <textarea id="fMensaje" name="Mensaje" rows="3" maxlength="500" placeholder="Un deseo, algo que le quieras decir…"></textarea>
+            </div>
+
+            <details class="aviso-datos">
+              <summary>Qué pasa con lo que escribís acá</summary>
+              <p>Lo que ponés se usa <b>solo para organizar la fiesta</b>: saber cuántos son,
+              armar las mesas, pasarle al salón las comidas especiales y darle a
+              <span data-c="quien">Magnolia</span> los mensajes que le dejen. La lista la tiene
+              <b><span data-c="quien">Magnolia</span> y su familia</b>, que son quienes organizan;
+              Click Eterno solo la guarda por su cuenta y orden. Contestar es <b>voluntario</b>
+              y la lista <b>se borra cuando pasa la fiesta</b>. Si querés que borremos lo tuyo
+              antes, escribinos a
+              <a href="mailto:clicketernoeventos@gmail.com">clicketernoeventos@gmail.com</a>.</p>
+            </details>
+          </div>
+          <div class="barras" aria-hidden="true"></div>
+          <div class="pr-pie">
+            <button id="enviar" type="submit">Confirmar entrada</button>
+            <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+          </div>
+          <div class="sello-conf" id="selloConf" aria-hidden="true">Confirmado</div>
+        </form>
+
+        <!-- Lo que aparece cuando llegó: el boleto entra al sobre. -->
+        <div class="escena" id="escena" hidden>
+          <div class="sobre-r" aria-hidden="true">
+            <div class="e-fondo"></div>
+            <div class="e-boleto"><span>ADMIT ONE</span><b data-c="quien">Magnolia</b></div>
+            <div class="e-frente"></div>
+            <div class="e-solapa"></div>
+            <div class="e-sello">XV</div>
+          </div>
+          <div class="gracias" id="gracias" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="o-wsp ap">¿Preferís por WhatsApp? Se abre el chat con el mensaje listo.</p>
       <div class="techo ap" id="techo">
         <span class="luz" aria-hidden="true">XV · LIBRE</span>
         <a id="confirmarWsp" href="https://wa.me/5493412506451" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill-rule="evenodd" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2"/></svg>Confirmar</a>
@@ -608,6 +810,13 @@ const CONFIG = {
   calle: "Vera Mujica 68, Rosario",
   mapa: "https://www.google.com/maps/search/?api=1&query=La+Mansi%C3%B3n+del+Rey%2C+Vera+Mujica+68%2C+Rosario",
   whatsapp: "5493412506451",
+  /* Sin `endpoint` es una MUESTRA: el boleto hace toda la animación pero no
+     manda nada a ningún lado, y lo dice. Con la planilla de la fiesta va acá. */
+  endpoint: "",
+  evento: "",
+  lugaresAviso: 10,   /* de acá en adelante la planilla marca la fila para revisar */
+  lugaresTope: 30,    /* el máximo por confirmación */
+  calInicio: "20270413T210000", calFin: "20270414T040000",
   cancion: { dura: 28.1, archivos: ["musica.m4a", "musica.ogg"] },
   /* fotos de paisaje con licencia libre: archivo, epígrafe y crédito */
   postales: [
@@ -881,6 +1090,160 @@ function prenderPortada(){
   addEventListener('load', () => { medir(); pedir(); });
   medir(); cuadro();
   if (!$('#sobre')) linea.classList.add('ve');
+})();
+
+/* ══════════ el boleto de respuesta (confirmación) ══════════
+   Mismos campos que todas las invitaciones: Nombre, Confirma, Cuántos,
+   Comida, Invitado N / Comida N, Mensaje (+ Familia si el link trae ?f=).
+   El sello y el sobre aparecen SOLO cuando la planilla dijo que llegó. */
+(function(){
+  const form = $('#rsvp'); if (!form) return;
+  /* El $$ de la página no recibe una raíz: este sí. */
+  const q = (sel, raiz) => [...(raiz || document).querySelectorAll(sel)];
+  const aviso = $('#aviso'), boton = $('#enviar'), pase = $('#pase');
+  const TOPE = Math.max(1, CONFIG.lugaresTope || 30), AVISO = CONFIG.lugaresAviso || 10;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const decir = (t, c) => { aviso.textContent = t; aviso.className = 'aviso' + (c ? ' ' + c : ''); };
+  const COMIDAS = ['Ninguno','Vegetariano','Celíaco','Diabético','Hipertenso','No tolerante a la lactosa','Otro'];
+  const opciones = COMIDAS.map(o => '<option value="' + o + '">' + o + '</option>').join('');
+
+  const fam = (new URLSearchParams(location.search).get('f') || '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
+  if (fam) form.insertAdjacentHTML('beforeend', '<input type="hidden" name="Familia" value="' + esc(fam) + '">');
+
+  const seg = $('#seg'), sel = $('#fLugares'), num = $('#cantN'), menos = $('#cantMenos'), mas = $('#cantMas'), nota = $('#cantNota');
+  const caja = $('#acomp'), comida1 = $('#fComida');
+  for (let i = 2; i <= TOPE; i++) sel.add(new Option(i, i));
+  comida1.innerHTML = opciones;
+  const viene = () => { const r = $('input[name="Confirma"]:checked'); return !r || r.value === 'Sí'; };
+
+  const tenia = {};
+  function pintar(){
+    const va = viene();
+    q('.soloSi', form).forEach(c => { c.hidden = !va; q('select,input,button', c).forEach(n => { if (n.id !== 'fLugares') n.disabled = !va; }); });
+    sel.disabled = !va;
+    const n = va ? +sel.value || 1 : 1;
+    num.textContent = n; menos.disabled = !va || n <= 1; mas.disabled = !va || n >= TOPE;
+    nota.textContent = !va ? '' : n >= TOPE ? 'Es el máximo por confirmación. Para más lugares, avisale directo a ' + CONFIG.quien + '.'
+      : n > AVISO ? 'Son ' + n + ' lugares. Quien organiza lo va a revisar, así que contá solo a los que vienen.' : '';
+    q('input,select', caja).forEach(i => { if (i.name) tenia[i.name] = i.value; });
+    const hay = q('.persona', caja).length;
+    let h = '';
+    for (let k = 2; k <= n; k++){
+      const nom = 'Invitado ' + k, com = 'Comida ' + k;
+      h += '<div class="persona"' + (k <= hay + 1 ? ' style="animation:none"' : '') + '><p class="quien"><b>' + k + '</b>Invitado ' + k + '</p>' +
+        '<div class="campo"><label for="fInv' + k + '">Nombre y apellido</label>' +
+        '<input id="fInv' + k + '" name="' + nom + '" type="text" autocomplete="off" value="' + esc(tenia[nom] || '') + '"></div>' +
+        '<div class="campo"><label for="fCom' + k + '">¿Algún requerimiento en su comida?</label>' +
+        '<select id="fCom' + k + '" name="' + com + '">' + opciones + '</select>' +
+        '<input id="fCom' + k + 'Otro" type="text" placeholder="Contanos cuál" aria-label="Qué comida" hidden></div></div>';
+    }
+    caja.innerHTML = h;
+    q('select', caja).forEach(se => { if (tenia[se.name]) se.value = tenia[se.name]; verOtro(se); });
+  }
+  function verOtro(se){
+    const otro = document.getElementById(se.id + 'Otro'); if (!otro) return;
+    otro.hidden = se.value !== 'Otro'; if (otro.hidden) otro.value = '';
+  }
+  form.addEventListener('change', e => { if (e.target.tagName === 'SELECT') verOtro(e.target); });
+  const mover = d => { sel.value = Math.max(1, Math.min(TOPE, (+sel.value || 1) + d)); pintar();
+    if (!menosMovimiento){ num.classList.remove('sube'); void num.offsetWidth; num.classList.add('sube'); } };
+  sel.addEventListener('change', pintar);
+  menos.addEventListener('click', () => mover(-1));
+  mas.addEventListener('click', () => mover(1));
+  q('input[name="Confirma"]').forEach(r => r.addEventListener('change', () => { seg.dataset.v = r.value; pintar(); }));
+  pintar();
+
+  /* ── el que ya confirmó en este aparato ── */
+  const LLAVE = 'ce:rsvp:' + location.pathname;
+  const leerYa = () => { try{ return JSON.parse(localStorage.getItem(LLAVE) || 'null'); }catch(e){ return null; } };
+  const guardarYa = (nombre, confirma) => { try{ localStorage.setItem(LLAVE, JSON.stringify({nombre, confirma})); }catch(e){} };
+
+  const escena = $('#escena'), gracias = $('#gracias');
+  const dia = '13 de abril';
+  function calendario(){
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('XV de ' + CONFIG.quien) +
+      '&dates=' + CONFIG.calInicio + '/' + CONFIG.calFin + '&ctz=America/Argentina/Buenos_Aires&location=' +
+      encodeURIComponent(CONFIG.lugar + ', ' + CONFIG.calle);
+  }
+  function pintarGracias(nombre, confirma, real, ya){
+    const primero = esc(nombre.split(/\s+/)[0]), va = confirma !== 'No';
+    gracias.innerHTML =
+      '<p class="mini">' + (ya ? 'Ya confirmaste' : va ? 'Confirmado' : 'Recibido') + '</p>' +
+      '<h3>' + (ya ? esc(nombre) : '¡Gracias,<br>' + primero + '!') + '</h3>' +
+      '<p class="dato">' + (va ? 'Ya estás en la lista. Te esperamos el ' + dia + ', ' + esc(CONFIG.hora) + ', en ' + esc(CONFIG.lugar) + '.'
+                               : 'Gracias por avisar. Tu mensaje le llega a ' + esc(CONFIG.quien) + '.') + '</p>' +
+      (real ? '' : '<p class="muestra">Muestra: acá no se guardó nada. En la de verdad, esto llega a la lista.</p>') +
+      '<div class="acc">' + (va ? '<a class="boton" target="_blank" rel="noopener" href="' + calendario() + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agregar al calendario</a>' : '') +
+      '<button type="button" class="link-suave" id="cambiarYa">Cambiar mi respuesta</button></div>';
+    $('#cambiarYa').addEventListener('click', () => {
+      escena.hidden = true; form.hidden = false; pase.classList.remove('sellando');
+      boton.disabled = false; decir(''); $('#fNombre').value = nombre; $('#fNombre').focus();
+    });
+  }
+  function mostrarEscena(nombre, confirma, real, ya){
+    pintarGracias(nombre, confirma, real, ya);
+    form.hidden = true; escena.hidden = false;
+    escena.classList.toggle('quieta', !!ya);
+    if (ya) q('.sobre-r *, .gracias', escena).forEach(n => { n.style.animation = 'none'; });
+  }
+  function exito(nombre, confirma, real){
+    if (real) guardarYa(nombre, confirma);
+    /* El aviso también lleva el resultado, para el lector de pantalla y por si la escena no se ve. */
+    decir(real ? (confirma === 'No' ? 'Gracias por avisar.' : '¡Listo, gracias! Nos vemos el ' + dia + '.')
+               : 'Es una muestra: la confirmación no se manda a ningún lado.', 'bien');
+    $('#selloConf').textContent = confirma === 'No' ? 'Recibido' : 'Confirmado';
+    if (menosMovimiento){ mostrarEscena(nombre, confirma, real); return; }
+    pase.classList.add('sellando');
+    setTimeout(() => { mostrarEscena(nombre, confirma, real); pase.classList.remove('sellando');
+      pase.scrollIntoView({block:'center', behavior:'smooth'}); }, 1250);
+  }
+  const ya = CONFIG.endpoint ? leerYa() : null;
+  if (ya && ya.nombre) mostrarEscena(ya.nombre, ya.confirma, true, true);
+
+  async function llego(nombre){
+    try{
+      const r = await fetch(CONFIG.endpoint + (CONFIG.evento ? '?evento=' + encodeURIComponent(CONFIG.evento) + '&' : '?') + 'confirmado=' + encodeURIComponent(nombre), {cache:'no-store'});
+      if (!r.ok) return false;
+      const t = (await r.text()).trim();
+      try{ const d = JSON.parse(t); if (d && typeof d.ok === 'boolean') return d.ok; }catch(e){}
+      return /^(si|sí|true|1)$/i.test(t);
+    }catch(e){ return false; }
+  }
+
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const nombre = ($('#fNombre').value || '').trim();
+    if (nombre.length < 3){ decir('Escribí tu nombre y apellido.', 'mal'); $('#fNombre').focus(); return; }
+    const marcado = $('input[name="Confirma"]:checked');
+    /* Nada viene marcado: un "sí" de fábrica se paga en comida para gente que no va. */
+    if (!marcado){ decir('Decinos si venís o no.', 'mal'); seg.scrollIntoView({block:'center'}); return; }
+    const falta = q('#acomp input[name^="Invitado "]').find(i => !i.disabled && (i.value || '').trim().length < 2);
+    if (marcado.value === 'Sí' && falta){ decir('Escribí el nombre y apellido de cada persona que viene con vos.', 'mal'); falta.focus(); return; }
+
+    if (!CONFIG.endpoint){ exito(nombre, marcado.value, false); return; }
+
+    boton.disabled = true; decir('Mandando…');
+    const fd = new FormData(form);
+    if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    q('select', form).forEach(se => { if (se.name && se.value === 'Otro'){
+      const otro = document.getElementById(se.id + 'Otro'), t = otro && otro.value.trim();
+      fd.set(se.name, t ? t : 'Otro (sin detalle)'); } });
+    try{
+      let entro = false;
+      try{
+        const r = await fetch(CONFIG.endpoint, {method:'POST', body:fd});
+        if (r.ok){ const t = (await r.text()).trim();
+          try{ const d = JSON.parse(t); entro = !!(d && d.ok); if (d && !d.ok && d.mensaje){ decir(d.mensaje, 'mal'); boton.disabled = false; return; } }
+          catch(e){ entro = /ok/i.test(t); } }
+      }catch(e){
+        await fetch(CONFIG.endpoint, {method:'POST', mode:'no-cors', body:fd});
+        for (let i = 0; i < 2 && !entro; i++){ await new Promise(r => setTimeout(r, i ? 1500 : 500)); entro = await llego(nombre); }
+      }
+      if (entro){ decir(''); exito(nombre, marcado.value, true); }
+      else { decir('No pudimos confirmar que llegó. Probá de nuevo, o confirmá por WhatsApp.', 'mal'); boton.disabled = false; }
+    }catch(e){ decir('No pudimos mandarlo. Probá de nuevo, o confirmá por WhatsApp.', 'mal'); boton.disabled = false; }
+  });
 })();
 
 /* ══════════ el pie: "Click Eterno" va a WhatsApp ══════════ */
