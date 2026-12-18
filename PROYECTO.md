@@ -2541,6 +2541,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **`magnolia15/` (18/12/2026)**, muestra del **plan básico** (Magnolia XV, New York, 13/04/2027, La Mansión del Rey, confirma por WhatsApp al 341 250-6451). Datos inventados por el dueño para vender. Falta decidir si entra a la galería de Trabajos (`lib/trabajos.js`, la suma el chat de la página, con `muestra:true`; colores de la portada: #0B0D12, #F7C31B, #F3EEE3).
 - **emilia15 (16/12/2026)**, los 15 de Emilia (19/02/2027, 21:30 a 5:30, Ibiza Eventos, Chivilcoy): faltan el **titular** del alias `emilia.pose.mp`, **hasta cuándo** se confirma y (la `/exec` ya está conectada el 17/12/2026: `CONFIG.endpoint` y `emilia15/listado/`; falta que corran `preparar()` si no lo hicieron). Quedaron como pendientes, sin inventar. El dueño tiene que crear la planilla, pegar el Apps Script (la copia con su clave elegida, el correo, está en el chat; falta pegarle la clave maestra), correr `preparar()` e implementar. Además: confirmar con la familia el permiso para la galería (son fotos de ella de chiquita).
 - **`malena15/`** (16/12/2026): faltan del lado del cliente dress code, alias (y titular) y hasta cuándo confirmar; ninguno se dibuja. El mapa dibujado ya está (17/12/2026); falta el permiso de la familia para la galería. Si mandan su enlace de Maps, revisar que el punto (34,4153° S · 58,7754° O) coincida.
 
