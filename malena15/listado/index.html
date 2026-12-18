@@ -108,6 +108,8 @@
   .total b{ color:var(--tinta); }
 
   /* "Lo próximo": el bloque en azul noche que dice qué hacer */
+<<<<<<< HEAD
+=======
   .alertas{ border:1.5px solid var(--no); background:#FBEDEA; border-radius:6px; padding:16px; margin-bottom:18px; }
   .alertas h3{ font-family:var(--titulos); font-weight:900; text-transform:uppercase; font-size:17px; color:var(--no); margin-bottom:4px; }
   .alertas > p{ font-size:14px; color:var(--gris); margin-bottom:12px; line-height:1.4; }
@@ -117,6 +119,7 @@
   .alertas .al .dos{ margin-bottom:10px; }
   .hoja input[type=password]{ width:100%; min-height:48px; padding:12px 14px; border:1.5px solid var(--tinta); border-radius:6px; background:#fff; font-size:16px; }
   .hoja .btn.peligro{ background:var(--no); color:#fff; border-color:var(--no); }
+>>>>>>> origin/main
   .proximo{ background:var(--noche); color:var(--papel); border-radius:6px; padding:18px; margin-bottom:18px; position:relative; overflow:hidden; }
   .proximo .mini{ color:var(--gris-n); }
   .proximo p{ font-size:16px; line-height:1.4; margin:8px 0 14px; }
@@ -440,10 +443,13 @@
       </div>
       <p class="total anim" style="--d:.28s"><b id="stat-total">–</b> respuestas en total</p>
 
+<<<<<<< HEAD
+=======
       <!-- Las confirmaciones raras (muchos lugares, más de los de la familia):
            las marca la planilla en la columna "Revisar" y se avisan acá. -->
       <div class="alertas anim" id="alertas" style="--d:.29s" hidden></div>
 
+>>>>>>> origin/main
       <div class="proximo anim" id="proximo" style="--d:.3s" hidden>
         <p class="mini">Lo próximo</p>
         <p id="proximo-txt"></p>
@@ -653,9 +659,12 @@ let columnasActivas = new Set();
    Apps Script de antes, sin familias), la clave con la que se entró y
    la columna donde la invitación devuelve el código de cada familia. */
 let FAM = null, MESAS = [], CLAVE = '', COL_FAM = '';
+<<<<<<< HEAD
+=======
 /* Borrar una respuesta y las alertas solo existen en la planilla con el código
    nuevo (version 3). En una planilla de antes no se ofrece lo que no andaría. */
 let PUEDE_BORRAR = false;
+>>>>>>> origin/main
 /* PERS: las personas guardadas en la planilla. SEDE: lo que se cambió en
    pantalla y todavía no se confirmó (o ya se confirmó desde la última carga),
    por clave de persona. Al volver a cargar, SEDE se vacía: manda la planilla. */
@@ -908,7 +917,10 @@ async function cargarDatos(clave){
      que la columna se llame distinto esta pantalla diría "0
      confirmaron" con la planilla llena y no habría ningún error. */
   resumen = data.resumen || null;
+<<<<<<< HEAD
+=======
   PUEDE_BORRAR = (data.version || 0) >= 3;
+>>>>>>> origin/main
   FAM = Array.isArray(data.familias) ? data.familias : null;
   MESAS = Array.isArray(data.mesas) ? data.mesas : [];
   PERS = Array.isArray(data.personas) ? data.personas : [];
@@ -1219,9 +1231,15 @@ function avisar(t){
    Cada cambio se muestra al toque y se manda a la planilla de fondo. Si la
    planilla lo rechaza, vuelve a como estaba y avisa. Así no hay que bajar
    la lista entera por cada invitado que se sienta. */
+<<<<<<< HEAD
+async function accion(p){
+  const q = Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k] == null ? '' : p[k])).join('&');
+  const r = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(CLAVE) + '&' + q + PARAM_EVENTO, { cache: 'no-store' });
+=======
 async function accion(p, claveEscrita){
   const q = Object.keys(p).map(k => k + '=' + encodeURIComponent(p[k] == null ? '' : p[k])).join('&');
   const r = await fetch(URL_PLANILLA + '?clave=' + encodeURIComponent(claveEscrita || CLAVE) + '&' + q + PARAM_EVENTO, { cache: 'no-store' });
+>>>>>>> origin/main
   const d = await r.json();
   if (!d || !d.ok) throw new Error((d && (d.error || d.mensaje)) || 'error');
   return d;
@@ -1306,7 +1324,10 @@ function hojaMesa(m){
 
 /* ---------- el resumen ---------- */
 function pintarResumen(rpf){
+<<<<<<< HEAD
+=======
   pintarAlertas();
+>>>>>>> origin/main
   const si = vienen();
   const barra = document.getElementById('res-barra'), ley = document.getElementById('res-leyenda'), de = document.getElementById('res-de');
   let no = 0, pend = 0, inv = 0;
@@ -1347,8 +1368,12 @@ function pintarInvitados(rpf){
   const tarjetaSuelta = r => {
     const si = esSi(r[COL_CONFIRMA]), n = si ? cuantosDe(r) : 0;
     return '<article class="fam tarjeta"><div class="fam-cab"><h3>' + esc(LIMPIO(r[COL_NOMBRE]) || SIN_NOMBRE) + '</h3><span class="sello ' + (si ? 'si' : 'no') + '">' +
+<<<<<<< HEAD
+      (si ? 'Viene' + (n > 1 ? 'n' : '') : 'No viene') + '</span></div><p class="datos">' + (si ? n + (n === 1 ? ' persona' : ' personas') : 'Avisó que no puede') + '</p></article>';
+=======
       (si ? 'Viene' + (n > 1 ? 'n' : '') : 'No viene') + '</span></div><p class="datos">' + (si ? n + (n === 1 ? ' persona' : ' personas') : 'Avisó que no puede') + '</p>' +
       (PUEDE_BORRAR ? '<div class="fam-acc"><button class="btn borrar" type="button" data-borrar-resp data-n="' + esc(LIMPIO(r[COL_NOMBRE])) + '" data-f="' + esc(LIMPIO(COL_FAM ? r[COL_FAM] : '')) + '" style="color:var(--no);border-color:var(--no)">Borrar respuesta</button></div>' : '') + '</article>';
+>>>>>>> origin/main
   };
   if (FAM === null){
     baj.textContent = 'Las respuestas que llegaron por el link de la invitación.';
@@ -1464,6 +1489,8 @@ function borrarPersona(p){
     { accion: 'borrarPersona', id: p.id || '' }, 'Invitado borrado').catch(() => {});
 }
 
+<<<<<<< HEAD
+=======
 /* ---------- borrar una respuesta de la planilla ----------
    Borra la fila de verdad (la persona y todos sus acompañantes). Es lo único
    del panel que no se puede deshacer, así que pide DOS cosas: confirmar
@@ -1535,6 +1562,7 @@ document.addEventListener('click', e => {
   borrarRespuesta(b.dataset.n, b.dataset.f || '');
 });
 
+>>>>>>> origin/main
 function abrirSheet(titulo, cuerpo, bind){
   const velo = document.createElement('div'); velo.className = 'velo';
   velo.innerHTML = '<div class="hoja hojaop" role="dialog" aria-modal="true" aria-label="' + esc(titulo) + '"><h3>' + esc(titulo) + '</h3>' + cuerpo +
@@ -1578,15 +1606,22 @@ function personaSheet(k){
     '<p class="sub2">' + (p.famNombre ? esc(p.famNombre) : 'Invitado suelto') + ' · ' + (mm ? 'en <b>' + esc(mm.nombre) + '</b>' : '<b>sin mesa</b>') + '</p>' +
     '<div class="sec">Ubicarlo en</div>' + (opciones || '<p class="vacio">Todavía no hay mesas. Creá una desde la pestaña Mesas.</p>') +
     '<button type="button" class="opc' + (p.mesa ? '' : ' on') + '" data-m=""><span><b>Sin mesa</b><small>quitarlo de la mesa</small></span><i>' + (p.mesa ? '›' : '✓') + '</i></button>' +
+<<<<<<< HEAD
+    (p.manual ? '<div class="sec">Acciones</div><button type="button" class="btn borrar ancho" data-x="borrar">Borrar invitado</button>' : ''),
+=======
     (p.manual ? '<div class="sec">Acciones</div><button type="button" class="btn borrar ancho" data-x="borrar">Borrar invitado</button>'
               : PUEDE_BORRAR ? '<div class="sec">Acciones</div><button type="button" class="btn borrar ancho" data-x="borrarResp">Borrar su respuesta de la planilla</button>' : ''),
+>>>>>>> origin/main
     (el, cerrar) => {
       el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
         const nueva = b.dataset.m; cerrar();
         if (String(nueva) !== String(p.mesa || '')) sentarPersona(p, nueva, nueva ? 'Ubicado' : 'Quedó sin mesa');
       }));
+<<<<<<< HEAD
+=======
       const br = el.querySelector('[data-x="borrarResp"]');
       if (br) br.addEventListener('click', () => { cerrar(); borrarRespuesta(p.nombre, p.familia); });
+>>>>>>> origin/main
       const bb = el.querySelector('[data-x="borrar"]');
       if (bb) bb.addEventListener('click', () => { if (confirm('¿Borrar a ' + p.nombre + ' del listado?')){ cerrar(); borrarPersona(p); } });
     });
