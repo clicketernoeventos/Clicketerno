@@ -324,6 +324,52 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 .mapa-c .aca.llego{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.mapa-c .plano{transform:none!important}.mapa-c .aca{opacity:1;transform:none}}
 
+/* ══════════ dress code: los tres colores que no van ══════════
+   Tres bolas (celeste, plateado y azul) caen una detrás de otra y rebotan;
+   cuando la última se asienta, una raya las tacha, también una detrás de
+   otra. Flotan a distinta altura con el scroll. */
+.centro p.txt{margin:16px auto 0;max-width:360px;font-size:16.5px;line-height:1.7}
+.nopes{display:flex;justify-content:center;gap:clamp(14px,5.5vw,30px);margin:34px 0 6px}
+.nope{width:min(26vw,96px);text-align:center;translate:0 calc(var(--k,0) * var(--m,1) * -22px)}
+.nope .bola{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;
+  box-shadow:0 16px 28px -10px rgba(31,102,163,.55),inset 0 0 0 2px rgba(255,255,255,.75);transition:filter .6s}
+.nope.c .bola{background:radial-gradient(circle at 34% 28%,#EAF6FE,#8CC8F0 52%,#5AA5DD)}
+.nope.p .bola{background:conic-gradient(from 30deg,#F6F9FC,#9AA7B4,#EEF3F7,#7E8B98,#E3EAF0,#9AA7B4,#F6F9FC)}
+.nope.a .bola{background:radial-gradient(circle at 34% 28%,#7DA2EC,#2457C5 52%,#16399A)}
+.nope small{display:block;margin-top:14px;font-size:11px;letter-spacing:.24em;text-indent:.24em;text-transform:uppercase;font-weight:600;color:var(--tinta)}
+.nope .tacha{position:absolute;inset:-9%;width:118%;height:118%;overflow:visible;pointer-events:none}
+.nope .tacha line{stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120}
+.nope .tacha .l1{stroke:#fff;stroke-width:8}
+.nope .tacha .l2{stroke:#1F66A3;stroke-width:3.2}
+.js .nope .bola{opacity:0;transform:translateY(-90px) scale(.7)}
+.js .nopes.entro .bola{animation:cae-b 1s calc(var(--i) * .2s + .1s) cubic-bezier(.3,1.4,.5,1) both}
+.nopes.entro .tacha line{animation:traza2 .55s calc(var(--i) * .2s + 1.2s) ease-out forwards}
+.nopes.entro .bola{filter:saturate(.85)}
+@keyframes cae-b{0%{opacity:0;transform:translateY(-90px) scale(.7)}55%{opacity:1;transform:translateY(10px) scale(1.04)}78%{transform:translateY(-5px)}100%{opacity:1;transform:none}}
+
+/* ══════════ el alias: una tarjeta de plata ══════════
+   Entra acostada y se para (una vez), un destello la cruza y, con el
+   scroll, se inclina un poco. Copiar el alias tira chispas. */
+.tarj{position:relative;max-width:360px;margin:28px auto 0;aspect-ratio:1.62;border-radius:20px;padding:20px 22px;text-align:left;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;color:var(--tinta);
+  background:linear-gradient(135deg,#FBFDFE 0%,#E7EEF4 40%,#F8FBFD 58%,#DCE5EC 100%);
+  box-shadow:0 26px 46px -18px rgba(31,102,163,.6),inset 0 0 0 1.5px rgba(255,255,255,.95),inset 0 0 0 3px rgba(143,163,183,.35);
+  rotate:calc(var(--k,0) * -4deg)}
+.tarj .rot{color:var(--acero);font-size:11px}
+.tarj .chip{width:44px;height:33px;border-radius:7px;background:linear-gradient(135deg,#F6F9FC,#9AA7B4);box-shadow:inset 0 0 0 1px rgba(63,111,155,.35);position:relative;flex:none}
+.tarj .chip::before,.tarj .chip::after{content:"";position:absolute;background:rgba(63,111,155,.4)}
+.tarj .chip::before{left:0;right:0;top:50%;height:1px}.tarj .chip::after{top:0;bottom:0;left:50%;width:1px}
+.tarj .fila{display:flex;justify-content:space-between;align-items:flex-start}
+.tarj .alias-n{display:block;font-family:var(--titulos);font-weight:500;font-size:clamp(30px,9.4vw,42px);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
+.tarj .tit{margin-top:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--acero)}
+.tarj::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);background-size:300% 100%;background-position:140% 0;pointer-events:none}
+.tarj.entro::after{animation:brilla-t 1.6s .9s ease-in-out 1 both}
+@keyframes brilla-t{0%{background-position:140% 0}100%{background-position:-60% 0}}
+.js .tarj{opacity:0;transform:perspective(900px) rotateX(72deg) translateY(50px) scale(.94);transform-origin:50% 100%;transition:opacity .9s var(--e),transform 1.3s cubic-bezier(.2,.8,.2,1)}
+.js .tarj.entro{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}
+#regalo .btn{margin-top:26px}
+#regalo .btn svg{width:18px;height:18px}
+
 /* ══════════ confirmar ══════════ */
 #confirmar p.txt{margin:16px auto 28px;max-width:360px;font-size:16.5px;line-height:1.7}
 
@@ -390,7 +436,9 @@ body.cerrado #hilo{opacity:0}
   .calen .elDia svg circle{stroke-dashoffset:0}.calen .elDia svg .rell{opacity:1}
   .estr{opacity:.8}
   .capa,.port,.capa-s{transform:none!important}
-  .calen,.esfera,.fino div,.halo-c{rotate:none!important;translate:none!important;scale:none!important}
+  .calen,.esfera,.fino div,.halo-c,.nope,.tarj{rotate:none!important;translate:none!important;scale:none!important}
+  .js .nope .bola,.js .tarj{opacity:1!important;transform:none!important}
+  .nope .tacha line{stroke-dashoffset:0!important}
   .giga{transform:translate(-50%,-50%)!important}
   .capa-s .e{opacity:.8}
   #hilo .astro{transform:none}
@@ -609,6 +657,35 @@ body.cerrado #hilo{opacity:0}
     </div>
   </section>
 
+  <!-- ══════════ 3b · dress code ══════════ -->
+  <section id="dress" class="cl" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div>
+    <div class="centro">
+      <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
+      <p class="rot ap d1">Cómo ir</p>
+      <h2 class="ap d1">Dress code</h2>
+      <p class="txt ap d2" id="dressTxt"></p>
+      <div class="nopes" id="nopes"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 3c · alias ══════════ -->
+  <section id="regalo" class="os" data-par>
+    <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div><div class="capa-s b" data-estrellas="4:10:16" aria-hidden="true"></div>
+    <div class="centro">
+      <p class="rot ap">Si querés</p>
+      <h2 class="ap d1">Un regalo</h2>
+      <p class="txt ap d2">Si querés hacerme un regalo, podés transferir a este alias.</p>
+      <div class="tarj">
+        <div class="fila"><p class="rot">Alias para transferir</p><span class="chip" aria-hidden="true"></span></div>
+        <div><b class="alias-n" id="alias"></b><p class="tit" id="titular"></p></div>
+      </div>
+      <button class="btn pl ap d3" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span id="copiarTxt">Copiar alias</span></button>
+    </div>
+  </section>
+
   <!-- ══════════ 4 · confirmar ══════════ -->
   <section id="confirmar" class="cl" data-par>
     <div class="capa-s a" data-estrellas="8:5:9" aria-hidden="true"></div>
@@ -653,6 +730,12 @@ const CONFIG = {
   cancion: { nombre: "", autor: "", dura: 13.4 },   // sin título: el cliente mandó un clip, no el nombre de la canción
   fiesta: "2027-02-12T21:00:00-03:00",   // de 21 a 5 h: lo mandó el dueño el 16/12/2026
   desde: "21", hasta: "5",              // las 5 son del día siguiente
+  /* Dress code: lo dijo el dueño (18/12/2026). */
+  dressTexto: "Te pido que evites estos colores: el celeste, el plateado y el azul.",
+  dressNo: [ {k:"c", n:"Celeste"}, {k:"p", n:"Plateado"}, {k:"a", n:"Azul"} ],
+  /* El alias, tal cual lo mandaron. */
+  alias: "malena905",
+  titular: "Malena Lopez Lucero",
   lugar: "Jesaal",
   calle: "Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires",
   mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jesaal, Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires"),
@@ -835,7 +918,7 @@ else $('#horas').remove();
 /* ══════════ aparecer al llegar + lo que baja con vos ══════════
    UN solo oyente de scroll con requestAnimationFrame. */
 (function(){
-  const aps = $$('.ap, .filo, .calen, .reloj, .capa-s, .mapa-c').filter(n => !n.closest('#portada'));
+  const aps = $$('.ap, .filo, .calen, .reloj, .capa-s, .mapa-c, .nopes, .tarj').filter(n => !n.closest('#portada'));
   if (menos || !('IntersectionObserver' in window)) aps.forEach(n => n.classList.add('entro'));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -954,6 +1037,36 @@ else $('#horas').remove();
       const una = () => { a.play().catch(() => {}); };
       addEventListener('pointerdown', una, { once:true });
     });
+  }
+})();
+
+/* ══════════ dress code y alias ══════════ */
+(function(){
+  const d = $('#dress'), g = $('#regalo');
+  if (d){
+    if (!CONFIG.dressTexto && !(CONFIG.dressNo || []).length) d.remove();
+    else {
+      if (CONFIG.dressTexto) $('#dressTxt').textContent = CONFIG.dressTexto; else $('#dressTxt').remove();
+      $('#nopes').innerHTML = (CONFIG.dressNo || []).map((x, i) =>
+        '<div class="nope ' + esc(x.k) + '" style="--i:' + i + ';--m:' + (1 + i * .45) + '"><span class="bola">' +
+        '<svg class="tacha" viewBox="0 0 100 100" aria-hidden="true"><line class="l1" x1="14" y1="86" x2="86" y2="14"/><line class="l2" x1="14" y1="86" x2="86" y2="14"/></svg>' +
+        '</span><small>' + esc(x.n) + '</small></div>').join('');
+    }
+  }
+  if (g){
+    if (!CONFIG.alias) g.remove();
+    else {
+      $('#alias').textContent = CONFIG.alias;
+      if (CONFIG.titular) $('#titular').textContent = 'A nombre de ' + CONFIG.titular; else $('#titular').remove();
+      const b = $('#copiar'), tx = $('#copiarTxt');
+      b.addEventListener('click', async () => {
+        const r = b.getBoundingClientRect();
+        rafaga(document.body, r.left + r.width / 2 + scrollX, r.top + scrollY + r.height / 2, 12);
+        try{ await navigator.clipboard.writeText(CONFIG.alias); tx.textContent = 'Copiado'; }
+        catch(e){ tx.textContent = 'Mantené apretado el alias'; }
+        setTimeout(() => { tx.textContent = 'Copiar alias'; }, 2600);
+      });
+    }
   }
 })();
 
