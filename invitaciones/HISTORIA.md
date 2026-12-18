@@ -5491,3 +5491,5 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **malena15 — duodécima vuelta (18/12/2026).** "La de cierre no me gusta": la foto del vestido deja el arco y pasa a ser una franja a todo el ancho con los bordes arrancados, igual que la de portada; se revela de arriba hacia abajo, se acerca despacio, un destello la cruza y se mueve con el scroll.
 
 **malena15 — decimotercera vuelta (18/12/2026).** El dueño armó una planilla nueva (con la clave elegida por la familia) y pasó su `/exec`: se cambió en `CONFIG.endpoint` de la tarjeta y en `appsScriptUrl` de `malena15/listado/`. La planilla de prueba anterior quedó sin uso.
+
+**malena15 — decimocuarta vuelta (18/12/2026).** "No anda": se probó de punta a punta contra la planilla real (la confirmación entra, "¡Listo!", y aparece en el panel con la clave). El cartel decía "Nos vemos el 12." sin el mes; ahora dice "el 12 de febrero".
