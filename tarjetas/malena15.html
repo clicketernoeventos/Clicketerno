@@ -375,19 +375,21 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
    mueve despacio y se corre con el scroll; la pisa el nombre.
    Cierre: la foto del vestido sube dentro de un arco, un destello la
    cruza una vez y se mueve con el scroll. La foto solo aparece si cargó. */
-.retrato{position:absolute;left:0;right:0;top:0;height:56svh;min-height:350px;z-index:0;-webkit-mask-image:linear-gradient(#000 45%,transparent 96%);mask-image:linear-gradient(#000 45%,transparent 96%);overflow:hidden;background:#CFE6F8;pointer-events:none}
+.retrato{position:relative;z-index:2;width:100%;height:clamp(300px,50svh,460px);flex:none;margin:0 0 6px;filter:drop-shadow(0 10px 12px rgba(31,102,163,.28))}
 .retrato:not(.ok){display:none}
-.retrato img{position:absolute;left:0;top:-4%;width:100%;height:108%;object-fit:cover;object-position:50% 40%;transform:scale(1.04);translate:0 calc(var(--sy) * .05px)}
-.retrato::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);background-size:300% 100%;background-position:140% 0}
-.retrato.ok{clip-path:inset(0 50% 0 50%)}
-.entro-port .retrato.ok{animation:abre 1.8s .3s cubic-bezier(.3,.7,.2,1) both}
+/* el borde de arriba y el de abajo, como arrancados (el mismo recurso de la de Julieta) */
+.rasgo{position:absolute;inset:0;background:#fff;clip-path:url(#rasgoA)}
+.rasgo-in{position:absolute;inset:0;clip-path:url(#rasgoB);background:#CFE6F8;overflow:hidden}
+.rasgo-in img{position:absolute;left:0;top:-4%;width:100%;height:108%;object-fit:cover;object-position:50% 36%;transform:scale(1.04);translate:0 calc(var(--sy) * .05px)}
+.rasgo-in::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.7) 50%,transparent 60%);background-size:300% 100%;background-position:140% 0}
+.entro-port .retrato.ok{animation:abre 1.8s .3s cubic-bezier(.3,.7,.2,1) backwards}
 .entro-port .retrato.ok img{animation:zoom-f 16s .3s ease-out both}
-.entro-port .retrato.ok::after{animation:brilla-t 1.8s 1.8s ease-in-out 1 both}
-@keyframes abre{0%{clip-path:inset(0 50% 0 50%)}100%{clip-path:inset(0 0 0 0)}}
+.entro-port .retrato.ok .rasgo-in::after{animation:brilla-t 1.8s 1.8s ease-in-out 1 both}
+@keyframes abre{0%{clip-path:inset(0 50% 0 50%)}100%{clip-path:inset(-20px -20px -20px -20px)}}
 @keyframes zoom-f{0%{transform:scale(1.16)}100%{transform:scale(1.02)}}
-#portada.con-foto{align-items:flex-end;padding-bottom:84px;overflow:hidden}
-#portada.con-foto .aro{opacity:.7}
-#portada.con-foto .mis{text-shadow:0 0 10px #fff,0 0 18px #fff;font-weight:600}
+#portada.con-foto{flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0 0 56px;overflow:hidden}
+#portada.con-foto .port{padding:30px var(--gutter) 0}
+#portada.con-foto .aro{display:none}
 .arco{position:relative;width:min(74vw,320px);aspect-ratio:3/4;margin:0 auto 30px;border-radius:999px 999px 22px 22px;overflow:hidden;
   border:3px solid #fff;box-shadow:0 0 0 1.5px #5AA5DD,0 26px 44px -16px rgba(31,102,163,.6);background:#CFE6F8}
 .arco:not(.ok){display:none}
@@ -400,7 +402,7 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
   .arco.ok img{clip-path:none!important}
   .retrato.ok,.arco.ok{clip-path:none!important;animation:none!important;transition:none!important}
   .retrato img,.arco img{animation:none!important;translate:none!important}
-  .retrato::after,.arco::after{display:none}
+  .rasgo-in::after,.arco::after{display:none}
 }
 
 /* ══════════ confirmar ══════════ */
@@ -517,6 +519,10 @@ body.cerrado #hilo{opacity:0}
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <clipPath id="rasgoA" clipPathUnits="objectBoundingBox"><path id="pA" d="M0 0H1V1H0z"/></clipPath>
+  <clipPath id="rasgoB" clipPathUnits="objectBoundingBox"><path id="pB" d="M0 0H1V1H0z"/></clipPath>
+</defs></svg>
 
 <!-- degradés de plata: viven acá, sueltos, para que no desaparezcan con el sobre -->
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -563,7 +569,7 @@ body.cerrado #hilo{opacity:0}
 
   <!-- ══════════ 1 · portada ══════════ -->
   <section id="portada">
-    <div class="retrato" id="retrato" aria-hidden="true"></div>
+    <div class="retrato" id="retrato" aria-hidden="true"><div class="rasgo"><div class="rasgo-in" id="retratoIn"></div></div></div>
     <div class="capa a" id="capaA" aria-hidden="true"></div>
     <div class="capa b" id="capaB" aria-hidden="true"></div>
     <svg class="aro" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
@@ -1132,11 +1138,32 @@ else $('#horas').remove();
   }
 })();
 
+/* ══ el borde arrancado de la foto de portada (semilla fija: la fecha) ══ */
+(function(){
+  const a = $('#pA'), b = $('#pB'); if (!a || !b) return;
+  let x = (AN * 10000 + ME * 100 + DI) >>> 0;
+  const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const N = 48, ph = [r() * 6.28, r() * 6.28, r() * 6.28, r() * 6.28];
+  const onda = (i, k) => { const t = i / N;
+    return .5 + .32 * Math.sin(t * 9.4 + ph[k]) + .24 * Math.sin(t * 21 + ph[k+1]) + (r() - .5) * .1; };
+  const borde = (alto, off) => {
+    const arriba = [], abajo = [];
+    for (let i = 0; i <= N; i++){
+      arriba.push([i / N, off + alto * Math.max(0, onda(i, 0))]);
+      abajo.push([i / N, 1 - off - alto * Math.max(0, onda(i, 2))]);
+    }
+    const f = p => p[0].toFixed(4) + ' ' + p[1].toFixed(4);
+    return 'M' + arriba.map(f).join('L') + 'L' + abajo.reverse().map(f).join('L') + 'Z';
+  };
+  a.setAttribute('d', borde(.030, 0));
+  b.setAttribute('d', borde(.026, .012));
+})();
+
 /* ══════════ las fotos (la caja aparece cuando la foto cargó) ══════════ */
 [['#retrato', CONFIG.fotoPortada], ['#arco', CONFIG.fotoCierre]].forEach(([sel, src]) => {
   const caja = $(sel); if (!caja || !src) return;
   const im = new Image(); im.alt = ''; im.decoding = 'async';
-  im.onload = () => { caja.appendChild(im); caja.classList.add('ok'); if (sel === '#retrato') $('#portada').classList.add('con-foto'); };
+  im.onload = () => { (sel === '#retrato' ? $('#retratoIn') : caja).appendChild(im); caja.classList.add('ok'); if (sel === '#retrato') $('#portada').classList.add('con-foto'); };
   im.src = src;
 });
 
