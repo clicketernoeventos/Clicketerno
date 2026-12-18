@@ -373,6 +373,43 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 /* ══════════ confirmar ══════════ */
 #confirmar p.txt{margin:16px auto 28px;max-width:360px;font-size:16.5px;line-height:1.7}
 
+/* ══════════ el formulario de confirmación (con panel) ══════════ */
+#rsvp{max-width:380px;margin:0 auto;text-align:left}
+.campo{margin-bottom:20px}
+.campo label{display:block;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--tinta);margin-bottom:9px}
+.campo input,.campo select,.campo textarea{width:100%;min-height:48px;background:rgba(255,255,255,.85);border:1.5px solid #8FBFE6;border-radius:12px;
+  padding:12px 15px;font:inherit;font-size:16px;color:var(--tinta);transition:border-color .3s,box-shadow .3s}
+.campo textarea{min-height:92px;resize:vertical;line-height:1.6}
+.campo input::placeholder,.campo textarea::placeholder{color:rgba(31,102,163,.6)}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:#2F86CF;box-shadow:0 0 0 3px rgba(47,134,207,.2)}
+.campo select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231F66A3' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios label{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 8px;border-radius:12px;cursor:pointer;margin:0;
+  border:1.5px solid #8FBFE6;background:rgba(255,255,255,.7);font-size:13.5px;letter-spacing:.02em;text-transform:none;font-weight:500;color:var(--tinta);text-align:center;transition:.3s}
+.radios label.elegida{background:linear-gradient(100deg,#AEB9C5,#F6F9FC 40%,#C4CDD6 70%,#EEF3F7);border-color:#2F86CF;box-shadow:0 6px 16px rgba(31,102,163,.28)}
+.radios input{width:1px;height:1px;position:absolute;opacity:0}
+.persona{border-top:1px solid rgba(31,102,163,.25);padding-top:20px;margin-top:4px}
+.persona .quien{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--tinta);margin-bottom:16px}
+.aviso-datos{margin:4px 0 22px;border-top:1px solid rgba(31,102,163,.25);padding-top:10px}
+.aviso-datos summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;font-size:12px;letter-spacing:.06em;color:var(--tinta)}
+.aviso-datos summary::-webkit-details-marker{display:none}
+.aviso-datos summary:before{content:'＋';margin-right:9px}
+.aviso-datos[open] summary:before{content:'－'}
+.aviso-datos p{font-size:12.5px;line-height:1.75;color:var(--tinta);margin:4px 0 0}
+.aviso-datos a{color:var(--tinta);display:inline-block;padding:14px 2px;text-decoration:underline;text-underline-offset:3px}
+#enviar{width:100%;min-height:56px;margin-top:4px;border:1px solid rgba(255,255,255,.7);border-radius:999px;cursor:pointer;
+  background:linear-gradient(100deg,#AEB9C5,#F6F9FC 40%,#C4CDD6 70%,#EEF3F7);color:var(--tinta);box-shadow:0 8px 22px rgba(31,102,163,.3);
+  font:inherit;font-weight:600;font-size:13.5px;letter-spacing:.26em;text-indent:.26em;text-transform:uppercase}
+#enviar[disabled]{opacity:.55;cursor:default}
+#enviar:active{transform:scale(.98)}
+.aviso{margin-top:18px;font-size:14.5px;line-height:1.7;min-height:1.3em;text-align:center;color:var(--tinta)}
+.aviso.mal{font-weight:600}
+.ya-fue{max-width:380px;margin:0 auto;border:1.5px solid #8FBFE6;background:rgba(255,255,255,.7);border-radius:18px;padding:26px 22px}
+.ya-fue[hidden],#rsvp[hidden]{display:none}
+.ya-fue .ante{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600}
+.ya-fue .ya-nom{font-family:var(--titulos);font-size:clamp(28px,8vw,38px);margin:8px 0 12px;line-height:1.1}
+.ya-fue .txt{margin:0 0 14px!important}
+
 /* ══════════ el cierre ══════════ */
 #cierre{padding-bottom:30px;text-align:center}
 #cierre h2{font-size:clamp(54px,17vw,92px);margin:4px 0 4px}
@@ -694,10 +731,28 @@ body.cerrado #hilo{opacity:0}
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="rot ap d1">Te espero</p>
       <h2 class="ap d1">¿Venís?</h2>
-      <p class="txt ap d2">Confirmame por WhatsApp: se abre el chat conmigo con el mensaje listo, solo agregá tu nombre.</p>
-      <a class="btn az ap d3" id="confirmarWsp" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-        Confirmar por WhatsApp</a>
+      <p class="txt ap d2" id="txtConf">Contame si venís, con cuántos y si alguien necesita una comida especial.</p>
+      <div class="ya-fue" id="yaFue" hidden></div>
+      <form id="rsvp" class="ap" novalidate>
+        <div class="campo"><label for="fNombre">Nombre y apellido</label>
+          <input id="fNombre" name="Nombre" type="text" autocomplete="name" required></div>
+        <div class="campo"><label id="lblAsiste">¿Vas a asistir?</label>
+          <div class="radios" role="radiogroup" aria-labelledby="lblAsiste">
+            <label><input type="radio" name="Confirma" value="Sí"> Sí, ahí voy</label>
+            <label><input type="radio" name="Confirma" value="No"> No voy a poder</label></div></div>
+        <div class="campo"><label for="fLugares">¿Cuántos son?</label>
+          <select id="fLugares" name="Cuántos"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div class="campo"><label for="fComida">¿Algún requerimiento en tu comida?</label>
+          <select id="fComida" name="Comida"></select>
+          <input id="fComidaOtro" type="text" placeholder="Contanos cuál" style="margin-top:10px;display:none" aria-label="Qué comida"></div>
+        <div id="acomp"></div>
+        <div class="campo"><label for="fMensaje">Un mensaje para Malena</label>
+          <textarea id="fMensaje" name="Mensaje" rows="3" maxlength="500" placeholder="Un deseo, algo que le quieras decir…"></textarea></div>
+        <details class="aviso-datos"><summary>Qué pasa con lo que escribís acá</summary>
+          <p>Lo que ponés se usa <b>solo para organizar la fiesta</b>: saber cuántos son, armar las mesas, pasarle al salón las comidas especiales y darle a Malena los mensajes que le dejen. La lista la tiene <b>Malena y su familia</b>, que son quienes organizan; Click Eterno solo la guarda por su cuenta y orden. Contestar es <b>voluntario</b> —podés confirmar sin decir nada de la comida— y la lista <b>se borra cuando pasa la fiesta</b>. Si querés que borremos lo tuyo antes, escribinos a <a href="mailto:clicketernoeventos@gmail.com">clicketernoeventos@gmail.com</a>.</p></details>
+        <button id="enviar" type="submit">Confirmar</button>
+        <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -734,13 +789,14 @@ const CONFIG = {
   dressTexto: "Te pido que evites estos colores: el celeste, el plateado y el azul.",
   dressNo: [ {k:"c", n:"Celeste"}, {k:"p", n:"Plateado"}, {k:"a", n:"Azul"} ],
   /* El alias, tal cual lo mandaron. */
+  /* La planilla de esta fiesta (/exec del Apps Script). Vacío = se confirma por WhatsApp. */
+  endpoint: "https://script.google.com/macros/s/AKfycbzNTmPldsicIwoZivbMuVNw1wrrzGs4FUgH-Aj5E62EaUPE23hYNXE10FBaXWctTWKxig/exec",
+  evento: "",
   alias: "malena905",
   titular: "Malena Lopez Lucero",
   lugar: "Jesaal",
   calle: "Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires",
   mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jesaal, Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires"),
-  whatsapp: "5491144958606",     // 11 4495-8606, tal cual lo mandaron
-  mensaje: "¡Hola Malena! Confirmo mi asistencia a tus 15 del 12 de febrero. Mi nombre es: "
 };
 
 const $  = (s, d) => (d || document).querySelector(s);
@@ -809,7 +865,6 @@ $$('[data-estrellas]').forEach(caja => {
 $('#lugarNom').textContent = CONFIG.lugar;
 $('#lugarDir').textContent = CONFIG.calle;
 $('#comoLlegar').href = CONFIG.mapa;
-$('#confirmarWsp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(CONFIG.mensaje);
 
 /* ══════════ ráfaga de chispas ══════════ */
 function rafaga(caja, x, y, n){
@@ -918,7 +973,7 @@ else $('#horas').remove();
 /* ══════════ aparecer al llegar + lo que baja con vos ══════════
    UN solo oyente de scroll con requestAnimationFrame. */
 (function(){
-  const aps = $$('.ap, .filo, .calen, .reloj, .capa-s, .mapa-c, .nopes, .tarj').filter(n => !n.closest('#portada'));
+  const aps = $$('.ap, .ya-fue, .filo, .calen, .reloj, .capa-s, .mapa-c, .nopes, .tarj').filter(n => !n.closest('#portada'));
   if (menos || !('IntersectionObserver' in window)) aps.forEach(n => n.classList.add('entro'));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -1070,13 +1125,276 @@ else $('#horas').remove();
   }
 })();
 
-/* ══════════ el botón de confirmar tira chispas ══════════ */
+/* ══════════ marcar la opción elegida ══════════
+   El CSS lo haría con :has(), que Safari trae recién desde 2022. En uno
+   más viejo la opción elegida no se marcaba y el invitado no sabía qué
+   había tocado: eso no tira ningún error. */
 (function(){
-  const b = $('#confirmarWsp'); if (!b) return;
-  b.addEventListener('click', () => {
-    const r = b.getBoundingClientRect();
-    b.style.position = 'relative';
-    rafaga(document.body, r.left + r.width / 2 + scrollX, r.top + scrollY + r.height / 2, 10);
+  const ls = $$('.radios label');
+  const pintar = () => ls.forEach(l => {
+    const i = $('input', l);
+    l.classList.toggle('elegida', !!(i && i.checked));
+  });
+  ls.forEach(l => { const i = $('input', l); if (i) i.addEventListener('change', pintar); });
+  pintar();
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   LA CONFIRMACIÓN
+   Portada tal cual de la de Mia, que es la que está medida contra una
+   fiesta de verdad. Lo que trae y por qué:
+
+   · UNA COMIDA POR PERSONA. Eligiendo 5 personas salía una sola opción
+     de comida y el salón recibía cinco platos sin TACC.
+   · EL QUE DICE QUE NO no llena lo que no es suyo. `new FormData(form)`
+     manda TODO lo que esté en el formulario, esté a la vista o no, así
+     que a la planilla le llegaba una fila que dice NO VIENE con
+     "Cuántos: 4" — justo la columna con la que se arman las mesas. Por
+     eso van `hidden` Y `disabled`: lo segundo es lo único que hace que
+     no viajen.
+   · UN SOLO VIAJE. El POST se manda pidiendo leer la respuesta.
+   · Y LA REGLA MÁS VIEJA DEL PROYECTO: si no sabemos que llegó, la
+     pantalla NO dice que llegó.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  const form = $('#rsvp'), aviso = $('#aviso'), boton = $('#enviar');
+  if (!form) return;
+  /* Sin planilla (CONFIG.endpoint vacío) no se muestra el formulario: la
+     gente confirma por WhatsApp, que sí llega. */
+  document.body.classList.add('con-panel');
+
+  const decir = (txt, clase) => {
+    aviso.textContent = txt;
+    aviso.className = 'aviso' + (clase ? ' ' + clase : '');
+  };
+
+  /* El Apps Script nuevo contesta JSON: {"ok":true}. El viejo contestaba
+     el texto "si". Se aceptan los dos: leerlo mal no se ve como un error,
+     se ve como "no pudimos confirmar" arriba de una confirmación que SÍ
+     se guardó, y el invitado la manda de nuevo. */
+  async function llego(nombre){
+    try{
+      /* `evento` es de la planilla CENTRAL y acá no hay: ésta tiene la
+         suya. Mandado igual viajaría la cadena "undefined". */
+      const r = await fetch(CONFIG.endpoint +
+                            (CONFIG.evento ? '?evento=' + encodeURIComponent(CONFIG.evento) + '&' : '?') +
+                            'confirmado=' + encodeURIComponent(nombre),
+                            {cache:'no-store'});
+      if (!r.ok) return false;
+      const t = (await r.text()).trim();
+      try{
+        const d = JSON.parse(t);
+        if (d && typeof d.ok === 'boolean') return d.ok;
+      }catch(e){}
+      const p = t.toLowerCase();
+      return p === 'si' || p === 'sí' || p === 'true' || p === '1';
+    }catch(e){ return false; }
+  }
+
+  /* ── los nombres y las comidas de los que vienen ── */
+  (function(){
+    const sel = $('#fLugares'), caja = $('#acomp');
+    if (!sel || !caja) return;
+    const viene = () => { const r = $('input[name="Confirma"]:checked');
+      return !r || r.value === 'Sí'; };
+    const soloSiViene = ['#fLugares', '#fComida', '#fTema'];
+    /* Es una ELECCIÓN y no un campo libre: escrito a mano llegan
+       "celiaco", "CELÍACA", "sin tacc" y "no como gluten" en la misma
+       columna, y el que le pasa las comidas al salón las tiene que
+       ordenar a mano. */
+    const COMIDAS = ['Ninguno','Vegetariano','Celíaco','Diabético','Hipertenso',
+                     'No tolerante a la lactosa','Otro'];
+    const opciones = () => COMIDAS.map(o => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
+    /* Lo escrito vive AFUERA de `pintar`. Adentro se perdía en el único
+       caso que importa: contestar "no voy a poder" borra los renglones, y
+       al volver al "sí" ya no había de dónde leerlos. */
+    const tenia = {};
+    const pintar = () => {
+      const va = viene();
+      soloSiViene.forEach(q => {
+        const nodo = $(q); if (!nodo) return;
+        const campo = nodo.closest('.campo');
+        if (campo) campo.hidden = !va;
+        nodo.disabled = !va;
+      });
+      const n = va ? Math.max(1, +sel.value || 1) : 1;
+      $$('input,select', caja).forEach(i => { if (i.name) tenia[i.name] = i.value; });
+      let h = '';
+      for (let k = 2; k <= n; k++){
+        /* Los nombres de los campos SON los títulos de las columnas, y el
+           Apps Script crea la columna sola la primera vez que llega una
+           que no conocía: del otro lado no hay nada que tocar. */
+        const nom = 'Invitado ' + k, com = 'Comida ' + k;
+        h += '<div class="persona">' +
+               '<div class="quien">Invitado ' + k + '</div>' +
+               '<div class="campo"><label for="fInv' + k + '">Nombre y apellido</label>' +
+                 '<input id="fInv' + k + '" name="' + nom + '" type="text" autocomplete="name"' +
+                 ' value="' + esc(tenia[nom] || '') + '"></div>' +
+               '<div class="campo"><label for="fCom' + k + '">¿Algún requerimiento en su comida?</label>' +
+                 '<select id="fCom' + k + '" name="' + com + '">' + opciones() + '</select>' +
+                 '<input id="fCom' + k + 'Otro" type="text" placeholder="Contanos cuál"' +
+                 ' style="margin-top:10px;display:none" aria-label="Qué comida">' +
+               '</div>' +
+             '</div>';
+      }
+      caja.innerHTML = h;
+      $$('select', caja).forEach(se => { if (tenia[se.name]) se.value = tenia[se.name]; });
+      $$('select', caja).forEach(verOtro);
+    };
+    /* "Otro" abre su campito y lo cierra al cambiar de opción. El campo NO
+       tiene `name`: lo que viaja es la columna de la comida, con el texto
+       adentro (lo reemplaza el envío). */
+    function verOtro(se){
+      const otro = document.getElementById(se.id + 'Otro');
+      if (!otro) return;
+      const hay = se.value === 'Otro';
+      otro.style.display = hay ? 'block' : 'none';
+      if (!hay) otro.value = '';
+    }
+    caja.addEventListener('change', e => { if (e.target.tagName === 'SELECT') verOtro(e.target); });
+
+    const comida1 = $('#fComida');
+    if (comida1){
+      comida1.innerHTML = opciones();
+      comida1.addEventListener('change', () => verOtro(comida1));
+    }
+
+    sel.addEventListener('change', pintar);
+    $$('input[name="Confirma"]').forEach(r => r.addEventListener('change', pintar));
+    pintar();
+  })();
+
+  /* ── el que ya confirmó en ESTE aparato ──
+     El caso que de verdad llena la planilla es el mismo invitado
+     volviendo a abrir el link de WhatsApp dos días después y completando
+     todo otra vez. Confirmado una vez, la pantalla le muestra un cartel
+     con su nombre EN LUGAR del formulario. Queda el botón para cambiar
+     la respuesta, que es el otro caso real —el que pasó de "no" a "sí"—.
+     Se guarda SOLO cuando la confirmación llegó de verdad: guardarlo en
+     la muestra sería decirle "ya confirmaste" cuando no se mandó a
+     ningún lado. */
+  const LLAVE = 'ce:rsvp:' + location.pathname;
+  const leerYa = () => { try{ return JSON.parse(localStorage.getItem(LLAVE) || 'null'); }
+                         catch(e){ return null; } };
+  const guardarYa = (nombre, confirma) => { try{
+    localStorage.setItem(LLAVE, JSON.stringify({nombre, confirma}));
+  }catch(e){} };
+
+  const F = {dia: DI, mes: ME};
+  const cartel = $('#yaFue');
+  const diaFiesta = F ? F.dia + ' de ' + MESES[F.mes-1] : 'la fiesta';
+  function pintarYa(){
+    const y = leerYa();
+    if (!y || !y.nombre){ cartel.hidden = true; form.hidden = false; return; }
+    cartel.hidden = false;
+    form.hidden = true;
+    cartel.innerHTML =
+      '<p class="ante" style="margin:0">Ya confirmaste</p>' +
+      '<p class="ya-nom">' + esc(y.nombre) + '</p>' +
+      '<p class="txt" style="margin:0 0 4px">' +
+      (y.confirma === 'No' ? 'Nos avisaste que no vas a poder venir. Gracias por decirlo.'
+                           : 'Te esperamos el ' + diaFiesta + '.') + '</p>' +
+      '<button class="btn az" type="button" id="cambiarYa">Cambiar mi respuesta</button>';
+    /* El cartel nace con `.ap`, o sea escondido hasta que el observador lo
+       deja entrar — y lo acaba de dibujar el JS, así que puede haberse
+       perdido la vuelta. Se lo deja entrar a mano. */
+    cartel.classList.add('entro');
+    $('#cambiarYa').addEventListener('click', () => {
+      cartel.hidden = true;
+      form.hidden = false;
+      /* Escondido, el formulario nunca intersecó: sin esto vuelve a
+         aparecer recortado y no hay ningún error que lo diga. */
+      form.classList.add('entro');
+      $('#fNombre').value = y.nombre;
+      $('#fNombre').focus();
+    });
+  }
+  pintarYa();
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const nombre = ($('#fNombre').value || '').trim();
+    if (nombre.length < 3){ decir('Escribí tu nombre y apellido.', 'mal'); $('#fNombre').focus(); return; }
+
+    /* Nada viene preseleccionado y hay que elegir. Con el "Sí" puesto de
+       fábrica, el que toca Confirmar sin leer manda un sí que no quiso
+       decir — y eso se paga en comida encargada para gente que no va. */
+    if (!$('input[name="Confirma"]:checked')){
+      decir('Decinos si venís o no.', 'mal');
+      $('.radios').scrollIntoView({block:'center'});
+      return;
+    }
+
+    /* CADA PERSONA QUE VIENE, CON SU NOMBRE (pedido del dueño, 24/11/2026).
+       Con "Cuántos: 4" y los acompañantes en blanco, el tablero mostraba
+       tres "(sin nombre)" y nadie sabía a quién sentar. */
+    const faltaNombre = Array.from(document.querySelectorAll('#acomp input[name^="Invitado "]'))
+      .find(i => !i.disabled && (i.value || '').trim().length < 2);
+    if ($('input[name="Confirma"]:checked').value === 'Sí' && faltaNombre){
+      decir('Escribí el nombre y apellido de cada persona que viene con vos.', 'mal');
+      faltaNombre.focus();
+      return;
+    }
+
+    if (!CONFIG.endpoint){
+      /* Es una muestra. Se dice, no se simula un "listo" que sería falso. */
+      decir('Esto todavía es una muestra: la confirmación no se manda a ningún lado. ' +
+            'En la de verdad, acá te decimos que llegó.', 'bien');
+      return;
+    }
+
+    boton.disabled = true;
+    decir('Mandando…');
+
+    /* Donde eligieron "Otro", lo que va a la planilla es lo que
+       escribieron, no la palabra "Otro": el que le pasa las comidas al
+       salón necesita leer "sin frutos secos". */
+    const fd = new FormData(form);
+    /* A qué pestaña de la planilla central va. No es una respuesta de
+       nadie: la planilla lo usa para elegir la hoja y no lo guarda como
+       columna. */
+    /* Sólo si hay: el doPost crea una columna con el nombre de cada
+       campo que le llega, así que un `evento` vacío le deja al cliente
+       una columna "evento" inútil en su planilla. */
+    if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    $$('select', form).forEach(se => {
+      if (se.name && se.value === 'Otro'){
+        const otro = document.getElementById(se.id + 'Otro');
+        const txt = otro && otro.value.trim();
+        fd.set(se.name, txt ? txt : 'Otro (sin detalle)');
+      }
+    });
+
+    try{
+      let entro = false;
+      try{
+        const r = await fetch(CONFIG.endpoint, {method:'POST', body:fd});
+        if (r.ok){
+          const t = (await r.text()).trim();
+          try{ const d = JSON.parse(t); entro = !!(d && d.ok); }catch(e){ entro = /ok/i.test(t); }
+        }
+      }catch(e){
+        /* Sin permiso para leer la respuesta: se manda a ciegas y se
+           pregunta. Dos intentos cortos en vez de una espera fija larga:
+           casi siempre contesta en el primero. */
+        await fetch(CONFIG.endpoint, {method:'POST', mode:'no-cors', body:fd});
+        for (let i = 0; i < 2 && !entro; i++){
+          await new Promise(res => setTimeout(res, i ? 1500 : 500));
+          entro = await llego(nombre);
+        }
+      }
+
+      if (entro){
+        const r = $('input[name="Confirma"]:checked');
+        guardarYa(nombre, r ? r.value : '');
+        decir('¡Listo, ' + nombre.split(' ')[0] + '! Nos vemos el ' + (F ? F.dia : '') + '.', 'bien');
+        pintarYa();
+      }
+      else decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }catch(e){
+      decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }
+    boton.disabled = false;
   });
 })();
 
