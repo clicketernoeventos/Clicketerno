@@ -1660,6 +1660,7 @@ Se rehacen con `bash video/armar.sh <cual>` y tardan uno o dos minutos.
 | `reel` | `reel-invitaciones.mp4` | el reel con música, 15 s (ver `video/DECISIONES.md`) |
 | `vivo` | `muro-vivo-comercial.mp4` | el comercial del muro, vertical, 26 s con música |
 | `bash video/rollo-comercial.sh` | `rollo-comercial.mp4` y `rollo-whatsapp.mp4` | el comercial del Rollo eterno (18/12/2026): vertical, 30 s con música, marca nueva. Graba la demostración `/rollo?demo=1` (cámara, cuarto oscuro, álbum; sin la cinta de demo) y usa las fotos de `demo/`. Sin precio: en la web es "Según tu fiesta" |
+| `bash video/muro-comercial.sh` | `muro-comercial.mp4` y `muro-whatsapp.mp4` | el comercial del Muro en vivo (18/12/2026): vertical, 30 s con música, marca nueva. Graba la demostración `/muro?demo=1` (la pantalla del salón y el invitado mandando una foto; sin la cinta de demo) y usa las fotos de `demo/`. Sin precio: en la web es "Según tu fiesta" |
 | `bash video/panel.sh` | `panel-de-la-fiesta.mp4` y `panel-whatsapp.mp4` | el panel de la fiesta: qué trae y cómo se usa, vertical, 30 s con música, **con la marca nueva** (06/12/2026). Graba la plantilla del panel con los datos de `/panelmodelo`, sin la cinta de MODELO y sin Puerta, Muro, Rollo ni Música |
 
 **Las pantallas no se dibujan: se capturan de la app de verdad.** Mostrar
