@@ -938,7 +938,7 @@ console.log('\n─── el panel: familias y mesas ───');
   const sinClave = api.get({ accion: 'familia', nombre: 'Familia Intrusa', lugares: '3' });
   es(sinClave.error === 'clave' && !pestañas.Familias, 'sin la clave no se puede cargar una familia');
   let r = api.get({ clave: 'la-clave' });
-  es(Array.isArray(r.familias) && r.familias.length === 0 && Array.isArray(r.mesas) && r.version === 2,
+  es(Array.isArray(r.familias) && r.familias.length === 0 && Array.isArray(r.mesas) && r.version === 3,
      'la lectura avisa que sabe de familias (lista vacía y versión 2)');
 
   r = api.get({ clave: 'la-clave', accion: 'familia', nombre: 'Familia Benítez', lugares: '4', tel: '341 555-1234' });
@@ -1089,7 +1089,55 @@ console.log('\n─── las canciones: sugerir, aprobar y no perder asistencias
   es(api.get({ clave: 'la-clave' }).invitados.length === 4, 'y las respuestas de asistencia no se tocaron');
   /* y la lectura de siempre sigue idéntica */
   const todo = api.get({ clave: 'la-clave' });
-  es(todo.invitados.length === 4 && todo.version === 2, 'la lista de asistencia sigue saliendo igual');
+  es(todo.invitados.length === 4 && todo.version === 3, 'la lista de asistencia sigue saliendo igual');
+}
+
+console.log('\n─── los topes contra el abuso y el borrado desde el panel ───');
+{
+  const a = cargar(); const clave = a.preparar();
+  const pest = {};
+  const libro = { getSheets: () => [a.hoja], getSheetByName: n => pest[n] || null,
+                  insertSheet: n => (pest[n] = hojaFalsa([], n)) };
+  a.caja.SpreadsheetApp.getActiveSpreadsheet = () => libro;
+  const col = (n) => a.hoja.datos[0].indexOf(n);
+  const ultima = () => a.hoja.datos[a.hoja.datos.length - 1];
+  const celda = n => ultima()[col(n)];
+
+  a.post({ Nombre: 'Ana Test', Confirma: 'Sí', 'Cuántos': '5' });
+  es(celda('Revisar') === '', 'hasta 10 lugares pasa sin marca');
+  a.post({ Nombre: 'Beto Test', Confirma: 'Sí', 'Cuántos': '12' });
+  es(/12 lugares/.test(celda('Revisar')), 'entre 11 y 30 pasa pero queda marcada en "Revisar"');
+  a.post({ Nombre: 'Cami Test', Confirma: 'Sí', 'Cuántos': '100' });
+  es(celda('Cuántos') === '30' && /Pidió 100/.test(celda('Revisar')), 'más de 30 se recorta a 30 y se marca');
+  a.post({ Nombre: 'Dani Test', Confirma: 'No', 'Cuántos': '100' });
+  es(celda('Revisar') === '', 'el que no viene no se marca por los lugares');
+  a.post({ Nombre: 'Eli Test', Confirma: 'Sí', 'Cuántos': '2', Revisar: 'nada' });
+  es(celda('Revisar') === '', 'el invitado no puede escribir la columna "Revisar"');
+
+  const id = a.get({ clave, accion: 'familia', nombre: 'Flia Test', lugares: '3' }).id;
+  a.post({ Nombre: 'Fede Test', Confirma: 'Sí', 'Cuántos': '5', Familia: id });
+  es(/Tiene 3 lugares y confirmó 5/.test(celda('Revisar')), 'si la familia tiene 3 lugares y confirma 5, se marca');
+
+  const antes = a.hoja.datos.length;
+  es(a.get({ accion: 'borrarRespuesta', nombre: 'Ana Test' }).error === 'sin_clave_configurada' || a.get({ accion: 'borrarRespuesta', nombre: 'Ana Test' }).error === 'clave', 'borrar sin la clave no se puede');
+  es(a.hoja.datos.length === antes, '…y no se borró nada');
+  es(a.get({ clave, accion: 'revisada', nombre: 'Beto Test' }).ok === true, '"Está bien" limpia la marca');
+  const beto = a.hoja.datos.find(f => f[col('Nombre')] === 'Beto Test');
+  es(beto[col('Revisar')] === '', '…en la fila de esa persona');
+  es(a.get({ clave, accion: 'borrarRespuesta', nombre: 'Cami Test' }).ok === true, 'con la clave se borra una respuesta');
+  es(!a.hoja.datos.some(f => f[col('Nombre')] === 'Cami Test') && a.hoja.datos.length === antes - 1, '…y sale de la planilla, sin tocar a las demás');
+  es(a.get({ clave, accion: 'borrarRespuesta', nombre: 'No Existe' }).ok === true, 'borrar a alguien que ya no está no rompe');
+
+  const b = cargar(); b.preparar();
+  let ultimo;
+  for (let i = 0; i < 45; i++) ultimo = b.post({ Nombre: 'Gente ' + i, Confirma: 'Sí' });
+  es(ultimo.error === 'ritmo', 'más de 40 confirmaciones en un minuto se frenan');
+  es(b.hoja.datos.length - 1 === 40, '…y solo se guardaron 40');
+  const c = cargar(); c.preparar();
+  const campos = { Nombre: 'Hostil', Confirma: 'Sí' };
+  for (let i = 0; i < 200; i++) campos['campo' + i] = 'x';
+  c.post(campos);
+  es(c.hoja.datos[0].length <= 90, 'un formulario con 200 campos no infla las columnas');
 }
 
 console.log(fallas.length ? `\n${fallas.length} FALLAS` : '\n✓ Sin fallas');
