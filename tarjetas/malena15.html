@@ -409,9 +409,6 @@ html:not(.js) .calen .elDia svg .rell{opacity:1}
 .ya-fue .ante{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;font-weight:600}
 .ya-fue .ya-nom{font-family:var(--titulos);font-size:clamp(28px,8vw,38px);margin:8px 0 12px;line-height:1.1}
 .ya-fue .txt{margin:0 0 14px!important}
-/* con formulario, el WhatsApp pasa a ser un enlace chico de segunda opción */
-.con-panel #confirmarWsp{min-height:44px;padding:0 20px;font-size:13.5px;margin-top:22px;box-shadow:none}
-.con-panel #confirmar .txt.wsp{display:none}
 
 /* ══════════ el cierre ══════════ */
 #cierre{padding-bottom:30px;text-align:center}
@@ -734,7 +731,7 @@ body.cerrado #hilo{opacity:0}
       <div class="filo ap" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><use href="#astro"/></svg><i></i></div>
       <p class="rot ap d1">Te espero</p>
       <h2 class="ap d1">¿Venís?</h2>
-      <p class="txt ap d2" id="txtConf">Confirmame por WhatsApp: se abre el chat conmigo con el mensaje listo, solo agregá tu nombre.</p>
+      <p class="txt ap d2" id="txtConf">Contame si venís, con cuántos y si alguien necesita una comida especial.</p>
       <div class="ya-fue" id="yaFue" hidden></div>
       <form id="rsvp" class="ap" novalidate>
         <div class="campo"><label for="fNombre">Nombre y apellido</label>
@@ -756,9 +753,6 @@ body.cerrado #hilo{opacity:0}
         <button id="enviar" type="submit">Confirmar</button>
         <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
       </form>
-      <a class="btn az ap d3" id="confirmarWsp" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-        Confirmar por WhatsApp</a>
     </div>
   </section>
 
@@ -803,8 +797,6 @@ const CONFIG = {
   lugar: "Jesaal",
   calle: "Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires",
   mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Jesaal, Belice 4001, B1620FES Manuel Alberti, Provincia de Buenos Aires"),
-  whatsapp: "5491144958606",     // 11 4495-8606, tal cual lo mandaron
-  mensaje: "¡Hola Malena! Confirmo mi asistencia a tus 15 del 12 de febrero. Mi nombre es: "
 };
 
 const $  = (s, d) => (d || document).querySelector(s);
@@ -873,9 +865,6 @@ $$('[data-estrellas]').forEach(caja => {
 $('#lugarNom').textContent = CONFIG.lugar;
 $('#lugarDir').textContent = CONFIG.calle;
 $('#comoLlegar').href = CONFIG.mapa;
-if (CONFIG.endpoint){ $('#txtConf').textContent = 'Contame si venís, con cuántos y si alguien necesita una comida especial.';
-  $('#confirmarWsp').lastChild.textContent = 'Prefiero confirmar por WhatsApp'; }
-$('#confirmarWsp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(CONFIG.mensaje);
 
 /* ══════════ ráfaga de chispas ══════════ */
 function rafaga(caja, x, y, n){
@@ -1172,7 +1161,6 @@ else $('#horas').remove();
   if (!form) return;
   /* Sin planilla (CONFIG.endpoint vacío) no se muestra el formulario: la
      gente confirma por WhatsApp, que sí llega. */
-  if (!CONFIG.endpoint){ form.remove(); return; }
   document.body.classList.add('con-panel');
 
   const decir = (txt, clase) => {
@@ -1407,16 +1395,6 @@ else $('#horas').remove();
       decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
     }
     boton.disabled = false;
-  });
-})();
-
-/* ══════════ el botón de confirmar tira chispas ══════════ */
-(function(){
-  const b = $('#confirmarWsp'); if (!b) return;
-  b.addEventListener('click', () => {
-    const r = b.getBoundingClientRect();
-    b.style.position = 'relative';
-    rafaga(document.body, r.left + r.width / 2 + scrollX, r.top + scrollY + r.height / 2, 10);
   });
 })();
 
