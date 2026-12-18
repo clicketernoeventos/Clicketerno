@@ -142,18 +142,8 @@ html:not(.js) #sobre{display:none}
 .baja{position:absolute;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:var(--hueso);text-shadow:0 1px 6px #000}
 
 /* ══════════ 2 · la cuenta (el cartel de llegadas) ══════════ */
-.llegadas{margin-top:26px;background:#07080C;border:1px solid var(--linea);border-radius:12px;padding:18px 16px 20px;box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
-.llegadas .fila{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--linea);color:var(--gris)}
-.llegadas .fila .bala{width:30px;height:30px;font-size:13px;margin:0;flex:none}
-.llegadas .dest{font-family:var(--mono);color:var(--taxi);font-size:14px;letter-spacing:.12em;font-weight:500;flex:1;min-width:0}
-.llegadas .estado{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#7BD88F}
-.cuenta{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px;text-align:center}
-.cuenta b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(28px,8.6vw,46px);color:var(--taxi);line-height:1;
-  text-shadow:0 0 12px rgba(247,195,27,.45);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.cuenta span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--gris);margin-top:8px;text-transform:uppercase}
 .hora{margin-top:24px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.hora .tit{font-size:clamp(40px,12vw,64px);color:var(--hueso)}
-.hora .mini{color:var(--gris)}
+.hora .tit{font-size:clamp(40px,12vw,64px);color:var(--asfalto)}
 
 /* ══════════ 3 · el calendario ══════════ */
 .mes{font-size:clamp(70px,24vw,140px);margin-top:4px}
@@ -309,25 +299,6 @@ html:not(.js) .sky-cierre .xv{opacity:1}
     <p class="mini baja" aria-hidden="true">Bajá</p>
   </section>
 
-  <!-- ══════════ 2 · la cuenta ══════════ -->
-  <section class="seccion" id="sCuenta">
-    <div class="in">
-      <div class="bala ap" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
-      <p class="mini ap" style="color:var(--gris)">Próximo destino</p>
-      <h2 class="tit ap" style="font-size:clamp(44px,13vw,76px);margin-top:10px">Falta <span class="serif-i" style="color:var(--taxi)">poco</span></h2>
-      <div class="llegadas ap">
-        <div class="fila"><span class="bala" aria-hidden="true">XV</span><span class="dest" data-c="quien">MAGNOLIA</span><span class="estado">A HORARIO</span></div>
-        <div class="cuenta" role="timer" aria-label="Cuenta regresiva">
-          <div><b id="cD">--</b><span>Días</span></div>
-          <div><b id="cH">--</b><span>Horas</span></div>
-          <div><b id="cM">--</b><span>Min</span></div>
-          <div><b id="cS">--</b><span>Seg</span></div>
-        </div>
-      </div>
-      <div class="hora ap" data-c-caja="hora"><span class="tit" data-c="hora">21 a 4 h</span><span class="mini">Horario de la fiesta</span></div>
-    </div>
-  </section>
-
   <!-- ══════════ 3 · el calendario ══════════ -->
   <section class="seccion claro" id="sFecha">
     <div class="in">
@@ -336,6 +307,7 @@ html:not(.js) .sky-cierre .xv{opacity:1}
       <h2 class="tit mes ap" id="mesTit">Abril <span class="serif-i">2027</span></h2>
       <table id="calendario" class="ap" aria-label="Abril de 2027, la fiesta es el martes 13"></table>
       <p class="dia-texto ap" id="diaTexto">Martes 13 de abril</p>
+      <div class="hora ap" data-c-caja="hora"><span class="tit" data-c="hora">21 a 4 h</span><span class="mini">Horario de la fiesta</span></div>
     </div>
   </section>
 
@@ -442,7 +414,7 @@ const azar = semilla(+CONFIG.dia.replace(/-/g, ''));
 
 /* ══════════ los datos ══════════ */
 $$('[data-c]').forEach(n => { const v = CONFIG[n.dataset.c];
-  if (v) n.textContent = n.dataset.c === 'quien' && n.closest('.boleto,.llegadas') ? v.toUpperCase() : v;
+  if (v) n.textContent = n.dataset.c === 'quien' && n.closest('.boleto') ? v.toUpperCase() : v;
   else (n.closest('[data-c-caja]') || n).hidden = true; });
 if (CONFIG.mapa) $('#comoLlegar').href = CONFIG.mapa; else $('#comoLlegar').hidden = true;
 if (CONFIG.whatsapp) $('#confirmarWsp').href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(CONFIG.mensaje || '');
@@ -475,20 +447,6 @@ if (CONFIG.quien){ const t = $('#tablero'); t.setAttribute('aria-label', CONFIG.
   }
   h += '</tr></tbody>';
   $('#calendario').innerHTML = h;
-})();
-
-/* ══════════ la cuenta regresiva ══════════ */
-(function(){
-  const fin = Date.parse(CONFIG.fiesta);
-  const dos = n => String(n).padStart(2, '0');
-  function tic(){
-    let s = Math.max(0, Math.floor((fin - Date.now()) / 1000));
-    $('#cD').textContent = Math.floor(s / 86400); s %= 86400;
-    $('#cH').textContent = dos(Math.floor(s / 3600)); s %= 3600;
-    $('#cM').textContent = dos(Math.floor(s / 60));
-    $('#cS').textContent = dos(s % 60);
-  }
-  tic(); setInterval(tic, 1000);
 })();
 
 /* ══════════ lo que aparece al llegar (una vez) ══════════ */
@@ -559,7 +517,7 @@ function prenderPortada(){
   if (menosMovimiento) ventC.forEach(r => r.classList.add('on'));
 
   const linea = $('#linea'), vagon = $('#vagon'), hecho = $('#hecho'), finXV = $('#finXV');
-  const secs = ['#sCuenta', '#sFecha', '#donde', '#confirmar'].map(s => $(s)).filter(Boolean);
+  const secs = ['#sFecha', '#donde', '#confirmar'].map(s => $(s)).filter(Boolean);
   const est = secs.map(() => { const e = document.createElement('span'); e.className = 'est'; linea.appendChild(e); return e; });
   let posEst = [];
   function medir(){
