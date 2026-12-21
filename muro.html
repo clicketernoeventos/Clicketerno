@@ -143,7 +143,7 @@ button{border:0;background:none;cursor:pointer}
 /* ── portada ── */
 .portada{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:60px 26px;max-width:620px;margin:0 auto;text-align:center}
 .logo-full{width:min(78%,320px);margin:0 auto 6px;display:block}
-.portada .lema{font-size:15px;line-height:1.8;color:#A9BBD3;max-width:34ch;margin:0 auto}
+.portada .lema{font-size:18px;line-height:1.8;color:#A9BBD3;max-width:34ch;margin:0 auto}
 .sube{opacity:0;transform:translateY(16px);animation:sube 1s var(--e) forwards}
 @keyframes sube{to{opacity:1;transform:none}}
 
@@ -151,8 +151,8 @@ button{border:0;background:none;cursor:pointer}
 .puerta{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:22px 4px;border-bottom:1px solid var(--gris);transition:padding-left .35s var(--e),color .35s}
 .puerta:hover,.puerta:focus-visible{padding-left:12px}
 .puerta .rom{font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:italic;font-size:22px;color:var(--oro);width:28px;flex:none}
-.puerta b{display:block;font-weight:400;font-size:17px;letter-spacing:.02em}
-.puerta span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px;line-height:1.5}
+.puerta b{display:block;font-weight:400;font-size:22px;letter-spacing:.02em}
+.puerta span{display:block;font-size:16px;color:var(--mute);margin-top:4px;line-height:1.5}
 .puerta .fl{color:var(--oro);opacity:0;transition:opacity .35s;font-size:15px}
 .puerta:hover .fl{opacity:1}
 
@@ -1340,6 +1340,81 @@ body .consola{background:#0C1A33;border-top:1px solid rgba(168,200,234,.18)}
 body .consola .nom{font-family:var(--titulos);font-style:normal;font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:0}
 body .consola .envivo{background:var(--ambar);color:#0C1A33;padding:6px 12px;border-radius:999px;font-weight:700}
 body .consola .envivo .pulso{background:#1F4A8A}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes saltaIn{0%{opacity:0;transform:translateY(40px) scale(.82)}55%{opacity:1;transform:translateY(-8px) scale(1.05)}78%{transform:translateY(2px) scale(.99)}100%{opacity:1;transform:none}}
+  @keyframes nombreIn{0%{opacity:0;transform:translateX(-60px) rotate(-3deg)}60%{opacity:1;transform:translateX(10px) rotate(.8deg)}100%{opacity:1;transform:none}}
+  @keyframes brillo{0%{background-position:-120% 0}100%{background-position:220% 0}}
+  @keyframes bumpCuenta{0%{transform:scale(1)}30%{transform:scale(1.35);color:var(--ambar)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+  @keyframes recienPop{0%{transform:scale(.5) rotate(-6deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:none}}
+  @keyframes latido{50%{transform:scale(1.07)}}
+  .placa .cita{animation:saltaIn .85s cubic-bezier(.2,.9,.3,1.2) both}
+  .placa .quien{animation:nombreIn .8s .35s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .quien{animation:nombreIn .8s .15s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .dice{animation:saltaIn .8s .4s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .recien{background:var(--ambar);color:#0C1A33;padding:7px 16px;border-radius:999px;font-weight:800;letter-spacing:.2em;animation:recienPop .7s cubic-bezier(.2,.9,.3,1.3) both}
+  .epigrafe .recien .estrella{filter:none}
+  /* cinco entradas que rotan: fundido, zoom con rebote, deslizada, caída inclinada y círculo que se abre */
+  .toma[data-t="1"]{transform:scale(.55);transition:opacity .6s,transform .9s cubic-bezier(.2,.9,.3,1.25)}
+  .toma[data-t="2"]{transform:translateX(14%);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .toma[data-t="3"]{transform:translateY(-12%) rotate(-7deg) scale(.8);transition:opacity .6s,transform 1s cubic-bezier(.2,.9,.3,1.3)}
+  .toma[data-t="4"]{clip-path:circle(0% at 50% 50%);transition:opacity .4s,clip-path 1.1s cubic-bezier(.3,.7,.2,1)}
+  .toma[data-t].on{transform:none}
+  .toma[data-t="4"].on{clip-path:circle(100% at 50% 50%)}
+  .cuenta.salta{animation:bumpCuenta .7s cubic-bezier(.2,.9,.3,1.3)}
+  body .consola .envivo{animation:latido 2.4s ease-in-out infinite}
+}
+/* contraste en la pantalla del salón: nada de celeste sobre azul. Fondo azul o oscuro,
+   la letra va en blanco o en crema (#F7EFC6), nunca en el celeste de la marca */
+body .sala .quien,body .sala .nom-p,body .tab-cola .prox.solo-texto .nom-p,body .tab-cabeza .cod,
+body .tab-cabeza .cuando-f{color:var(--ambar)!important;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+body .tab-cola .prox.solo-texto span:not(.nom-p){color:#fff!important}
+body .tab-cola .prox.solo-texto .nom-p{font-weight:800;font-size:clamp(14px,2vh,24px)}
+body .tab-cuerpo .titu-l,body .tab-cabeza .total small,body .tab-qr span,body .consola .cuenta small{color:#fff!important;opacity:.9}
+body .tab-cuerpo .titu-l{font-size:clamp(12px,1.7vh,20px);letter-spacing:.2em;font-weight:700}
+body .tab-cabeza .cod{font-size:clamp(12px,1.7vh,20px);font-weight:700}
+body .epigrafe .dice,body .placa .cita{text-shadow:0 2px 16px rgba(0,0,0,.45)}
+/* la barra de la pantalla del salón se lee a metros: QR, "En vivo" y contador grandes */
+@media(min-width:701px){
+  body .consola{padding:16px 34px;gap:34px}
+  body .consola .nom{font-size:clamp(26px,3.4vh,44px)}
+  body .consola .envivo{font-size:clamp(15px,2vh,26px);padding:10px 22px;letter-spacing:.2em}
+  body .consola .envivo .pulso{width:12px;height:12px}
+  body .consola .cuenta{font-size:clamp(44px,7vh,88px);line-height:1;display:flex;align-items:baseline;gap:12px}
+  body .consola .cuenta small{font-size:clamp(14px,1.9vh,24px);letter-spacing:.18em;margin-left:0;color:#A8C8EA}
+  /* saludos y nombre de quien manda: a tres metros tienen que leerse */
+  /* letra más legible: los saludos siguen en Poppins (pedido del dueño) pero en peso 500, no el 300 finito; nombres en Hanken firme */
+  body .placa .cita,body .epigrafe .dice,body .tab-tira .dicho{font-family:var(--dedi);font-weight:500;font-style:normal;color:#fff;letter-spacing:-.005em}
+  body .placa .quien,body .epigrafe .quien{font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:normal;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  body .placa .quien{color:var(--ambar)}
+  body .epigrafe .quien{color:var(--ambar)}
+  body .tab-tira .dicho{font-size:clamp(16px,2.4vh,30px)}
+  body .tab-tira .dicho b{font-weight:800;color:var(--ambar);font-size:.9em}
+  body .tab-cola .prox .nom-p{font-size:clamp(13px,1.9vh,22px);font-weight:700;color:#fff}
+  body .tab-cola .prox.solo-texto span:not(.nom-p){font-style:normal;font-weight:500;font-size:clamp(14px,2vh,24px)}
+  /* el tablero: lo mismo, el QR, el "en vivo" y el número se leen de lejos */
+  body .tab-cabeza .envivo{font-size:clamp(14px,2vh,24px);background:var(--ambar);color:#0C1A33;padding:7px 18px;border-radius:999px;font-weight:800;letter-spacing:.18em}
+  body .tab-cabeza .envivo .pulso{background:#1F4A8A;width:10px;height:10px}
+  body .tab-cabeza .total{font-size:clamp(34px,5.4vh,70px);line-height:1;font-weight:800;color:#fff}
+  body .tab-cabeza .total small{font-size:clamp(13px,1.8vh,22px);font-weight:600;letter-spacing:.16em;color:#A8C8EA}
+  body .tab-cabeza h2{font-style:normal;font-weight:800}
+  body .tab-qr{flex-direction:column;text-align:center;gap:clamp(8px,1.2vh,14px)}
+  body .tab-qr .caja-q{padding:8px}
+  body .tab-qr .caja-q canvas,body .tab-qr .caja-q img{width:clamp(110px,17vh,200px)!important;height:clamp(110px,17vh,200px)!important}
+  body .tab-qr b{font-size:clamp(17px,2.6vh,30px);font-weight:800;color:#fff}
+  body .tab-qr span{font-size:clamp(13px,1.8vh,22px);color:#A8C8EA}
+  body .placa{max-width:min(1700px,92vw)}
+  body .epigrafe .dice{max-width:60ch}
+  body .placa .cita{font-size:clamp(40px,8vh,104px);line-height:1.22}
+  body .placa .quien{font-size:clamp(28px,5vh,64px);margin-top:clamp(24px,4vh,56px)}
+  body .epigrafe .quien{font-size:clamp(40px,7vh,88px)}
+  body .epigrafe .dice{font-size:clamp(24px,4vh,52px);line-height:1.3}
+  body .tab-foto .epigrafe .quien{font-size:clamp(26px,4.6vh,58px)}
+  body .tab-foto .epigrafe .dice{font-size:clamp(18px,2.8vh,36px)}
+  body .tab-foto .avatar{width:clamp(30px,4.4vh,50px);height:clamp(30px,4.4vh,50px)}
+  body .tab-foto .cuando-f{font-size:clamp(13px,1.8vh,22px)}
+  body .qr-sala{padding:8px}
+  body .qr-sala img,body .qr-sala canvas{width:clamp(120px,17vh,210px);height:clamp(120px,17vh,210px)}
+}
 
 /* ══════════ VERSIÓN CLARA (06/12/2026, manual de marca) ══════════
    "Cambiá todo: no tuvimos uso de rollo y muro todavía". Las pantallas
@@ -2954,6 +3029,8 @@ async function vPortada(){
         <span style="flex:1"><b>Soy invitado</b><span>Subir fotos sin clave ni cuenta</span></span><span class="fl">→</span></button>
       <button class="puerta" data-ir="proyector"><span class="ico-p">${IC.pantalla}</span>
         <span style="flex:1"><b>Pantalla del salón</b><span>Proyección en vivo</span></span><span class="fl">→</span></button>
+      <button class="puerta" data-ir="panel/dueno"><span class="ico-p">${IC.organizador}</span>
+        <span style="flex:1"><b>Soy el dueño</b><span>Entrar con la clave maestra: crear eventos y ver todo</span></span><span class="fl">→</span></button>
     </div>
     ${evs.length?'':`<button class="hilo-btn sube" style="animation-delay:.5s;margin-top:34px" id="demo">Ver una fiesta de ejemplo</button>`}
     ${HAY_NUBE?'':`<p class="sube" style="animation-delay:.6s;margin-top:26px;font-size:12px;line-height:1.8;
@@ -3068,7 +3145,7 @@ const barra=(titulo,sub)=>`<div class="top"><button class="vuelve">←</button>
   <h2>${titulo}<span class="sub">${sub}</span></h2>
   <img class="marca" src="${LOGO_MARK}" alt="Click Eterno"></div>`;
 
-async function vAcceso(){
+async function vAcceso(arg){
   parar(); tono();
   if(pinOK) return vPanel();
   const guardado=guarda.leer(PIN_KEY);
@@ -3144,6 +3221,8 @@ async function vAcceso(){
     enfocar(campo);
     recado('Entrá con la clave que abre todos los eventos');
   };
+  /* la puerta "Soy el dueño" de la portada llega acá ya en modo administrador */
+  if(arg==='dueno' && bAdmin) bAdmin.click();
 }
 
 async function vPanel(){
@@ -4868,9 +4947,9 @@ async function vPantalla(codigo){
   addEventListener('keydown',teclas);
   const limpiar=()=>removeEventListener('keydown',teclas);
   window._limpiarSala=limpiar;
-  pintarQR(app.querySelector('#qrs'),enlaceDe(codigo),56);
+  pintarQR(app.querySelector('#qrs'),enlaceDe(codigo),256);
   pintarQR(app.querySelector('#qrGrande'),enlaceDe(codigo),290);
-  pintarQR(app.querySelector('#qrTab'),enlaceDe(codigo),92);
+  pintarQR(app.querySelector('#qrTab'),enlaceDe(codigo),256);
   if(abre&&estaPorAbrir(m))
     contarHacia(app.querySelector('#cuentaCartel'),m,()=>vPantalla(codigo));
 
@@ -4884,10 +4963,12 @@ async function vPantalla(codigo){
   const telaT=app.querySelector('#telaT');
   /* el tablero y el muro comparten el mismo mecanismo; cambia el recuadro */
   const lienzo=()=> modo==='tablero' ? telaT : tela;
+  let tomasVistas=0;
   function marco(html,clases){
     const cont=lienzo();
     const d=document.createElement('div');
     d.className='toma '+(clases||'');
+    d.dataset.t=String(tomasVistas++%5);   // cada tanto entra distinto, para que no se vuelva monótono
     d.innerHTML=html;
     cont.querySelectorAll('.toma').forEach(v=>{v.classList.remove('on');setTimeout(()=>v.remove(),1500);});
     cont.insertBefore(d,cont.firstChild);
@@ -5089,6 +5170,7 @@ async function vPantalla(codigo){
       cuenta.innerHTML='<b style="font:inherit">0</b><small>En el muro</small>';
       contarHasta(cuenta.querySelector('b'),ids.length,700);
       cuenta.dataset.n=String(ids.length);
+      cuenta.classList.remove('salta'); void cuenta.offsetWidth; cuenta.classList.add('salta');
     }
     if(modo==='tablero') await pintarTablero();
     const ya=app.querySelector('#yaHay');
@@ -5656,7 +5738,7 @@ function pintar(ruta){
        es lo que hay que vender. Subir algo y el álbum se llegan desde ahí. */
     if(HAY_DEMO && ['panel','evento','cartel','tarjetas','diagnostico','invitado','proyector','limpieza','central','codigo','portada',''].includes(v))
       return ir('pantalla/DEMO-FIESTA');
-    if(v==='panel') p=vAcceso();
+    if(v==='panel') p=vAcceso(arg);
     else if(v==='codigo') p=vPorCodigo();
     else if(v==='central'||v==='limpieza') p=vLimpieza();
     else if(v==='diagnostico') p=vDiagnostico();
