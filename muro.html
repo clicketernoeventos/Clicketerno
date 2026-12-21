@@ -3199,7 +3199,9 @@ const barra=(titulo,sub)=>`<div class="top"><button class="vuelve">←</button>
 
 async function vAcceso(arg){
   parar(); tono();
-  if(pinOK) return vPanel();
+  /* "Soy el dueño" pide la clave maestra aunque ya hayas entrado como organizador:
+     si no, el panel se abre sin modo administrador y vuelve a pedir el código */
+  if(pinOK && !(arg==='dueno' && !esAdmin)) return vPanel();
   const guardado=guarda.leer(PIN_KEY);
   const nuevo=!guardado;
   app.innerHTML=`
