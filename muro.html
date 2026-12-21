@@ -1544,6 +1544,20 @@ body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
 /* el foco del teclado se ve siempre, con el azul de la marca */
 .oro-btn:focus-visible,.hilo-btn:focus-visible,.tabs button:focus-visible,.chips button:focus-visible{
   outline:2px solid #A8C8EA;outline-offset:3px}
+/* La portada abre con las puertas a la vista: en una notebook el logo y el
+   lema las empujaban abajo del borde y había que bajar para encontrarlas. */
+@media (max-height:1000px){
+  .portada{justify-content:flex-start;padding-top:18px;padding-bottom:24px}
+  body .portada .logo-full{width:min(46%,150px)}
+  .portada .lema{font-size:14px;line-height:1.5}
+  .portada .filete{margin:10px 0}
+  .portada .puertas{margin-top:0}
+  .portada .puerta{padding-top:9px;padding-bottom:9px}
+  .portada .puerta b{font-size:18px}
+  .portada .puerta b+span{font-size:13px;margin-top:1px;line-height:1.35}
+  .portada .puerta .ico-p{width:40px;height:40px}
+  .portada .puerta .ico-p svg{width:19px;height:19px}
+}
 </style>
 </head>
 <body>
@@ -3318,7 +3332,8 @@ async function vPanel(){
         <input id="act" type="text" autocapitalize="characters" autocomplete="off"
           placeholder="CE-XXXXXXXX" style="letter-spacing:.14em">
         <p class="pie-nota" style="margin-top:8px">Te lo damos cuando contratás.
-          ¿Todavía no? <a href="/#contacto" style="color:var(--oro)">Escribinos</a>.</p></div>`}
+          ¿Todavía no? <a href="/#contacto" style="color:var(--oro)">Escribinos</a>.</p>
+        ${HAY_DEMO?'':`<button class="hilo-btn" data-ir="panel/dueno" style="margin-top:10px">Soy el dueño: crear sin código</button>`}</div>`}
       <div class="campo"><label for="n">Nombre</label><input id="n" type="text" placeholder="Sana · Flor y Juan · Los 40 de papá" maxlength="34"></div>
       <div class="campo"><label for="f">Fecha</label><input id="f" type="date" value="${hoy()}"></div>
       <div class="campo"><label for="t">Tipo de evento</label><select id="t">${Object.keys(TIPOS).map(t=>`<option>${t}</option>`).join('')}</select></div>
