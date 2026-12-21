@@ -1373,6 +1373,45 @@ body .tab-cuerpo .titu-l,body .tab-cabeza .total small,body .tab-qr span,body .c
 body .tab-cuerpo .titu-l{font-size:clamp(12px,1.7vh,20px);letter-spacing:.2em;font-weight:700}
 body .tab-cabeza .cod{font-size:clamp(12px,1.7vh,20px);font-weight:700}
 body .epigrafe .dice,body .placa .cita{text-shadow:0 2px 16px rgba(0,0,0,.45)}
+/* ── el panel y la portada: más claros y con vida ── */
+.atajos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 30px}
+.atajo{display:block;text-align:left;padding:18px 20px;border:1.5px solid var(--hilo);border-radius:14px;
+  background:rgba(168,200,234,.06);transition:transform .25s var(--e),border-color .25s,background .25s}
+.atajo b{display:block;font-size:19px;font-weight:700;letter-spacing:.01em;color:inherit}
+.atajo span{display:block;font-size:14px;margin-top:5px;color:var(--mute);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atajo.principal{background:var(--azul,#1F4A8A);border-color:var(--azul,#1F4A8A);color:#fff}
+.atajo.principal span{color:#DCE7F4}
+.atajo:hover{transform:translateY(-3px);border-color:var(--oro)}
+.pill-d{display:inline-block!important;margin-top:7px;padding:3px 11px;border-radius:999px;font-size:12px!important;letter-spacing:.04em!important;font-weight:700;text-transform:none}
+.pill-d.hoy{background:#F7EFC6;color:#0C1A33}
+.pill-d.pronto{background:#1F4A8A;color:#fff}
+.pill-d.lejos{background:rgba(168,200,234,.18);color:inherit}
+.pill-d.paso{background:rgba(120,120,120,.18);color:inherit}
+.ev-card .datos-ev b{font-style:normal;font-weight:800;font-size:21px}
+.ev-card{transition:transform .25s var(--e),border-color .25s,box-shadow .25s}
+.ev-card:hover{transform:translateY(-2px)}
+.tarjeta{counter-reset:paso}
+.tarjeta .campo>label{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.tarjeta .campo>label::before{counter-increment:paso;content:counter(paso);flex:none;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:var(--azul,#1F4A8A);color:#fff;font-size:12px;letter-spacing:0}
+.tono{width:52px;height:52px}
+.tono:hover{transform:scale(1.12)}
+.oro-btn.listo{animation:ready 1.6s ease-in-out infinite}
+@keyframes ready{50%{transform:scale(1.025)}}
+.portada .puerta .ico-p{width:56px;height:56px}
+.portada .puerta .ico-p svg{width:25px;height:25px}
+.portada .puerta[data-ir="panel/dueno"]{border-bottom-color:var(--ambar,#F7EFC6)}
+@media(prefers-reduced-motion:no-preference){
+  .atajo,.ev-card,.portada .puerta{animation:subeP .6s cubic-bezier(.2,.9,.3,1.15) both}
+  .atajo:nth-child(2),.portada .puerta:nth-child(2){animation-delay:.08s}
+  .atajo:nth-child(3),.portada .puerta:nth-child(3){animation-delay:.16s}
+  .portada .puerta:nth-child(4){animation-delay:.24s}
+  .portada .puerta:nth-child(5){animation-delay:.32s}
+  .ev-card:nth-of-type(2){animation-delay:.06s}.ev-card:nth-of-type(3){animation-delay:.12s}.ev-card:nth-of-type(4){animation-delay:.18s}
+  @keyframes subeP{0%{opacity:0;transform:translateY(26px) scale(.96)}100%{opacity:1;transform:none}}
+  .atajo.principal{animation:subeP .6s both,brilloA 3.2s 1s ease-in-out infinite}
+  @keyframes brilloA{50%{box-shadow:0 0 0 6px rgba(31,74,138,.22)}}
+}
 /* la barra de la pantalla del salón se lee a metros: QR, "En vivo" y contador grandes */
 @media(min-width:701px){
   body .consola{padding:16px 34px;gap:34px}
@@ -3131,12 +3170,25 @@ async function sembrar(){
 }
 
 /* una sola tarjeta de evento para el panel y para los selectores */
+/* cuánto falta para la fiesta, en lenguaje de persona (fecha local, no UTC) */
+const faltaTxt=f=>{
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(f||'')); if(!m) return null;
+  const a=new Date(), h0=new Date(a.getFullYear(),a.getMonth(),a.getDate());
+  const d=Math.round((new Date(+m[1],+m[2]-1,+m[3])-h0)/864e5);
+  if(d===0) return ['HOY es la fiesta','hoy'];
+  if(d===1) return ['Mañana','pronto'];
+  if(d>1&&d<=14) return ['Faltan '+d+' días','pronto'];
+  if(d>14) return ['En '+d+' días','lejos'];
+  return ['Ya pasó','paso'];
+};
 const tarjetaEvento=(e,extra)=>{
   const abre=cuandoAbre(e);
+  const fl=faltaTxt(e.fecha);
   return `
   <button class="ev-card" data-cod="${esc(e.codigo)}" data-nom="${esc(e.nombre)}"${extra||''}>
     <span class="tapa-ev">${urlSegura(e.portada)?imgMini(e.portada,'alt=""'):ESTRELLA}</span>
     <span class="datos-ev"><b>${esc(e.nombre)}</b><span>${bonito(e.fecha)}</span>
+      ${fl?`<span class="pill-d ${fl[1]}">${fl[0]}</span>`:''}
       ${abre&&estaPorAbrir(e)?`<span class="pastilla-prog">Abre ${esc(horaLinda(abre))}</span>`:''}</span>
     <span class="codigo-ev">${esc(e.codigo)}</span></button>`;
 };
@@ -3147,7 +3199,9 @@ const barra=(titulo,sub)=>`<div class="top"><button class="vuelve">←</button>
 
 async function vAcceso(arg){
   parar(); tono();
-  if(pinOK) return vPanel();
+  /* "Soy el dueño" pide la clave maestra aunque ya hayas entrado como organizador:
+     si no, el panel se abre sin modo administrador y vuelve a pedir el código */
+  if(pinOK && !(arg==='dueno' && !esAdmin)) return vPanel();
   const guardado=guarda.leer(PIN_KEY);
   const nuevo=!guardado;
   app.innerHTML=`
@@ -3241,12 +3295,18 @@ async function vPanel(){
       (()=>{ const n=evs.filter(e=>{const d=diasParaVencer(e.vence||venceDe(e.fecha)); return d!==null&&d<0;}).length;
              return n?` · ${n} vencido${n===1?'':'s'}`:''; })()}</button></div>`:''}
   <div class="wrap-inv" style="padding-bottom:40px">
+    <!-- atajos: lo que más se hace, a un toque y con letra grande -->
+    <div class="atajos">
+      <button class="atajo principal" id="atajoNuevo"><b>＋ Crear un evento</b><span>Nombre, fecha y listo</span></button>
+      ${evs.length?`<button class="atajo" data-ir="evento/${esc(evs[0].codigo)}"><b>Abrir el último</b><span>${esc(evs[0].nombre)}</span></button>`:''}
+      ${esAdmin?`<button class="atajo" data-ir="central"><b>Central</b><span>Todos los eventos y los códigos</span></button>`:''}
+    </div>
     ${evs.length
       ? `<div class="seccion-a" style="margin-top:0"><h2>Guardados</h2><span>${evs.length}</span></div>
          ${evs.map(e=>tarjetaEvento(e)).join('')}`
       : `<div class="vacio">Todavía no creaste ningún evento.<br>Empezá por el nombre y la fecha.</div>`}
 
-    <div class="seccion-a"><h2>Nuevo evento</h2>
+    <div class="seccion-a" id="nuevoEv"><h2>Nuevo evento</h2>
       <button data-ir="codigo" style="font-size:11px;letter-spacing:.18em;
         text-transform:uppercase;color:var(--oro)">Entrar con un código</button></div>
     <div class="tarjeta">
@@ -3282,6 +3342,14 @@ async function vPanel(){
   app.querySelector('.cab-inv .volver').onclick=()=>HAY_DEMO?ir('pantalla/DEMO-FIESTA'):ir('portada');
   contador('#n');
   app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+  const aN=app.querySelector('#atajoNuevo');
+  if(aN) aN.onclick=()=>{
+    const z=app.querySelector('#nuevoEv'); if(z) z.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>{ const c=app.querySelector('#act')||app.querySelector('#n'); if(c) c.focus({preventScroll:true}); },450);
+  };
+  /* el botón de crear se "enciende" cuando ya aceptaste: se ve que es el último paso */
+  const aT=app.querySelector('#aceptoT'), bC=app.querySelector('#crear');
+  if(aT&&bC){ const sync=()=>bC.classList.toggle('listo',aT.checked); aT.addEventListener('change',sync); sync(); }
   app.querySelectorAll('[data-cod]').forEach(b=>{
     b.onclick=()=>ir('evento/'+b.dataset.cod);
     let t=null;
