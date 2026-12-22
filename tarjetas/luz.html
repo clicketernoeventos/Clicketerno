@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- El modo oscuro de Android da vuelta la invitación entera. Se declara
+     que la pieza SABE de oscuro y que su versión oscura es la misma. -->
+<meta name="color-scheme" content="light dark">
+<style>@media (prefers-color-scheme: dark){:root{color-scheme:light dark}}</style>
+<title>Luz · Una noche inolvidable</title>
+<meta name="description" content="La fiesta de Luz. Sábado 12 de febrero de 2028. ¿Estás listo para una noche inolvidable?">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Luz · Una noche inolvidable">
+<meta property="og:description" content="Sábado 12 de febrero · La Mansión del Rey. ¿Estás listo?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,900;1,900&family=Space+Grotesk:wght@300;400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   LUZ — modelo "afiche" en negro y oro
+   Negro, marfil y oro. Todo el golpe es
+   tipográfico: letras que entran de un saque, tramas
+   de puntos dibujadas en el momento y cosas que se
+   mueven con el dedo. Ninguna foto.
+   ════════════════════════════════════════════════ */
+:root{
+  --negro:#0B0A08;
+  --hueso:#F7F1E1;
+  --hueso-2:#D9CFB6;
+  --punto:#E8C46A;
+  --gris-n:#A79D84;      /* gris sobre negro · 6,4:1 */
+  --gris-h:#5C5546;      /* gris sobre hueso · 6,1:1 */
+  --acento:#E8C46A;      /* SOLO sobre negro (5,9:1). Sobre hueso da 2,7: ahí no es texto */
+  --titulos:'Montserrat','Arial Black','Helvetica Neue',Arial,sans-serif;
+  --texto-f:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --mano:'Great Vibes','Segoe Script','Bradley Hand',cursive;
+  --col:min(100vw,540px);
+  --u:calc(var(--col) / 100);
+  --m:calc(var(--u) * 6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--negro)}
+html.cerrado,html.cerrado body{overflow:hidden;height:100%}
+body{background:var(--negro);color:var(--hueso);font-family:var(--texto-f);font-size:16px;line-height:1.5;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+
+/* el grano de toda la pieza: una sola capa quieta por arriba de todo */
+.grano{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+main{width:var(--col);margin:0 auto;position:relative;overflow:hidden}
+.seccion{position:relative;padding:calc(var(--u)*16) var(--m) calc(var(--u)*18);overflow:hidden}
+.hueso{background:var(--hueso);color:var(--negro)}
+.negra{background:var(--negro);color:var(--hueso)}
+
+/* ══════════ piezas compartidas ══════════ */
+.mini{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;line-height:1.5}
+.hueso .mini{color:var(--gris-h)} .negra .mini{color:var(--gris-n)}
+.fila{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.fila .der{text-align:right}
+.cuerpo{font-size:16px;line-height:1.55;max-width:34em}
+.mas{position:absolute;width:22px;height:22px;pointer-events:none}
+.mas::before,.mas::after{content:"";position:absolute;background:currentColor}
+.mas::before{left:50%;top:0;bottom:0;width:1px}
+.mas::after{top:50%;left:0;right:0;height:1px}
+
+/* los títulos de afiche: cada renglón llena el ancho (lo mide el JS) y
+   entra de abajo, de un saque. `--f` es el tamaño sin JS. */
+.tit{font-family:var(--titulos);font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.86}
+.ln{display:block;overflow:hidden;white-space:nowrap;padding-top:.16em;margin-top:-.1em;
+  font-size:calc(var(--u) * var(--f,18))}
+.ln>i{display:inline-block;font-style:normal;will-change:transform}
+.js .tit .ln>i{transform:translateY(112%) rotate(5deg);transform-origin:0 100%}
+.js .tit.entro .ln>i{transform:none;transition:transform .75s cubic-bezier(.16,1,.3,1);
+  transition-delay:calc(var(--i,0) * 95ms)}
+.js .ap{opacity:0;transform:translateY(26px)}
+.js .ap.entro{opacity:1;transform:none;transition:opacity .7s ease,transform .8s cubic-bezier(.16,1,.3,1);
+  transition-delay:calc(var(--i,0) * 90ms)}
+
+.pildora{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;
+  border-radius:99px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-decoration:none;
+  border:1.5px solid currentColor}
+.pildora.llena-h{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
+.pildora.llena-n{background:var(--negro);color:var(--hueso);border-color:var(--negro)}
+.pildora svg{width:14px;height:14px;flex:none}
+
+/* la cinta que corre con el dedo */
+.cinta{overflow:hidden;white-space:nowrap;pointer-events:none;padding:11px 0;
+  font-family:var(--titulos);font-weight:900;font-style:italic;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.cinta span{display:inline-block;will-change:transform}
+.cinta.h{background:var(--hueso);color:var(--negro)}
+.cinta.n{background:var(--negro);color:var(--hueso);border-block:1px solid #2a2a2a}
+.cinta b{color:var(--acento);font-weight:900;padding:0 .5em}
+.cinta.h b{color:var(--negro)}
+
+/* ══════════ 1 · la entrada (hace de sobre) ══════════ */
+html:not(.js) #sobre{display:none}
+#sobre{position:fixed;inset:0;z-index:50;background:#000;color:var(--hueso);overflow:hidden}
+/* de la entrada a la portada va un CRUCE: una se apaga mientras la otra se enciende */
+/* la entrada se apaga un poco ANTES de que la portada termine de encenderse: si van parejas, en un teléfono lento se ve un instante la entrada todavía firme encima */
+#sobre.abierto{opacity:0;transform:scale(1.06);transition:opacity .42s ease-out,transform .62s ease;pointer-events:none}
+#portada{transition:opacity .62s ease}
+html.cerrado #portada{opacity:0}
+.golpes{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+.golpes span{grid-area:1/1;font-family:var(--titulos);font-weight:900;font-style:italic;text-transform:uppercase;
+  letter-spacing:-.03em;line-height:1;opacity:0;font-size:calc(var(--u) * var(--s))}
+.destello{position:absolute;inset:0;z-index:4;background:var(--hueso);mix-blend-mode:difference;opacity:0;pointer-events:none}
+#sobre.va .golpes span{animation:golpe .68s cubic-bezier(.2,.9,.2,1) both}
+#sobre.va .golpes span:nth-child(1){animation-delay:.25s}
+#sobre.va .golpes span:nth-child(2){animation-delay:.95s}
+.golpes span{text-align:center;line-height:1.02!important;color:#F4DA92}
+#sobre.va .golpes span:nth-child(3){animation-delay:1.65s;animation-duration:.95s}
+#sobre.va .destello{animation:destello .4s 1.1s linear both}
+@keyframes golpe{
+  0%{opacity:0;transform:rotate(-7deg) scale(2.7);filter:blur(14px)}
+  16%{opacity:1;transform:rotate(-7deg) scale(1);filter:blur(0)}
+  82%{opacity:1;transform:rotate(-7deg) scale(.95)}
+  100%{opacity:0;transform:rotate(-7deg) scale(.9)}
+}
+@keyframes destello{0%{opacity:0}8%,72%{opacity:1}100%{opacity:0}}
+
+.tapa{position:relative;width:var(--col);height:100%;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 18px) var(--m) calc(env(safe-area-inset-bottom) + 22px)}
+#sobre.va .tapa{animation:aparece .9s 2.55s both}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+#ruido{position:absolute;left:0;top:0;width:100%;height:64%;pointer-events:none}
+.tapa .fila{position:relative;z-index:1}
+.tapa .mini{color:var(--hueso);background:#000;padding:4px 6px;margin:-4px -6px}
+.tapa-centro{margin-top:auto;position:relative;z-index:1}
+.goo{display:grid;line-height:1.15!important;font-family:var(--titulos);font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.9;
+  background:#000;margin:0 calc(var(--m) * -1);padding:.1em var(--m) .06em}
+.goo span{grid-area:1/1;align-self:end;justify-self:center;white-space:nowrap}
+.goo .a{font-family:var(--mano);font-weight:400;text-transform:none;letter-spacing:0;color:#F1D283;padding:0 .15em}
+.goo .b{color:#F7E3A6}
+.tapa .pregunta{text-align:center;font-weight:700;letter-spacing:.14em;margin:0 0 6px;background:none;position:relative}
+/* las letras de la entrada NO se tocan: agrandadas e invisibles mientras
+   saltan, tapaban el botón de "Entrar a la fiesta" y el toque no entraba */
+.goo,.goo span{pointer-events:none}
+.goo .a{font-size:calc(var(--u) * var(--goo,31))}
+.goo .b{font-size:calc(var(--u) * 20.5);opacity:0}
+/* el nombre se APLASTA y salta la otra palabra, y vuelve. Pasa UNA vez.
+   Antes era un derretido (desenfoque + contraste alto) y en el iPhone se
+   veía como una mancha gris borrosa: Safari no aplica el contraste del
+   padre mientras el hijo anima su desenfoque. Ahora es solo transform y
+   opacidad, que andan igual en todos lados. */
+#sobre.va .goo.liquido{color:#fff}
+.goo .a{transform-origin:0 100%}
+.goo .b{transform-origin:20% 70%}
+#sobre.va .goo .a{animation:derriteA 4.4s 3.6s both}
+#sobre.va .goo .b{animation:derriteB 4.4s 3.6s both}
+@keyframes derriteA{
+  0%{transform:none;opacity:1} 12%{transform:scale(.94,1.12)} 21%{transform:scale(1.35,0);opacity:1} 22%,66%{transform:scale(1.35,0);opacity:0}
+  67%{transform:scale(1.35,0);opacity:1} 76%{transform:scale(.94,1.12)} 84%,100%{transform:none;opacity:1}
+}
+@keyframes derriteB{
+  0%,21%{transform:scale(2.6) rotate(-8deg);opacity:0} 29%{transform:scale(.9) rotate(2deg);opacity:1}
+  35%,58%{transform:none;opacity:1} 63%{transform:scale(1.12);opacity:1} 67%,100%{transform:scale(0);opacity:0}
+}
+#abrir{margin-top:22px;min-height:52px;padding:0 26px;border:1.5px solid var(--hueso);border-radius:99px;
+  font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;display:inline-flex;align-items:center;gap:12px;
+  color:var(--hueso);background:#000}
+#abrir svg{width:16px;height:16px}
+#sobre.va #abrir svg{animation:empuja .7s 3.5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes empuja{0%{transform:translateX(-10px);opacity:0}100%{transform:none;opacity:1}}
+.tapa-pie{margin-top:calc(var(--u)*9);position:relative;z-index:1}
+
+/* la espera: sin un toque el navegador no deja sonar nada, así que la
+   entrada arranca con el dedo. El latido pasa tres veces y se queda. */
+.toca{position:absolute;inset:0;z-index:5;display:none;place-items:center;pointer-events:none}
+#sobre.espera .toca{display:grid}
+#sobre.espera .tapa{opacity:0}
+#empezar{pointer-events:auto;display:grid;justify-items:center;gap:16px;padding:28px;color:var(--hueso)}
+#empezar .aro{width:86px;height:86px;border:1.5px solid var(--hueso);border-radius:50%;display:grid;place-items:center;animation:latido 1.5s ease-in-out 3}
+#empezar .aro svg{width:26px;height:26px;margin-left:5px}
+#empezar b{font-size:11px;letter-spacing:.26em;text-transform:uppercase;font-weight:700}
+#empezar small{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris-n);margin-top:-8px}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#sonido{position:fixed;z-index:70;right:max(12px,calc((100vw - var(--col)) / 2 + 12px));bottom:calc(env(safe-area-inset-bottom) + 14px);
+  width:46px;height:46px;border-radius:50%;background:#000;color:var(--hueso);border:1.5px solid var(--hueso);display:grid;place-items:center}
+#sonido svg{width:20px;height:20px}
+#sonido .raya{display:none}
+#sonido[aria-pressed="true"] .raya{display:block}
+#sonido[aria-pressed="true"] .onda{display:none}
+
+/* ══════════ 2 · la portada ══════════ */
+#portada{padding-top:calc(env(safe-area-inset-top) + 22px);padding-bottom:calc(var(--u)*14);text-align:center}
+#portada .fila{text-align:left}#portada .fila .der{text-align:right}
+.oro,.negra .tit .ln>i{color:#EBCB78;background:linear-gradient(180deg,#FFF6D2 0%,#F1D283 36%,#A97B22 54%,#F6DF9C 72%,#C99B3C 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#portada .nombre{margin-top:calc(var(--u)*5);position:relative;z-index:2;font-family:var(--mano);font-weight:400;text-transform:none;letter-spacing:0;line-height:1.1}
+#portada .nombre .ln{overflow:visible;padding:.2em 0 .14em;margin-top:-.1em}
+#portada .nombre .ln>i{padding:.14em .12em .06em;font-style:normal}
+.presenta{margin-top:calc(var(--u)*9)}
+.gran-bola{position:relative;margin:calc(var(--u)*-12) calc(var(--m) * -1) 0;height:calc(var(--u)*124);touch-action:pan-y;cursor:grab}
+.gran-bola canvas,.bola-tapa canvas,.bola-fin canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gran-bola canvas,.bola-fin canvas{-webkit-mask-image:linear-gradient(#0000,#000 20%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 20%,#000 80%,#0000)}
+.bola-tapa canvas{-webkit-mask-image:radial-gradient(closest-side,#000 70%,#0000);mask-image:radial-gradient(closest-side,#000 70%,#0000)}
+.tocala{position:absolute;left:0;right:0;bottom:calc(var(--u)*3);pointer-events:none}
+#portada h2.tit{margin-top:calc(var(--u)*6)}
+.quien-es{margin-top:calc(var(--u)*8);border-top:1px solid #5A4A22;padding-top:16px;justify-content:center;text-align:center}
+.quien-es strong{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:19px;letter-spacing:.02em;line-height:1.2;display:block}
+.cuenta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(var(--u)*6);border:1px solid #5A4A22;border-radius:18px}
+.cuenta div{padding:14px 0 16px;border-right:1px solid #5A4A22;text-align:center}
+.cuenta div:last-child{border-right:0}
+.cuenta b{display:block;font-weight:300;font-size:calc(var(--u)*11.5);line-height:1;color:#F1D283;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.cuenta .mini{margin-top:8px;letter-spacing:.16em;font-size:9.5px}
+
+/* el cielo de cada sección */
+.cielo{position:absolute;inset:0;pointer-events:none;transform:none!important}
+.cielo i{position:absolute;background:var(--acento);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+  opacity:0;transform:scale(0) rotate(-90deg)}
+.hueso .cielo i{background:#B78A2C}
+.cielo.entro i{opacity:.85;transform:none;transition:opacity .5s var(--d),transform .9s var(--d) cubic-bezier(.3,2,.4,1)}
+.js .cielo.ap{opacity:1}
+/* la entrada y el cierre tienen su bola */
+.bola-tapa{position:absolute;left:0;right:0;top:9%;height:54%;touch-action:none}
+.bola-fin{position:relative;margin:calc(var(--u)*4) calc(var(--m) * -1) 0;height:calc(var(--u)*100);touch-action:pan-y}
+/* la bolita que acompaña la bajada */
+#guia{position:fixed;top:0;right:max(0px,calc((100vw - var(--col)) / 2));width:28px;height:0;z-index:40;pointer-events:none}
+html.cerrado #guia{display:none}
+#guia i{position:absolute;left:13.5px;top:0;width:1px;background:linear-gradient(#0000,#B9952F)}
+#guia canvas{position:absolute;left:0;top:-4px;width:28px;height:28px;filter:drop-shadow(0 0 5px rgba(240,200,100,.8))}
+
+/* ══════════ 3 · guardá la fecha ══════════ */
+#calendario{margin-top:calc(var(--u)*10)}
+#calendario .mes{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between;
+  border-bottom:1px solid #3a3a3a;padding-bottom:12px}
+#calendario table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
+#calendario th{font-size:10px;letter-spacing:.14em;color:var(--gris-n);font-weight:500;padding:10px 0}
+#calendario td{text-align:center;font-size:17px;font-weight:300;height:calc(var(--u)*12.4);position:relative;color:var(--hueso-2);
+  font-variant-numeric:tabular-nums}
+#calendario td.elDia{color:var(--hueso);font-weight:700;font-size:20px}
+#calendario td.elDia svg{position:absolute;left:50%;top:50%;width:calc(var(--u)*11.6);height:calc(var(--u)*11.6);
+  transform:translate(-50%,-50%) rotate(-8deg);overflow:visible;pointer-events:none}
+#calendario td.elDia path{fill:none;stroke:var(--acento);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:0}
+.js #calendario td.elDia path{stroke-dashoffset:240}
+.js #calendario.entro td.elDia path{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s .5s cubic-bezier(.6,0,.2,1)}
+.cuando{margin-top:calc(var(--u)*7);display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.cuando strong{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:19px;line-height:1.15;display:block}
+
+/* ══════════ 4 · dónde ══════════ */
+.lugar{margin-top:calc(var(--u)*7);border-top:1.5px solid var(--negro);padding-top:14px}
+.lugar strong{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:22px;line-height:1.1;display:block}
+.lugar span{display:block;font-size:15px;margin-top:4px}
+.mapa{position:relative;background:var(--negro);color:var(--hueso);margin:calc(var(--u)*8) calc(var(--m) * -1) calc(var(--u) * -18);
+  height:calc(var(--u)*124);overflow:hidden;perspective:calc(var(--u)*160);perspective-origin:50% 0}
+.mapa .plano{position:absolute;inset:-8% -14% 0;transform-origin:50% 100%;will-change:transform;pointer-events:none}
+.mapa .plano>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa .calles path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mapa .calles .fino{stroke:#3B3426;stroke-width:1}
+.mapa .calles .grueso{stroke:#83714A;stroke-width:2.4}
+/* overflow:hidden no recorta un <text> de SVG: es para que la prueba no mida la caja de un renglón GIRADO */
+.mapa .nombres text{overflow:hidden;font-family:var(--texto-f);font-size:6.6px;letter-spacing:.14em;fill:#A89A72;text-anchor:middle}
+.mapa .ruta-fondo{fill:none;stroke:#46391C;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7}
+.mapa .ruta{fill:none;stroke:var(--acento);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.mapa .auto{fill:#fff}
+.mapa .halo{fill:url(#haloG)}
+.mapa .pin{fill:var(--acento)}
+.mapa .pin-c{fill:var(--negro)}
+.mapa .aro{fill:none;stroke:var(--acento);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.mapa.entro .aro{animation:aro 1.6s .5s ease-out 2}
+.mapa.entro .aro+.aro{animation-delay:1.3s}
+@keyframes aro{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.mapa .aca{position:absolute;left:calc(var(--u)*47);top:calc(var(--u)*27);background:var(--negro);padding:6px 8px;color:var(--hueso);
+  border:1px solid #6A5628;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mapa .aca.llego{opacity:1;transform:none}
+.mapa .aca b{display:block;font-family:var(--titulos);font-weight:900;font-size:13px;letter-spacing:.02em;margin-top:2px}
+.mapa .rosa{position:absolute;right:calc(var(--m) - 4px);top:calc(var(--u)*6);width:44px;height:44px;color:var(--hueso-2);pointer-events:none}
+.mapa .botones{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--u)*7);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.mapa .botones .pildora{background:var(--negro)}
+.mapa .botones .pildora.llena-h{background:var(--hueso)}
+.mapa .coords{position:absolute;left:calc(var(--m) + 30px);top:calc(var(--u)*6);background:var(--negro);padding:4px 6px;color:var(--gris-n)}
+.mapa .mas{left:var(--m);top:calc(var(--u)*6);color:var(--gris-n)}
+
+/* ══════════ 5 · la trivia ══════════ */
+#trivia .tit{margin-bottom:calc(var(--u)*7)}
+.t-caja{border-top:1.5px solid var(--negro);padding-top:14px;min-height:calc(var(--u)*92)}
+.t-preg{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:21px;line-height:1.12;margin:10px 0 18px;letter-spacing:-.01em}
+.t-opc{display:grid;gap:10px}
+.t-opc button{min-height:50px;border:1.5px solid var(--negro);border-radius:99px;padding:8px 20px;text-align:left;font-size:13px;
+  letter-spacing:.08em;text-transform:uppercase;font-weight:500;display:flex;gap:14px;align-items:center;color:var(--negro);
+  transition:background .25s,color .25s,transform .25s}
+.t-opc button small{font-size:10px;font-weight:700;letter-spacing:.1em}
+.t-opc button.era{background:var(--negro);color:var(--hueso)}
+.t-opc button.no{text-decoration:line-through;opacity:.55;transform:translateX(8px)}
+.t-opc button:disabled{cursor:default}
+.t-sig{margin-top:16px;width:100%}
+.t-fin b{display:block;font-family:var(--titulos);font-weight:900;font-size:calc(var(--u)*34);line-height:.9;letter-spacing:-.05em;margin:10px 0 12px}
+
+/* ══════════ 6 · el plan ══════════ */
+.plan{position:relative;margin-top:calc(var(--u)*10);list-style:none}
+.plan li{display:grid;grid-template-columns:calc(var(--u)*27) 1fr;gap:calc(var(--u)*9);padding:0 0 calc(var(--u)*11);position:relative}
+.plan li:last-child{padding-bottom:0}
+.plan time{font-weight:300;font-size:calc(var(--u)*8.6);line-height:1;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.plan h3{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:17px;line-height:1.15}
+.plan p{font-size:14px;color:var(--hueso-2);margin-top:5px;line-height:1.45}
+.plan li::after{content:"";position:absolute;left:calc(var(--u)*31.5 - 5px);top:calc(var(--u)*2.6);width:10px;height:10px;border-radius:50%;
+  background:var(--negro);border:1.5px solid var(--hueso);z-index:1}
+.riel{position:absolute;left:calc(var(--u)*31.5 - .5px);top:calc(var(--u)*3);bottom:calc(var(--u)*6);width:1px;background:#333;pointer-events:none}
+.riel i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleY(1)}
+
+/* ══════════ 7 · dress code ══════════ */
+.placa{display:inline-block;background:var(--negro);color:var(--hueso);font-family:var(--titulos);font-weight:900;font-style:italic;
+  text-transform:uppercase;font-size:calc(var(--u)*7.4);line-height:1;padding:.42em .6em .4em;transform:rotate(-3deg);margin:calc(var(--u)*9) 0 calc(var(--u)*7) -4px}
+.percha{position:absolute;right:calc(var(--u)*2);bottom:calc(var(--u)*14);width:calc(var(--u)*30);pointer-events:none}
+.percha path{fill:none;stroke:var(--negro);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:0}
+.js .percha path{stroke-dashoffset:520}
+.js .percha.ap.entro path{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s .3s cubic-bezier(.6,0,.2,1)}
+#dress .cuerpo{max-width:60%}
+
+/* ══════════ 8 · la playlist ══════════ */
+.marco{position:relative;margin-top:calc(var(--u)*9);border:1.5px solid var(--hueso);border-radius:calc(var(--u)*8);height:calc(var(--u)*84);overflow:hidden}
+.marco canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.marco .mas{right:calc(var(--u)*6);top:calc(var(--u)*6)}
+#playlist .pildora{width:100%;margin-top:14px}
+#playlist .cuerpo{margin-top:18px;color:var(--hueso-2)}
+
+/* ══════════ el tocadiscos ══════════
+   El disco gira SOLO mientras suena (como en lucia15) y el brazo se apoya
+   cuando arranca; el anillo de afuera es el avance de la canción. */
+.player{margin-top:calc(var(--u)*9)}
+.tocadiscos{position:relative;width:calc(var(--u)*78);aspect-ratio:1;margin:0 auto}
+.tocadiscos svg{position:absolute;pointer-events:none}
+.anillo{inset:0;width:100%;height:100%}
+.anillo .pista{fill:none;stroke:#3A3018;stroke-width:2}
+.anillo .avance{fill:none;stroke:var(--acento);stroke-width:3;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;
+  filter:drop-shadow(0 0 4px rgba(240,205,120,.7))}
+.disco,.brillo{inset:5%;width:90%;height:90%}
+.disco{filter:drop-shadow(0 14px 30px rgba(0,0,0,.55))}
+.disco .etiqueta{font:400 34px var(--mano);fill:#171204;letter-spacing:-1px}
+.player.suena .disco{animation:gira 2.4s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.brazo{right:-6%;top:-4%;width:28%;height:auto;transform-origin:72% 11%;transform:rotate(-26deg);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.player.suena .brazo{transform:rotate(0)}
+.tiempos{display:flex;justify-content:space-between;width:calc(var(--u)*78);margin:14px auto 0;font-size:12px;letter-spacing:.14em;color:var(--gris-n);font-variant-numeric:tabular-nums}
+.mandos{display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*7);margin-top:10px}
+.mandos button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--hueso);border:1.5px solid #6A5628}
+.mandos button svg{width:24px;height:24px}
+.mandos .play{width:76px;height:76px;border:0;color:#171204;
+  background:linear-gradient(145deg,#FFF6D2 0%,#F1D283 40%,#A97B22 55%,#F6DF9C 75%,#C99B3C 100%);box-shadow:0 0 0 4px #171204,0 0 0 5.5px #F1D283,0 10px 24px rgba(0,0,0,.45)}
+.mandos .play svg{width:30px;height:30px}
+.mandos .play .i-pausa,.player.suena .mandos .play .i-play{display:none}
+.player.suena .mandos .play .i-pausa{display:block}
+@media (prefers-reduced-motion: reduce){ .player.suena .disco{animation:none} }
+/* ══════════ 9 · la confirmación ══════════ */
+#confirmar .cuerpo{margin-top:calc(var(--u)*6)}
+#rsvp{margin-top:26px;border-top:1.5px solid var(--negro)}
+.campo{margin-top:22px}
+.campo>label,.persona .quien{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.campo input[type=text],.campo select,.campo textarea{width:100%;min-height:50px;border:0;border-bottom:1.5px solid var(--negro);border-radius:0;
+  background:transparent;color:var(--negro);font:400 17px/1.4 var(--texto-f);padding:10px 2px;outline:0;appearance:none;-webkit-appearance:none}
+.campo textarea{resize:vertical;min-height:92px}
+.campo select{background-image:linear-gradient(45deg,transparent 50%,var(--negro) 50%),linear-gradient(135deg,var(--negro) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}
+.campo input:focus-visible,.campo select:focus-visible,.campo textarea:focus-visible{border-bottom-width:3px}
+.campo ::placeholder{color:var(--gris-h);opacity:1}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios label{position:relative;min-height:60px;border:1.5px solid var(--negro);display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.04em;padding:8px;cursor:pointer;
+  transition:background .2s,color .2s}
+.radios input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.radios label.elegida{background:var(--negro);color:var(--hueso)}
+.persona{margin-top:26px;padding-top:6px;border-top:1px dashed var(--negro)}
+.persona .quien{margin-top:16px;margin-bottom:0}
+.aviso-datos{margin-top:26px;font-size:13.5px;line-height:1.55}
+.aviso-datos summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.aviso-datos a{display:inline-block;padding:13px 0;font-weight:700}
+#enviar{margin-top:18px;width:100%;min-height:60px;background:var(--negro);color:var(--hueso);font-family:var(--titulos);font-weight:900;
+  text-transform:uppercase;font-size:16px;letter-spacing:.06em}
+#enviar:disabled{opacity:.6}
+.aviso{margin-top:14px;font-size:15px;font-weight:500;min-height:1.5em}
+.aviso.mal{font-weight:700;text-decoration:underline}
+.aviso.bien{font-weight:700}
+.ya-fue{margin-top:26px;border:1.5px solid var(--negro);padding:22px}
+.ya-fue .ante{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.ya-nom{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:26px;line-height:1.05;margin:8px 0 10px}
+.btn.hueco{margin-top:14px;min-height:48px;padding:0 20px;border:1.5px solid var(--negro);border-radius:99px;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:700;color:var(--negro)}
+
+/* ══════════ 10 · el regalo (solo si hay alias) ══════════ */
+.alias-caja{margin-top:calc(var(--u)*8);border:1.5px solid var(--hueso);padding:20px}
+.alias-caja b{display:block;font-family:var(--titulos);font-weight:900;font-size:22px;margin:6px 0 4px;word-break:break-all}
+.alias-caja .pildora{margin-top:14px}
+
+/* ══════════ 11 · el cierre ══════════ */
+#cierre{padding-bottom:0}
+#cierre .tit{color:var(--hueso-2);position:relative;z-index:1}
+.ahi{position:absolute;z-index:2;right:calc(var(--u)*6);top:calc(var(--u)*68);font-family:var(--mano);font-size:calc(var(--u)*30);line-height:.7;
+  color:var(--acento);transform:rotate(-9deg);pointer-events:none;background:transparent}
+.js .ahi{clip-path:inset(-20% 100% -20% -10%)}
+.js .tit.entro ~ .ahi{clip-path:inset(-20% -10% -20% -10%);transition:clip-path 1s .75s cubic-bezier(.6,0,.2,1)}
+.final{position:relative;margin:calc(var(--u)*8) calc(var(--m) * -1) 0;height:calc(var(--u)*92);overflow:hidden}
+.final canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.final.con-logo{height:auto;padding:calc(var(--u)*6) calc(var(--m) * .6) calc(var(--u)*14)}
+.final.con-logo canvas{display:none}
+.final .logo{display:block;width:100%;height:auto;pointer-events:none}
+.js .final .logo{opacity:0;transform:translateY(4%) scale(.9);filter:brightness(2.2) blur(6px)}
+.js .final .logo.entro{opacity:1;transform:none;filter:none;
+  transition:opacity .9s ease,transform 1.2s cubic-bezier(.16,1,.3,1),filter 1.2s ease}
+.firma-cierre{position:relative;z-index:1;margin-top:calc(var(--u)*24)}
+#pie{background:var(--negro);color:var(--gris-n);padding:26px var(--m) calc(env(safe-area-inset-bottom) + 30px);text-align:center;font-size:12px}
+.firma{font-family:var(--texto-f);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--hueso)}
+.firma{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px}
+.firma a{color:var(--hueso);display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:10px;text-decoration:none}
+.firma .logo-ce{width:86px;height:auto;display:block}
+.firma .ico-wsp{width:15px;height:15px;flex:none;fill:currentColor}
+.muestra{margin-top:6px;letter-spacing:.16em;text-transform:uppercase;font-size:10px}
+
+/* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .golpes,.destello{display:none}
+  .js .ap,.js .tit .ln>i{opacity:1;transform:none}
+  .js .ahi{clip-path:none}
+  .js #calendario td.elDia path,.js .percha path{stroke-dashoffset:0}
+}
+</style>
+<script>document.documentElement.classList.add('js');
+/* el tema se pone ANTES de pintar: si no, se ve un instante el otro */
+(function(){ try{ var m = /[?&]tema=(plata|negro)/.exec(location.search);
+  if (m) document.documentElement.setAttribute('data-tema', m[1]); }catch(e){} })();</script>
+</head>
+<body>
+<div class="grano" aria-hidden="true"></div>
+
+<!-- ══════════ 1 · la entrada ══════════ -->
+<div id="sobre">
+  <div class="golpes" aria-hidden="true">
+    <span style="--s:17">¿Estás<br>listo</span>
+    <span style="--s:15">para una<br>noche</span>
+    <span style="--s:10.6">inolvidable?</span>
+  </div>
+  <div class="destello" aria-hidden="true"></div>
+  <div class="toca">
+    <button id="empezar" type="button">
+      <span class="aro"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2l17 10L4 22z"/></svg></span>
+      <b>Tocá para empezar</b>
+      <small>Con sonido</small>
+    </button>
+  </div>
+  <div class="tapa">
+    <canvas id="ruido" aria-hidden="true"></canvas>
+    <div class="bola-tapa" data-bola data-radio=".34" data-cy=".52"></div>
+    <div class="fila">
+      <p class="mini">La fiesta<br>de Luz</p>
+      <p class="mini der" id="tapaFecha"></p>
+    </div>
+    <div class="tapa-centro">
+      <p class="mini pregunta">¿Estás listo para una noche inolvidable?</p>
+      <p class="goo liquido" aria-label="Luz"><span class="a elNom" aria-hidden="true">Luz</span><span class="b" aria-hidden="true">¡Brilla!</span></p>
+      <button id="abrir" type="button">Entrar a la fiesta
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="fila tapa-pie">
+      <p class="mini" id="tapaCiudad"></p>
+    </div>
+  </div>
+</div>
+
+<div class="repro"><button id="sonido" class="play" type="button" hidden aria-label="Pausar la música" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="raya" d="M17 9l5 6M22 9l-5 6"/>
+  </svg>
+</button></div>
+
+<main id="papel">
+
+  <!-- ══════════ 2 · la portada ══════════ -->
+  <section class="seccion negra" id="portada">
+    <div class="fila">
+      <p class="mini">Invitación<br>personal</p>
+      <p class="mini der" id="portFecha"></p>
+    </div>
+    <p class="mini presenta">La noche de</p>
+    <h1 class="tit nombre" id="titPortada"><span class="ln" style="--f:50"><i class="elNom">Luz</i></span></h1>
+    <div class="gran-bola" id="granBola" data-bola data-cae data-radio=".31" data-cy=".5">
+      <p class="mini tocala" aria-hidden="true">Tocala y hacela girar</p>
+    </div>
+    <h2 class="tit">
+      <span class="ln" style="--f:15;--i:0"><i>Una noche</i></span>
+      <span class="ln" style="--f:13;--i:1"><i>inolvidable</i></span>
+    </h2>
+    <div class="quien-es fila ap"><strong id="elDiaLargo"></strong></div>
+    <div class="cuenta ap" aria-label="Cuánto falta">
+      <div><b id="cD">0</b><p class="mini">Días</p></div>
+      <div><b id="cH">00</b><p class="mini">Horas</p></div>
+      <div><b id="cM">00</b><p class="mini">Min</p></div>
+      <div><b id="cS">00</b><p class="mini">Seg</p></div>
+    </div>
+  </section>
+
+  <div class="cinta h" aria-hidden="true"><span data-desliza="-0.5" id="cinta1"></span></div>
+
+  <!-- ══════════ 3 · guardá la fecha ══════════ -->
+  <section class="seccion negra" id="sFecha">
+    <p class="mini ap">Anotalo ya</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:17;--i:0"><i>Guardá</i></span>
+      <span class="ln" style="--f:15;--i:1"><i>la fecha</i></span>
+    </h2>
+    <div id="calendario" class="ap"></div>
+    <div class="cuando ap">
+      <div><p class="mini">Es el</p><strong id="cuando"></strong></div>
+      <span id="agendarAca"></span>
+    </div>
+  </section>
+
+  <!-- ══════════ la canción: un tocadiscos de oro ══════════ -->
+  <section class="seccion negra" id="musica" hidden>
+    <p class="mini ap">La banda sonora</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:19;--i:0"><i>Shake</i></span>
+      <span class="ln" style="--f:19;--i:1"><i>it off</i></span>
+    </h2>
+    <div class="player ap" id="player">
+      <div class="tocadiscos">
+        <svg class="anillo" viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="106" class="pista"/>
+          <circle cx="110" cy="110" r="106" class="avance" id="rAvance" pathLength="1000" transform="rotate(-90 110 110)"/>
+        </svg>
+        <svg class="disco" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="dVinilo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2A2210"/><stop offset=".7" stop-color="#120E05"/><stop offset="1" stop-color="#060502"/></radialGradient>
+            <linearGradient id="dPlata" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6D2"/><stop offset=".45" stop-color="#E4C36C"/><stop offset=".55" stop-color="#8E6A20"/><stop offset="1" stop-color="#F6DF9C"/></linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="98" fill="url(#dVinilo)"/>
+          <g id="surcos" fill="none" stroke="#F1D283" stroke-opacity=".07"></g>
+          <circle cx="100" cy="100" r="36" fill="url(#dPlata)"/>
+          <circle cx="100" cy="100" r="36" fill="none" stroke="#171204" stroke-width="1.2"/>
+          <text x="100" y="111" text-anchor="middle" class="etiqueta">Luz</text>
+          <circle cx="100" cy="100" r="3.2" fill="#171204"/>
+        </svg>
+        <!-- el brillo NO gira con el disco: es la luz del cuarto -->
+        <svg class="brillo" viewBox="0 0 200 200" aria-hidden="true">
+          <path d="M100 100L40 14A98 98 0 0 1 78 4Z" fill="#fff" opacity=".07"/>
+          <path d="M100 100L160 186A98 98 0 0 1 122 196Z" fill="#fff" opacity=".05"/>
+        </svg>
+        <svg class="brazo" viewBox="0 0 80 160" aria-hidden="true">
+          <circle cx="58" cy="18" r="13" fill="#171204" stroke="#E4C36C" stroke-width="3"/>
+          <circle cx="58" cy="18" r="4" fill="#171204"/>
+          <path d="M58 18L58 104L36 138" fill="none" stroke="#E4C36C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="24" y="132" width="22" height="16" rx="3" transform="rotate(34 35 140)" fill="#F6DF9C"/>
+        </svg>
+      </div>
+      <div class="tiempos"><span id="tAhora">0:00</span><span id="tTotal"></span></div>
+      <div class="mandos">
+        <button type="button" id="rAtras" aria-label="Diez segundos atrás">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">10</text></svg>
+        </button>
+        <button type="button" class="play" id="rPlay" aria-label="Escuchar la música">
+          <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>
+          <svg class="i-pausa" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <button type="button" id="rAde" aria-label="Diez segundos adelante">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="700" fill="currentColor" stroke="none">10</text></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4 · dónde ══════════ -->
+  <section class="seccion hueso" id="donde">
+    <div class="fila ap"><p class="mini">La dirección</p><p class="mini der">Vení con ganas:<br>la noche es larga</p></div>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:23"><i>Dónde</i></span></h2>
+    <div class="lugar ap">
+      <strong id="lugar"></strong>
+      <span id="calle"></span>
+    </div>
+    <div class="mapa ap" id="mapa">
+      <div class="plano" id="plano" aria-hidden="true">
+        <svg viewBox="0 0 360 374" preserveAspectRatio="xMidYMid slice">
+          <defs><radialGradient id="haloG"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+          <!-- LAS CALLES DE VERDAD alrededor de Vera Mujica 68 (OpenStreetMap,
+               bajadas una vez para sofi15 —mismo salón— y guardadas acá: la
+               página no llama a ningún servicio de mapas). -->
+          <g class="calles"><path class="fino" d="M116.0 384.0L98.0 380.0L78.0 376.0L41.0 368.0L21.0 364.0L3.0 360.0M111.0 220.0L103.0 260.0L95.0 298.0L89.0 324.0L86.0 337.0L83.0 354.0L78.0 376.0L74.0 396.0L70.0 414.0L63.0 446.0M121.0 362.0L83.0 354.0L45.0 346.0M116.0 384.0L121.0 362.0L124.0 345.0M155.0 372.0L130.0 367.0M165.0 355.0L200.0 362.0M200.0 362.0L196.0 380.0L192.0 395.0M200.0 362.0L236.0 370.0L275.0 378.0L312.0 386.0M-26.0 313.0L-8.0 317.0L12.0 321.0L49.0 329.0L86.0 337.0L105.0 341.0L124.0 345.0M26.0 438.0L33.0 406.0L37.0 388.0L41.0 368.0L45.0 346.0L49.0 329.0L57.0 290.0L61.0 271.0M124.0 345.0L133.0 306.0L141.0 268.0M124.0 345.0L159.0 353.0M225.0 244.0L216.0 284.0L208.0 322.0L200.0 362.0M220.0 446.0L228.0 408.0L233.0 388.0L236.0 370.0L245.0 330.0M77.0 321.0L89.0 324.0M245.0 330.0L253.0 292.0M61.0 271.0L65.0 252.0M253.0 292.0L261.0 252.0L269.0 215.0L277.0 177.0M300.0 260.0L261.0 252.0L225.0 244.0M65.0 252.0L72.0 219.0L75.0 216.0M184.0 236.0L149.0 229.0L111.0 220.0M141.0 268.0L149.0 229.0L152.0 213.0L157.0 191.0M225.0 244.0L189.0 237.0M233.0 207.0L229.0 227.0L225.0 244.0M82.0 215.0L78.0 215.0L75.0 216.0M111.0 220.0L82.0 215.0M193.0 219.0L229.0 227.0M197.0 199.0L233.0 207.0L269.0 215.0L307.0 223.0M116.0 198.0L111.0 220.0M144.0 188.0L157.0 191.0M157.0 191.0L192.0 198.0M241.0 169.0L233.0 207.0M353.0 193.0L315.0 185.0L304.0 182.0L277.0 177.0M277.0 177.0L241.0 169.0L228.0 166.0L217.0 164.0M286.0 150.0L294.0 149.0M294.0 149.0L352.0 147.0L376.0 147.0M123.0 100.0L118.0 100.0L91.0 102.0L89.0 102.0L25.0 105.0L7.0 106.0L-18.0 107.0L-32.0 105.0L-33.0 105.0L-37.0 104.0M182.0 102.0L181.0 102.0L173.0 101.0L165.0 100.0L160.0 100.0L144.0 99.0L136.0 99.0L129.0 100.0L128.0 100.0L123.0 100.0M241.0 93.0L251.0 93.0L260.0 93.0L291.0 92.0L317.0 88.0M120.0 10.0L120.0 13.0L120.0 32.0L120.0 39.0L120.0 55.0L120.0 58.0L121.0 74.0L122.0 95.0L123.0 100.0M127.0 57.0L135.0 57.0L143.0 57.0L145.0 57.0L148.0 60.0L153.0 63.0L165.0 69.0L173.0 75.0L175.0 76.0L177.0 75.0L178.0 74.0M178.0 67.0L173.0 70.0M319.0 86.0L319.0 83.0L318.0 70.0L323.0 55.0M192.0 93.0L191.0 96.0L191.0 98.0L189.0 100.0L187.0 101.0L186.0 102.0L183.0 102.0L182.0 102.0M317.0 88.0L319.0 86.0L327.0 84.0L337.0 84.0L349.0 83.0L361.0 82.0L371.0 82.0L374.0 81.0M105.0 341.0L110.0 314.0M281.0 161.0L277.0 177.0M383.0 239.0L376.0 276.0L367.0 316.0L359.0 354.0L351.0 394.0L343.0 432.0L335.0 470.0L328.0 502.0L319.0 547.0M33.0 225.0L28.0 245.0"/><path class="grueso" d="M3.0 360.0L-1.0 380.0L-5.0 398.0M283.0 338.0L275.0 378.0L267.0 416.0L260.0 449.0L259.0 454.0M312.0 386.0L320.0 345.0L327.0 308.0L336.0 268.0L344.0 231.0M20.0 283.0L12.0 321.0L3.0 360.0M165.0 355.0L172.0 319.0L173.0 314.0M283.0 338.0L245.0 330.0L208.0 322.0L179.0 315.0L173.0 314.0M471.0 377.0L457.0 374.0L435.0 370.0L397.0 362.0L359.0 354.0L320.0 345.0L283.0 338.0M167.0 313.0L133.0 306.0M291.0 300.0L290.0 304.0L283.0 338.0M291.0 300.0L295.0 301.0L327.0 308.0L367.0 316.0L404.0 324.0L443.0 332.0M20.0 283.0L-18.0 275.0M133.0 306.0L95.0 298.0L57.0 290.0L20.0 283.0M175.0 276.0L173.0 289.0L168.0 308.0L167.0 313.0M181.0 277.0L216.0 284.0L253.0 292.0L289.0 300.0L291.0 300.0M300.0 260.0L292.0 297.0L291.0 300.0M28.0 245.0L20.0 283.0M65.0 252.0L96.0 259.0L103.0 260.0L141.0 268.0M141.0 268.0L175.0 276.0M184.0 236.0L184.0 239.0L175.0 276.0M-11.0 236.0L2.0 239.0L28.0 245.0M28.0 245.0L65.0 252.0M307.0 223.0L300.0 260.0M192.0 198.0L185.0 234.0L184.0 236.0M-59.0 149.0L-52.0 150.0L-51.0 150.0L-44.0 150.0L-12.0 153.0L21.0 155.0L38.0 157.0L38.0 157.0L52.0 157.0L90.0 155.0L124.0 152.0L124.0 152.0L140.0 151.0M197.0 199.0L198.0 195.0L200.0 191.0L208.0 182.0L212.0 177.0M140.0 151.0L157.0 148.0L173.0 145.0L174.0 145.0L185.0 142.0L191.0 139.0L195.0 135.0L199.0 128.0L199.0 127.0L202.0 124.0L205.0 120.0L208.0 119.0L212.0 119.0M214.0 163.0L213.0 166.0L211.0 171.0L203.0 182.0L196.0 190.0L194.0 195.0L192.0 198.0M258.0 159.0L262.0 161.0L267.0 161.0L281.0 161.0M281.0 161.0L317.0 160.0L321.0 160.0M198.0 111.0L199.0 115.0L199.0 117.0L198.0 121.0L196.0 125.0L195.0 127.0L193.0 131.0L190.0 135.0L185.0 138.0L173.0 141.0L173.0 141.0L155.0 145.0L138.0 147.0L125.0 148.0L125.0 148.0L98.0 150.0L68.0 152.0L50.0 153.0L39.0 153.0L38.0 153.0L7.0 150.0L-38.0 147.0L-46.0 145.0L-50.0 144.0L-50.0 144.0L-55.0 143.0L-58.0 142.0M217.0 164.0L219.0 159.0L220.0 153.0L221.0 151.0L221.0 150.0L226.0 137.0L227.0 135.0L227.0 132.0L227.0 130.0L227.0 125.0L227.0 123.0L228.0 120.0L231.0 115.0M240.0 119.0L253.0 150.0M214.0 119.0L219.0 119.0L223.0 118.0L227.0 117.0L231.0 115.0M204.0 74.0L203.0 74.0L199.0 78.0L196.0 82.0L194.0 87.0L192.0 93.0M228.0 87.0L229.0 89.0L229.0 91.0L233.0 100.0M144.0 12.0L165.0 29.0L180.0 43.0L203.0 62.0L206.0 64.0M229.0 74.0L224.0 69.0L222.0 67.0L221.0 63.0M239.0 105.0L240.0 101.0L241.0 97.0L241.0 93.0L240.0 88.0L239.0 84.0L236.0 80.0L233.0 77.0L229.0 74.0M221.0 63.0L224.0 53.0L234.0 23.0L234.0 21.0L235.0 18.0L236.0 12.0L240.0 -5.0L241.0 -10.0L242.0 -20.0L243.0 -21.0L244.0 -24.0M214.0 119.0L221.0 123.0L223.0 124.0L223.0 127.0L224.0 131.0L222.0 137.0L217.0 151.0L217.0 153.0L216.0 155.0L215.0 160.0L214.0 163.0M321.0 160.0L315.0 185.0L307.0 223.0"/></g>
+        <g class="nombres"><text transform="translate(136.6 287.0) rotate(-78.0)" dy="-3">VERA MUJICA</text><text transform="translate(228.9 37.8) rotate(-72.5)" dy="-3">AV. FRANCIA</text><text transform="translate(104.6 100.8) rotate(-3.0)" dy="-3">AV. CENTRAL ARGENTINO</text><text transform="translate(243.1 248.1) rotate(11.8)" dy="-3">JUJUY</text><text transform="translate(121.6 264.3) rotate(12.0)" dy="-3">SALTA</text><text transform="translate(256.9 272.0) rotate(-78.1)" dy="-3">PICHINCHA</text><text transform="translate(251.0 210.9) rotate(12.4)" dy="-3">BROWN</text></g>
+          <!-- la ruta va por calles reales: Salta desde el este y Vera Mujica al norte hasta el salón -->
+          <path class="ruta-fondo" d="M443 332L404 324L367 316L327 308L291 300L253 292L216 284L181 277L141 268L149 229L150 215"/>
+          <path class="ruta" id="ruta" d="M443 332L404 324L367 316L327 308L291 300L253 292L216 284L181 277L141 268L149 229L150 215"/>
+          <circle class="halo" id="halo" cx="443" cy="332" r="16"/>
+          <circle class="auto" id="auto" cx="443" cy="332" r="4.5"/>
+          <circle class="aro" cx="150" cy="215" r="12"/>
+          <circle class="aro" cx="150" cy="215" r="12"/>
+          <path class="pin" id="pinMapa" d="M150 215c-8-11-13-17-13-24a13 13 0 1 1 26 0c0 7-5 13-13 24z"/>
+          <circle class="pin-c" cx="150" cy="191" r="4.8"/>
+        </svg>
+      </div>
+      <svg class="rosa" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="22" cy="24" r="13"/><path d="M22 13l4 11-4 11-4-11z" fill="currentColor" fill-opacity=".25"/><path d="M19 1h0M18 8V1l6 7V1"/></svg>
+      <span class="mas" aria-hidden="true"></span>
+      <p class="mini aca" id="aca">La fiesta es acá<b id="acaLugar"></b></p>
+      <div class="botones" id="mapaAca"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 9 · la confirmación ══════════ -->
+  <section class="seccion hueso" id="confirmar">
+    <div class="fila ap"><p class="mini">Cuento con vos</p><p class="mini der" id="hasta"></p></div>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:21"><i>¿Venís?</i></span></h2>
+    <p class="cuerpo ap">Quiero que estés en mi noche. Decime que sí.</p>
+
+    <div class="ya-fue ap" id="yaFue" hidden></div>
+
+    <form id="rsvp" class="ap" novalidate>
+      <div class="campo">
+        <label for="fNombre">Nombre y apellido</label>
+        <input id="fNombre" name="Nombre" type="text" autocomplete="name" required>
+      </div>
+
+      <div class="campo">
+        <label id="lblAsiste">¿Vas a asistir?</label>
+        <div class="radios" role="radiogroup" aria-labelledby="lblAsiste">
+          <label><input type="radio" name="Confirma" value="Sí"> Ahí voy</label>
+          <label><input type="radio" name="Confirma" value="No"> No puedo</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="fLugares">¿Cuántos son?</label>
+        <select id="fLugares" name="Cuántos">
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="fComida">¿Algún requerimiento en tu comida?</label>
+        <select id="fComida" name="Comida"></select>
+        <input id="fComidaOtro" type="text" placeholder="Contanos cuál"
+               style="margin-top:10px;display:none" aria-label="Qué comida">
+      </div>
+
+      <div id="acomp"></div>
+
+      <!-- El mensaje sigue a la vista aunque contesten que no. -->
+      <div class="campo">
+        <label for="fMensaje">Un mensaje para <span class="elNom"></span></label>
+        <textarea id="fMensaje" name="Mensaje" rows="3" maxlength="500"
+                  placeholder="Un deseo, algo que le quieras decir…"></textarea>
+      </div>
+
+      <details class="aviso-datos">
+        <summary>Qué pasa con lo que escribís acá</summary>
+        <p>Lo que ponés se usa <b>solo para organizar la fiesta</b>: saber cuántos
+        son, armar las mesas, pasarle al salón las comidas especiales y darle a
+        <span class="elNom"></span> los mensajes que le dejen.
+        La lista la tiene <b><span class="elNom"></span> y su familia</b>, que son quienes organizan;
+        Click Eterno solo la guarda por su cuenta y orden.
+        Contestar es <b>voluntario</b> —podés confirmar sin decir nada de la
+        comida— y la lista <b>se borra cuando pasa la fiesta</b>.
+        Si querés que borremos lo tuyo antes, escribinos a
+        <a href="mailto:clicketernoeventos@gmail.com">clicketernoeventos@gmail.com</a>.</p>
+      </details>
+
+      <button id="enviar" type="submit">Confirmar</button>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ══════════ 10 · el regalo: solo con alias ══════════ -->
+  <section class="seccion negra" id="regalo" hidden>
+    <p class="mini ap">Si querés hacerme un regalo</p>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>Regalo</i></span></h2>
+    <div class="alias-caja ap">
+      <p class="mini">Alias para transferir</p>
+      <b id="alias"></b>
+      <p class="mini" id="titular"></p>
+      <button class="pildora" type="button" id="copiar"><span id="copiarTxt">Copiar alias</span></button>
+    </div>
+  </section>
+
+  <!-- ══════════ 11 · el cierre ══════════ -->
+  <section class="seccion negra" id="cierre">
+    <p class="mini ap">Eso es todo. Ahora te toca a vos.</p>
+    <h2 class="tit" style="margin-top:14px" aria-label="Nos vemos ahí">
+      <span class="ln" style="--f:30;--i:0"><i>Nos</i></span>
+      <span class="ln" style="--f:19;--i:1"><i>vemos</i></span>
+    </h2>
+    <p class="ahi" aria-hidden="true">ahí</p>
+    <div class="fila firma-cierre ap">
+      <p class="mini">Te espero,<br><span class="elNom">Luz</span></p>
+      <p class="mini der" id="cierreFecha"></p>
+    </div>
+    <div class="bola-fin" data-bola data-radio=".3" data-cy=".5"></div>
+  </section>
+
+  <footer id="pie">
+    <p class="firma">
+      <span class="firma-de">Invitación de</span>
+      <a href="https://clicketerno.com.ar" target="_blank" rel="noopener" aria-label="Click Eterno, escribinos por WhatsApp"><svg class="logo-ce" aria-hidden="true" focusable="false" viewBox="0 0 4686 684"><g transform="translate(0 672)"><path transform="translate(-17.2 0)" fill="#FFFFFF" d="M238.91943359375 12.239990234375Q174.279541015625 12.239990234375 130.9996337890625 -11.239990234375Q87.7197265625 -34.719970703125 62.9197998046875 -78.75994873046875Q38.119873046875 -122.7999267578125 27.659912109375 -185.61993408203125Q17.199951171875 -248.43994140625 17.199951171875 -328.0Q17.199951171875 -401.6400146484375 26.83990478515625 -464.6400146484375Q36.4798583984375 -527.6400146484375 60.33978271484375 -573.8200073242188Q84.19970703125 -620.0 127.359619140625 -645.6799926757812Q170.51953125 -671.3599853515625 236.7994384765625 -671.3599853515625Q299.119384765625 -671.3599853515625 339.23931884765625 -649.5399780273438Q379.3592529296875 -627.719970703125 399.85919189453125 -590.8999633789062Q420.359130859375 -554.0799560546875 424.4390869140625 -507.199951171875Q428.51904296875 -460.3199462890625 419.8790283203125 -410.3199462890625L275.279052734375 -394.0799560546875Q280.799072265625 -443.239990234375 277.53912353515625 -478.6400146484375Q274.2791748046875 -514.0400390625 262.41925048828125 -532.800048828125Q250.559326171875 -551.56005859375 230.0394287109375 -551.56005859375Q214.6395263671875 -551.56005859375 204.099609375 -539.8800659179688Q193.5596923828125 -528.2000732421875 187.05975341796875 -503.52008056640625Q180.559814453125 -478.840087890625 177.27984619140625 -439.4600830078125Q173.9998779296875 -400.080078125 173.9998779296875 -344.6800537109375Q173.9998779296875 -257.5599365234375 180.31982421875 -205.09991455078125Q186.6397705078125 -152.639892578125 200.2796630859375 -129.659912109375Q213.9195556640625 -106.679931640625 234.87939453125 -106.679931640625Q260.6392822265625 -106.679931640625 272.17919921875 -135.15997314453125Q283.7191162109375 -163.6400146484375 285.47906494140625 -209.00006103515625Q287.239013671875 -254.360107421875 281.47900390625 -303.880126953125L430.0789794921875 -285.60009765625Q441.239013671875 -212.1199951171875 434.45904541015625 -156.3399658203125Q427.6790771484375 -100.5599365234375 403.09912109375 -63.199951171875Q378.5191650390625 -25.8399658203125 337.21923828125 -6.79998779296875Q295.9193115234375 12.239990234375 238.91943359375 12.239990234375Z M461.39990234375 0.0V-660.0H618.119873046875V0.0ZM487.639892578125 0.0V-130.9599609375H781.119384765625V0.0Z M798.39990234375 0.0V-660.0H956.9998779296875V0.0Z M1207.91943359375 12.239990234375Q1143.279541015625 12.239990234375 1099.9996337890625 -11.239990234375Q1056.7197265625 -34.719970703125 1031.9197998046875 -78.75994873046875Q1007.119873046875 -122.7999267578125 996.659912109375 -185.61993408203125Q986.199951171875 -248.43994140625 986.199951171875 -328.0Q986.199951171875 -401.6400146484375 995.8399047851562 -464.6400146484375Q1005.4798583984375 -527.6400146484375 1029.3397827148438 -573.8200073242188Q1053.19970703125 -620.0 1096.359619140625 -645.6799926757812Q1139.51953125 -671.3599853515625 1205.7994384765625 -671.3599853515625Q1268.119384765625 -671.3599853515625 1308.2393188476562 -649.5399780273438Q1348.3592529296875 -627.719970703125 1368.8591918945312 -590.8999633789062Q1389.359130859375 -554.0799560546875 1393.4390869140625 -507.199951171875Q1397.51904296875 -460.3199462890625 1388.8790283203125 -410.3199462890625L1244.279052734375 -394.0799560546875Q1249.799072265625 -443.239990234375 1246.5391235351562 -478.6400146484375Q1243.2791748046875 -514.0400390625 1231.4192504882812 -532.800048828125Q1219.559326171875 -551.56005859375 1199.0394287109375 -551.56005859375Q1183.6395263671875 -551.56005859375 1173.099609375 -539.8800659179688Q1162.5596923828125 -528.2000732421875 1156.0597534179688 -503.52008056640625Q1149.559814453125 -478.840087890625 1146.2798461914062 -439.4600830078125Q1142.9998779296875 -400.080078125 1142.9998779296875 -344.6800537109375Q1142.9998779296875 -257.5599365234375 1149.31982421875 -205.09991455078125Q1155.6397705078125 -152.639892578125 1169.2796630859375 -129.659912109375Q1182.9195556640625 -106.679931640625 1203.87939453125 -106.679931640625Q1229.6392822265625 -106.679931640625 1241.17919921875 -135.15997314453125Q1252.7191162109375 -163.6400146484375 1254.4790649414062 -209.00006103515625Q1256.239013671875 -254.360107421875 1250.47900390625 -303.880126953125L1399.0789794921875 -285.60009765625Q1410.239013671875 -212.1199951171875 1403.4590454101562 -156.3399658203125Q1396.6790771484375 -100.5599365234375 1372.09912109375 -63.199951171875Q1347.5191650390625 -25.8399658203125 1306.21923828125 -6.79998779296875Q1264.9193115234375 12.239990234375 1207.91943359375 12.239990234375Z M1430.39990234375 0.0V-660.0H1585.35986328125V-363.919921875Q1606.0797119140625 -387.8399658203125 1621.4595947265625 -416.4599609375Q1636.8394775390625 -445.0799560546875 1647.87939453125 -480.87994384765625Q1658.9193115234375 -516.679931640625 1666.2392578125 -561.0599365234375Q1673.5592041015625 -605.43994140625 1678.1591796875 -660.0H1850.4791259765625Q1846.399169921875 -603.8800048828125 1833.5792236328125 -552.9400024414062Q1820.75927734375 -502.0 1797.7593383789062 -459.1199951171875Q1774.7593994140625 -416.239990234375 1741.6394653320312 -382.8599853515625Q1708.51953125 -349.47998046875 1663.839599609375 -327.5999755859375V-320.47998046875Q1699.3194580078125 -320.199951171875 1727.87939453125 -313.41998291015625Q1756.4393310546875 -306.6400146484375 1777.4793090820312 -291.00006103515625Q1798.519287109375 -275.360107421875 1811.6992797851562 -247.06011962890625Q1824.8792724609375 -218.7601318359375 1829.5992431640625 -175.4400634765625L1851.799072265625 0.0H1689.399169921875L1676.9193115234375 -124.119873046875Q1672.3193359375 -178.5999755859375 1664.1793823242188 -208.58001708984375Q1656.0394287109375 -238.56005859375 1640.5994873046875 -250.320068359375Q1625.1595458984375 -262.080078125 1599.2396240234375 -262.080078125H1585.35986328125V0.0Z"/><circle cx="2006.4" cy="-112.2" r="81.9" fill="#F7EFC6" stroke="#FFFFFF" stroke-width="60.6"/><path transform="translate(2263.4 0)" fill="#FFFFFF" d="M22.39990234375 0.0V-660.0H178.2398681640625V0.0ZM133.7198486328125 0.0V-127.0799560546875H335.9990234375V0.0ZM133.7198486328125 -277.280029296875V-393.0H307.59912109375V-277.280029296875ZM133.7198486328125 -532.9200439453125V-660.0H335.9990234375V-532.9200439453125Z M456.919677734375 0.0V-660.0H611.879638671875V0.0ZM344.0799560546875 -533.4400634765625V-660.0H723.83935546875V-533.4400634765625Z M742.39990234375 0.0V-660.0H898.2398681640625V0.0ZM853.7198486328125 0.0V-127.0799560546875H1055.9990234375V0.0ZM853.7198486328125 -277.280029296875V-393.0H1027.59912109375V-277.280029296875ZM853.7198486328125 -532.9200439453125V-660.0H1055.9990234375V-532.9200439453125Z M1080.39990234375 0.0V-660.0H1273.439453125Q1308.639404296875 -660.0 1340.6593627929688 -652.5Q1372.6793212890625 -645.0 1399.019287109375 -629.1199951171875Q1425.3592529296875 -613.239990234375 1444.959228515625 -590.239990234375Q1464.5592041015625 -567.239990234375 1475.3591918945312 -535.739990234375Q1486.1591796875 -504.239990234375 1486.1591796875 -464.239990234375Q1486.1591796875 -431.47998046875 1477.8591918945312 -402.65997314453125Q1469.5592041015625 -373.8399658203125 1451.459228515625 -351.39996337890625Q1433.3592529296875 -328.9599609375 1406.2192993164062 -313.5799560546875Q1379.079345703125 -298.199951171875 1341.5194091796875 -292.199951171875V-283.3199462890625Q1395.83935546875 -281.199951171875 1423.79931640625 -260.9599609375Q1451.75927734375 -240.719970703125 1463.5392456054688 -207.219970703125Q1475.3192138671875 -173.719970703125 1480.7991943359375 -130.3199462890625L1499.9591064453125 0.0H1337.67919921875L1326.75927734375 -108.9998779296875Q1323.3992919921875 -142.9998779296875 1317.4993286132812 -169.71990966796875Q1311.599365234375 -196.43994140625 1296.9594116210938 -211.719970703125Q1282.3194580078125 -227.0 1251.3594970703125 -227.8800048828125H1235.35986328125V0.0ZM1235.35986328125 -332.639892578125H1257.199462890625Q1293.7193603515625 -332.639892578125 1311.7192993164062 -358.0399169921875Q1329.71923828125 -383.43994140625 1329.71923828125 -439.6400146484375Q1329.71923828125 -491.9200439453125 1314.1593017578125 -514.0400390625Q1298.599365234375 -536.1600341796875 1264.719482421875 -536.1600341796875H1235.35986328125Z M1521.39990234375 0.0V-660.0H1695.2796630859375L1832.59912109375 -258.76025390625H1835.4791259765625V-660.0H1982.279052734375V0.0H1809.0792236328125L1671.9598388671875 -403.0396728515625H1669.079833984375V0.0Z M2224.439453125 12.239990234375Q2167.6395263671875 12.239990234375 2127.0396118164062 -8.8800048828125Q2086.439697265625 -30.0 2061.0797729492188 -72.55999755859375Q2035.7198486328125 -115.1199951171875 2024.0198974609375 -178.67999267578125Q2012.3199462890625 -242.239990234375 2012.3199462890625 -327.0Q2012.3199462890625 -445.8800048828125 2034.099853515625 -521.9400024414062Q2055.8797607421875 -598.0 2103.8196411132812 -635.1199951171875Q2151.759521484375 -672.239990234375 2227.7994384765625 -672.239990234375Q2285.4793701171875 -672.239990234375 2326.4592895507812 -651.6199951171875Q2367.439208984375 -631.0 2393.6791381835938 -589.3200073242188Q2419.9190673828125 -547.6400146484375 2432.4990234375 -483.1400146484375Q2445.0789794921875 -418.6400146484375 2445.0789794921875 -331.8800048828125Q2445.0789794921875 -245.0 2432.3790283203125 -180.44000244140625Q2419.6790771484375 -115.8800048828125 2392.8191528320312 -73.32000732421875Q2365.959228515625 -30.760009765625 2324.4193115234375 -9.260009765625Q2282.87939453125 12.239990234375 2224.439453125 12.239990234375ZM2227.7994384765625 -107.5599365234375Q2249.039306640625 -107.5599365234375 2262.2592163085938 -129.179931640625Q2275.4791259765625 -150.7999267578125 2281.6190795898438 -198.49993896484375Q2287.759033203125 -246.199951171875 2287.759033203125 -324.0Q2287.759033203125 -405.800048828125 2281.4990844726562 -456.00006103515625Q2275.2391357421875 -506.2000732421875 2261.8992309570312 -528.9400634765625Q2248.559326171875 -551.6800537109375 2227.199462890625 -551.6800537109375Q2206.9595947265625 -551.6800537109375 2194.1196899414062 -528.6200561523438Q2181.27978515625 -505.56005859375 2175.5198364257812 -455.48004150390625Q2169.7598876953125 -405.4000244140625 2169.7598876953125 -323.9599609375Q2169.7598876953125 -265.679931640625 2172.9798583984375 -224.35992431640625Q2176.1998291015625 -183.0399169921875 2182.6997680664062 -157.419921875Q2189.19970703125 -131.7999267578125 2200.6796264648438 -119.679931640625Q2212.1595458984375 -107.5599365234375 2227.7994384765625 -107.5599365234375Z"/></g></svg></a>
+    </p>
+  </footer>
+</main>
+<div id="guia" aria-hidden="true"><i></i><canvas></canvas></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   LO ÚNICO QUE SE TOCA
+   La fiesta de Luz. Formulario recibido el 22/12/2026.
+   `fiesta` va con la zona de Rosario escrita (−03:00) y el día sale de
+   la CADENA, no de `new Date(...)`. Un campo vacío no se dibuja.
+   ═══════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  quien: "Luz",
+  fiesta: "2028-02-12",            // HUECO · no mandaron la hora
+  hastaHora: "",
+  ciudad: "Rosario",
+  confirmarHasta: "",              // HUECO
+  lugar: "La Mansión del Rey",
+  calle: "Vera Mujica 68",
+  coordenadas: "32.9327° S · 60.6648° O",
+  mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Vera Mujica 68, Rosario"),
+  dressTitulo: "",                 // no quiso dress code
+  dressTexto: "",
+  plan: [],
+  trivia: [],
+  /* "Shake It Off" (Nick Kroll y Reese Witherspoon, Sing), el archivo que mandó el dueño. */
+  cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: 0 },
+  logo: "",
+  alias: "",                       // no mandaron
+  titular: "",
+  tema: "oro",
+  evento: "",
+  endpoint: ""                     // HUECO · su planilla
+};
+
+if (!document.documentElement.hasAttribute('data-tema')) document.documentElement.setAttribute('data-tema', CONFIG.tema || 'negro');
+if (document.documentElement.getAttribute('data-tema') === 'plata'){
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = '#1B1C20'; }
+const $  = (s, d) => (d || document).querySelector(s);
+const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.classList.add('js');
+const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ══════════ la fecha, leída de la cadena ══════════ */
+const MESES   = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS_S  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const F = (function(){
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(CONFIG.fiesta || '');
+  if (!m) return null;
+  const f = { anio:+m[1], mes:+m[2], dia:+m[3], hora: m[4] ? m[4] + ':' + m[5] : '' };
+  f.semana = DIAS_S[new Date(f.anio, f.mes-1, f.dia).getDay()];
+  f.corta  = String(f.dia).padStart(2,'0') + '.' + String(f.mes).padStart(2,'0') + '.' + f.anio;
+  return f;
+})();
+const SEMILLA = (String(CONFIG.fiesta).replace(/\D/g,'').slice(0,8) | 0) || 15;
+function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
+  let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 97) * 43758.5453; return s - Math.floor(s); };
+
+/* ══════════ lo que sale de CONFIG ══════════ */
+(function(){
+  const pon = (q, t, html) => { const n = $(q); if (!n) return;
+    if (!t) { n.remove(); return; } if (html) n.innerHTML = t; else n.textContent = t; };
+  $$('.elNom').forEach(n => n.textContent = CONFIG.quien);
+  const goo = $('.goo'); if (goo) goo.setAttribute('aria-label', CONFIG.quien);
+  const rango = F && F.hora ? (CONFIG.hastaHora ? F.hora + ' a ' + CONFIG.hastaHora + ' h' : F.hora + ' h') : '';
+  pon('#tapaFecha', F ? esc(F.corta) + '<br>' + esc(F.semana) : '', true);
+  pon('#tapaCiudad', CONFIG.ciudad);
+  pon('#portFecha', F ? esc(F.semana) + '<br>' + esc(F.corta) : '', true);
+  pon('#elDiaLargo', F ? F.semana + ' ' + F.dia + ' de ' + MESES[F.mes-1] : '');
+  pon('#laHora', F && F.hora);
+  pon('#cuando', F ? F.semana + ' ' + F.dia + ' de ' + MESES[F.mes-1] + (rango ? ' · ' + rango : '') : '');
+  pon('#cierreFecha', F ? esc(F.corta) + (CONFIG.lugar ? '<br>' + esc(CONFIG.lugar) : '') : '', true);
+  pon('#lugar', CONFIG.lugar);
+  pon('#calle', CONFIG.calle);
+  if (!CONFIG.lugar && !CONFIG.calle){ const d = $('#donde'); if (d) d.remove(); }
+  pon('#hasta', CONFIG.confirmarHasta ? 'Confirmá antes del<br>' + esc(CONFIG.confirmarHasta) : '', true);
+  pon('#dressTexto', CONFIG.dressTexto);
+  if (CONFIG.dressTitulo) $('#dressTitulo').textContent = CONFIG.dressTitulo;
+  else { const d = $('#dress'); if (d) d.remove(); }
+
+  const flecha = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg>';
+  if (CONFIG.mapa && $('#mapaAca'))
+    $('#mapaAca').innerHTML = '<a class="pildora llena-h" target="_blank" rel="noopener" href="' + esc(CONFIG.mapa) + '">Cómo llegar' + flecha + '</a>';
+  if ($('#acaLugar')) $('#acaLugar').textContent = CONFIG.lugar;
+  if (CONFIG.coordenadas && $('#mapa')) $('#mapa').insertAdjacentHTML('beforeend', '<p class="mini coords">' + esc(CONFIG.coordenadas) + '</p>');
+  /* Agendar: Google Calendar pide el INSTANTE en UTC, y acá sí va
+     toISOString: no es "qué día es" sino "cuándo empieza". */
+  if (F && F.hora && $('#agendarAca')){
+    const ini = new Date(CONFIG.fiesta), durH = CONFIG.hastaHora ? ((+CONFIG.hastaHora.slice(0,2) + 24 - +F.hora.slice(0,2)) % 24 || 24) : 6,
+          fin = new Date(ini.getTime() + durH * 3600e3);
+    const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    $('#agendarAca').outerHTML = '<a class="pildora" target="_blank" rel="noopener" href="' +
+      esc('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('La fiesta de ' + CONFIG.quien) +
+          '&dates=' + z(ini) + '/' + z(fin) +
+          '&location=' + encodeURIComponent([CONFIG.lugar, CONFIG.calle].filter(Boolean).join(', '))) +
+      '">Agendar' + flecha + '</a>';
+  }
+
+  const cinta = (F ? F.corta : '') + '<b>✦</b>La noche de ' + esc(CONFIG.quien) + '<b>✦</b>Una noche inolvidable<b>✦</b>';
+  $$('.cinta span').forEach(s => s.innerHTML = cinta.repeat(8));
+
+  const plan = $('#elPlan');
+  if (plan){
+    if (!CONFIG.plan || !CONFIG.plan.length) $('#plan').remove();
+    else plan.innerHTML = '<span class="riel" aria-hidden="true"><i id="rielI"></i></span>' +
+      CONFIG.plan.map((x, i) => '<li class="ap" style="--i:' + (i % 3) + '"><time>' + esc(x.h) + '</time><div><h3>' + esc(x.t) + '</h3>' +
+        (x.d ? '<p>' + esc(x.d) + '</p>' : '') + '</div></li>').join('');
+  }
+
+  if (CONFIG.alias){
+    $('#regalo').hidden = false;
+    $('#alias').textContent = CONFIG.alias;
+    pon('#titular', CONFIG.titular ? 'A nombre de ' + CONFIG.titular : '');
+    $('#copiar').addEventListener('click', async () => {
+      try{ await navigator.clipboard.writeText(CONFIG.alias); $('#copiarTxt').textContent = 'Copiado'; }
+      catch(e){ $('#copiarTxt').textContent = 'Mantené apretado el alias para copiarlo'; }
+    });
+  } else { const r = $('#regalo'); if (r) r.remove(); }
+})();
+
+/* ══════════ los renglones de afiche: cada uno llena el ancho ══════════
+   Se mide el texto a 100 px y se le da el tamaño que lo deja justo. Con
+   la tipografía que cargue, sea la pedida o la de reserva. */
+function ajustar(){
+  /* el nombre de la entrada: que ocupe el 86 % del ancho, sea corto o largo */
+  const g = $('.goo .a');
+  if (g){ g.style.setProperty('--goo', 31); const w = g.offsetWidth, hay = g.parentElement.clientWidth;
+    if (w && hay) g.style.setProperty('--goo', Math.min(31, 31 * hay * .86 / w)); }
+  $$('.tit .ln').forEach(ln => {
+    const i = ln.firstElementChild; if (!i) return;
+    ln.style.fontSize = '100px';
+    const w = i.offsetWidth, hay = ln.clientWidth;
+    if (!w || !hay){ ln.style.fontSize = ''; return; }
+    ln.style.fontSize = Math.min(100 * (hay - 2) / w, hay * .62) + 'px';
+  });
+}
+ajustar();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+let anchoAntes = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== anchoAntes){ anchoAntes = innerWidth; ajustar(); pintarTramas(true); } });
+
+/* ══════════ las tramas: dibujos hechos de puntos ══════════
+   `luz(x, y, w, h)` devuelve de 0 a 1 cuánta luz hay en ese punto, y la
+   trama tira un punto con esa probabilidad. La semilla es la fecha: sale
+   siempre el mismo dibujo. */
+function tramar(cv, luz, paso){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--punto').trim() || '#ECE7DC';
+  const r = azar(SEMILLA + w), p = paso || 2.4;
+  for (let y = 0; y < h; y += p) for (let x = 0; x < w; x += p){
+    const v = luz(x, y, w, h);
+    if (v > 0 && r() < v){ const t = p * (.55 + r() * .6); c.fillRect(x + r() * p, y + r() * p, t, t); }
+  }
+}
+/* la lluvia de grano de la entrada: cerrada arriba, se deshace al bajar */
+const luzRuido = (x, y, w, h) => { const t = y / h; return Math.pow(1 - t, 1.6) * (.3 + .7 * Math.min(1, t * 4)) * (.45 + .55 * picado(Math.floor(x / 3), 1)); };
+/* la bola de espejos, con sus rayos */
+function luzBola(x, y, w, h){
+  const cx = w * .56, cy = h * .6, R = w * .33;
+  const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+  if (d < R){
+    const nx = dx / R, ny = dy / R, nz = Math.sqrt(Math.max(0, 1 - nx*nx - ny*ny));
+    const K = 12, la = (Math.asin(ny) / Math.PI + .5) * K, lo = (Math.atan2(nx, nz) / Math.PI + .5) * K;
+    const fi = la - Math.floor(la), fj = lo - Math.floor(lo);
+    if (fi < .09 || fj < .09) return .03;
+    const hh = picado(Math.floor(la), Math.floor(lo));
+    const dif = Math.max(0, -nx * .45 - ny * .6 + nz * .65);
+    return hh > .84 ? 1 : Math.min(.95, (.08 + dif * .62) * (.45 + hh));
+  }
+  if (Math.abs(dx) < 1 && y < cy) return .55;                        /* el hilo */
+  const ang = Math.atan2(dy, dx) / (Math.PI * 2) * 54, b = Math.floor(ang), hr = picado(b, 9);
+  if (hr < .58) return .012;
+  const f = ang - b, perfil = Math.max(0, 1 - Math.abs(f - .5) * 3.2);
+  return perfil * (hr - .5) * 1.5 * Math.exp(-(d / R - 1) * (.9 + hr));
+}
+/* haces de luz que bajan del techo */
+function luzHaces(x, y, w, h){
+  let v = 0;
+  for (let k = 0; k < 5; k++){
+    const sx = w * (.08 + k * .21), a0 = (picado(k, 3) - .5) * 1.5, an = Math.atan2(x - sx, y + h * .06);
+    const dif = Math.abs(an - a0), ancho = .05 + picado(k, 5) * .07;
+    if (dif < ancho) v += (1 - dif / ancho) * (.75 - y / h * .45);
+  }
+  return Math.min(.9, v + Math.pow(y / h, 5) * .5 + .012);
+}
+const TRAMAS = [['#ruido', luzRuido, 2.6]];
+const pintadas = new Set();
+function pintarTramas(deNuevo){
+  TRAMAS.forEach(([q, luz, paso]) => { const cv = $(q); if (cv && (pintadas.has(q) || q === '#ruido') && (deNuevo || !cv.width || q === '#ruido')) tramar(cv, luz, paso); });
+}
+if ('IntersectionObserver' in window){
+  const ojo = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const q = '#' + e.target.id, t = TRAMAS.find(x => x[0] === q);
+    if (t && !pintadas.has(q)){ pintadas.add(q); tramar(e.target, t[1], t[2]); }
+    ojo.unobserve(e.target);
+  }), {rootMargin:'300px'});
+  TRAMAS.forEach(t => { const cv = $(t[0]); if (cv) ojo.observe(cv); });
+} else TRAMAS.forEach(t => { const cv = $(t[0]); if (cv){ pintadas.add(t[0]); tramar(cv, t[1], t[2]); } });
+
+/* ══════════ EL SONIDO ══════════
+   No hay ningún archivo: los golpes y la música los fabrica el navegador
+   (Web Audio). Así cada golpe cae justo con su letra y no hay canción de
+   nadie adentro. La música es una base de pista a 124 que se escucha
+   APAGADA mientras se está en la entrada —como del lado de afuera— y se
+   abre con el toque de "Entrar a la fiesta".
+   Todo recibe su tiempo `t`: el mismo código sirve para sonar en vivo y
+   para volcarlo a un archivo y medirlo. */
+const SONIDO = (function(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const BPM = 124, S16 = 60 / BPM / 4;
+  /* La menor · Fa · Do · Sol: el bajo y las tres notas de cada acorde */
+  const ACORDES = [[55.00,[220.00,261.63,329.63]],[43.65,[174.61,220.00,261.63]],
+                   [65.41,[261.63,329.63,392.00]],[49.00,[196.00,246.94,293.66]]];
+  let A = null, master, musica, filtro, efectos, sala, ruido, activo = true, paso = 0, prox = 0, reloj = null, ultGolpe = 0;
+
+  /* ── la canción ──
+     Un <audio> de verdad, pasado por el mismo filtro que la base: así
+     se escucha apagada en la entrada y se abre al entrar. Suena UNA vez
+     y se rebobina; el botón queda diciendo "escuchar". */
+  const C = CONFIG.cancion, boton = $('#sonido');
+  let tema = null, sonando = false;
+  const rotulo = () => { if (!boton) return; const on = activo && (!tema || sonando);
+    boton.setAttribute('aria-pressed', String(!on));
+    boton.setAttribute('aria-label', on ? 'Pausar la música' : 'Escuchar la música'); };
+  if (C && C.archivos && C.archivos.length){
+    tema = document.createElement('audio'); tema.preload = 'metadata';
+    C.archivos.forEach(a => { const s = document.createElement('source'); s.src = a;
+      s.type = /\.ogg$/i.test(a) ? 'audio/ogg; codecs=opus' : 'audio/mp4'; tema.appendChild(s); });
+    tema.addEventListener('ended', () => { tema.currentTime = 0; sonando = false; rotulo(); });
+    tema.addEventListener('error', () => {}, true);
+    document.body.appendChild(tema);
+    /* PARA PODER SALTAR. El servidor no entrega el audio por pedazos, y
+       así el navegador no deja adelantarlo: un salto lo manda al
+       principio. Con la página ya cargada se baja la canción entera
+       (medio mega) y se le da al <audio> desde la memoria, que sí se
+       puede saltar. Si todavía no llegó cuando tocan, suena igual por el
+       camino normal y sin salto. */
+    const tipo = a => /\.ogg$/i.test(a) ? 'audio/ogg; codecs=opus' : 'audio/mp4';
+    const bajar = () => {
+      const a = C.archivos.find(x => tema.canPlayType(tipo(x))) || C.archivos[0];
+      fetch(a).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+        if (sonando || !tema.paused) return;
+        tema.src = URL.createObjectURL(b);
+      }).catch(() => {});
+    };
+    if (document.readyState === 'complete') bajar(); else addEventListener('load', bajar);
+  }
+  const saltable = s => { try{ const k = tema.seekable; return k.length && k.end(k.length - 1) > s + 1; }catch(e){ return false; } };
+  const tocar = () => { if (!tema) return; sonando = true; const p = tema.play(); if (p && p.catch) p.catch(() => { sonando = false; rotulo(); }); rotulo(); };
+
+  function armar(ctx){
+    A = ctx;
+    const comp = A.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16;
+    master = A.createGain(); master.gain.value = .66; master.connect(comp); comp.connect(A.destination);
+    filtro = A.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 240; filtro.Q.value = .8;
+    musica = A.createGain(); musica.gain.value = .0001; musica.connect(filtro); filtro.connect(master);
+    efectos = A.createGain(); efectos.gain.value = 1; efectos.connect(master);
+    /* LA SALA: un eco largo hecho de ruido que se apaga. Solo lo usan los
+       sonidos de la intro, para que suenen a trailer y no a batería. */
+    sala = A.createGain(); sala.gain.value = .55;
+    const conv = A.createConvolver(), L = Math.floor(A.sampleRate * 2.6), ir = A.createBuffer(2, L, A.sampleRate);
+    for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c), rr = azar(11 + c);
+      for (let i = 0; i < L; i++) d[i] = (rr() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+    conv.buffer = ir; sala.connect(conv); conv.connect(master);
+    ruido = A.createBuffer(1, A.sampleRate * 2, A.sampleRate);
+    const d = ruido.getChannelData(0), r = azar(7);
+    for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1;
+  }
+  const ya = t => Math.max(t, A.currentTime + .001);
+  function tono(dest, tipo, f0, f1, t, dur, vol){
+    t = ya(t);
+    const o = A.createOscillator(), g = A.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .03);
+  }
+  function soplo(dest, t, dur, vol, tipo, f0, f1, q, ataque){
+    t = ya(t);
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true;
+    f.type = tipo; f.Q.value = q || .8; f.frequency.setValueAtTime(f0, t);
+    if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (ataque || .004));
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, (t * 7.3) % 1.7); s.stop(t + dur + .03);
+  }
+  function filtrado(dest, tipo, f, desafino, t, dur, vol, c0, c1, ataque){
+    t = ya(t);
+    const o = A.createOscillator(), lp = A.createBiquadFilter(), g = A.createGain();
+    o.type = tipo; o.frequency.value = f; o.detune.value = desafino || 0;
+    lp.type = 'lowpass'; lp.Q.value = 1.2; lp.frequency.setValueAtTime(c0, t); lp.frequency.exponentialRampToValueAtTime(c1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (ataque || .006));
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .03);
+  }
+
+  /* ── los siete "woosh" ──
+     Salen de una referencia que mandó el dueño (un muestrario de siete
+     soplos de transición). No se usó su audio: se MIDIÓ cada uno
+     —cuánto tarda en llegar al pico, cuánto en irse, qué tan grave es en
+     cada tramo— y se rehízo con ruido filtrado. `t` es el instante del
+     PICO, que es lo que tiene que caer con la imagen.
+     sube/baja: segundos antes y después del pico · f0→f1→f2: por dónde
+     pasa el filtro · sub: el grave de abajo · aire: la capa aguda, que
+     es la que se escucha en el parlante de un teléfono. */
+  const WOOSH = {
+    hondo:   { sube:.74, baja:1.5,  tipo:'lowpass',  q:.7,  f0:90,  f1:460, f2:70,  vol:.85, sub:46, subVol:.35, aire:.16 },  /* Deep, Low, cinematic */
+    limpio1: { sube:.28, baja:.5,   tipo:'bandpass', q:.9,  f0:240, f1:520, f2:220, vol:.55, aire:.22 },                      /* Classic, clean */
+    limpio2: { sube:.24, baja:.32,  tipo:'bandpass', q:.9,  f0:300, f1:620, f2:300, vol:.5,  aire:.24 },                      /* Classic, clean 2 */
+    limpio3: { sube:.29, baja:.4,   tipo:'bandpass', q:.9,  f0:220, f1:480, f2:200, vol:.55, aire:.2  },                      /* Classic, clean 3 */
+    oscuro:  { sube:.63, baja:1.1,  tipo:'lowpass',  q:.8,  f0:520, f1:170, f2:60,  vol:.8,  sub:40, subVol:.8,  aire:.08 },  /* Classic, Dark, Fast */
+    aireado: { sube:.85, baja:1.0,  tipo:'bandpass', q:.8,  f0:280, f1:720, f2:380, vol:.34, sub:50, subVol:.4,  aire:.3  },  /* Fast, Close, Airy */
+    hueco:   { sube:1.24, baja:2.6, tipo:'bandpass', q:3.2, f0:120, f1:270, f2:90,  vol:.75, sub:38, subVol:.45, aire:.06 }   /* Hollow, Low, Long */
+  };
+  function capa(tipo, q, f0, f1, f2, vol, ini, t, fin){
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true; f.type = tipo; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, ini); f.frequency.exponentialRampToValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, fin);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, fin);
+    s.connect(f); f.connect(g); g.connect(efectos); s.start(ini, (ini * 5.1) % 1.6); s.stop(fin + .03);
+  }
+  function woosh(nombre, t, mas){
+    const o = WOOSH[nombre], k = mas || 1, ini = ya(t - o.sube);
+    t = Math.max(t, ini + .03); const fin = t + o.baja;
+    capa(o.tipo, o.q, o.f0, o.f1, o.f2, o.vol * k, ini, t, fin);
+    if (o.aire) capa('bandpass', .7, o.f0 * 5, o.f1 * 6, o.f2 * 5, o.vol * o.aire * k, ini, t, t + o.baja * .7);
+    if (o.sub) tono(efectos, 'sine', o.sub * 1.7, o.sub, t - .02, Math.min(1.2, o.baja * .8), o.subVol * k);
+  }
+
+  /* ── los golpes ── */
+  function impacto(t, f){            /* el golpe grave y el polvo; el soplo lo pone su woosh */
+    tono(efectos, 'sine', 160, 36, t, .5 + .2 * f, .95);
+    tono(efectos, 'triangle', 900, 180, t, .05, .3);
+    soplo(efectos, t, .28 * f, .42 * f, 'lowpass', 2200, 180, .7);
+  }
+  const chasquido = t => soplo(efectos, t, .13, .32, 'highpass', 5200, 5200, .7);
+
+  /* ── la intro, segunda versión (pedido del dueño, 19/11/2026) ──
+     "Los golpes parecen de tambor y no un sonido llamativo; elegí uno de
+     estos para cerrar la intro, que genere impacto." Se midió un
+     muestrario de "risers" que mandó (sin usar su audio) y se eligió el
+     RISER + HIT: un ascenso metálico que atraviesa las tres palabras, un
+     silencio cortito y el estampido cuando aparece el nombre.
+     Las palabras ya no llevan bombo: llevan un DESTELLO de metal (un
+     latigazo agudo, una campana inarmónica y un tartamudeo de vidrio),
+     cada una más aguda que la anterior. */
+  function destello(t, alto){
+    t = ya(t);
+    soplo(efectos, t - .09, .12, .16, 'highpass', 2500, 9000, .8, .085);     /* el latigazo que llega */
+    soplo(efectos, t, .07, .34, 'bandpass', 6500, 3000, 1.4);               /* el chasquido */
+    const f = 620 * alto;
+    [[1, .2], [2.76, .12], [5.4, .07], [8.93, .04]].forEach(([k, v]) => {   /* la campana de metal */
+      tono(efectos, 'sine', f * k, f * k * .985, t, 1.1 / Math.sqrt(k), v);
+      tono(sala, 'sine', f * k, 0, t, .5, v * .8);
+    });
+    for (let i = 1; i <= 3; i++)                                           /* el tartamudeo */
+      soplo(efectos, t + i * .045, .03, .12 / i, 'bandpass', 7800, 7800, 3);
+  }
+  function riserMetal(t0, t1){                                            /* "Long Metallic Riser" */
+    t0 = ya(t0); const d = t1 - t0; if (d < .2) return;
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.2;
+    f.frequency.setValueAtTime(380, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + d * .5);
+    g.gain.exponentialRampToValueAtTime(.3, t1 - .015); g.gain.linearRampToValueAtTime(0, t1);
+    s.connect(f); f.connect(g); g.connect(efectos); g.connect(sala); s.start(t0); s.stop(t1 + .02);
+    [[2210, 1], [4420, .6], [3310, .4]].forEach(([fr, v]) => {               /* las dos rayas de metal que suben */
+      const o = A.createOscillator(), og = A.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(fr * .5, t0); o.frequency.exponentialRampToValueAtTime(fr * 1.5, t1);
+      og.gain.setValueAtTime(.0001, t0); og.gain.exponentialRampToValueAtTime(.045 * v, t1 - .02); og.gain.linearRampToValueAtTime(0, t1);
+      o.connect(og); og.connect(efectos); o.start(t0); o.stop(t1 + .02);
+    });
+    const o = A.createOscillator(), og = A.createGain();                   /* el piso que tiembla */
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(38, t0); o.frequency.exponentialRampToValueAtTime(96, t1);
+    const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+    og.gain.setValueAtTime(.0001, t0); og.gain.exponentialRampToValueAtTime(.32, t1 - .02); og.gain.linearRampToValueAtTime(0, t1);
+    o.connect(lp); lp.connect(og); og.connect(efectos); o.start(t0); o.stop(t1 + .02);
+  }
+  function estampido(t, f){                                               /* el "Hit": sub largo, estallido y cola de metal */
+    t = ya(t); f = f || 1;
+    const o = A.createOscillator(), g = A.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(88, t); o.frequency.exponentialRampToValueAtTime(31, t + 1.6);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1 * f, t + .012);
+    g.gain.setValueAtTime(1 * f, t + .35); g.gain.exponentialRampToValueAtTime(.0001, t + 2.3);
+    o.connect(g); g.connect(efectos); o.start(t); o.stop(t + 2.4);
+    soplo(efectos, t, .9, .55 * f, 'lowpass', 9000, 160, .6);              /* el estallido */
+    soplo(sala, t, .5, .5 * f, 'bandpass', 2400, 600, .7);                  /* lo que rebota en la sala */
+    [[293.66, .09], [587.33, .07], [440, .05], [880, .03]].forEach(([fr, v]) => {   /* la cola de metal: una quinta abierta */
+      const os = A.createOscillator(), gs = A.createGain();
+      os.type = 'triangle'; os.frequency.setValueAtTime(fr * .94, t); os.frequency.exponentialRampToValueAtTime(fr, t + .25);
+      gs.gain.setValueAtTime(.0001, t); gs.gain.exponentialRampToValueAtTime(v * f, t + .02); gs.gain.exponentialRampToValueAtTime(.0001, t + 2.2);
+      os.connect(gs); gs.connect(efectos); gs.connect(sala); os.start(t); os.stop(t + 2.3);
+    });
+  }
+  function gota(t, sube){            /* el nombre que se derrite */
+    tono(efectos, 'sine', sube ? 170 : 430, sube ? 430 : 170, t, .55, .2);
+    soplo(efectos, t, .5, .1, 'lowpass', sube ? 300 : 1800, sube ? 1800 : 300, 3);
+  }
+  function golpe(t){                 /* un título que entra al bajar: "Fast, Close, Airy" */
+    woosh('aireado', t, .9);
+  }
+  const tic = t => tono(efectos, 'triangle', 1500, 900, t, .035, .14);
+  function acierto(t){ tono(efectos, 'triangle', 880, 0, t, .14, .2); tono(efectos, 'triangle', 1318.5, 0, t + .09, .3, .2); }
+  const error = t => filtrado(efectos, 'square', 130, 0, t, .24, .16, 600, 200);
+
+  /* ── la música, de a un dieciseisavo ── */
+  function compas(n, t){
+    const s = n % 16, c = Math.floor(n / 16), ac = ACORDES[c % 4], vuelta = c % 8;
+    if (s % 4 === 0) tono(musica, 'sine', 145, 42, t, .3, .8);                                  /* bombo */
+    if (s === 4 || s === 12){ soplo(musica, t, .15, .26, 'bandpass', 1500, 1500, .9);            /* palmas */
+                              soplo(musica, t + .013, .12, .18, 'bandpass', 1900, 1900, .9); }
+    if (s % 4 === 2) soplo(musica, t, .055, .15, 'highpass', 7500, 7500);                        /* platillo */
+    else if (vuelta >= 4 && s % 2 === 1) soplo(musica, t, .03, .05, 'highpass', 8500, 8500);
+    if (s % 4 === 2 || s === 15) filtrado(musica, 'sawtooth', ac[0] * (s === 15 ? 4 : 2), 0, t, .2, .22, 520, 160);  /* bajo */
+    if (s === 0) ac[1].forEach((f, i) => filtrado(musica, 'sawtooth', f, i * 7 - 7, t, S16 * 16, .03, 500, 900, .35)); /* colchón */
+    if (vuelta >= 2){ const k = [0,3,6,8,11,14].indexOf(s);                                       /* punteo */
+      if (k >= 0){ const f = ac[1][(k + c) % 3] * 2;
+        filtrado(musica, 'sawtooth', f, 0, t, .22, .075, 3200, 500);
+        filtrado(musica, 'sawtooth', f, 0, t + S16 * 3, .2, .03, 2000, 400); } }
+    if (vuelta === 7 && s >= 12) soplo(musica, t, .08, .07 + .04 * (s - 12), 'bandpass', 2600, 2600, .8);  /* redoble */
+  }
+  function girar(){ while (prox < A.currentTime + .16){ compas(paso, prox); paso++; prox += S16; } }
+  function musicaDesde(t){ paso = 0; prox = t; if (!reloj) reloj = setInterval(girar, 40); girar(); }
+
+  /* ── lo que se llama desde la página ── */
+  function prender(){
+    if (A || !AC) return !!A;
+    try{ armar(new AC()); }catch(e){ A = null; return false; }
+    if (A.state === 'suspended') A.resume();
+    /* En iPhone el Web Audio obedece la tecla de silencio; un <audio>
+       mudo sonando cambia la sesión a "reproducción" y se escucha igual. */
+    try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    try{ const m = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); m.loop = true; m.play().catch(() => {}); }catch(e){}
+    if (tema) try{ A.createMediaElementSource(tema).connect(musica); }catch(e){}
+    if (boton){ boton.hidden = false; boton.addEventListener('click', () => {
+      /* con la canción terminada, el botón la vuelve a poner */
+      if (tema && activo && !sonando){ tocar(); return; }
+      activo = !activo;
+      master.gain.setTargetAtTime(activo ? .66 : .0001, A.currentTime, .03);
+      if (tema){ if (activo) tocar(); else { tema.pause(); sonando = false; } }
+      rotulo(); }); }
+    document.addEventListener('visibilitychange', () => { if (!A) return;
+      if (document.hidden){ A.suspend(); if (tema) tema.pause(); }
+      else { A.resume(); if (tema && sonando && activo) tema.play().catch(() => {}); } });
+    return true;
+  }
+  /* la entrada: los tiempos son los mismos de la animación del CSS */
+  function intro(t0){
+    woosh('limpio1', t0 + .36, .6);  destello(t0 + .36, 1);                    /* ¿ESTÁS */
+    woosh('limpio2', t0 + 1.06, .6); destello(t0 + 1.1, 1.26);                 /* PARA, con el destello */
+    woosh('limpio3', t0 + 1.79, .7); destello(t0 + 1.79, 1.5);                 /* ESTO? */
+    riserMetal(t0 + .2, t0 + 2.4);                                             /* sube por debajo de las tres… */
+    estampido(t0 + 2.6);                                                       /* …silencio, y el nombre: el cierre */
+    musica.gain.setValueAtTime(.0001, t0 + 2.55); musica.gain.exponentialRampToValueAtTime(tema ? .75 : .42, t0 + 3.4);
+    woosh('hueco', t0 + 4.84);                                                 /* el nombre se derrite… */
+    gota(t0 + 6.4, true);                                                      /* …y vuelve */
+  }
+  function entrar(t){
+    /* "Deep, Low, cinematic": crece mientras la entrada se apaga y pega
+       cuando el título de la portada cae. */
+    const p = t + .5;
+    tic(t); woosh('hondo', p, .8); estampido(p, .75); chasquido(p);
+    musica.gain.cancelScheduledValues(t); musica.gain.setValueAtTime(Math.max(.0001, musica.gain.value), t);
+    musica.gain.exponentialRampToValueAtTime(.9, p);
+    filtro.frequency.cancelScheduledValues(t); filtro.frequency.setValueAtTime(filtro.frequency.value, t);
+    filtro.frequency.setValueAtTime(filtro.frequency.value, t + .3);
+    filtro.frequency.exponentialRampToValueAtTime(17000, p + .05);
+    ultGolpe = t + 1.6;
+  }
+  const ahora = () => A.currentTime + .04;
+  return {
+    prender,
+    /* para el tocadiscos: tocar abre todo (aunque lo hayan silenciado con
+       el botón de abajo) y pausar frena solo la canción */
+    tocarCancion(){ if (!tema) return; prender(); if (!A) { tocar(); return; }
+      if (A.state === 'suspended') A.resume();
+      if (!activo){ activo = true; master.gain.setTargetAtTime(.66, A.currentTime, .03); }
+      filtro.frequency.cancelScheduledValues(A.currentTime); filtro.frequency.setTargetAtTime(17000, A.currentTime, .05);
+      musica.gain.cancelScheduledValues(A.currentTime); musica.gain.setTargetAtTime(.9, A.currentTime, .05);
+      tocar(); },
+    pausarCancion(){ if (!tema) return; tema.pause(); sonando = false; rotulo(); },
+    cancion: () => tema,
+    intro(){ if (!A) return; const t = ahora(); intro(t); if (tema){ tema.currentTime = 0; tocar(); } else musicaDesde(t + 2.55); },
+    entrar(){ if (!A) return; const t = ahora();
+      /* la canción salta a medio segundo antes de donde levanta: el
+         woosh crece ese medio segundo y el golpe cae con ella */
+      if (tema){ const s = Math.max(0, (C.entra || .5) - .5); if (saltable(s)) try{ tema.currentTime = s; }catch(e){} tocar(); }
+      else if (!reloj) musicaDesde(t + .02);
+      entrar(t); },
+    golpe(){ if (!A) return; const t = ahora(); if (t < ultGolpe + .5) return; ultGolpe = t; golpe(t + .3); },
+    tic(){ if (A) tic(ahora()); },
+    acierto(){ if (A) acierto(ahora()); },
+    error(){ if (A) error(ahora()); },
+    _: { armar, intro, entrar, compas, S16 }      /* para volcarlo a un archivo y medirlo */
+  };
+})();
+
+/* ══════════ LAS BOLAS DE BOLICHE Y LAS ESTRELLAS ══════════
+   Se dibujan, no son imágenes: cientos de espejitos sobre una esfera, con
+   sus rayos de luz y destellos. Cada bola ESTALLA una vez al verse (baja,
+   gira fuerte y se calma) y después gira con el dedo: al bajar la página,
+   al arrastrarla o al tocarla. Quieta si nadie la mueve. */
+const BOLAS = (function(){
+  const FIL = 22, COL = 44, INCL = .2;
+  const ci = Math.cos(INCL), si = Math.sin(INCL);
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
+  const LUZ = norm([-.4, -.5, .78]), BRILLO = norm([-.18, -.3, .94]);
+  const ruido = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3 + SEMILLA % 89) * 43758.5453; return s - Math.floor(s); };
+  const punto = (la, lo, g) => { const x = Math.cos(la) * Math.sin(lo + g), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo + g);
+    return { x: x * ci - y * si, y: x * si + y * ci, z }; };
+  const ESQ = [[-.45,-.45],[-.45,.45],[.45,.45],[.45,-.45]];
+  function estrella(k, x, y, r, a){
+    k.save(); k.translate(x, y); k.globalAlpha = a;
+    const h = k.createRadialGradient(0, 0, 0, 0, 0, r * .55);
+    h.addColorStop(0, 'rgba(255,248,220,.95)'); h.addColorStop(1, 'rgba(255,210,110,0)');
+    k.fillStyle = h; k.fillRect(-r, -r, r * 2, r * 2);
+    k.fillStyle = '#FFF6D8'; k.beginPath();
+    k.moveTo(0, -r);
+    k.quadraticCurveTo(r * .07, -r * .07, r, 0); k.quadraticCurveTo(r * .07, r * .07, 0, r);
+    k.quadraticCurveTo(-r * .07, r * .07, -r, 0); k.quadraticCurveTo(-r * .07, -r * .07, 0, -r);
+    k.fill(); k.restore();
+  }
+  function esfera(k, cx, cy, R, giro, fil, col){
+    k.fillStyle = '#1D1708'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    const dLa = Math.PI / fil, dLo = Math.PI * 2 / col, chispas = [];
+    for (let f = 0; f < fil; f++) for (let c = 0; c < col; c++){
+      const la = -Math.PI / 2 + (f + .5) * dLa, lo = (c + .5) * dLo, n = punto(la, lo, giro);
+      if (n.z < .02) continue;
+      const az = ruido(f, c);
+      const luz = Math.max(0, n.x * LUZ[0] + n.y * LUZ[1] + n.z * LUZ[2]);
+      const esp = Math.pow(Math.max(0, n.x * BRILLO[0] + n.y * BRILLO[1] + n.z * BRILLO[2]), 14);
+      const titila = Math.pow(Math.max(0, Math.sin(giro * 6 + az * 40)), 12) * (az > .8 ? 1 : .25);
+      const v = Math.max(0, Math.min(1, .12 + luz * .55 + az * .28 + (((f + c) & 1) ? .06 : -.04) + esp * .8 + titila));
+      /* de bronce hondo a oro y a blanco */
+      const rr = Math.round(Math.min(255, 40 + v * 300)), gg = Math.round(Math.min(255, 26 + v * v * 120 + v * 130)),
+            bb = Math.round(Math.min(255, 6 + v * v * v * 235));
+      k.beginPath();
+      ESQ.forEach(([a, b], q) => { const p = punto(la + a * dLa, lo + b * dLo, giro), X = cx + p.x * R, Y = cy + p.y * R;
+        if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fillStyle = 'rgb(' + rr + ',' + gg + ',' + bb + ')'; k.fill();
+      if (esp + titila > .45 && n.z > .25) chispas.push({ x: cx + n.x * R, y: cy + n.y * R, e: esp + titila });
+    }
+    const g = k.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    g.addColorStop(0, 'rgba(255,250,230,.16)'); g.addColorStop(.7, 'rgba(255,230,160,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+    k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    return chispas.sort((a, b) => b.e - a.e).filter((s, q, t) => t.slice(0, q).every(o => Math.hypot(o.x - s.x, o.y - s.y) > R * .42)).slice(0, 5);
+  }
+  /* la bola grande con sus rayos, sus luces sueltas y sus estrellas */
+  function escena(b, giro, fuerza){
+    const cv = b.cv, dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+    if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const k = cv.getContext('2d'); if (!k) return;
+    k.clearRect(0, 0, W, H);
+    const R = Math.min(W, H) * b.radio, cx = W / 2, cy = H * b.cy - (1 - b.baja) * H * .7;
+    const M = Math.max(W, H);
+    k.save(); k.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 20; i++){                                   /* los rayos */
+      const a = i / 20 * Math.PI * 2 + giro * .35 * (i & 1 ? 1 : -.6), an = .018 + ruido(i, 3) * .05;
+      const g = k.createRadialGradient(cx, cy, R * .9, cx, cy, M * .75);
+      const al = (.10 + .18 * ruido(i, 5)) * (.65 + fuerza * .9);
+      g.addColorStop(0, 'rgba(255,214,120,' + Math.min(.6, al).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,214,120,0)');
+      k.fillStyle = g; k.beginPath(); k.moveTo(cx, cy); k.arc(cx, cy, M * .75, a - an, a + an); k.closePath(); k.fill();
+    }
+    const halo = k.createRadialGradient(cx, cy, R * .8, cx, cy, R * (1.75 + fuerza * .5));
+    halo.addColorStop(0, 'rgba(255,205,100,' + (.42 + fuerza * .3).toFixed(2) + ')'); halo.addColorStop(1, 'rgba(255,205,100,0)');
+    k.fillStyle = halo; k.fillRect(0, 0, W, H);
+    b.puntos.forEach(p => {                                          /* las luces que tira */
+      const x = (((p.f + giro / 6.283 * p.v) % 1 + 1) % 1 * 1.1 - .05) * W, y = p.y * H, r = p.r * dpr * 2.6;
+      const g = k.createRadialGradient(x, y, 0, x, y, r);
+      const al = .3 + .6 * Math.abs(Math.sin(giro * 2.6 * p.v + p.f * 20));
+      g.addColorStop(0, 'rgba(255,232,170,' + al.toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,220,140,0)');
+      k.fillStyle = g; k.fillRect(x - r, y - r, r * 2, r * 2);
+    });
+    k.restore();
+    k.strokeStyle = '#8A7440'; k.lineWidth = Math.max(1, dpr * 1.2); k.beginPath(); k.moveTo(cx, 0); k.lineTo(cx, cy - R); k.stroke();
+    const chispas = esfera(k, cx, cy, R, giro, FIL, COL);
+    k.save(); k.globalCompositeOperation = 'lighter';
+    chispas.forEach((s, i) => estrella(k, s.x, s.y, R * (.09 + .1 * Math.min(1.4, s.e)) * (1 + fuerza * .6), Math.min(1, .55 + s.e * .4)));
+    b.astros.forEach(a => {                                          /* las estrellas del cielo */
+      const t = Math.abs(Math.sin(giro * 2.2 * a.v + a.fase));
+      estrella(k, a.x * W, a.y * H, a.r * dpr * (.55 + t * .75 + fuerza * .5), .25 + .75 * t);
+    });
+    k.restore();
+  }
+  const lista = [];
+  let pedido = 0;
+  function cuadro(ahora){
+    pedido = 0;
+    let sigue = false;
+    lista.forEach(b => {
+      if (!b.ve) return;
+      let fuerza = 0, extra = 0;
+      if (b.t0){
+        const t = (ahora - b.t0) / 1000;
+        if (t < b.dura){ const q = 1 - t / b.dura; fuerza = q * q; extra = (1 - q * q * q) * 7; 
+          const p = Math.min(1, t / 1.2); b.baja = 1 - Math.pow(1 - p, 3) * (b.cae ? 1 : 0); sigue = true; }
+        else { extra = 7; b.baja = 1; }
+      }
+      if (Math.abs(b.inercia) > .002){ b.dedo += b.inercia; b.inercia *= .95; fuerza = Math.max(fuerza, Math.min(.8, Math.abs(b.inercia) * 6)); sigue = true; }
+      escena(b, b.base + extra + b.dedo + (menosMovimiento ? 0 : scrollY / 260), fuerza);
+    });
+    if (sigue) pedir();
+  }
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(cuadro); };
+  function estallar(b){ if (menosMovimiento) return; b.t0 = performance.now(); pedir(); }
+  function crear(caja, i){
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); caja.appendChild(cv);
+    const rr = azar(SEMILLA + 70 + i), puntos = [], astros = [];
+    for (let q = 0; q < 26; q++) puntos.push({ y: .03 + rr() * .94, f: rr(), v: .4 + rr(), r: 2 + rr() * 4 });
+    for (let q = 0; q < 18; q++){ const x = rr(), y = rr();
+      if (Math.hypot(x - .5, (y - .5) * 1.2) < .3) continue;
+      astros.push({ x: .03 + x * .94, y: .03 + y * .94, r: 5 + rr() * 9, v: .5 + rr(), fase: rr() * 6 }); }
+    const b = { cv, puntos, astros, ve: false, base: rr() * 6, dedo: 0, inercia: 0, t0: 0, dura: 4.2, baja: 1,
+                radio: +caja.dataset.radio || .3, cy: +caja.dataset.cy || .5, cae: caja.hasAttribute('data-cae'), visto: false };
+    lista.push(b);
+    let x0 = null;
+    caja.addEventListener('pointerdown', e => { x0 = e.clientX; b.inercia = .12; pedir(); });
+    caja.addEventListener('pointermove', e => { if (x0 === null) return; b.inercia = (e.clientX - x0) / 140; x0 = e.clientX; pedir(); });
+    ['pointerup','pointercancel','pointerleave'].forEach(n => caja.addEventListener(n, () => { x0 = null; }));
+    return b;
+  }
+  function arrancar(){
+    $$('[data-bola]').forEach(crear);
+    if ('IntersectionObserver' in window){
+      const ojo = new IntersectionObserver(es => es.forEach(e => {
+        const b = lista.find(x => x.cv === e.target); if (!b) return;
+        b.ve = e.isIntersecting; if (b.ve){ pedir(); if (!b.visto && !document.documentElement.classList.contains('cerrado') && !b.cv.closest('#sobre')){ b.visto = true; estallar(b); } } }), {threshold:.12});
+      lista.forEach(b => ojo.observe(b.cv));
+    } else lista.forEach(b => { b.ve = true; });
+    if (!menosMovimiento) addEventListener('scroll', pedir, {passive:true});
+    addEventListener('resize', pedir);
+    pedir();
+  }
+  return { arrancar, pedir, esfera, estrella,
+    de: sel => lista.filter(b => b.cv.closest(sel)),
+    estallar: sel => lista.filter(b => b.cv.closest(sel)).forEach(b => { b.visto = true; estallar(b); }) };
+})();
+BOLAS.arrancar();
+
+/* ══════════ la bolita que baja con vos ══════════ */
+(function(){
+  const g = $('#guia'); if (!g) return;
+  const cv = $('canvas', g), hilo = $('i', g), dpr = Math.min(devicePixelRatio || 1, 2), S = 28;
+  cv.width = cv.height = S * dpr;
+  const k = cv.getContext('2d');
+  function mover(){
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = menosMovimiento ? 0 : Math.max(0, Math.min(1, max > 0 ? scrollY / max : 0));
+    const y = 14 + p * (innerHeight - 140);
+    hilo.style.height = y + 'px'; cv.style.transform = 'translateY(' + y + 'px)';
+    k.clearRect(0, 0, cv.width, cv.height);
+    const fin = p > .985, c = S * dpr / 2;
+    BOLAS.esfera(k, c, c, c * (fin ? .72 : .66), scrollY / 90, 9, 18);
+    BOLAS.estrella(k, c - c * .3, c - c * .3, c * (fin ? .95 : .25 + .4 * Math.abs(Math.sin(scrollY / 130))), 1);
+    g.classList.toggle('llego', fin);
+  }
+  let pedido = false;
+  addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(() => { pedido = false; mover(); }); } }, {passive:true});
+  addEventListener('resize', mover); mover();
+})();
+
+/* ══════════ las estrellas de cada sección: se encienden una vez ══════════ */
+$$('main .seccion').forEach((s, i) => {
+  if (s.id === 'portada') return;
+  const r = azar(SEMILLA + 500 + i), caja = document.createElement('div');
+  caja.className = 'cielo ap'; caja.setAttribute('aria-hidden', 'true');
+  let h = '';
+  for (let q = 0; q < 12; q++){
+    const x = q % 2 ? 1 + r() * 5 : 92 + r() * 5, t = 8 + r() * 12;
+    h += '<i style="left:' + x.toFixed(1) + '%;top:' + (r() * 96).toFixed(1) + '%;width:' + t.toFixed(0) + 'px;height:' + t.toFixed(0) + 'px;--d:' + (r() * 1.4).toFixed(2) + 's"></i>';
+  }
+  caja.innerHTML = h; s.appendChild(caja);
+});
+
+/* ══════════ el tocadiscos ══════════ */
+(function(){
+  const sec = $('#musica'), a = SONIDO.cancion();
+  if (!sec) return;
+  if (!a){ sec.remove(); return; }
+  sec.hidden = false;
+  const pl = $('#player'), boton = $('#rPlay'), av = $('#rAvance'), ahora = $('#tAhora'), total = $('#tTotal');
+  /* los surcos del vinilo, con la semilla de la fecha */
+  const g = $('#surcos'); if (g){ const rr = azar(SEMILLA + 7); let h = '';
+    for (let rad = 40; rad < 96; rad += 1.6 + rr() * 1.6) h += '<circle cx="100" cy="100" r="' + rad.toFixed(1) + '" stroke-width="' + (.4 + rr() * .6).toFixed(2) + '"/>';
+    g.innerHTML = h; }
+  const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const pintar = () => {
+    const d = a.duration || 0, c = a.currentTime || 0, va = !a.paused && !a.ended;
+    pl.classList.toggle('suena', va);
+    boton.setAttribute('aria-label', va ? 'Pausar la música' : 'Escuchar la música');
+    ahora.textContent = mmss(c); if (d && isFinite(d)) total.textContent = mmss(d);
+    av.style.strokeDashoffset = d ? String(1000 * (1 - c / d)) : '1000';
+  };
+  ['play', 'pause', 'timeupdate', 'ended', 'loadedmetadata', 'durationchange', 'seeked'].forEach(e => a.addEventListener(e, pintar));
+  boton.addEventListener('click', () => { if (a.paused || a.ended) SONIDO.tocarCancion(); else SONIDO.pausarCancion(); });
+  const mover = s => { try{ const d = a.duration || 0; a.currentTime = Math.max(0, Math.min(d ? d - .3 : 0, a.currentTime + s)); }catch(e){} pintar(); };
+  $('#rAtras').addEventListener('click', () => mover(-10));
+  $('#rAde').addEventListener('click', () => mover(10));
+  pintar();
+})();
+
+/* ══════════ aparecer al bajar ══════════
+   Arranca recién cuando se entra: lo de la portada tiene que golpear
+   cuando se ve, no atrás de la entrada. */
+function despertar(){
+  const todo = $$('.ap, .tit');
+  if (!('IntersectionObserver' in window) || menosMovimiento){ todo.forEach(n => n.classList.add('entro')); return; }
+  const ojo = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('entro'); ojo.unobserve(e.target);
+      if (e.target.classList.contains('tit')) SONIDO.golpe(); }
+  }), {threshold:.18, rootMargin:'0px 0px -6% 0px'});
+  todo.forEach(n => ojo.observe(n));
+}
+
+/* ══════════ la entrada ══════════ */
+(function(){
+  const sobre = $('#sobre'), raiz = document.documentElement;
+  if (!sobre){ despertar(); return; }
+  raiz.classList.add('cerrado');
+  scrollTo(0, 0);
+  tramar($('#ruido'), luzRuido, 2.2);
+  const b0 = $('.goo .b');
+  if (b0) b0.addEventListener('animationend', () => $('.goo').classList.remove('liquido'));
+  let abierto = false, arranco = false;
+  /* El primer toque en cualquier parte arranca la entrada, con sonido. */
+  function arrancar(){
+    if (arranco || abierto) return; arranco = true;
+    SONIDO.prender();
+    sobre.classList.remove('espera'); sobre.classList.add('va');
+    setTimeout(() => BOLAS.estallar('#sobre'), 2550);
+    SONIDO.intro();
+  }
+  if (!menosMovimiento){
+    sobre.classList.add('espera');
+    sobre.addEventListener('click', e => { if (!e.target.closest('#abrir')) arrancar(); });
+  } else $('.goo').classList.remove('liquido');
+  $('#abrir').addEventListener('click', () => {
+    if (abierto) return; abierto = true;
+    SONIDO.prender(); SONIDO.entrar();
+    sobre.classList.add('abierto');
+    raiz.classList.remove('cerrado');
+    setTimeout(despertar, menosMovimiento ? 0 : 260);
+    setTimeout(() => BOLAS.estallar('#portada'), 250);
+    setTimeout(() => sobre.remove(), menosMovimiento ? 0 : 700);
+  });
+})();
+
+/* ══════════ lo que se mueve con el dedo ══════════ */
+(function(){
+  if (menosMovimiento){ const a = $('#aca'); if (a) a.classList.add('llego'); return; }
+  const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
+  const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
+  let llego = false;
+  const suave = t => t * t * (3 - 2 * t);
+  let largo = 0;
+  if (ruta){ largo = ruta.getTotalLength(); ruta.style.strokeDasharray = largo; ruta.style.strokeDashoffset = largo; }
+  if (riel) riel.style.transform = 'scaleY(0)';
+  const entre = (v) => Math.max(0, Math.min(1, v));
+  let pedido = false;
+  function mover(){
+    pedido = false;
+    const H = innerHeight;
+    cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > H + 40) return;
+      c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -260) + c.k * (H - r.top) * .5) + 'px)'; });
+    if (ruta && mapa){ const r = mapa.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const p = entre((H * .95 - r.top) / (r.height * .95));
+        if (plano) plano.style.transform = 'rotateX(' + ((1 - suave(entre(p * 1.6))) * 52).toFixed(2) + 'deg) scale(' + (1.12 - .12 * entre(p * 1.6)).toFixed(3) + ')';
+        const k = entre((p - .25) / .6);
+        ruta.style.strokeDashoffset = largo * (1 - k);
+        if (auto){ const q = ruta.getPointAtLength(largo * k);
+          [auto, halo].forEach(n => { n.setAttribute('cx', q.x.toFixed(1)); n.setAttribute('cy', q.y.toFixed(1)); }); }
+        if (k >= .999 && !llego){ llego = true; ponerCartel(); aca.classList.add('llego'); SONIDO.acierto(); }
+        else if (k < .9 && llego){ llego = false; aca.classList.remove('llego'); }
+      } }
+    if (riel && plan){ const r = plan.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H) riel.style.transform = 'scaleY(' + entre((H * .7 - r.top) / r.height) + ')'; }
+  }
+  addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } }, {passive:true});
+  mover();
+})();
+
+/* ══════════ la cuenta regresiva ══════════
+   El objetivo sale de la cadena CON su zona (−03:00). */
+(function(){
+  const d = $('#cD'), h = $('#cH'), m = $('#cM'), s = $('#cS');
+  if (!d) return;
+  const fz = /T/.test(CONFIG.fiesta) ? CONFIG.fiesta : CONFIG.fiesta + 'T00:00:00-03:00';
+  const destino = new Date(fz).getTime();
+  if (!destino) return;
+  const dd = n => String(n).padStart(2,'0');
+  function vuelta(){
+    const falta = destino - Date.now();
+    if (falta <= 0){ d.textContent = h.textContent = m.textContent = s.textContent = '0'; return true; }
+    const t = Math.floor(falta/1000);
+    d.textContent = Math.floor(t/86400);
+    h.textContent = dd(Math.floor(t%86400/3600));
+    m.textContent = dd(Math.floor(t%3600/60));
+    s.textContent = dd(t%60);
+    return false;
+  }
+  if (!vuelta()) setInterval(vuelta, 1000);
+})();
+
+/* ══════════ el calendario ══════════
+   Por componentes, sin zona. La semana arranca el lunes. */
+(function(){
+  const caja = $('#calendario');
+  if (!caja || !F) { if (caja) caja.remove(); return; }
+  const primero = (new Date(F.anio, F.mes-1, 1).getDay() + 6) % 7;
+  const cuantos = new Date(F.anio, F.mes, 0).getDate();
+  const celdas = [];
+  for (let i = 0; i < primero; i++) celdas.push('');
+  for (let dia = 1; dia <= cuantos; dia++) celdas.push(dia);
+  while (celdas.length % 7) celdas.push('');
+  const marca = '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M44 9C24 6 8 20 9 41c1 20 17 32 35 30 18-2 29-17 27-35C69 19 56 8 38 10"/></svg>';
+  let filas = '';
+  for (let i = 0; i < celdas.length; i += 7)
+    filas += '<tr>' + celdas.slice(i, i+7).map(dia =>
+      dia === '' ? '<td></td>' : dia === F.dia ? '<td class="elDia">' + marca + dia + '</td>' : '<td>' + dia + '</td>').join('') + '</tr>';
+  caja.innerHTML =
+    '<p class="mes"><span>' + esc(MESES[F.mes-1]) + '</span><span>' + F.anio + '</span></p>' +
+    '<table role="presentation"><thead><tr>' + ['L','M','M','J','V','S','D'].map(x => '<th>' + x + '</th>').join('') +
+    '</tr></thead><tbody>' + filas + '</tbody></table>';
+})();
+
+/* ══════════ la trivia ══════════ */
+(function(){
+  const caja = $('#tCaja'), T = CONFIG.trivia || [];
+  if (!caja) return;
+  if (!T.length){ $('#trivia').remove(); return; }
+  let n = 0, bien = 0;
+  const dd = x => String(x).padStart(2,'0');
+  function pregunta(){
+    const q = T[n];
+    caja.innerHTML = '<p class="mini">' + dd(n+1) + ' / ' + dd(T.length) + '</p><p class="t-preg">' + esc(q.p) + '</p>' +
+      '<div class="t-opc">' + q.o.map((o, i) => '<button type="button" data-i="' + i + '"><small>' + 'ABCD'[i] + '</small>' + esc(o) + '</button>').join('') + '</div>';
+    $$('.t-opc button', caja).forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i;
+      $$('.t-opc button', caja).forEach(x => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add('era'); });
+      if (i === q.ok){ bien++; SONIDO.acierto(); } else { b.classList.add('no'); SONIDO.error(); }
+      caja.insertAdjacentHTML('beforeend', '<button type="button" class="pildora llena-n t-sig">' +
+        (n + 1 < T.length ? 'Siguiente' : 'Ver cómo me fue') + '</button>');
+      $('.t-sig', caja).addEventListener('click', () => { n++; if (n < T.length) pregunta(); else fin(); });
+    }));
+  }
+  function fin(){
+    const frase = bien === T.length ? 'Puntaje perfecto. Te ganaste un lugar cerca de la pista.'
+                : bien ? 'Nada mal. Lo que falta lo repasamos esa noche.'
+                       : 'Ni una. Vení igual: hay tiempo de conocernos.';
+    caja.innerHTML = '<div class="t-fin"><p class="mini">Tu resultado</p><b>' + bien + '/' + T.length + '</b><p class="cuerpo">' + frase + '</p>' +
+      '<button type="button" class="pildora t-sig" style="margin-top:18px">Jugar de nuevo</button></div>';
+    $('.t-sig', caja).addEventListener('click', () => { n = 0; bien = 0; pregunta(); });
+  }
+  pregunta();
+})();
+
+/* ══════════ el cartel del mapa va pegado al pin ══════════ */
+var ponerCartel = () => {};
+(function(){
+  const pin = $('.mapa .pin'), aca = $('.mapa .aca'), mapa = $('#mapa');
+  if (!pin || !aca) return;
+  /* el cartel va a la izquierda del pin si a la derecha no entra */
+  const poner = () => { const p = pin.getBoundingClientRect(), m = mapa.getBoundingClientRect();
+    if (!m.width) return;
+    let x = p.right - m.left + 10;
+    if (x + aca.offsetWidth > m.width - 8) x = p.left - m.left - 24 - aca.offsetWidth;
+    aca.style.left = Math.max(8, x) + 'px'; aca.style.top = (p.top - m.top - 30) + 'px'; };
+  ponerCartel = poner;
+  poner(); addEventListener('resize', poner); addEventListener('load', poner);
+})();
+
+
+/* ══════════ el logo del cierre ══════════
+   La <img> la crea el JS y aparece recién cuando cargó: si el archivo
+   falta, quedan los haces como antes y no un cuadrado roto. */
+(function(){
+  const caja = $('.final'); if (!caja || !CONFIG.logo) return;
+  const im = new Image();
+  im.className = 'logo'; im.alt = (CONFIG.quien || '') + ' Fest'; im.decoding = 'async';
+  im.onload = () => {
+    caja.classList.add('con-logo');
+    caja.appendChild(im);
+    if (menosMovimiento || !('IntersectionObserver' in window)){ im.classList.add('entro'); return; }
+    const ojo = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting){ im.classList.add('entro'); ojo.disconnect(); SONIDO.golpe(); }
+    }), {threshold:.35});
+    ojo.observe(caja);
+  };
+  im.src = CONFIG.logo;
+})();
+
+/* ══════════ la playlist lleva al renglón de la canción ══════════ */
+(function(){
+  const b = $('#irTema'); if (!b) return;
+  b.addEventListener('click', () => {
+    const y = $('#yaFue'), t = $('#fTema');
+    const a = (y && !y.hidden) ? y : t; if (!a) return;
+    a.scrollIntoView({behavior: menosMovimiento ? 'auto' : 'smooth', block:'center'});
+    if (a === t) setTimeout(() => t.focus({preventScroll:true}), menosMovimiento ? 0 : 700);
+  });
+})();
+
+/* ══════════ marcar la opción elegida ══════════ */
+(function(){
+  const pinta = () => $$('.radios label').forEach(l => l.classList.toggle('elegida', $('input', l).checked));
+  $$('.radios input').forEach(r => r.addEventListener('change', () => { pinta(); SONIDO.tic(); }));
+  pinta();
+})();
+
+/* ══════════ el pie: "Click Eterno" va a WhatsApp ══════════
+   Es el único renglón nuestro en toda la invitación y es por donde entra
+   el próximo cliente: el que la recibe y le gusta toca ahí. El mensaje
+   DICE DE QUÉ INVITACIÓN VIENE, así del otro lado se sabe qué está
+   mirando el que escribe sin tener que preguntarlo. El nombre sale de
+   `CONFIG.quien`, no escrito a mano.
+   El `href` del HTML apunta al sitio a propósito: si el JS no corre, el
+   enlace lleva igual a algún lado. Y el logo de WhatsApp se pone ACÁ, en
+   el mismo lugar donde se arma el enlace: sin JS el enlace va al sitio, y
+   ahí un logo de WhatsApp sería una promesa que no se cumple. */
+(function(){
+  const a = $('.firma a');
+  if (!a) return;
+  const TEL = '5493412506451';   /* 341 250-6451, el del negocio */
+  const texto = 'Hola Click Eterno! Vi la invitación de ' + (CONFIG.quien || '') +
+                ' y quiero consultar por una invitación para mi fiesta.';
+  a.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(texto);
+  /* fill-rule evenodd: sin eso el globo y el auricular se rellenan los dos
+     y queda una mancha en vez de un logo. */
+  a.insertAdjacentHTML('afterbegin',
+    '<svg class="ico-wsp" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">' +
+    '<path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2"/></svg>');
+})();
+
+
+/* ══════════════════════════════════════════════════════════════════
+   LA CONFIRMACIÓN
+   Portada tal cual de la de Mia, que es la que está medida contra una
+   fiesta de verdad. Lo que trae y por qué:
+
+   · UNA COMIDA POR PERSONA. Eligiendo 5 personas salía una sola opción
+     de comida y el salón recibía cinco platos sin TACC.
+   · EL QUE DICE QUE NO no llena lo que no es suyo. `new FormData(form)`
+     manda TODO lo que esté en el formulario, esté a la vista o no, así
+     que a la planilla le llegaba una fila que dice NO VIENE con
+     "Cuántos: 4" — justo la columna con la que se arman las mesas. Por
+     eso van `hidden` Y `disabled`: lo segundo es lo único que hace que
+     no viajen.
+   · UN SOLO VIAJE. El POST se manda pidiendo leer la respuesta.
+   · Y LA REGLA MÁS VIEJA DEL PROYECTO: si no sabemos que llegó, la
+     pantalla NO dice que llegó.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  const form = $('#rsvp'), aviso = $('#aviso'), boton = $('#enviar');
+  if (!form) return;
+
+  const decir = (txt, clase) => {
+    aviso.textContent = txt;
+    aviso.className = 'aviso' + (clase ? ' ' + clase : '');
+  };
+
+  /* El Apps Script nuevo contesta JSON: {"ok":true}. El viejo contestaba
+     el texto "si". Se aceptan los dos: leerlo mal no se ve como un error,
+     se ve como "no pudimos confirmar" arriba de una confirmación que SÍ
+     se guardó, y el invitado la manda de nuevo. */
+  async function llego(nombre){
+    try{
+      /* `evento` es de la planilla CENTRAL y acá no hay: ésta tiene la
+         suya. Mandado igual viajaría la cadena "undefined". */
+      const r = await fetch(CONFIG.endpoint +
+                            (CONFIG.evento ? '?evento=' + encodeURIComponent(CONFIG.evento) + '&' : '?') +
+                            'confirmado=' + encodeURIComponent(nombre),
+                            {cache:'no-store'});
+      if (!r.ok) return false;
+      const t = (await r.text()).trim();
+      try{
+        const d = JSON.parse(t);
+        if (d && typeof d.ok === 'boolean') return d.ok;
+      }catch(e){}
+      const p = t.toLowerCase();
+      return p === 'si' || p === 'sí' || p === 'true' || p === '1';
+    }catch(e){ return false; }
+  }
+
+  /* ── los nombres y las comidas de los que vienen ── */
+  (function(){
+    const sel = $('#fLugares'), caja = $('#acomp');
+    if (!sel || !caja) return;
+    const viene = () => { const r = $('input[name="Confirma"]:checked');
+      return !r || r.value === 'Sí'; };
+    const soloSiViene = ['#fLugares', '#fComida', '#fTema'];
+    /* Es una ELECCIÓN y no un campo libre: escrito a mano llegan
+       "celiaco", "CELÍACA", "sin tacc" y "no como gluten" en la misma
+       columna, y el que le pasa las comidas al salón las tiene que
+       ordenar a mano. */
+    const COMIDAS = ['Ninguno','Vegetariano','Celíaco','Diabético','Hipertenso',
+                     'No tolerante a la lactosa','Otro'];
+    const opciones = () => COMIDAS.map(o => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
+    /* Lo escrito vive AFUERA de `pintar`. Adentro se perdía en el único
+       caso que importa: contestar "no voy a poder" borra los renglones, y
+       al volver al "sí" ya no había de dónde leerlos. */
+    const tenia = {};
+    const pintar = () => {
+      const va = viene();
+      soloSiViene.forEach(q => {
+        const nodo = $(q); if (!nodo) return;
+        const campo = nodo.closest('.campo');
+        if (campo) campo.hidden = !va;
+        nodo.disabled = !va;
+      });
+      const n = va ? Math.max(1, +sel.value || 1) : 1;
+      $$('input,select', caja).forEach(i => { if (i.name) tenia[i.name] = i.value; });
+      let h = '';
+      for (let k = 2; k <= n; k++){
+        /* Los nombres de los campos SON los títulos de las columnas, y el
+           Apps Script crea la columna sola la primera vez que llega una
+           que no conocía: del otro lado no hay nada que tocar. */
+        const nom = 'Invitado ' + k, com = 'Comida ' + k;
+        h += '<div class="persona">' +
+               '<div class="quien">Invitado ' + k + '</div>' +
+               '<div class="campo"><label for="fInv' + k + '">Nombre y apellido</label>' +
+                 '<input id="fInv' + k + '" name="' + nom + '" type="text" autocomplete="name"' +
+                 ' value="' + esc(tenia[nom] || '') + '"></div>' +
+               '<div class="campo"><label for="fCom' + k + '">¿Algún requerimiento en su comida?</label>' +
+                 '<select id="fCom' + k + '" name="' + com + '">' + opciones() + '</select>' +
+                 '<input id="fCom' + k + 'Otro" type="text" placeholder="Contanos cuál"' +
+                 ' style="margin-top:10px;display:none" aria-label="Qué comida">' +
+               '</div>' +
+             '</div>';
+      }
+      caja.innerHTML = h;
+      $$('select', caja).forEach(se => { if (tenia[se.name]) se.value = tenia[se.name]; });
+      $$('select', caja).forEach(verOtro);
+    };
+    /* "Otro" abre su campito y lo cierra al cambiar de opción. El campo NO
+       tiene `name`: lo que viaja es la columna de la comida, con el texto
+       adentro (lo reemplaza el envío). */
+    function verOtro(se){
+      const otro = document.getElementById(se.id + 'Otro');
+      if (!otro) return;
+      const hay = se.value === 'Otro';
+      otro.style.display = hay ? 'block' : 'none';
+      if (!hay) otro.value = '';
+    }
+    caja.addEventListener('change', e => { if (e.target.tagName === 'SELECT') verOtro(e.target); });
+
+    const comida1 = $('#fComida');
+    if (comida1){
+      comida1.innerHTML = opciones();
+      comida1.addEventListener('change', () => verOtro(comida1));
+    }
+
+    sel.addEventListener('change', pintar);
+    $$('input[name="Confirma"]').forEach(r => r.addEventListener('change', pintar));
+    pintar();
+  })();
+
+  /* ── el que ya confirmó en ESTE aparato ──
+     El caso que de verdad llena la planilla es el mismo invitado
+     volviendo a abrir el link de WhatsApp dos días después y completando
+     todo otra vez. Confirmado una vez, la pantalla le muestra un cartel
+     con su nombre EN LUGAR del formulario. Queda el botón para cambiar
+     la respuesta, que es el otro caso real —el que pasó de "no" a "sí"—.
+     Se guarda SOLO cuando la confirmación llegó de verdad: guardarlo en
+     la muestra sería decirle "ya confirmaste" cuando no se mandó a
+     ningún lado. */
+  const LLAVE = 'ce:rsvp:' + location.pathname;
+  const leerYa = () => { try{ return JSON.parse(localStorage.getItem(LLAVE) || 'null'); }
+                         catch(e){ return null; } };
+  const guardarYa = (nombre, confirma) => { try{
+    localStorage.setItem(LLAVE, JSON.stringify({nombre, confirma}));
+  }catch(e){} };
+
+  const cartel = $('#yaFue');
+  const diaFiesta = F ? F.dia + ' de ' + MESES[F.mes-1] : 'la fiesta';
+  function pintarYa(){
+    const y = leerYa();
+    if (!y || !y.nombre){ cartel.hidden = true; form.hidden = false; return; }
+    cartel.hidden = false;
+    form.hidden = true;
+    cartel.innerHTML =
+      '<p class="ante" style="margin:0">Ya confirmaste</p>' +
+      '<p class="ya-nom">' + esc(y.nombre) + '</p>' +
+      '<p class="cuerpo" style="margin:0 0 4px">' +
+      (y.confirma === 'No' ? 'Nos avisaste que no vas a poder venir. Gracias por decirlo.'
+                           : 'Te esperamos el ' + diaFiesta + '.') + '</p>' +
+      '<button class="btn hueco" type="button" id="cambiarYa">Cambiar mi respuesta</button>';
+    /* El cartel nace con `.ap`, o sea escondido hasta que el observador lo
+       deja entrar — y lo acaba de dibujar el JS, así que puede haberse
+       perdido la vuelta. Se lo deja entrar a mano. */
+    cartel.classList.add('entro');
+    $('#cambiarYa').addEventListener('click', () => {
+      cartel.hidden = true;
+      form.hidden = false;
+      /* Escondido, el formulario nunca intersecó: sin esto vuelve a
+         aparecer recortado y no hay ningún error que lo diga. */
+      form.classList.add('entro');
+      $('#fNombre').value = y.nombre;
+      $('#fNombre').focus();
+    });
+  }
+  pintarYa();
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const nombre = ($('#fNombre').value || '').trim();
+    if (nombre.length < 3){ decir('Escribí tu nombre y apellido.', 'mal'); $('#fNombre').focus(); return; }
+
+    /* Nada viene preseleccionado y hay que elegir. Con el "Sí" puesto de
+       fábrica, el que toca Confirmar sin leer manda un sí que no quiso
+       decir — y eso se paga en comida encargada para gente que no va. */
+    if (!$('input[name="Confirma"]:checked')){
+      decir('Decinos si venís o no.', 'mal');
+      $('.radios').scrollIntoView({block:'center'});
+      return;
+    }
+
+    /* CADA PERSONA QUE VIENE, CON SU NOMBRE (pedido del dueño, 24/11/2026).
+       Con "Cuántos: 4" y los acompañantes en blanco, el tablero mostraba
+       tres "(sin nombre)" y nadie sabía a quién sentar. */
+    const faltaNombre = Array.from(document.querySelectorAll('#acomp input[name^="Invitado "]'))
+      .find(i => !i.disabled && (i.value || '').trim().length < 2);
+    if ($('input[name="Confirma"]:checked').value === 'Sí' && faltaNombre){
+      decir('Escribí el nombre y apellido de cada persona que viene con vos.', 'mal');
+      faltaNombre.focus();
+      return;
+    }
+
+    if (!CONFIG.endpoint){
+      /* Es una muestra. Se dice, no se simula un "listo" que sería falso. */
+      decir('Esto todavía es una muestra: la confirmación no se manda a ningún lado. ' +
+            'En la de verdad, acá te decimos que llegó.', 'bien');
+      return;
+    }
+
+    boton.disabled = true;
+    decir('Mandando…');
+
+    /* Donde eligieron "Otro", lo que va a la planilla es lo que
+       escribieron, no la palabra "Otro": el que le pasa las comidas al
+       salón necesita leer "sin frutos secos". */
+    const fd = new FormData(form);
+    /* A qué pestaña de la planilla central va. No es una respuesta de
+       nadie: la planilla lo usa para elegir la hoja y no lo guarda como
+       columna. */
+    /* Sólo si hay: el doPost crea una columna con el nombre de cada
+       campo que le llega, así que un `evento` vacío le deja al cliente
+       una columna "evento" inútil en su planilla. */
+    if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    $$('select', form).forEach(se => {
+      if (se.name && se.value === 'Otro'){
+        const otro = document.getElementById(se.id + 'Otro');
+        const txt = otro && otro.value.trim();
+        fd.set(se.name, txt ? txt : 'Otro (sin detalle)');
+      }
+    });
+
+    try{
+      let entro = false;
+      try{
+        const r = await fetch(CONFIG.endpoint, {method:'POST', body:fd});
+        if (r.ok){
+          const t = (await r.text()).trim();
+          try{ const d = JSON.parse(t); entro = !!(d && d.ok); }catch(e){ entro = /ok/i.test(t); }
+        }
+      }catch(e){
+        /* Sin permiso para leer la respuesta: se manda a ciegas y se
+           pregunta. Dos intentos cortos en vez de una espera fija larga:
+           casi siempre contesta en el primero. */
+        await fetch(CONFIG.endpoint, {method:'POST', mode:'no-cors', body:fd});
+        for (let i = 0; i < 2 && !entro; i++){
+          await new Promise(res => setTimeout(res, i ? 1500 : 500));
+          entro = await llego(nombre);
+        }
+      }
+
+      if (entro){
+        const r = $('input[name="Confirma"]:checked');
+        guardarYa(nombre, r ? r.value : '');
+        decir('¡Listo, ' + nombre.split(' ')[0] + '! Nos vemos el ' + (F ? F.dia : '') + '.', 'bien');
+        pintarYa();
+      }
+      else decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }catch(e){
+      decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }
+    boton.disabled = false;
+  });
+})();
+
+</script>
+</body>
+</html>

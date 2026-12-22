@@ -188,7 +188,13 @@ console.log('\n─── el nombre de otra clienta ───');
       const esc = nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       /* El borde no es \b: ni una letra ni un dígito, así que "almi15"
          —la carpeta— no cuenta como nombrar a Almi. */
-      if (new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])', 'iu').test(limpio)){
+      /* "Luz" es además una palabra ("la luz", "Luces"): para esos nombres
+         solo cuenta usado como persona (después de "de", "para" o "Te espero"). */
+      const borde = '(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])';
+      const hallado = ['Luz'].includes(nombre)
+        ? new RegExp('(\\bde|\\bpara|XV de|espero,(<br>)?)\\s+' + esc + '($|[^\\p{L}\\p{N}])', 'u').test(limpio)
+        : new RegExp(borde, 'iu').test(limpio);
+      if (hallado){
         mal(`"${c}" nombra a "${nombre}", que es la clienta de "${otra}"`);
         cruces++;
       }
