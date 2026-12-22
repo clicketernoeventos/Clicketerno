@@ -732,7 +732,7 @@ const CONFIG = {
   titular: "",
   tema: "oro",
   evento: "",
-  endpoint: ""                     // HUECO · su planilla
+  endpoint: "https://script.google.com/macros/s/AKfycby-6qM5QFpIEulHB5fNxuxReZDw31UKnBdzGxDV-F2dll_t8Wb-sxXD936JyHHilrrjqw/exec"
 };
 
 if (!document.documentElement.hasAttribute('data-tema')) document.documentElement.setAttribute('data-tema', CONFIG.tema || 'negro');
@@ -1864,6 +1864,9 @@ var ponerCartel = () => {};
        campo que le llega, así que un `evento` vacío le deja al cliente
        una columna "evento" inútil en su planilla. */
     if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    /* el código de familia del link (?f=) vuelve en "Familia" */
+    try{ const fam = (new URLSearchParams(location.search).get('f') || '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
+         if (fam) fd.set('Familia', fam); }catch(e){}
     $$('select', form).forEach(se => {
       if (se.name && se.value === 'Otro'){
         const otro = document.getElementById(se.id + 'Otro');
