@@ -2541,7 +2541,7 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
-- **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: hasta cuándo se confirma y la **/exec** de su planilla (sin ella el formulario avisa que es muestra; con ella se suma `luz/listado`).
+- **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: hasta cuándo se confirma. *(La /exec ya está conectada; el tablero vive en `/luz/listado`; falta ver entrar una confirmación de prueba.)*
 
 - **Boleto de respuesta + topes + borrar desde el panel (18/12/2026):** hecho en `magnolia15/` (muestra) y en `invitaciones/plantilla-panel/` y `apps-script/evento-nuevo.gs.txt` (versión 3). Falta: (1) pasar el boleto a las tarjetas nuevas con planilla (copiar la sección `#confirmar` de magnolia15 y adaptar colores); (2) las planillas ya entregadas no tienen los topes ni el borrado hasta pegar el código nuevo y *Versión nueva* (los botones del panel no aparecen en ellas); (3) a magnolia15 todavía le falta planilla propia si se vende con confirmación en vivo.
 
