@@ -5508,3 +5508,13 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **og.jpg** tipográfica. Pruebas: `invitacion_mirar` y `invitaciones` sin fallas.
 
 **malena15 — decimoquinta vuelta (18/12/2026).** El dueño pidió sacar la foto de portada y dejar solo la de cierre: la portada vuelve a ser la dibujada (óvalo con el nombre) y se borró `foto1.webp` del repo.
+
+## luz — La fiesta de Luz (22/12/2026)
+
+**Pidió** (formulario del cliente y el dueño): Luz en cursiva dorada, 12/02/28, La Mansión del Rey (Vera Mujica 68), "Shake It Off" (la de *Sing*, mandó el MP3), "estrellas y bolas de boliche", confirmación sí, sin alias, fotos ni dress code. *"Con el estilo de Guada"*, que el inicio diga *"¿Estás listo para una noche inolvidable?"* y *"una bola que haga mucho brillo y animaciones"*.
+**Base**: `guada15/` en **negro y oro**. Sin trivia, plan ni frase de dress code (no los pidió). La entrada son tres golpes con su frase y el nombre salta a "¡Brilla!" (palabra nuestra).
+**La bola**: dibujada en canvas (mirrors dorados, rayos, luces y estrellas). Estalla una vez al verse, después gira con el scroll o con el dedo. Tres: entrada, portada y cierre, más la bolita con hilo que baja al costado.
+**Mapa**: el real de La Mansión del Rey (copiado de `pia18/`). **Canción**: tocadiscos de oro (de `gonzalo50/`), entra desde el principio.
+**La prueba de nombres cruzados**: "Luz" es también una palabra; para ese nombre solo cuenta usado como persona.
+**La contraseña del tablero es su mail** (va en la copia del Apps Script, nunca acá).
+**Faltan**: hora, qué se festeja (no dice XV), hasta cuándo se confirma, la `/exec`. Permiso para la galería: no preguntado.

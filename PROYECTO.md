@@ -2541,6 +2541,8 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: la **hora**, qué se festeja, hasta cuándo se confirma y la **/exec** de su planilla (sin ella el formulario avisa que es muestra; con ella se suma `luz/listado`).
+
 - **Boleto de respuesta + topes + borrar desde el panel (18/12/2026):** hecho en `magnolia15/` (muestra) y en `invitaciones/plantilla-panel/` y `apps-script/evento-nuevo.gs.txt` (versión 3). Falta: (1) pasar el boleto a las tarjetas nuevas con planilla (copiar la sección `#confirmar` de magnolia15 y adaptar colores); (2) las planillas ya entregadas no tienen los topes ni el borrado hasta pegar el código nuevo y *Versión nueva* (los botones del panel no aparecen en ellas); (3) a magnolia15 todavía le falta planilla propia si se vende con confirmación en vivo.
 
 - **`emiliadisco/` (18/12/2026)**, muestra del **plan básico** "noche disco" (Emilia, 13/04/2028, La Mansión del Rey, de 21 a 4 h, WhatsApp 341 250-6451; nombre inventado; música del video del dueño, 15,7 s, sin nombre del tema). Falta: que el dueño confirme si "Emilia" y "mi fiesta" van, y decidir si entra a la galería de Trabajos (`lib/trabajos.js`, con `muestra:true`; colores de la portada: #0B0D12, #F4F6FA, #9FE8FF).
