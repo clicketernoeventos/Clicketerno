@@ -5518,3 +5518,4 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **La prueba de nombres cruzados**: "Luz" es también una palabra; para ese nombre solo cuenta usado como persona.
 **La contraseña del tablero es su mail** (va en la copia del Apps Script, nunca acá).
 **Faltan**: hora, qué se festeja (no dice XV), hasta cuándo se confirma, la `/exec`. Permiso para la galería: no preguntado.
+**Segunda vuelta (22/12/2026).** *"XV, 21 a 4h."* Entran los XV en la tarjeta y la imagen; el horario va solo debajo de la cuenta regresiva.
