@@ -62,6 +62,11 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   tapa texto en el celular más chico y con "menos movimiento" queda
   quieto.
 
+- **La hora se escribe UNA sola vez: debajo de la cuenta regresiva.** El
+  calendario lleva solo la fecha (el dueño, 09/12/2026: *"se repite en el
+  countdown y en el calendario, tenés que estar atento"*). Lo mismo vale
+  para cualquier dato: si ya está en una sección, no va en la de al lado.
+
 - **La firma del pie es el LOGO, no el texto "Click Eterno"** (pedido
   fijo, 06/12/2026: *"así queda más profesional"*; primera: `sophia15/`).
   "Invitación de" y, en el mismo renglón, el enlace con el globito de
@@ -78,6 +83,10 @@ se repiten acá. Esto suma solo lo que CLAUDE.md no dice.
   Si ninguno llega a 3:1 (un pie de tono medio), se oscurece o aclara el
   pie, no el logo: los colores del logo no se tocan. Las tarjetas viejas
   quedan como están.
+  **Se hace al armar la tarjeta, sin que lo pidan, y se mira antes de
+  entregar** (a `maria15/` se le pasó y el dueño lo tuvo que pedir,
+  08/12/2026). Se copia el bloque `<p class="firma">` y su CSS de
+  `sophia15/`; si el pie es oscuro va el blanco tal cual.
 
 ## 3. El pedido
 
@@ -158,6 +167,17 @@ Lo fijo está en CLAUDE.md. Lo que suma esto:
 - **Probar que una fila entre de verdad** se puede desde acá (ver
   `PROYECTO.md`, "Probar el listado"). Lo que se escribe queda en la
   planilla del cliente: la fila de prueba se borra a mano.
+
+- **SIEMPRE, al entregar una tarjeta (pedido fijo del dueño, 16/12/2026):**
+  (1) **el link clickeable**, completo y pelado en su propio renglón
+  (`https://clicketerno.com.ar/<carpeta>`), además del texto en la voz de
+  quien invita; (2) **el script del Apps Script PEGADO ENTERO en el chat**,
+  listo para copiar (no solo una ruta ni un adjunto): copia de
+  `apps-script/evento-nuevo.gs.txt` con `CLAVE_MAESTRA_ELEGIDA` (la
+  maestra que el dueño usa, **la sabe él y está en el chat; el número NO se
+  escribe acá ni en ningún archivo del repo**) y `CLAVE_ELEGIDA` (la
+  contraseña/correo que mandó quien contrata). Si falta alguna de las dos,
+  se pregunta antes de armarlo. Nunca queda en el repo.
 
 ## 7. Publicar y verificar
 

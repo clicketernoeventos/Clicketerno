@@ -44,6 +44,7 @@ async function montarRutas(page, cfg) {
       st.disparos++;
       return route.fulfill({status:200, contentType:'application/json', body: JSON.stringify({restantes: st.cupo - st.disparos})});
     }
+    if (url.includes('/storage/v1/object/ce-respaldo/')) { llamadas.respaldos=(llamadas.respaldos||0)+1; return route.fulfill({status:200, contentType:'application/json', body:'{}'}); }
     if (url.includes('/storage/v1/object/ce-rollos/')) {
       llamadas.subidas = (llamadas.subidas||0)+1;
       if (cfg.fallaSubida) return route.fulfill({status:500, body:'boom'});
@@ -100,12 +101,17 @@ async function montarRutas(page, cfg) {
     await page.goto('http://127.0.0.1:8890/rollo.html?e=TEST-1');
     await page.evaluate(()=>localStorage.setItem('ce:rollo:TEST-1',JSON.stringify({token:'tok',nombre:'Ana'})));
     await page.reload(); await page.waitForTimeout(800);
-    await page.click('#disparo'); await page.waitForTimeout(1500);
+    /* los reintentos del depósito tardan ~5 s antes de rendirse */
+    await page.click('#disparo'); await page.waitForTimeout(8000);
     const contador = await page.textContent('#cRestan').catch(()=>null);
     const aviso = await page.textContent('#aviso-toast').catch(()=>null);
-    ok('si falla la subida, avisa al invitado', !!(aviso&&/no se pudo|fall/i.test(aviso)), 'aviso='+aviso);
-    ok('si falla la subida, el contador NO baja', contador==='3', 'contador quedó en '+contador);
-    ok('si falla la subida, se le devuelve la foto al invitado', (llamadas.devueltas||0)===1,
+    ok('si falla la subida, avisa al invitado que quedó guardada', !!(aviso&&/guardada|no se pudo|fall/i.test(aviso)), 'aviso='+aviso);
+    /* Desde el 14/12/2026 un corte (acá un 500 tras los reintentos) NO es una
+       negativa: la foto SÍ se sacó y queda guardada en el teléfono (ver la
+       cola, pruebas/cola.js). El lugar del cupo se queda tomado y no se
+       devuelve. Lo que se devuelve es solo cuando la nube dice que NO (4xx). */
+    ok('si falla la subida, el contador baja: la foto se sacó y quedó guardada', contador==='2', 'contador quedó en '+contador);
+    ok('si falla la subida, NO se devuelve el lugar (la foto existe en el teléfono)', (llamadas.devueltas||0)===0,
        'ce_devolver_foto se llamó '+(llamadas.devueltas||0)+' veces');
     ok('el botón vuelve a estar disponible', !(await page.locator('#disparo').isDisabled()));
     await ctx.close();
@@ -221,6 +227,7 @@ async function montarRutas(page, cfg) {
     const llamadas={}, estado={...estadoBase(), cupo:10};
     const subidas=[];
     await montarRutas(page,{estado,llamadas});
+    await page.route('**/storage/v1/object/ce-respaldo/**', r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
     await page.route('**/storage/v1/object/ce-rollos/**', async r=>{
       subidas.push((r.request().postDataBuffer()||Buffer.alloc(0)).length);
       return r.fulfill({status:200,contentType:'application/json',body:'{}'});

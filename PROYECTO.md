@@ -1659,6 +1659,7 @@ Se rehacen con `bash video/armar.sh <cual>` y tardan uno o dos minutos.
 | `invitaciones` | `invitaciones.mp4` | la invitación digital, 24 s |
 | `reel` | `reel-invitaciones.mp4` | el reel con música, 15 s (ver `video/DECISIONES.md`) |
 | `vivo` | `muro-vivo-comercial.mp4` | el comercial del muro, vertical, 26 s con música |
+| `bash video/panel.sh` | `panel-de-la-fiesta.mp4` y `panel-whatsapp.mp4` | el panel de la fiesta: qué trae y cómo se usa, vertical, 30 s con música, **con la marca nueva** (06/12/2026). Graba la plantilla del panel con los datos de `/panelmodelo`, sin la cinta de MODELO y sin Puerta, Muro, Rollo ni Música |
 
 **Las pantallas no se dibujan: se capturan de la app de verdad.** Mostrar
 una pantalla que no existe como si existiera es mentirle al cliente.
@@ -2378,6 +2379,100 @@ marca-mansion/herramientas/glifos.json marca-mansion/logos` y
 `node marca-mansion/herramientas/png.js marca-mansion/logos`. La app
 `/mansion` todavía tiene la cara vieja: se cambia cuando el dueño apruebe.
 
+## La cola de subidas y el respaldo de las fotos (14/12/2026)
+
+**Respaldo primero (pedido del dueño, 14/12/2026).** La foto sube PRIMERO a
+un depósito privado aparte, `ce-respaldo`, y después al álbum. Si el álbum
+falla (tráfico, 503, 429), la foto ya está a salvo; si el respaldo falla por
+la señal, el álbum no se frena y la cola completa el respaldo sola
+(`falta:'respaldo'`, no molesta con el cartel). Una foto del rollo queda
+privada hasta el revelado (subida 21 h, revelado 2 am). Detalle:
+- **`sql/respaldo.sql`** (pegar en Supabase; medido por
+  `sql/respaldo_probar.sql`: 18 ✓ con él, 9 ✗ sin él): bucket privado, solo
+  escritura para anon, y `ce_respaldo_estado(codigo)` que cuenta qué falta.
+  **Hasta que se corra, la app anda igual**: la primera negativa apaga el
+  respaldo en esa sesión.
+- Muro: `COD/ID.ext` + ficha `COD/ID.json`; rollo: `COD/token/id.jpg`. El
+  botón **Revisar el respaldo** (Ajustes) dice cuántas faltan en el álbum.
+- **Reponer una foto perdida**: `SUPABASE_SERVICE_KEY=... node
+  respaldo/reponer-fotos.js <muro|rollo> <CODIGO> [--hacer]` (sin `--hacer`
+  solo mira). La llave va solo por variable de entorno, nunca al repo.
+- Al borrar el evento se borra también su respaldo. Pruebas: `cola.js`
+  (orden, caídas, SQL sin correr), `reponer.js`, y **`carga.js`**: 30
+  teléfonos a la vez con 503/429/cortes al azar; al volver la señal las 30
+  están en respaldo, álbum y base, sin duplicar.
+- Pendiente del dueño: correr `sql/subida_manual.sql` y `sql/respaldo.sql`;
+  al contratar Pro, repetir una prueba real con 15–20 teléfonos.
+
+
+Salió de una prueba a fondo de las dos apps. **Lo que se midió roto:** si las
+tres tentativas de subida fallaban, la foto quedaba solo en la memoria de la
+pestaña; el invitado recargaba (o se le cerraba el navegador de adentro de
+WhatsApp) y se perdía. En el rollo, además, se devolvía el lugar del cupo.
+
+**Lo que hay ahora, en `muro.html` y `rollo.html`** (el bloque `COLA` está
+copiado igual en los dos, como `normalizarCodigo`: si cambia, cambia en los
+dos):
+
+- **La foto se guarda en el teléfono ANTES de subir** (IndexedDB, base
+  `ce-cola`) y se borra solo cuando la nube confirmó. Es el respaldo
+  "al mismo tiempo" que se pidió.
+- **Lo que no llegó se manda solo**: al abrir la página, con el evento
+  `online`, al volver a la pestaña y cada 30 s. Si nada anda, un cartelito
+  ofrece **Reintentar ahora**, **Guardar en el teléfono** (baja el archivo
+  para mandarlo por WhatsApp a quien organiza) y **Descartar**.
+- **El cartel NUNCA tapa lo que hay que tocar**: no se muestra en la pantalla
+  de enviar del muro ni en la del salón, y en la cámara del rollo es una
+  etiqueta que no recibe toques. (Lo encontró `pruebas/cola.js`: tapaba el
+  botón "Enviar".)
+- **Una negativa de la fiesta (4xx salvo 408/429) no se insiste**: queda
+  marcada "rechazada" con salida manual, y en el rollo ahí sí se devuelve el
+  lugar. **Un corte NO es una negativa**: la foto del rollo se sacó, se queda
+  guardada y el lugar del cupo se queda tomado (reintentar la misma ruta no
+  gasta otra).
+- **Un "ya existe" en un reintento es éxito** también en el muro
+  (`SB.archivo(..., esReintento)`), y el id del envío se queda con la foto:
+  tocar "Enviar" dos veces es el mismo recuerdo, no dos. Lo que el invitado
+  está mandando AHORA (`COLA.ocupar`) la cola no lo toca.
+- **Subir a mano** (organizador): muro → Ajustes → "Subir fotos a mano"
+  (anda ya, sin SQL); rollo → Ajustes → "Subir fotos a mano", que necesita
+  **`sql/subida_manual.sql`** (función `ce_reservar_manual`, con la clave del
+  evento; aparecen en el álbum como "Subida a mano" y no gastan cupo). Sin el
+  SQL el botón avisa "todavía no está activada". Medida por
+  `sql/subida_manual_probar.sql` (12 fallas sin la función, 0 con ella).
+- **Respaldo en la compu**: `node respaldo/bajar-fotos.js <muro|rollo>
+  <CODIGO> <CLAVE> [carpeta]` baja todo (pagina, firma de a 100, reintenta,
+  no repite lo ya bajado) y deja `manifiesto.json` + `recuerdos.csv` (los
+  saludos escritos). La clave no queda escrita. El rollo se baja recién
+  revelado. La carpeta de salida (`respaldo-fotos/`) está en `.gitignore` y
+  `.assetsignore`: son fotos de personas. Correrlo la madrugada de la fiesta
+  y antes de la limpieza de los 90 días. **El plan Pro de Supabase guarda
+  copias de la base (7 días) pero NO de los archivos del depósito**: este
+  script es esa copia.
+- **Filtros nuevos del rollo**: Descartable (fecha naranja estampada +
+  viñeta), Polaroid, Cine (viñeta) y Verano, al final de la tira (los cinco
+  de siempre no se movieron de lugar). La base solo conoce cinco ids de
+  filtro: si rechaza uno nuevo (`Filtro inválido`), `tomarFoto()` reintenta
+  con el `base` del filtro, así que **no hizo falta SQL** y una foto nunca se
+  pierde por eso. Vibración corta al disparar. El estampado y la viñeta se
+  hacen en `adornar()`, igual en la muestra, en la foto de la cámara y en la
+  importada.
+
+Pruebas: `pruebas/cola.js` (43 comprobaciones; contra el código anterior
+falla), `pruebas/respaldo.js` y `sql/subida_manual_probar.sql`.
+`rollo_navegador` cambió de criterio a propósito: un corte ya no devuelve el
+lugar (solo una negativa).
+
+**Plan para contratar Supabase Pro** (el dueño contrata en unas semanas):
+1) Pro (USD 25/mes: 100 GB de archivos, 250 GB de descargas, no se pausa;
+verificar precios en supabase.com/pricing el día que se pague); dejar el
+*spend cap* prendido. 2) Correr `sql/subida_manual.sql` y después
+`sql/estado.sql` (todo `true`). 3) Una prueba real con 15–20 teléfonos en un
+wifi parecido al del salón: es lo único que no se puede simular. 4) El día
+antes de cada fiesta, mirar que el proyecto esté activo. 5) La madrugada
+después, `bajar-fotos.js`. Cuentas: una foto ≈ 441 KB, 100 invitados × 24 ≈
+1 GB por fiesta → ~90 fiestas vivas en 100 GB.
+
 ## El álbum de la fiesta (servicio futuro, NO hecho)
 
 Analizado el 23/11/2026. **Todavía no se contrató nada**: es el mapa para
@@ -2446,11 +2541,24 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **rebecca15** (27/12/2026): faltan la `/exec` de su planilla (y copiar el panel a `rebecca15/listado`), titular del alias, hasta cuándo se confirma y hora de fin; sin permiso para la galería.
+
+- **almendra15** (27/12/2026): sin permiso para la galería; no mandó hasta cuándo se confirma.
+
+- **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: hasta cuándo se confirma. *(La /exec ya está conectada; el tablero vive en `/luz/listado`; falta ver entrar una confirmación de prueba.)*
+
+- **Boleto de respuesta + topes + borrar desde el panel (18/12/2026):** hecho en `magnolia15/` (muestra) y en `invitaciones/plantilla-panel/` y `apps-script/evento-nuevo.gs.txt` (versión 3). Falta: (1) pasar el boleto a las tarjetas nuevas con planilla (copiar la sección `#confirmar` de magnolia15 y adaptar colores); (2) las planillas ya entregadas no tienen los topes ni el borrado hasta pegar el código nuevo y *Versión nueva* (los botones del panel no aparecen en ellas); (3) a magnolia15 todavía le falta planilla propia si se vende con confirmación en vivo.
+
+- **`emiliadisco/` (18/12/2026)**, muestra del **plan básico** "noche disco" (Emilia, 13/04/2028, La Mansión del Rey, de 21 a 4 h, WhatsApp 341 250-6451; nombre inventado; música del video del dueño, 15,7 s, sin nombre del tema). Falta: que el dueño confirme si "Emilia" y "mi fiesta" van, y decidir si entra a la galería de Trabajos (`lib/trabajos.js`, con `muestra:true`; colores de la portada: #0B0D12, #F4F6FA, #9FE8FF).
+- **`magnolia15/` (18/12/2026)**, muestra del **plan básico** (Magnolia XV, New York, 13/04/2027, La Mansión del Rey, confirma por WhatsApp al 341 250-6451). Datos inventados por el dueño para vender. Falta decidir si entra a la galería de Trabajos (`lib/trabajos.js`, la suma el chat de la página, con `muestra:true`; colores de la portada: #0B0D12, #F7C31B, #F3EEE3).
+- **emilia15 (16/12/2026)**, los 15 de Emilia (19/02/2027, 21:30 a 5:30, Ibiza Eventos, Chivilcoy): faltan el **titular** del alias `emilia.pose.mp`, **hasta cuándo** se confirma y (la `/exec` ya está conectada el 17/12/2026: `CONFIG.endpoint` y `emilia15/listado/`; falta que corran `preparar()` si no lo hicieron). Quedaron como pendientes, sin inventar. El dueño tiene que crear la planilla, pegar el Apps Script (la copia con su clave elegida, el correo, está en el chat; falta pegarle la clave maestra), correr `preparar()` e implementar. Además: confirmar con la familia el permiso para la galería (son fotos de ella de chiquita).
+- **`malena15/`** (16/12/2026): dress code y alias ya están (18/12/2026, republicada); formulario y panel (`malena15/listado/`) conectados a su planilla (18/12/2026), falta probar una confirmación de verdad y pasarle al cliente su link y clave: falta crear la planilla, implementar el Apps Script, pasar la `/exec` (va en `CONFIG.endpoint`) y copiar `invitaciones/plantilla-panel/index.html` a `malena15/listado/`; falta hasta cuándo confirmar (no se dibuja) y el título de la canción. El mapa dibujado ya está (17/12/2026); falta el permiso de la familia para la galería. Si mandan su enlace de Maps, revisar que el punto (34,4153° S · 58,7754° O) coincida.
+
 - **Marca nueva (05/12/2026)**: el manual está en `marca/index.html` (no se publica; los logos en `marca/logos/`, SVG y PNG, y cómo se rearman en `marca/herramientas/`). Logo: CLICK con el punto-sello (centro ámbar) sobre ETERNO, Bricolage 800 al 78%, pasado a trazos. Aplicada el 05/12/2026 en la web (inicio, invitaciones, empezar, 404, privacidad, términos), el muro y el rollo: logos del manual copiados a `iconos/` (la carpeta `marca/` no se publica), el sobre en la pestaña y en los íconos de las apps, y `og.jpg` nuevo (`marca/placas/2026-12-05-og-web.html`). El 06/12 se sumaron: el flyer del tablero y el de canciones, `ads/imagenes` (sale con `node marca/herramientas/ads.js` desde `marca/placas/2026-12-05-ads.html`) y los archivos viejos de la raíz con el dibujo nuevo (`marca.webp` es ahora el sobre: es lo que muestra la pestaña de `app.html` sin tocar `app.html`; `marca-clara.webp`, `logo-claro.webp` y `logo.webp` ya no los usa nadie y quedaron con el logo nuevo para que no vuelva el dorado). Queda con la marca vieja: las piezas de `video/` (no se publican; se rehacen con el próximo video) y `ads/imagenes/*-pia.png` (la invitación de Pia en marco dorado; no las usa ninguna campaña). Las fotos de perfil de Instagram y WhatsApp las cambia el dueño con `marca/logos/icono-app.png`; los stickers de WhatsApp (`marca/stickers/`) los sube él con una app de stickers.
 - **`/panelmodelo` (04/12/2026)**: modelo del día de la fiesta (puerta, muro y rollo) con datos inventados. Si el dueño lo aprueba: la acción `llegada` y la pestaña Puerta en `evento-nuevo.gs.txt`, y los códigos de muro y rollo de la fiesta. Se rehace con `python3 pruebas/hacer_panelmodelo.py` cuando cambia la plantilla del panel (la prueba lo exige).
 - **sophia15 (05/12/2026)**, los XV de Sophia (25/09/2027, 21 a 4 h, La Mansión del Rey): faltan las **fotos** (dijeron que las mandan después; van en `CONFIG.portada` y `CONFIG.franjas`), el **titular** del alias `sophispit.mp`, **hasta cuándo** se confirma y hasta cuándo se confirma. Planilla y panel conectados el 06/12/2026.
-- **maria15 (05/12/2026)**, los XV de María (23/01/2027, Salón Sueño de Ángel, San José, Entre Ríos): faltan la **hora** de la fiesta, **hasta cuándo** se confirma y la **/exec** de su planilla (con ella: `CONFIG.endpoint` y `maria15/listado/` desde `plantilla-panel`). La contraseña del tablero es su mail (solo en la copia del Apps Script). Sin fotos, por pedido.
-- **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: faltan las **fotos** (la sesión es el jueves 10/12), el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma. La planilla ya está conectada (04/12) y su panel de la fiesta (el nuevo, con familias y mesas) en `chiara15/listado`. El mapa dibujado ya está.
+- **maria15 (05/12/2026)**, los XV de María (23/01/2027, 21 h, Salón Sueño de Ángel, San José, Entre Ríos): planilla conectada y `maria15/listado/` armado (07/12); falta **hasta cuándo** se confirma. La contraseña del tablero es su mail (solo en la copia del Apps Script). Sin fotos, por pedido.
+- **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: las **fotos** ya están (14/12), faltan el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma. La planilla ya está conectada (04/12) y su panel de la fiesta (el nuevo, con familias y mesas) en `chiara15/listado`. El mapa dibujado ya está.
 - **trinidadyhernan (03/12/2026)**, boda de Trinidad y Hernán: falta el **titular de la cuenta** del alias `BODA.TRINIHER` y confirmar si "Hernán" va con acento. Sin confirmación (lo pidieron así): no lleva planilla.
 - **piaxviii (02/12/2026)**, el save the date "de estudio" de Pia (aparte de pia18): que el dueño **la escuche** (la entrada va cortada al ritmo del audio del video de TikTok) y diga si Pia con el reloj de arena queda bien. Para un recorte de verdad de Pia (sin la mesa de atrás) hace falta permitir instalar un recortador de fondo (rembg); hoy el reloj está dibujado delante de la foto. La trivia, si llega, se carga en las dos.
 - **pia18 (04/12/2026)**: el dueño tiene que pegar el Apps Script nuevo (pestaña Canciones) en el de Pia y elegir *Versión nueva*; después probar una canción desde la invitación y aprobarla en la pestaña Música del panel. Falta el **titular** del alias y que la escuche.
@@ -2678,7 +2786,7 @@ menores).
   la propuesta técnica sobre la mesa y comprobada: canvas + `MediaRecorder`
   da un mp4 de ~2,5 MB para 30 segundos, sin servidor. No insistir sin que
   lo pida él.
-- **Contratar Supabase Pro.** Decidido por el dueño: las fotos se quedan
+- **Contratar Supabase Pro** (en unas semanas; el plan paso a paso está en "La cola de subidas y el respaldo de las fotos"). Decidido por el dueño: las fotos se quedan
   donde están, no se mudan a R2. Hay DOS motivos, y el segundo es peor que
   el primero.
   **El depósito**: una foto pesa ~441 KB y un evento de 100 invitados con
@@ -2721,3 +2829,15 @@ menores).
 - **La guía del panel de canciones** (17/11/2026) sale con `node flyer/armar-canciones.js <dirección> [clave] [salida.pdf]`: es un PDF A4 genérico (`flyer/canciones.html`, no nombra ninguna fiesta) con la dirección y la clave de cada clienta. Sin clave deja una línea en blanco. La captura sale de la demostración del propio panel. El PDF no va al repo.
 - **El respaldo de las tarjetas** (19/11/2026): `bash respaldo/armar-backup.sh` arma un .zip con las 15 tarjetas completas (lo que está en git) y un LEEME con cómo volver a subir una si algo falla. El .zip no va al repo. Lo que no cubre: las respuestas de las planillas de Google, las claves, las fotos del muro y del rollo y los originales de los clientes (ver el LEEME del zip).
 - **El álbum de la fiesta** (23/11/2026): servicio nuevo, sin contratar. Los caminos están en "El álbum de la fiesta" más arriba; falta que el dueño decida R2 o Drive y lo demás de esa lista.
+
+## Captain Experience (`/captain`)
+
+**Muestra para vender** (13/12/2026): `clicketerno.com.ar/captain/#/muestra`. Los XV de "Lola" (la de la muestra `lola15`, con su trivia), sin base de datos: sobre, equipo, trivia con reloj, ruleta de retos, memotest, selfie (el animador la aprueba solo a los 7 s), palabra secreta (VALS), misión relámpago a los 45 s, rivales que suman en vivo, festejo al subir de nivel y cierre. Cada vez que se abre el link empieza de cero. Recompensas (13/12/2026, también en fiestas reales salvo los cofres): monedas que vuelan al contador de arriba, logros con medalla (primera misión, tres, podio, primer puesto, cinco, leyenda), aviso grande al subir en el ranking, fuegos al subir de nivel; cofres sorpresa cada dos misiones (solo muestra, faltan en la base). Prueba: `captain-src/pruebas/muestra.cjs`. Trivia, ruleta y memotest existen solo en la muestra: para usarlos en una fiesta real falta sumarlos a la base (Fase 2).
+
+Producto nuevo (12/2026). Fuente en `captain-src/` (no se publica), build commiteado en `captain/`. Ver `captain-src/DISENO.md`. Excepción a "sin build": hay que correr `npm run build` en `captain-src/` y commitear `captain/`.
+
+Proyecto Supabase propio: `kscqsaeyuvdkqwgqdxfd` (SQL 001–007 corrido el 13/12/2026, dueño como superadmin). La clave pública está en `captain/config.js` y el host en la CSP de `_headers`.
+
+**Pendiente**
+- Probar en un iPhone real (Safari). Chromium ya probado contra el PostgREST oficial y contra el Supabase real.
+- Fase 2: juegos, Realtime, pantalla LED, premiación. Fase 3: panel del cliente, estadísticas, exportaciones. Fase 4: reventa, marca blanca, pagos.

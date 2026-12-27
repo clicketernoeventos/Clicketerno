@@ -143,7 +143,7 @@ button{border:0;background:none;cursor:pointer}
 /* ── portada ── */
 .portada{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:60px 26px;max-width:620px;margin:0 auto;text-align:center}
 .logo-full{width:min(78%,320px);margin:0 auto 6px;display:block}
-.portada .lema{font-size:15px;line-height:1.8;color:#A9BBD3;max-width:34ch;margin:0 auto}
+.portada .lema{font-size:18px;line-height:1.8;color:#A9BBD3;max-width:34ch;margin:0 auto}
 .sube{opacity:0;transform:translateY(16px);animation:sube 1s var(--e) forwards}
 @keyframes sube{to{opacity:1;transform:none}}
 
@@ -151,8 +151,8 @@ button{border:0;background:none;cursor:pointer}
 .puerta{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:22px 4px;border-bottom:1px solid var(--gris);transition:padding-left .35s var(--e),color .35s}
 .puerta:hover,.puerta:focus-visible{padding-left:12px}
 .puerta .rom{font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:italic;font-size:22px;color:var(--oro);width:28px;flex:none}
-.puerta b{display:block;font-weight:400;font-size:17px;letter-spacing:.02em}
-.puerta span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px;line-height:1.5}
+.puerta b{display:block;font-weight:400;font-size:22px;letter-spacing:.02em}
+.puerta span{display:block;font-size:16px;color:var(--mute);margin-top:4px;line-height:1.5}
 .puerta .fl{color:var(--oro);opacity:0;transition:opacity .35s;font-size:15px}
 .puerta:hover .fl{opacity:1}
 
@@ -1340,6 +1340,120 @@ body .consola{background:#0C1A33;border-top:1px solid rgba(168,200,234,.18)}
 body .consola .nom{font-family:var(--titulos);font-style:normal;font-weight:800;font-stretch:78%;text-transform:uppercase;letter-spacing:0}
 body .consola .envivo{background:var(--ambar);color:#0C1A33;padding:6px 12px;border-radius:999px;font-weight:700}
 body .consola .envivo .pulso{background:#1F4A8A}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes saltaIn{0%{opacity:0;transform:translateY(40px) scale(.82)}55%{opacity:1;transform:translateY(-8px) scale(1.05)}78%{transform:translateY(2px) scale(.99)}100%{opacity:1;transform:none}}
+  @keyframes nombreIn{0%{opacity:0;transform:translateX(-60px) rotate(-3deg)}60%{opacity:1;transform:translateX(10px) rotate(.8deg)}100%{opacity:1;transform:none}}
+  @keyframes brillo{0%{background-position:-120% 0}100%{background-position:220% 0}}
+  @keyframes bumpCuenta{0%{transform:scale(1)}30%{transform:scale(1.35);color:var(--ambar)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+  @keyframes recienPop{0%{transform:scale(.5) rotate(-6deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:none}}
+  @keyframes latido{50%{transform:scale(1.07)}}
+  .placa .cita{animation:saltaIn .85s cubic-bezier(.2,.9,.3,1.2) both}
+  .placa .quien{animation:nombreIn .8s .35s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .quien{animation:nombreIn .8s .15s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .dice{animation:saltaIn .8s .4s cubic-bezier(.2,.9,.3,1.2) both}
+  .epigrafe .recien{background:var(--ambar);color:#0C1A33;padding:7px 16px;border-radius:999px;font-weight:800;letter-spacing:.2em;animation:recienPop .7s cubic-bezier(.2,.9,.3,1.3) both}
+  .epigrafe .recien .estrella{filter:none}
+  /* cinco entradas que rotan: fundido, zoom con rebote, deslizada, caída inclinada y círculo que se abre */
+  .toma[data-t="1"]{transform:scale(.55);transition:opacity .6s,transform .9s cubic-bezier(.2,.9,.3,1.25)}
+  .toma[data-t="2"]{transform:translateX(14%);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .toma[data-t="3"]{transform:translateY(-12%) rotate(-7deg) scale(.8);transition:opacity .6s,transform 1s cubic-bezier(.2,.9,.3,1.3)}
+  .toma[data-t="4"]{clip-path:circle(0% at 50% 50%);transition:opacity .4s,clip-path 1.1s cubic-bezier(.3,.7,.2,1)}
+  .toma[data-t].on{transform:none}
+  .toma[data-t="4"].on{clip-path:circle(100% at 50% 50%)}
+  .cuenta.salta{animation:bumpCuenta .7s cubic-bezier(.2,.9,.3,1.3)}
+  body .consola .envivo{animation:latido 2.4s ease-in-out infinite}
+}
+/* contraste en la pantalla del salón: nada de celeste sobre azul. Fondo azul o oscuro,
+   la letra va en blanco o en crema (#F7EFC6), nunca en el celeste de la marca */
+body .sala .quien,body .sala .nom-p,body .tab-cola .prox.solo-texto .nom-p,body .tab-cabeza .cod,
+body .tab-cabeza .cuando-f{color:var(--ambar)!important;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+body .tab-cola .prox.solo-texto span:not(.nom-p){color:#fff!important}
+body .tab-cola .prox.solo-texto .nom-p{font-weight:800;font-size:clamp(14px,2vh,24px)}
+body .tab-cuerpo .titu-l,body .tab-cabeza .total small,body .tab-qr span,body .consola .cuenta small{color:#fff!important;opacity:.9}
+body .tab-cuerpo .titu-l{font-size:clamp(12px,1.7vh,20px);letter-spacing:.2em;font-weight:700}
+body .tab-cabeza .cod{font-size:clamp(12px,1.7vh,20px);font-weight:700}
+body .epigrafe .dice,body .placa .cita{text-shadow:0 2px 16px rgba(0,0,0,.45)}
+/* ── el panel y la portada: más claros y con vida ── */
+.atajos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 30px}
+.atajo{display:block;text-align:left;padding:18px 20px;border:1.5px solid var(--hilo);border-radius:14px;
+  background:rgba(168,200,234,.06);transition:transform .25s var(--e),border-color .25s,background .25s}
+.atajo b{display:block;font-size:19px;font-weight:700;letter-spacing:.01em;color:inherit}
+.atajo span{display:block;font-size:14px;margin-top:5px;color:var(--mute);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atajo.principal{background:var(--azul,#1F4A8A);border-color:var(--azul,#1F4A8A);color:#fff}
+.atajo.principal span{color:#DCE7F4}
+.atajo:hover{transform:translateY(-3px);border-color:var(--oro)}
+.pill-d{display:inline-block!important;margin-top:7px;padding:3px 11px;border-radius:999px;font-size:12px!important;letter-spacing:.04em!important;font-weight:700;text-transform:none}
+.pill-d.hoy{background:#F7EFC6;color:#0C1A33}
+.pill-d.pronto{background:#1F4A8A;color:#fff}
+.pill-d.lejos{background:rgba(168,200,234,.18);color:inherit}
+.pill-d.paso{background:rgba(120,120,120,.18);color:inherit}
+.ev-card .datos-ev b{font-style:normal;font-weight:800;font-size:21px}
+.ev-card{transition:transform .25s var(--e),border-color .25s,box-shadow .25s}
+.ev-card:hover{transform:translateY(-2px)}
+.tarjeta{counter-reset:paso}
+.tarjeta .campo>label{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;letter-spacing:.14em}
+.tarjeta .campo>label::before{counter-increment:paso;content:counter(paso);flex:none;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;background:var(--azul,#1F4A8A);color:#fff;font-size:12px;letter-spacing:0}
+.tono{width:52px;height:52px}
+.tono:hover{transform:scale(1.12)}
+.oro-btn.listo{animation:ready 1.6s ease-in-out infinite}
+@keyframes ready{50%{transform:scale(1.025)}}
+.portada .puerta .ico-p{width:56px;height:56px}
+.portada .puerta .ico-p svg{width:25px;height:25px}
+.portada .puerta[data-ir="panel/dueno"]{border-bottom-color:var(--ambar,#F7EFC6)}
+@media(prefers-reduced-motion:no-preference){
+  .atajo,.ev-card,.portada .puerta{animation:subeP .6s cubic-bezier(.2,.9,.3,1.15) both}
+  .atajo:nth-child(2),.portada .puerta:nth-child(2){animation-delay:.08s}
+  .atajo:nth-child(3),.portada .puerta:nth-child(3){animation-delay:.16s}
+  .portada .puerta:nth-child(4){animation-delay:.24s}
+  .portada .puerta:nth-child(5){animation-delay:.32s}
+  .ev-card:nth-of-type(2){animation-delay:.06s}.ev-card:nth-of-type(3){animation-delay:.12s}.ev-card:nth-of-type(4){animation-delay:.18s}
+  @keyframes subeP{0%{opacity:0;transform:translateY(26px) scale(.96)}100%{opacity:1;transform:none}}
+  .atajo.principal{animation:subeP .6s both,brilloA 3.2s 1s ease-in-out infinite}
+  @keyframes brilloA{50%{box-shadow:0 0 0 6px rgba(31,74,138,.22)}}
+}
+/* la barra de la pantalla del salón se lee a metros: QR, "En vivo" y contador grandes */
+@media(min-width:701px){
+  body .consola{padding:16px 34px;gap:34px}
+  body .consola .nom{font-size:clamp(26px,3.4vh,44px)}
+  body .consola .envivo{font-size:clamp(15px,2vh,26px);padding:10px 22px;letter-spacing:.2em}
+  body .consola .envivo .pulso{width:12px;height:12px}
+  body .consola .cuenta{font-size:clamp(44px,7vh,88px);line-height:1;display:flex;align-items:baseline;gap:12px}
+  body .consola .cuenta small{font-size:clamp(14px,1.9vh,24px);letter-spacing:.18em;margin-left:0;color:#A8C8EA}
+  /* saludos y nombre de quien manda: a tres metros tienen que leerse */
+  /* letra más legible: los saludos siguen en Poppins (pedido del dueño) pero en peso 500, no el 300 finito; nombres en Hanken firme */
+  body .placa .cita,body .epigrafe .dice,body .tab-tira .dicho{font-family:var(--dedi);font-weight:500;font-style:normal;color:#fff;letter-spacing:-.005em}
+  body .placa .quien,body .epigrafe .quien{font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:normal;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  body .placa .quien{color:var(--ambar)}
+  body .epigrafe .quien{color:var(--ambar)}
+  body .tab-tira .dicho{font-size:clamp(16px,2.4vh,30px)}
+  body .tab-tira .dicho b{font-weight:800;color:var(--ambar);font-size:.9em}
+  body .tab-cola .prox .nom-p{font-size:clamp(13px,1.9vh,22px);font-weight:700;color:#fff}
+  body .tab-cola .prox.solo-texto span:not(.nom-p){font-style:normal;font-weight:500;font-size:clamp(14px,2vh,24px)}
+  /* el tablero: lo mismo, el QR, el "en vivo" y el número se leen de lejos */
+  body .tab-cabeza .envivo{font-size:clamp(14px,2vh,24px);background:var(--ambar);color:#0C1A33;padding:7px 18px;border-radius:999px;font-weight:800;letter-spacing:.18em}
+  body .tab-cabeza .envivo .pulso{background:#1F4A8A;width:10px;height:10px}
+  body .tab-cabeza .total{font-size:clamp(34px,5.4vh,70px);line-height:1;font-weight:800;color:#fff}
+  body .tab-cabeza .total small{font-size:clamp(13px,1.8vh,22px);font-weight:600;letter-spacing:.16em;color:#A8C8EA}
+  body .tab-cabeza h2{font-style:normal;font-weight:800}
+  body .tab-qr{flex-direction:column;text-align:center;gap:clamp(8px,1.2vh,14px)}
+  body .tab-qr .caja-q{padding:8px}
+  body .tab-qr .caja-q canvas,body .tab-qr .caja-q img{width:clamp(110px,17vh,200px)!important;height:clamp(110px,17vh,200px)!important}
+  body .tab-qr b{font-size:clamp(17px,2.6vh,30px);font-weight:800;color:#fff}
+  body .tab-qr span{font-size:clamp(13px,1.8vh,22px);color:#A8C8EA}
+  body .placa{max-width:min(1700px,92vw)}
+  body .epigrafe .dice{max-width:60ch}
+  body .placa .cita{font-size:clamp(40px,8vh,104px);line-height:1.22}
+  body .placa .quien{font-size:clamp(28px,5vh,64px);margin-top:clamp(24px,4vh,56px)}
+  body .epigrafe .quien{font-size:clamp(40px,7vh,88px)}
+  body .epigrafe .dice{font-size:clamp(24px,4vh,52px);line-height:1.3}
+  body .tab-foto .epigrafe .quien{font-size:clamp(26px,4.6vh,58px)}
+  body .tab-foto .epigrafe .dice{font-size:clamp(18px,2.8vh,36px)}
+  body .tab-foto .avatar{width:clamp(30px,4.4vh,50px);height:clamp(30px,4.4vh,50px)}
+  body .tab-foto .cuando-f{font-size:clamp(13px,1.8vh,22px)}
+  body .qr-sala{padding:8px}
+  body .qr-sala img,body .qr-sala canvas{width:clamp(120px,17vh,210px);height:clamp(120px,17vh,210px)}
+}
 
 /* ══════════ VERSIÓN CLARA (06/12/2026, manual de marca) ══════════
    "Cambiá todo: no tuvimos uso de rollo y muro todavía". Las pantallas
@@ -1415,6 +1529,35 @@ body.claro .chips button,body.claro .tabs button{border:1px solid rgba(12,26,51,
 body.claro{background:radial-gradient(120% 70% at 85% -10%,rgba(240,245,252,0.6),transparent 60%),#F1F5FC}
 body.claro .hilo-btn{border:2px solid rgba(12,26,51,0.91);color:#0C1A33}
 body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
+
+/* ── Pulido de botones (18/12/2026): se siente vivo, no pesado ──
+   Solo con mouse (hover:hover) y sin "menos movimiento": en el teléfono el
+   toque ya tiene su propio apretón. Cada efecto pasa una vez por gesto. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .oro-btn:not(:disabled),.hilo-btn:not(:disabled){transition:transform .22s var(--e),box-shadow .3s,filter .3s,border-color .3s,color .3s,background .3s}
+  .oro-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(168,200,234,.55)}
+  .hilo-btn:not(:disabled):hover{transform:translateY(-1px)}
+  .oro-btn:not(:disabled):active,.hilo-btn:not(:disabled):active{transform:translateY(0) scale(.975);transition-duration:.08s}
+  .tabs button,.chips button{transition:transform .2s var(--e),background .25s,color .25s,border-color .25s}
+  .tabs button:hover,.chips button:hover{transform:translateY(-1px)}
+}
+/* el foco del teclado se ve siempre, con el azul de la marca */
+.oro-btn:focus-visible,.hilo-btn:focus-visible,.tabs button:focus-visible,.chips button:focus-visible{
+  outline:2px solid #A8C8EA;outline-offset:3px}
+/* La portada abre con las puertas a la vista: en una notebook el logo y el
+   lema las empujaban abajo del borde y había que bajar para encontrarlas. */
+@media (max-height:1000px){
+  .portada{justify-content:flex-start;padding-top:18px;padding-bottom:24px}
+  body .portada .logo-full{width:min(46%,150px)}
+  .portada .lema{font-size:14px;line-height:1.5}
+  .portada .filete{margin:10px 0}
+  .portada .puertas{margin-top:0}
+  .portada .puerta{padding-top:9px;padding-bottom:9px}
+  .portada .puerta b{font-size:18px}
+  .portada .puerta b+span{font-size:13px;margin-top:1px;line-height:1.35}
+  .portada .puerta .ico-p{width:40px;height:40px}
+  .portada .puerta .ico-p svg{width:19px;height:19px}
+}
 </style>
 </head>
 <body>
@@ -1725,7 +1868,7 @@ const SB = {
      cerrado— y repetirla es hacerlo esperar para darle el mismo error.
      Y si el teléfono está sin señal, no se gasta un intento al vidrio:
      espera a que vuelva. */
-  async archivo(ruta, blob, alAvanzar){
+  async archivo(ruta, blob, alAvanzar, esReintento){
     const ESPERAS=[1200,3500], ARRANQUE=Date.now(), TOPE_TOTAL=240000;
     let ultimo=null;
     for(let i=0;i<=ESPERAS.length;i++){
@@ -1738,16 +1881,40 @@ const SB = {
         await esperarRed(ESPERAS[i-1]);
       }
       try{ return await this.unArchivo(ruta, blob, alAvanzar); }
-      catch(e){ ultimo=e; if(!seVuelveAIntentar(e)) throw e; }
+      catch(e){
+        /* Un "ya existe" en un REINTENTO es un éxito: el archivo llegó y lo
+           que se perdió fue la respuesta (o la cola lo mandó dos veces).
+           En el primer intento no: ahí es un choque de nombre de verdad. */
+        if(e&&e.estado===409&&(i>0||esReintento)) return `${NUBE.url}/storage/v1/object/public/ce-medios/${ruta}`;
+        ultimo=e; if(!seVuelveAIntentar(e)) throw e;
+      }
+    }
+    throw ultimo;
+  },
+  /* La copia de respaldo: un depósito aparte (ce-respaldo) donde el teléfono
+     solo puede ESCRIBIR —no leer, no pisar, no borrar—, así que lo que cae
+     ahí queda guardado y privado pase lo que pase con el álbum. Dos
+     intentos y no más: el respaldo no puede hacerle esperar al invitado
+     lo que no le hace esperar el álbum. "Ya existe" es éxito. */
+  async respaldo(ruta, blob){
+    let ultimo=null;
+    for(let i=0;i<2;i++){
+      if(i) await esperarRed(1200);
+      try{ await this.unArchivo(ruta, blob, null, 'ce-respaldo'); return true; }
+      catch(e){
+        if(e&&e.estado===409) return true;
+        ultimo=e; if(!seVuelveAIntentar(e)) throw e;
+      }
     }
     throw ultimo;
   },
   /* XHR en vez de fetch para poder mostrar el avance y cortar si se cuelga:
      en un salón con mala señal, "Revelando…" quedaba girando sin fin. */
-  unArchivo(ruta, blob, alAvanzar){
+  unArchivo(ruta, blob, alAvanzar, bucket){
+    bucket=bucket||'ce-medios';
     return new Promise((res,rej)=>{
       const x=new XMLHttpRequest();
-      x.open('POST',`${NUBE.url}/storage/v1/object/ce-medios/${ruta}`);
+      x.open('POST',`${NUBE.url}/storage/v1/object/${bucket}/${ruta}`);
       x.setRequestHeader('apikey',NUBE.clave);
       x.setRequestHeader('Authorization','Bearer '+NUBE.clave);
       x.setRequestHeader('Content-Type',blob.type||'application/octet-stream');
@@ -1763,7 +1930,7 @@ const SB = {
         if(e.lengthComputable) alAvanzar(e.loaded/e.total);
       };
       x.onload=()=>{
-        if(x.status>=200&&x.status<300) res(`${NUBE.url}/storage/v1/object/public/ce-medios/${ruta}`);
+        if(x.status>=200&&x.status<300) res(`${NUBE.url}/storage/v1/object/public/${bucket}/${ruta}`);
         else rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), x.status));
       };
       x.onerror=()=>rej(conEstado(new Error('Failed to fetch'), 0));
@@ -1779,9 +1946,236 @@ const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':
            'audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3',
            'audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-m4a':'m4a'};
 const MAX_MB=60;
-async function subirArchivo(blob, base, alAvanzar){
-  return SB.archivo(`${base}.${EXT[blob.type]||'jpg'}`, blob, alAvanzar);
+/* Respalda UN recuerdo antes de mandarlo al álbum: el archivo (si tiene) y una
+   fichita .json con quién lo mandó, qué escribió y cuándo, para poder
+   reponerlo entero si al álbum no llega. Devuelve true si quedó respaldado
+   —o si el respaldo no está disponible: la web va antes que el SQL, y una
+   negativa (4xx) no cambia por insistir— y false si fue un corte (queda
+   anotado y se completa solo). Nunca tira: el respaldo no frena al álbum. */
+const RESPALDO={apagado:false};
+async function respaldarItem(c,it){
+  if(RESPALDO.apagado) return true;
+  try{
+    const ext=it.blob?(EXT[it.blob.type]||'jpg'):'';
+    if(it.blob) await SB.respaldo(`${c}/${it.id}.${ext}`, it.blob);
+    const ficha={id:it.id,kind:it.kind,autor:it.autor||'',texto:it.texto||'',estado:it.estado,ts:it.ts,ext};
+    await SB.respaldo(`${c}/${it.id}.json`, new Blob([JSON.stringify(ficha)],{type:'application/json'}));
+    return true;
+  }catch(e){
+    const n=e&&typeof e.estado==='number'?e.estado:null;
+    if(n!==null && n>=400 && n<500 && n!==408 && n!==429){ RESPALDO.apagado=true; return true; }
+    return false;
+  }
 }
+async function subirArchivo(blob, base, alAvanzar, esReintento){
+  return SB.archivo(`${base}.${EXT[blob.type]||'jpg'}`, blob, alAvanzar, esReintento);
+}
+
+/* ══════════ la cola de subidas: la foto se guarda en el teléfono ANTES de subirla ══════════
+   Hasta acá, si las tres tentativas fallaban la foto quedaba solo en la
+   memoria de la pestaña: el invitado recargaba, o se le cerraba el navegador
+   de adentro de WhatsApp, y se perdía (medido el 14/12/2026).
+   Ahora cada envío se anota en IndexedDB —un cajón del propio teléfono— antes
+   de salir, y se borra SOLO cuando la nube confirmó. Lo que no llegó queda
+   ahí, se manda solo cuando vuelve la señal (al abrir la página, con el
+   evento "online" y cada 30 s) y, si nada anda, se puede guardar en el
+   teléfono y mandar por otro lado.
+   Está copiada tal cual en muro.html y en rollo.html: si cambia, cambia en
+   los dos (igual que normalizarCodigo). */
+const COLA=(()=>{
+  const BD='ce-cola', ALM='pend', memoria=new Map();
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false;
+  const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
+  const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
+  /* si IndexedDB no está (modo privado de algunos navegadores) queda la
+     memoria de la pestaña: peor que el cajón, mejor que nada */
+  function abrir(){
+    if(abierta) return abierta;
+    abierta=new Promise(ok=>{
+      if(!hay()) return ok(null);
+      let q; try{ q=indexedDB.open(BD,1); }catch(e){ return ok(null); }
+      q.onupgradeneeded=()=>{ try{ q.result.createObjectStore(ALM,{keyPath:'id'}); }catch(e){} };
+      q.onsuccess=()=>ok(q.result);
+      q.onerror=q.onblocked=()=>ok(null);
+    });
+    return abierta;
+  }
+  const pedir=(modo,fn)=>abrir().then(db=>{
+    if(!db) return null;
+    return new Promise(ok=>{
+      try{
+        const t=db.transaction(ALM,modo), r=fn(t.objectStore(ALM));
+        t.oncomplete=()=>ok(r&&'result' in r?r.result:true);
+        t.onerror=t.onabort=()=>ok(null);
+      }catch(e){ ok(null); }
+    });
+  });
+  const api={
+    async poner(reg){
+      reg.creado=reg.creado||Date.now();
+      memoria.set(reg.id,reg);
+      await pedir('readwrite',s=>s.put(reg));
+      /* pedirle al navegador que no tire el cajón si falta lugar */
+      try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+      refrescar();
+    },
+    ocupar(id){ enCurso.add(id); refrescar(); },
+    liberar(id){ enCurso.delete(id); refrescar(); },
+    async quitar(id){ memoria.delete(id); await pedir('readwrite',s=>s.delete(id)); refrescar(); },
+    async marcar(id,cambios){
+      const r=(await api.todos()).find(x=>x.id===id); if(!r) return;
+      Object.assign(r,cambios); memoria.set(id,r);
+      await pedir('readwrite',s=>s.put(r));
+    },
+    async todos(){
+      const d=await pedir('readonly',s=>s.getAll());
+      const m=new Map(memoria);
+      (Array.isArray(d)?d:[]).forEach(r=>m.set(r.id,r));
+      return [...m.values()].sort((a,b)=>(a.creado||0)-(b.creado||0));
+    },
+    /* Manda lo que haya. subirUno(reg) tira un error con .rechazo=true si la
+       nube dijo que NO (no cambia por insistir) y cualquier otro error si
+       fue un corte (se vuelve a intentar más tarde, y se corta la tanda: sin
+       señal, insistir con las demás es gastar batería). */
+    async drenar(){
+      if(corriendo||!config) return;
+      corriendo=true; subiendoAhora=true; refrescar();
+      try{
+        for(const r of await api.todos()){
+          if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
+          try{
+            const res=await config.subir(r);
+            /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
+               se queda anotado para completar el respaldo en silencio */
+            if(res==='parcial'){ await api.marcar(r.id,{falta:'respaldo'}); continue; }
+            await api.quitar(r.id);
+          }
+          catch(e){
+            if(e&&e.rechazo){
+              await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
+              if(config.alRechazar){ try{ await config.alRechazar(r,e); }catch(_){} }
+            }else{
+              await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
+              break;
+            }
+          }
+        }
+      }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+    },
+    /* bajar al teléfono lo que no se pudo subir: la última salida */
+    async guardarCopias(){
+      const lista=await api.todos(); let n=0;
+      for(const r of lista){
+        if(!r.blob) continue;
+        const ext=(r.blob.type||'').includes('png')?'png':(r.blob.type||'').includes('video')?'mp4':'jpg';
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(r.blob);
+        a.download=`${String(r.codigo||'foto').replace(/[^A-Za-z0-9_-]/g,'')}-${String(r.id).replace(/[^A-Za-z0-9_-]/g,'').slice(-10)}.${ext}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href),60000); n++;
+        await new Promise(f=>setTimeout(f,350));
+      }
+      return n;
+    },
+    async descartar(){
+      for(const r of await api.todos()){
+        if(r.estado!=='rechazada') continue;
+        if(config&&config.alDescartar){ try{ await config.alDescartar(r); }catch(_){} }
+        await api.quitar(r.id);
+      }
+    },
+    armar(c){
+      config=c;
+      const tic=()=>api.drenar();
+      setTimeout(tic,1500);
+      addEventListener('online',tic);
+      addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
+      clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
+      refrescar();
+    },
+    /* el cartelito: aparece solo cuando hay algo sin subir */
+    async refrescar(){
+      if(!config||!document.body) return;
+      const lista=await api.todos();
+      /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&r.falta!=='respaldo'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
+         pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
+         etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
+         botón "Enviar" y no se podía tocar) */
+      const modo=(config.modo&&config.modo())||'normal';
+      if((!pend.length&&!mal.length)||modo==='oculto'){ if(chip){ chip.remove(); chip=null; } return; }
+      if(!chip){
+        if(!document.getElementById('colaEstilo')){
+          const e=document.createElement('style'); e.id='colaEstilo';
+          e.textContent=`.cola-chip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+            max-width:440px;margin:0 auto;z-index:9000;background:#0B2A52;color:#EAF1FB;border:1px solid #F7EFC6;
+            border-radius:16px;padding:14px 16px;box-shadow:0 10px 34px rgba(0,0,0,.45);font:400 13.5px/1.5 'Hanken Grotesk',system-ui,sans-serif;
+            animation:colaEntra .35s ease-out}
+            .cola-chip b{display:block;font-weight:600;font-size:14.5px;margin-bottom:2px;color:#fff}
+            .cola-chip p{margin:0 0 10px;color:#C9D8EE}
+            .cola-chip .fila{display:flex;gap:8px;flex-wrap:wrap}
+            .cola-chip button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid rgba(247,239,198,.55);
+            background:transparent;color:#F7EFC6;font:600 13px 'Hanken Grotesk',system-ui,sans-serif;padding:0 14px;cursor:pointer}
+            .cola-chip button.p{background:#F7EFC6;color:#0B2A52;border-color:#F7EFC6}
+            .cola-chip button:disabled{opacity:.55}
+            .cola-chip.mini{bottom:auto;top:calc(196px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:12px;pointer-events:none;animation:none}
+            @keyframes colaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+            @media (prefers-reduced-motion:reduce){.cola-chip{animation:none}}`;
+          document.head.appendChild(e);
+        }
+        chip=document.createElement('div'); chip.className='cola-chip'+(''); chip.setAttribute('role','status');
+        document.body.appendChild(chip);
+      }
+      chip.classList.toggle('mini',modo==='mini');
+      const una=config.cosa, varias=config.cosas;
+      if(modo==='mini'){
+        chip.innerHTML=`${pend.length+mal.length} ${pend.length+mal.length===1?una:varias} sin subir · se manda${pend.length+mal.length===1?'':'n'} sola${pend.length+mal.length===1?'':'s'}`;
+        return;
+      }
+      let titulo, texto;
+      if(pend.length){
+        titulo=`${pend.length} ${pend.length===1?una:varias} sin subir`;
+        texto=subiendoAhora?'Subiendo…':'Está guardada en tu teléfono y se manda sola apenas haya señal.';
+        if(mal.length) texto+=` Además ${mal.length} no se pudo${mal.length===1?'':'ieron'} subir.`;
+      }else{
+        titulo=`${mal.length} ${mal.length===1?una:varias} no se pudo subir`;
+        texto='La fiesta no la aceptó. Guardala en tu teléfono y mandásela por WhatsApp a quien organiza.';
+      }
+      chip.innerHTML=`<b>${titulo}</b><p>${texto}</p><div class="fila">
+        ${pend.length?`<button class="p" data-a="reintentar"${subiendoAhora?' disabled':''}>Reintentar ahora</button>`:''}
+        <button data-a="guardar">Guardar en el teléfono</button>
+        ${mal.length&&!pend.length?`<button data-a="descartar">Descartar</button>`:''}</div>`;
+      chip.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+        const a=b.dataset.a;
+        if(a==='reintentar'){ b.disabled=true; b.textContent='Subiendo…'; await api.drenar(); }
+        else if(a==='guardar'){ b.disabled=true; await api.guardarCopias(); b.disabled=false; }
+        else if(a==='descartar'){ await api.descartar(); }
+      });
+    }
+  };
+  const refrescar=()=>{ try{ api.refrescar(); }catch(e){} };
+  addEventListener('hashchange',refrescar);
+  return api;
+})();
+
+/* Lo que la cola le pide al muro: mandar de nuevo UN recuerdo guardado.
+   Un 4xx (salvo 408/429) es una negativa de la fiesta —cerrada, muy pesado—
+   y no cambia por insistir: esa queda aparte para guardarla a mano. */
+const COLA_MURO_CONFIG={
+  cosa:'recuerdo', cosas:'recuerdos',
+  modo:()=>/^#(pantalla|proyector|subir)\b/.test(location.hash)?'oculto':'normal',
+  async subir(r){
+    if(r.falta==='respaldo'){ await sumar(r.codigo,{...r.item,blob:r.blob||null},null,true,{soloRespaldo:true}); return; }
+    const it={...r.item, blob:r.blob||null};
+    try{ await sumar(r.codigo, it, null, true); if(it.resp===false) return 'parcial'; }
+    catch(e){
+      const n=e&&typeof e.estado==='number'?e.estado:null;
+      if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
+      throw e;
+    }
+  }
+};
 
 /* ══════════ lo que manda el visitante en la demostración se borra solo ══════════
    La demostración ya vive entera en memoria: se recarga y no queda nada,
@@ -2116,7 +2510,7 @@ async function anotarItem(fila, clave){
   }
   throw ultimo;
 }
-async function sumar(c,it,alAvanzar){
+async function sumar(c,it,alAvanzar,esReintento,opc){
   if(!HAY_NUBE){
     /* Sin nube se guarda en el propio navegador, y ahí un Blob no sobrevive
        a JSON.stringify (quedaba {} y la foto se perdía). Lo pasamos a texto. */
@@ -2132,10 +2526,17 @@ async function sumar(c,it,alAvanzar){
     await local.set(kIndex(c),idx); cacheItem[c+g.id]=g;
     return;
   }
+  /* Solo completar el respaldo de algo que ya está en el álbum */
+  if(opc&&opc.soloRespaldo){
+    if(!(await respaldarItem(c,it))) throw conEstado(new Error('sin señal para el respaldo'),0);
+    return;
+  }
+  /* 1) PRIMERO el respaldo, 2) después el álbum. */
+  it.resp=await respaldarItem(c,it);
   let url='';
   if(it.blob){
     try{
-      url = await subirArchivo(it.blob, `${c}/${it.id}`, alAvanzar);
+      url = await subirArchivo(it.blob, `${c}/${it.id}`, alAvanzar, esReintento);
     }catch(e){ e.paso='subir el archivo'; throw e; }
     /* La miniatura va aparte y NO es crítica: si falla, el álbum baja la
        foto entera como toda la vida. Lo que no puede pasar es que un
@@ -2144,7 +2545,7 @@ async function sumar(c,it,alAvanzar){
     if(it.kind==='foto'){
       try{
         const chica=await miniaturaBlob(it.blob);
-        if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica);
+        if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica, null, esReintento);
       }catch(e){ console.warn('la foto subió pero sin miniatura',e); }
     }
   }
@@ -2204,6 +2605,14 @@ async function borrarEvento(codigo,avisar){
     try{ await SB.borrarArchivos(rutasRollo,clave,'ce-rollos'); }
     catch(e){ console.warn('quedaron fotos del rollo sin borrar',e); }
   }
+  /* y la copia de respaldo: si el evento se borra, TODO se borra (los 90
+     días también valen para el respaldo). Con el evento ya borrado la base
+     deja listar y borrar esa carpeta. */
+  try{
+    const enResp=(await SB.listarArchivos(codigo+'/','ce-respaldo')).filter(x=>x&&x.name&&x.id).map(x=>codigo+'/'+x.name);
+    const todas=enResp.concat(rutasRollo);
+    if(todas.length) await SB.borrarArchivos(todas,clave,'ce-respaldo');
+  }catch(e){ console.warn('quedó copia de respaldo sin borrar',e); }
   olvidarClaveDe(codigo);
   for(const k of Object.keys(cacheItem)) if(k.startsWith(codigo)) delete cacheItem[k];
   return {archivos:rutas.length};
@@ -2673,6 +3082,8 @@ async function vPortada(){
         <span style="flex:1"><b>Soy invitado</b><span>Subir fotos sin clave ni cuenta</span></span><span class="fl">→</span></button>
       <button class="puerta" data-ir="proyector"><span class="ico-p">${IC.pantalla}</span>
         <span style="flex:1"><b>Pantalla del salón</b><span>Proyección en vivo</span></span><span class="fl">→</span></button>
+      <button class="puerta" data-ir="panel/dueno"><span class="ico-p">${IC.organizador}</span>
+        <span style="flex:1"><b>Soy el dueño</b><span>Entrar con la clave maestra: crear eventos y ver todo</span></span><span class="fl">→</span></button>
     </div>
     ${evs.length?'':`<button class="hilo-btn sube" style="animation-delay:.5s;margin-top:34px" id="demo">Ver una fiesta de ejemplo</button>`}
     ${HAY_NUBE?'':`<p class="sube" style="animation-delay:.6s;margin-top:26px;font-size:12px;line-height:1.8;
@@ -2773,12 +3184,25 @@ async function sembrar(){
 }
 
 /* una sola tarjeta de evento para el panel y para los selectores */
+/* cuánto falta para la fiesta, en lenguaje de persona (fecha local, no UTC) */
+const faltaTxt=f=>{
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(f||'')); if(!m) return null;
+  const a=new Date(), h0=new Date(a.getFullYear(),a.getMonth(),a.getDate());
+  const d=Math.round((new Date(+m[1],+m[2]-1,+m[3])-h0)/864e5);
+  if(d===0) return ['HOY es la fiesta','hoy'];
+  if(d===1) return ['Mañana','pronto'];
+  if(d>1&&d<=14) return ['Faltan '+d+' días','pronto'];
+  if(d>14) return ['En '+d+' días','lejos'];
+  return ['Ya pasó','paso'];
+};
 const tarjetaEvento=(e,extra)=>{
   const abre=cuandoAbre(e);
+  const fl=faltaTxt(e.fecha);
   return `
   <button class="ev-card" data-cod="${esc(e.codigo)}" data-nom="${esc(e.nombre)}"${extra||''}>
     <span class="tapa-ev">${urlSegura(e.portada)?imgMini(e.portada,'alt=""'):ESTRELLA}</span>
     <span class="datos-ev"><b>${esc(e.nombre)}</b><span>${bonito(e.fecha)}</span>
+      ${fl?`<span class="pill-d ${fl[1]}">${fl[0]}</span>`:''}
       ${abre&&estaPorAbrir(e)?`<span class="pastilla-prog">Abre ${esc(horaLinda(abre))}</span>`:''}</span>
     <span class="codigo-ev">${esc(e.codigo)}</span></button>`;
 };
@@ -2787,9 +3211,11 @@ const barra=(titulo,sub)=>`<div class="top"><button class="vuelve">←</button>
   <h2>${titulo}<span class="sub">${sub}</span></h2>
   <img class="marca" src="${LOGO_MARK}" alt="Click Eterno"></div>`;
 
-async function vAcceso(){
+async function vAcceso(arg){
   parar(); tono();
-  if(pinOK) return vPanel();
+  /* "Soy el dueño" pide la clave maestra aunque ya hayas entrado como organizador:
+     si no, el panel se abre sin modo administrador y vuelve a pedir el código */
+  if(pinOK && !(arg==='dueno' && !esAdmin)) return vPanel();
   const guardado=guarda.leer(PIN_KEY);
   const nuevo=!guardado;
   app.innerHTML=`
@@ -2863,6 +3289,8 @@ async function vAcceso(){
     enfocar(campo);
     recado('Entrá con la clave que abre todos los eventos');
   };
+  /* la puerta "Soy el dueño" de la portada llega acá ya en modo administrador */
+  if(arg==='dueno' && bAdmin) bAdmin.click();
 }
 
 async function vPanel(){
@@ -2881,12 +3309,18 @@ async function vPanel(){
       (()=>{ const n=evs.filter(e=>{const d=diasParaVencer(e.vence||venceDe(e.fecha)); return d!==null&&d<0;}).length;
              return n?` · ${n} vencido${n===1?'':'s'}`:''; })()}</button></div>`:''}
   <div class="wrap-inv" style="padding-bottom:40px">
+    <!-- atajos: lo que más se hace, a un toque y con letra grande -->
+    <div class="atajos">
+      <button class="atajo principal" id="atajoNuevo"><b>＋ Crear un evento</b><span>Nombre, fecha y listo</span></button>
+      ${evs.length?`<button class="atajo" data-ir="evento/${esc(evs[0].codigo)}"><b>Abrir el último</b><span>${esc(evs[0].nombre)}</span></button>`:''}
+      ${esAdmin?`<button class="atajo" data-ir="central"><b>Central</b><span>Todos los eventos y los códigos</span></button>`:''}
+    </div>
     ${evs.length
       ? `<div class="seccion-a" style="margin-top:0"><h2>Guardados</h2><span>${evs.length}</span></div>
          ${evs.map(e=>tarjetaEvento(e)).join('')}`
       : `<div class="vacio">Todavía no creaste ningún evento.<br>Empezá por el nombre y la fecha.</div>`}
 
-    <div class="seccion-a"><h2>Nuevo evento</h2>
+    <div class="seccion-a" id="nuevoEv"><h2>Nuevo evento</h2>
       <button data-ir="codigo" style="font-size:11px;letter-spacing:.18em;
         text-transform:uppercase;color:var(--oro)">Entrar con un código</button></div>
     <div class="tarjeta">
@@ -2898,7 +3332,8 @@ async function vPanel(){
         <input id="act" type="text" autocapitalize="characters" autocomplete="off"
           placeholder="CE-XXXXXXXX" style="letter-spacing:.14em">
         <p class="pie-nota" style="margin-top:8px">Te lo damos cuando contratás.
-          ¿Todavía no? <a href="/#contacto" style="color:var(--oro)">Escribinos</a>.</p></div>`}
+          ¿Todavía no? <a href="/#contacto" style="color:var(--oro)">Escribinos</a>.</p>
+        ${HAY_DEMO?'':`<button class="hilo-btn" data-ir="panel/dueno" style="margin-top:10px">Soy el dueño: crear sin código</button>`}</div>`}
       <div class="campo"><label for="n">Nombre</label><input id="n" type="text" placeholder="Sana · Flor y Juan · Los 40 de papá" maxlength="34"></div>
       <div class="campo"><label for="f">Fecha</label><input id="f" type="date" value="${hoy()}"></div>
       <div class="campo"><label for="t">Tipo de evento</label><select id="t">${Object.keys(TIPOS).map(t=>`<option>${t}</option>`).join('')}</select></div>
@@ -2922,6 +3357,14 @@ async function vPanel(){
   app.querySelector('.cab-inv .volver').onclick=()=>HAY_DEMO?ir('pantalla/DEMO-FIESTA'):ir('portada');
   contador('#n');
   app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+  const aN=app.querySelector('#atajoNuevo');
+  if(aN) aN.onclick=()=>{
+    const z=app.querySelector('#nuevoEv'); if(z) z.scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(()=>{ const c=app.querySelector('#act')||app.querySelector('#n'); if(c) c.focus({preventScroll:true}); },450);
+  };
+  /* el botón de crear se "enciende" cuando ya aceptaste: se ve que es el último paso */
+  const aT=app.querySelector('#aceptoT'), bC=app.querySelector('#crear');
+  if(aT&&bC){ const sync=()=>bC.classList.toggle('listo',aT.checked); aT.addEventListener('change',sync); sync(); }
   app.querySelectorAll('[data-cod]').forEach(b=>{
     b.onclick=()=>ir('evento/'+b.dataset.cod);
     let t=null;
@@ -3536,6 +3979,26 @@ async function vEvento(codigo, abrirEn){
     </section>
 
     <section class="panel-ev" id="pAjustes" hidden>
+      <div class="tarjeta" id="subidaMano">
+        <p class="titu-s">Subir fotos a mano</p>
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:16px">
+          Si un invitado no pudo subir su foto y te la mandó por WhatsApp, o la querés sumar vos:
+          elegila acá y aparece en la pantalla como cualquier otra.
+          ${m.cerrado?'<b style="color:var(--oro)">El muro está cerrado:</b> reabrilo antes (más abajo) o la fiesta no la acepta.':''}</p>
+        <div class="campo"><label for="manoAutor">Quién la sacó</label>
+          <input id="manoAutor" type="text" maxlength="40" placeholder="Opcional"></div>
+        <label class="hilo-btn" for="manoArchivos" style="display:block;text-align:center;cursor:pointer">Elegir fotos o videos</label>
+        <input id="manoArchivos" type="file" accept="image/*,video/*" multiple hidden>
+        <p class="pie-nota" id="manoEstado" role="status" style="text-align:left;margin-top:12px"></p>
+      </div>
+      <div class="tarjeta">
+        <p class="titu-s">Respaldo de las fotos</p>
+        <p style="font-size:13.5px;color:var(--suave);line-height:1.7;margin-bottom:16px">
+          Cada foto se guarda dos veces: primero en un depósito privado de respaldo y después en el muro.
+          Si alguna no llegó al muro, acá se ve.</p>
+        <button class="hilo-btn" id="revisarResp">Revisar el respaldo</button>
+        <p class="pie-nota" id="respEstado" role="status" style="text-align:left;margin-top:12px"></p>
+      </div>
       <div class="tarjeta">
         <p class="titu-s">Datos del evento</p>
         <div class="campo"><label for="edNombre">Nombre</label>
@@ -3724,6 +4187,53 @@ async function vEvento(codigo, abrirEn){
     app.querySelectorAll('#pAjustes .tono').forEach(x=>x.setAttribute('aria-pressed','false'));
     b.setAttribute('aria-pressed','true'); tonoEd=b.dataset.c; tono(tonoEd);
   });
+  /* ── subir fotos a mano ──
+     Cada archivo se anota en la cola del teléfono igual que una subida de
+     invitado: si se corta la señal a la mitad, lo que falta no se pierde y
+     se manda solo. Con la clave del evento puesta, entra aprobada. */
+  const manoIn=app.querySelector('#manoArchivos'), manoEst=app.querySelector('#manoEstado');
+  if(manoIn) manoIn.onchange=async ev=>{
+    const lista=[...ev.target.files]; if(!lista.length) return;
+    const autor=(app.querySelector('#manoAutor').value||'').trim()||'Subida a mano';
+    let hechas=0, falló=0;
+    for(let i=0;i<lista.length;i++){
+      const a=lista[i], esVideo=a.type.startsWith('video');
+      manoEst.textContent=`Subiendo ${i+1} de ${lista.length}…`;
+      try{
+        const blob=esVideo? a : await comprimirBlob(a);
+        if(blob.size>MAX_MB*1024*1024) throw new Error('pesa más de '+MAX_MB+' MB');
+        const id=idNuevo();
+        const item={id, kind:esVideo?'video':'foto', data:'', autor, texto:'', ts:Date.now(), estado:'aprobado'};
+        if(HAY_NUBE){ await COLA.poner({id, codigo, item, blob, estado:'enviando'}); COLA.ocupar(id); }
+        const itm={...item,blob};
+        try{ await sumar(codigo,itm); } finally{ if(HAY_NUBE) COLA.liberar(id); }
+        if(HAY_NUBE){ if(itm.resp===false) await COLA.marcar(id,{falta:'respaldo'}); else await COLA.quitar(id); }
+        hechas++;
+      }catch(e){ console.error('mano',e); falló++; }
+    }
+    ev.target.value='';
+    manoEst.textContent = falló
+      ? `Subió ${hechas}. ${falló} no se pudo${falló===1?'':'ieron'}: ${HAY_NUBE?'quedó guardada en este teléfono y se manda sola cuando haya señal.':'probá de nuevo.'}`
+      : `Listo: ${hechas} ${hechas===1?'archivo subido':'archivos subidos'}. Ya están en la pantalla y en el álbum.`;
+    if(hechas) recado('Subido');
+  };
+  /* ── revisar el respaldo: cuenta lo que está respaldado y NO llegó al muro ── */
+  const bResp=app.querySelector('#revisarResp');
+  if(bResp) bResp.onclick=async()=>{
+    const est=app.querySelector('#respEstado'); bResp.disabled=true; est.textContent='Revisando…';
+    try{
+      const r=await SB.rpc('ce_respaldo_estado',{p_codigo:codigo},claveDe(codigo));
+      const f=Number(r&&r.faltan_en_el_muro)||0, n=Number(r&&r.recuerdos_en_el_muro)||0;
+      est.textContent = f
+        ? `${f} recuerdo${f===1?'':'s'} ${f===1?'está':'están'} en el respaldo y NO en el muro. Avisá a Click Eterno: se reponen desde el respaldo. (Si hay teléfonos con poca señal, algunos pueden estar todavía en camino: volvé a revisar en unos minutos.)`
+        : `Todo en orden: ${n} recuerdo${n===1?'':'s'} en el muro y ninguno que falte del respaldo.`;
+    }catch(e){
+      const t=String((e&&e.message)||e);
+      est.textContent=/PGRST202|does not exist|Could not find the function/i.test(t)
+        ? 'Todavía no está activado el respaldo en la base: avisá a Click Eterno.' : 'No se pudo revisar: '+t;
+    }
+    bResp.disabled=false;
+  };
   const bDatos=app.querySelector('#guardarDatos');
   if(bDatos) bDatos.onclick=async e=>{
     const b=e.currentTarget;
@@ -4204,6 +4714,7 @@ async function vSubir(codigo){
       };
       const x=zona.querySelector('.x'); if(x) x.onclick=()=>{
         if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
+        if(medio&&medio.id) COLA.quitar(medio.id);   // lo quitó él: no se manda solo
         medio=null;pintarZona();
       };
       contador('#pie');
@@ -4229,6 +4740,7 @@ async function vSubir(codigo){
     /* soltar la foto sin liberar su memoria dejaba el video entero colgado
        del navegador: en un celular, probando de a una, se nota */
     if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
+    if(medio&&medio.id) COLA.quitar(medio.id);
     medio=null;            // lo elegido en la otra solapa no se manda por error
     app.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     pintarZona();
@@ -4283,11 +4795,24 @@ async function vSubir(codigo){
       btn.textContent=f>=1?'Revelando…':`Subiendo ${Math.round(f*100)}%`;
     };
     try{
-      const idNuevoItem=idNuevo();
-      await sumar(codigo,{id:idNuevoItem,
+      /* El id se queda con ESTE envío: si falla y el invitado toca de nuevo,
+         es el mismo recuerdo y no uno repetido (la base lo reconoce). */
+      const idNuevoItem=(medio&&medio.id)||idNuevo();
+      if(medio) medio.id=idNuevoItem;
+      const item={id:idNuevoItem,
         kind:medio?medio.kind:'mensaje', blob:medio?medio.blob:null, data:'', autor, texto, ts:Date.now(),
-        estado:m.moderar?'pendiente':'aprobado'},
-        avance);
+        estado:m.moderar?'pendiente':'aprobado'};
+      /* Copia en el teléfono ANTES de salir: es el respaldo para cuando la
+         subida falla. Se borra solo cuando la nube confirmó. */
+      if(HAY_NUBE){
+        const {blob,...sinBlob}=item;
+        await COLA.poner({id:idNuevoItem, codigo, item:sinBlob, blob:blob||null, estado:'enviando'});
+        COLA.ocupar(idNuevoItem);
+      }
+      try{ await sumar(codigo,item,avance); }
+      finally{ if(HAY_NUBE) COLA.liberar(idNuevoItem); }
+      /* en el álbum, pero si el respaldo no llegó queda anotado para completarlo */
+      if(HAY_NUBE){ if(item.resp===false) await COLA.marcar(idNuevoItem,{falta:'respaldo'}); else await COLA.quitar(idNuevoItem); }
       borrarseSolo(codigo, idNuevoItem);
       if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
       vMomento(m,autor);
@@ -4296,7 +4821,9 @@ async function vSubir(codigo){
       btn.disabled=false; btn.classList.remove('subiendo');
       btn.style.removeProperty('--avance');
       btn.textContent='Enviar a la pantalla';
-      recado('Falló al '+(e.paso||'preparar')+' · '+(e.name||'')+' · '+motivo(e));
+      recado((HAY_NUBE
+        ? 'No se pudo enviar ahora. Quedó guardada en tu teléfono y se manda sola cuando haya señal. '
+        : '')+'Falló al '+(e.paso||'preparar')+' · '+(e.name||'')+' · '+motivo(e));
     }
   };
 }
@@ -4503,9 +5030,9 @@ async function vPantalla(codigo){
   addEventListener('keydown',teclas);
   const limpiar=()=>removeEventListener('keydown',teclas);
   window._limpiarSala=limpiar;
-  pintarQR(app.querySelector('#qrs'),enlaceDe(codigo),56);
+  pintarQR(app.querySelector('#qrs'),enlaceDe(codigo),256);
   pintarQR(app.querySelector('#qrGrande'),enlaceDe(codigo),290);
-  pintarQR(app.querySelector('#qrTab'),enlaceDe(codigo),92);
+  pintarQR(app.querySelector('#qrTab'),enlaceDe(codigo),256);
   if(abre&&estaPorAbrir(m))
     contarHacia(app.querySelector('#cuentaCartel'),m,()=>vPantalla(codigo));
 
@@ -4519,10 +5046,12 @@ async function vPantalla(codigo){
   const telaT=app.querySelector('#telaT');
   /* el tablero y el muro comparten el mismo mecanismo; cambia el recuadro */
   const lienzo=()=> modo==='tablero' ? telaT : tela;
+  let tomasVistas=0;
   function marco(html,clases){
     const cont=lienzo();
     const d=document.createElement('div');
     d.className='toma '+(clases||'');
+    d.dataset.t=String(tomasVistas++%5);   // cada tanto entra distinto, para que no se vuelva monótono
     d.innerHTML=html;
     cont.querySelectorAll('.toma').forEach(v=>{v.classList.remove('on');setTimeout(()=>v.remove(),1500);});
     cont.insertBefore(d,cont.firstChild);
@@ -4724,6 +5253,7 @@ async function vPantalla(codigo){
       cuenta.innerHTML='<b style="font:inherit">0</b><small>En el muro</small>';
       contarHasta(cuenta.querySelector('b'),ids.length,700);
       cuenta.dataset.n=String(ids.length);
+      cuenta.classList.remove('salta'); void cuenta.offsetWidth; cuenta.classList.add('salta');
     }
     if(modo==='tablero') await pintarTablero();
     const ya=app.querySelector('#yaHay');
@@ -5291,7 +5821,7 @@ function pintar(ruta){
        es lo que hay que vender. Subir algo y el álbum se llegan desde ahí. */
     if(HAY_DEMO && ['panel','evento','cartel','tarjetas','diagnostico','invitado','proyector','limpieza','central','codigo','portada',''].includes(v))
       return ir('pantalla/DEMO-FIESTA');
-    if(v==='panel') p=vAcceso();
+    if(v==='panel') p=vAcceso(arg);
     else if(v==='codigo') p=vPorCodigo();
     else if(v==='central'||v==='limpieza') p=vLimpieza();
     else if(v==='diagnostico') p=vDiagnostico();
@@ -5309,6 +5839,8 @@ function pintar(ruta){
   return p;
 }
 addEventListener('hashchange',()=>pintar(location.hash.slice(1)||'portada'));
+/* lo que quedó sin subir se manda solo (ver COLA) */
+if(HAY_NUBE) COLA.armar(COLA_MURO_CONFIG);
 
 /* El logo del manual: blanco sobre la tinta, azul sobre el blanco. Se
    cambia solo cada vez que se dibuja una pantalla o cambia la versión. */

@@ -783,6 +783,49 @@ const txt = async (pag, sel) => (await pag.locator(sel).first().innerText()).tri
   }
 
   await ctx.close(); ctx = await nuevoCtx();
+  titulo('alertas de confirmaciones raras y borrar una respuesta (con la clave)');
+  {
+    const pedidos = [];
+    const RESP = (url) => {
+      const u = new URL(url); const a = u.searchParams.get('accion');
+      if (a) pedidos.push(Object.fromEntries(u.searchParams));
+      if (a === 'borrarRespuesta' && u.searchParams.get('clave') !== 'la-clave') return { error: 'clave' };
+      if (a) return { ok: true };
+      return { invitados: [
+          { 'Cuándo': '2026-12-01 20:00', Nombre: 'Ana Normal', Confirma: 'Sí', 'Cuántos': '3', Revisar: '' },
+          { 'Cuándo': '2026-12-01 21:00', Nombre: 'Beto Grande', Confirma: 'Sí', 'Cuántos': '12', Revisar: 'Son 12 lugares: revisar' },
+          { 'Cuándo': '2026-12-02 10:00', Nombre: 'Cami Maldad', Confirma: 'Sí', 'Cuántos': '30', Revisar: 'Pidió 100 lugares: se dejaron 30' } ],
+        resumen: { total: 3, confirmados: 3, no: 0, personas: 45 }, columnas: { nombre: 'Nombre', confirma: 'Confirma', cuantos: 'Cuántos' },
+        familias: [], mesas: [], personas: [], version: 3 };
+    };
+    const { pag, errores } = await abrir(ctx, { responde: RESP });
+    await pag.fill('#clave-input', 'la-clave');
+    await pag.keyboard.press('Enter');
+    await pag.waitForSelector('#tabla-wrap:visible', { timeout: 5000 });
+    es(await pag.locator('#alertas:visible .al').count() === 2 && /para revisar \(2\)/i.test(await txt(pag, '#alertas')),
+       'el Resumen avisa las 2 confirmaciones para revisar (no la normal)');
+    es(/Pidió 100/.test(await txt(pag, '#alertas')), 'y dice por qué');
+    await pag.click('#alertas .al:has-text("Beto") [data-a="ok"]');
+    await pag.waitForTimeout(200);
+    es(pedidos.some(q => q.accion === 'revisada' && q.nombre === 'Beto Grande') && await pag.locator('#alertas .al').count() === 1,
+       '"Está bien" la marca como revisada en la planilla y sale del aviso');
+
+    await pag.click('#alertas .al:has-text("Cami") [data-a="del"]');
+    es(await pag.locator('.hojaop #cl-otra').count() === 1, 'Borrar NO borra: pide escribir la clave');
+    await pag.click('#cl-ok');
+    es(/Escribí la clave/.test(await txt(pag, '#cl-err')) && !pedidos.some(q => q.accion === 'borrarRespuesta'), 'sin clave no se manda nada');
+    await pag.fill('#cl-otra', 'equivocada'); await pag.click('#cl-ok');
+    await pag.waitForTimeout(300);
+    es(/no es/.test(await txt(pag, '#cl-err')) && await pag.locator('#alertas:visible .al').count() === 1, 'con una clave equivocada no se borra');
+    await pag.fill('#cl-otra', 'la-clave'); await pag.click('#cl-ok');
+    await pag.waitForTimeout(400);
+    es(pedidos.some(q => q.accion === 'borrarRespuesta' && q.nombre === 'Cami Maldad' && q.clave === 'la-clave'), 'con la clave se manda el borrado de esa persona');
+    es(await pag.locator('#alertas:visible').count() === 0 && await pag.locator('.hojaop').count() === 0, 'y desaparece el aviso y se cierra la hoja');
+    es(errores.length === 0, 'sin errores de JavaScript');
+    await pag.close();
+  }
+
+  await ctx.close(); ctx = await nuevoCtx();
   titulo('el panel con una planilla de antes (sin familias)');
   {
     const { pag, errores } = await abrir(ctx);

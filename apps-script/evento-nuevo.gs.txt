@@ -61,6 +61,26 @@ var COL_NOMBRE   = 'Nombre';    // con esto se responde "¿llegó mi confirmaci�
 var COL_CONFIRMA = 'Confirma';  // vale 'Sí' o 'No'
 var COL_CUANDO   = 'Cuándo';    // lo pone la planilla, no el formulario
 
+/* ── Los topes contra el abuso (18/12/2026) ──────────────────────
+   Un invitado puede sumar los acompañantes que necesite, pero esta
+   puerta está abierta a internet: sin topes, alguien podría mandar
+   "Cuántos: 100", o mil confirmaciones, y llenar la planilla de
+   gente que no existe. Nada de esto le molesta a un invitado de
+   verdad:
+     · hasta LUGARES_AVISO lugares pasa sin que se note nada;
+     · de ahí hasta LUGARES_TOPE pasa, pero la fila queda marcada en
+       la columna "Revisar" y el panel avisa al organizador;
+     · más de LUGARES_TOPE se recorta a LUGARES_TOPE y también se marca;
+     · si la familia tiene lugares asignados y pide más, se marca;
+     · más de POR_MINUTO confirmaciones juntas se frenan un minuto;
+     · más de MAX_FILAS respuestas en total, la planilla dice "lleno". */
+var LUGARES_AVISO = 10;
+var LUGARES_TOPE  = 30;
+var POR_MINUTO    = 40;
+var MAX_FILAS     = 3000;
+var MAX_CAMPOS    = 80;
+var COL_REVISAR   = 'Revisar';
+
 /* Rosario. Si esto dijera UTC, una confirmación de las diez de la
    noche quedaría fechada al día siguiente. */
 var ZONA = 'America/Argentina/Cordoba';
@@ -166,7 +186,52 @@ function doPost(e) {
     var nombre = String(campos[COL_NOMBRE] || '').trim();
     if (!nombre) return json({ ok: false, error: 'sin_nombre' });
 
+    /* Cada campo desconocido crea una columna: un formulario hostil
+       con mil campos inflaría la planilla. Se descartan los de más y
+       los de nombre disparatado. */
+    var vistos = 0;
+    for (var kk in campos) {
+      if (!campos.hasOwnProperty(kk)) continue;
+      vistos++;
+      if (vistos > MAX_CAMPOS || String(kk).length > 40 || kk === COL_REVISAR) delete campos[kk];
+      else if (typeof campos[kk] === 'string') campos[kk] = limpio_(campos[kk], 600);
+    }
+    campos[COL_NOMBRE] = limpio_(nombre, 80);
+    nombre = campos[COL_NOMBRE];
+
     var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+
+    /* El freno por minuto y el tope de filas. */
+    var cache = CacheService.getScriptCache();
+    var minuto = 'rsvp:' + Utilities.formatDate(new Date(), ZONA, 'yyyyMMddHHmm');
+    var juntas = parseInt(cache.get(minuto) || '0', 10) + 1;
+    cache.put(minuto, String(juntas), 120);
+    if (juntas > POR_MINUTO)
+      return json({ ok: false, error: 'ritmo', mensaje: 'Muchas confirmaciones juntas. Probá de nuevo en un minuto.' });
+    if (hoja.getLastRow() - 1 >= MAX_FILAS && !filaDe_(hoja, 2, nombre))
+      return json({ ok: false, error: 'lleno', mensaje: 'La lista ya está completa. Escribile a quien organiza.' });
+
+    /* Los lugares: se recortan y, si pasan lo razonable, se marca. */
+    var avisos = [];
+    if (esSi_(campos[COL_CONFIRMA]) && campos['Cuántos'] !== undefined) {
+      var pidio = parseInt(String(campos['Cuántos']).replace(/[^0-9]/g, ''), 10) || 1;
+      var lugares = pidio > LUGARES_TOPE ? LUGARES_TOPE : (pidio < 1 ? 1 : pidio);
+      campos['Cuántos'] = String(lugares);
+      if (pidio > LUGARES_TOPE) avisos.push('Pidió ' + pidio + ' lugares: se dejaron ' + LUGARES_TOPE);
+      else if (lugares > LUGARES_AVISO) avisos.push('Son ' + lugares + ' lugares: revisar');
+      var cod = String(campos['Familia'] || '').trim();
+      if (cod) {
+        var fams = tabla_(HOJA_FAMILIAS, COLS_FAMILIAS);
+        for (var q = 0; q < fams.length; q++) {
+          if (String(fams[q].id) === cod && fams[q].lugares > 0 && lugares > fams[q].lugares) {
+            avisos.push('Tiene ' + fams[q].lugares + ' lugares y confirmó ' + lugares);
+            break;
+          }
+        }
+      }
+    }
+    campos[COL_REVISAR] = avisos.join(' · ');
+
     if (hoja.getLastRow() === 0) {
       hoja.appendRow([COL_CUANDO, COL_NOMBRE, COL_CONFIRMA]);
       hoja.setFrozenRows(1);
@@ -288,7 +353,7 @@ function doGet(e) {
     familias: tabla_(HOJA_FAMILIAS, COLS_FAMILIAS),
     mesas: tabla_(HOJA_MESAS, COLS_MESAS),
     personas: tablaPersonas_(),
-    version: 2
+    version: 3
   });
 }
 
@@ -437,6 +502,33 @@ function accion_(p) {
       var idP = codigo_();
       hp.appendRow([idP, nombreP, famP, '']);
       return json({ ok: true, id: idP });
+    }
+    /* Borrar una respuesta de la primera pestaña (la persona y sus
+       acompañantes: es una sola fila) y marcar una fila como revisada.
+       Las dos llegan con la clave, y el panel pide escribirla de
+       nuevo antes de borrar. Se borra por NOMBRE, que es lo que el
+       resto de esta planilla usa para reconocer una respuesta. */
+    if (a === 'borrarRespuesta' || a === 'revisada') {
+      var h1 = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+      if (h1.getLastRow() < 2) return json({ ok: true });
+      var tit = h1.getRange(1, 1, 1, Math.max(1, h1.getLastColumn())).getValues()[0]
+                  .map(function (t) { return String(t || '').trim(); });
+      var cN = tit.indexOf(COL_NOMBRE) + 1;
+      var fr = filaDe_(h1, cN, p.nombre);
+      if (!fr) return json({ ok: true });            // ya no estaba: nada que hacer
+      if (a === 'revisada') {
+        var cR = tit.indexOf(COL_REVISAR) + 1;
+        if (cR > 0) h1.getRange(fr, cR).setValue('');
+        return json({ ok: true });
+      }
+      h1.deleteRow(fr);
+      /* Si esa persona estaba sentada a mano, también se la saca de ahí. */
+      var hpx = hoja_(HOJA_PERSONAS, COLS_PERSONAS, false);
+      if (hpx && hpx.getLastRow() > 1) {
+        var fpx = filaDePersona_(hpx, p.nombre, p.familia);
+        if (fpx) hpx.deleteRow(fpx);
+      }
+      return json({ ok: true });
     }
     if (a === 'canciones') return json(listarCanciones_());
     if (a === 'cancionEstado') return cambiarEstadoCancion_(p);

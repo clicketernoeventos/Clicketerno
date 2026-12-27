@@ -7,7 +7,7 @@ const fallas=[]; const mal=m=>{fallas.push(m);console.log('  ✗ '+m);};
 const bien=m=>console.log('  ✓ '+m);
 
 /* Lo que ya usa la app. Una carpeta con uno de estos nombres la tapa. */
-const RESERVADOS=['muro','rollo','app','sql','pruebas','invitaciones',
+const RESERVADOS=['captain','captain-src','muro','rollo','app','sql','pruebas','invitaciones',
                   'logo','marca','og','index','_redirects','_headers',
                   /* las fotos de la fiesta de ejemplo: una carpeta
                      "demo" las tapa y las dos demostraciones quedan con
@@ -44,7 +44,7 @@ const NO_PUBLICADAS = fs.readFileSync(path.join(RAIZ, '.assetsignore'), 'utf8')
    demo/ las fotos de la fiesta de ejemplo. Van también en RESERVADOS,
    que es lo contrario y hace falta igual: acá para que la prueba no las
    reclame como invitación, allá para que nadie llame así a una. */
-const PUBLICADAS_NO_INVITACION = ['lib', 'iconos', 'node_modules', 'demo', 'muestra'];
+const PUBLICADAS_NO_INVITACION = ['lib', 'iconos', 'captain', 'node_modules', 'demo', 'muestra'];
 const esInvitacion=d=>{
   const p=path.join(RAIZ,d);
   return fs.statSync(p).isDirectory() && !d.startsWith('.')
@@ -188,7 +188,13 @@ console.log('\n─── el nombre de otra clienta ───');
       const esc = nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       /* El borde no es \b: ni una letra ni un dígito, así que "almi15"
          —la carpeta— no cuenta como nombrar a Almi. */
-      if (new RegExp('(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])', 'iu').test(limpio)){
+      /* "Luz" es además una palabra ("la luz", "Luces"): para esos nombres
+         solo cuenta usado como persona (después de "de", "para" o "Te espero"). */
+      const borde = '(^|[^\\p{L}\\p{N}])' + esc + '($|[^\\p{L}\\p{N}])';
+      const hallado = ['Luz'].includes(nombre)
+        ? new RegExp('(\\bde|\\bpara|XV de|espero,(<br>)?)\\s+' + esc + '($|[^\\p{L}\\p{N}])', 'u').test(limpio)
+        : new RegExp(borde, 'iu').test(limpio);
+      if (hallado){
         mal(`"${c}" nombra a "${nombre}", que es la clienta de "${otra}"`);
         cruces++;
       }

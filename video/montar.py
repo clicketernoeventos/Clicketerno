@@ -2,7 +2,8 @@
 import sys
 import json, os
 escena = sys.argv[1]
-css = open('fuentes.css').read()
+# La marca nueva usa otras letras (bajar_fuentes_marca.py): FUENTES=fuentes-marca.css
+css = open(os.environ.get('FUENTES', 'fuentes.css')).read()
 js = open(escena).read()
 # Las posiciones de los anillos salen de capturar.js, que las mide del
 # DOM de la invitacion de verdad. Inyectadas aca, la escena no las tiene

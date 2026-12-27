@@ -108,6 +108,7 @@ async function album(browser,{hayMini}){
     await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({status:200,
       contentType:'application/javascript',
       body:'window.QRCode=function(n){n.innerHTML="";};window.QRCode.CorrectLevel={M:0};'}));
+    await p.route('**/storage/v1/object/ce-respaldo/**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
     await p.route('**/storage/v1/object/ce-medios/**',r=>{
       const u=r.request().url();
       subidas.push({ruta:u.split('/ce-medios/')[1], bytes:(r.request().postDataBuffer()||{length:0}).length});

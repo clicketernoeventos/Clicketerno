@@ -56,6 +56,7 @@ function montar(page, cfg) {
       return json({ restantes: est.cupo - est.disparos });
     }
 
+    if (u.includes('/storage/v1/object/ce-respaldo/')) { cfg.respaldos = (cfg.respaldos || 0) + 1; return json({ Key: 'ok' }); }
     if (u.includes('/storage/v1/object/ce-rollos/')) {
       cfg.subidas = (cfg.subidas || 0) + 1;
       /* Primer intento: el wifi se corta DESPUÉS de que el archivo entró.

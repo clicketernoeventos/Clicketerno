@@ -40,7 +40,7 @@ console.log('         botón:', (await p.textContent('#crear')).trim(), '·', (a
 
 await p.click('#crear');
 console.log('PASO 1  →', await ver('1','h2'));
-await p.fill('#dato','Los 15 de Delfina'); await p.click('#sig');
+await p.fill('#dato','Los 15 de Delfina'); await p.fill('#act','CE-PRUEBA01'); await p.click('#sig');
 console.log('PASO 2  →', await ver('2','h2'));
 await p.click('[data-t="Casamiento"]'); await p.click('#sig');
 console.log('PASO 3  →', await ver('3','h2'));

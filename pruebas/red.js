@@ -53,6 +53,7 @@ async function conFiesta(browser, guionDeSubida, guionDeFila) {
     body: 'window.QRCode=function(n){n.innerHTML="";};window.QRCode.CorrectLevel={M:0};' }));
 
   // el depósito: cada intento pasa por el guion, que decide si anda o no
+  await p.route('**/storage/v1/object/ce-respaldo/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' }));
   await p.route('**/storage/v1/object/ce-medios/**', (r) => {
     const n = intentos.push(r.request().url().split('/ce-medios/')[1]);
     guionDeSubida(r, n);
@@ -164,6 +165,7 @@ async function mandarUnaFoto(p) {
     const errs = [];
     p.on('pageerror', (e) => errs.push(e.message));
     let intentos = 0, guion = null;
+    await p.route('**/storage/v1/object/ce-respaldo/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await p.route('**/storage/v1/object/ce-rollos/**', (r) => { intentos++; guion(r, intentos); });
     await p.route('**/kuqlqgrwsospwjexodqa.supabase.co/rest/v1/**', (r) =>
       r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));

@@ -93,6 +93,7 @@ function montar(page, cfg){
     }
     if(url.includes('/storage/v1/object/sign/ce-rollos/'))
       return route.fulfill({status:200, contentType:'image/png', body:PNG});
+    if(url.includes('/storage/v1/object/ce-respaldo/')) return route.fulfill({status:200,contentType:'application/json',body:'{}'});
     if(url.includes('/storage/v1/object/ce-rollos/')){
       c.cuenta.subidas=(c.cuenta.subidas||0)+1;
       return c.fallaSubida?route.fulfill({status:500, body:'boom'}):json({});
