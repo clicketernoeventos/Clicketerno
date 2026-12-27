@@ -2541,6 +2541,8 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **rebecca15** (27/12/2026): faltan la `/exec` de su planilla (y copiar el panel a `rebecca15/listado`), titular del alias, hasta cuándo se confirma y hora de fin; sin permiso para la galería.
+
 - **almendra15** (27/12/2026): sin permiso para la galería; no mandó hasta cuándo se confirma.
 
 - **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: hasta cuándo se confirma. *(La /exec ya está conectada; el tablero vive en `/luz/listado`; falta ver entrar una confirmación de prueba.)*
