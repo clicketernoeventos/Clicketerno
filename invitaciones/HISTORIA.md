@@ -5539,3 +5539,5 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **Mapa**: calles de OpenStreetMap por Nominatim (`polygon_geojson=1` en la consulta inversa da la forma de cada calle; Overpass cortó la conexión).
 **Faltan**: titular del alias, hasta cuándo se confirma, hora de fin y la **/exec** de su planilla (con ella, el panel en `rebecca15/listado`).
 **Galería**: no hay permiso de la familia; no entra.
+**Segunda vuelta de rebecca15 (27/12/2026).** La confirmación pasó al final y **se abre con "Sí, acepto"** de la misión (antes estaba a la vista en el medio). Foto en la entrada (antes quedaba negra). La canción saltaba al bajar: ya no pasa por el Web Audio (en el iPhone se entrecorta), arranca al entrar y los golpes de los títulos se callan cuando hay canción. `invitacion_mirar.js` toca `#aceptar` antes de llenar el formulario.
+**Planilla de rebecca15 (27/12/2026).** El dueño implementó y pasó la `/exec`: está en `CONFIG.endpoint` y el tablero en `rebecca15/listado` (panel de la fiesta). La contraseña es el mail de la familia (solo en la copia del editor). Falta ver entrar una confirmación de prueba y borrarla.
