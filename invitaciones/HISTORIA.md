@@ -5389,6 +5389,8 @@ recurso, no el color: va en marino de su paleta.
 
 **27/12/2026: llegaron las fotos (tres, de estudio).** Van en las tres franjas con borde rasgado, en blanco y negro por CSS, recortadas a 4:5: la de los globos del 15 después de "Guardá la fecha" (la de más impacto, arriba), la sentada entre bolitas de espejos (pega con el tema) después de los detalles, y la de la torta como cierre, antes del pie. La portada sigue siendo la bola: es el diseño que pidió y no lleva foto. A la de los globos se le estiró la pared lisa de arriba: la cara quedaba debajo del borde rasgado. En monitor la foto va entera y centrada (a lo ancho quedaba una tira con la cara).
 
+**27/12/2026:** la foto sentada se bajó un poco (más pared arriba) porque el borde rasgado le cortaba la cara; va como `sentada-2.webp` para que el celular no muestre la vieja guardada.
+
 ## emilia15 — Los 15 de Emilia (16/12/2026)
 
 Viernes 19 de febrero de 2027, de 21:30 a 5:30, **Ibiza Eventos (Av. Avellaneda 649, Chivilcoy)**. Pedido: *"el mismo estilo de Pia18 y la misma música… muchos detalles y animación, así le damos un plus a lo que venimos haciendo"*; negro, blanco y plateado, elegante, *"prohibido rosa, dorado, beige"* (se tomó como dress code: "Elegante", con tres círculos tachados; la tarjeta misma no usa ninguno de los tres colores). Alias `emilia.pose.mp`; confirmación con "Sí, voy" / "No puedo"; frase *"15 se cumplen una vez, quiero que estés ahí"* (casi literal, con acentos). Mandó 10 fotos: la 1 de portada, la 2 de cierre, las otras ocho "para poner". Después pidió *"una forma que quede linda y que sea diferente a lo que venimos haciendo; todo con impacto y criterio"*.
