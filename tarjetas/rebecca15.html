@@ -874,7 +874,7 @@ const CONFIG = {
   titular: "",                     // HUECO · no lo mandaron
   tema: "noche",
   evento: "",
-  endpoint: ""                     // HUECO · falta la /exec de su planilla
+  endpoint: "https://script.google.com/macros/s/AKfycbwjG2paFdYDHzOLvM72LAONotOrv42ZhX9aMCStnLKZKByCmvtP4Ecf6CK4Pw5559NfDg/exec"   // su propia planilla (27/12/2026)
 };
 
 const $  = (s, d) => (d || document).querySelector(s);
@@ -1724,8 +1724,6 @@ const BOLA = (function(){
   const y = $('#yaFue'); if (y && !y.hidden) abrir();
   b.addEventListener('click', () => {
     abrir(); b.textContent = 'Misión aceptada';
-    const si = $('input[name="Confirma"][value="Sí"]');
-    if (si && !$('input[name="Confirma"]:checked')){ si.checked = true; si.dispatchEvent(new Event('change', {bubbles:true})); }
     dispatchEvent(new Event('resize'));
     c.scrollIntoView({behavior: menosMovimiento ? 'auto' : 'smooth', block:'start'});
   });
