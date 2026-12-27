@@ -674,6 +674,7 @@ const titulo = t => console.log('\n─── ' + t + ' ───');
   /* La confirmación no puede decir "listo" si no se mandó nada. */
   let CONF_RSVP = null;
   if (await pag.locator('#rsvp').count()){
+    if (await pag.locator('#aceptar').count()) await pag.click('#aceptar');   /* la confirmación que se abre con un botón */
     await pag.fill('#fNombre', 'Prueba Apellido');
 
     /* Si hay sí/no, NADA puede venir preseleccionado: el que toca
@@ -776,6 +777,7 @@ const titulo = t => console.log('\n─── ' + t + ' ───');
     });
     await pagF.goto(URL, {waitUntil:'domcontentloaded'});
     if (await pagF.locator('#abrir').count()){ await pagF.click('#abrir'); await pagF.waitForTimeout(2700); }
+    if (await pagF.locator('#aceptar').count()) await pagF.click('#aceptar');   /* la confirmación que se abre con un botón */
     await pagF.fill('#fNombre', 'Prueba Apellido');
     if (await pagF.locator('.radios label').count()) await pagF.locator('.radios label').first().click();
     await pagF.click('#enviar');
@@ -1478,6 +1480,7 @@ const titulo = t => console.log('\n─── ' + t + ' ───');
         return { lugares: ve('#fLugares'),
                  manda: [...new FormData(f).keys()] };
       });
+      if (await pagN.locator('#aceptar').count()) await pagN.click('#aceptar');   /* la confirmación que se abre con un botón */
       await pagN.fill('#fNombre', 'Juan Pérez');
       await pagN.locator('input[name="Confirma"][value="Sí"]').check();
       await pagN.selectOption('#fLugares', '3');
@@ -1591,6 +1594,7 @@ const titulo = t => console.log('\n─── ' + t + ' ───');
     if (!hayAcomp) bien('esta invitación no pregunta por acompañantes');
     else if (!conEndpoint) bien('esta invitación todavía no manda a ninguna planilla');
     else {
+      if (await pagA.locator('#aceptar').count()) await pagA.click('#aceptar');   /* la confirmación que se abre con un botón */
       await pagA.fill('#fNombre', 'Juan Pérez');
       await pagA.locator('input[name="Confirma"][value="Sí"]').check();
       await pagA.selectOption('#fLugares', '3');
