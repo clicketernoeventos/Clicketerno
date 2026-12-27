@@ -5520,3 +5520,9 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **Faltan**: hora, qué se festeja (no dice XV), hasta cuándo se confirma, la `/exec`. Permiso para la galería: no preguntado.
 **Segunda vuelta (22/12/2026).** *"XV, 21 a 4h."* Entran los XV en la tarjeta y la imagen; el horario va solo debajo de la cuenta regresiva.
 **Planilla (22/12/2026).** El dueño implementó y pasó la `/exec`: conectada en la invitación y en `luz/listado` (panel nuevo, "Los XV de Luz").
+
+## almendra15 — Almendra, 9 de enero de 2027 (27/12/2026)
+
+**Pidió:** XV, 20:30, Multiespacio Señor Frog's (Güemes 534, Pico Truncado), la instrumental de La bella y la bestia, colores cálidos, animaciones, algo de La bella y la bestia, transiciones, bordes y sombras, dress code "comodidad absoluta", confirmar por WhatsApp (+54 9 2976 24-4160) diciendo cuántos son, alias AlmenCoquet.V26 (Almendra Vera).
+
+**Se hizo:** puertas de castillo en vez de sobre, rosa encantada bajo campana (dibujo propio, sin personajes de Disney), pétalo que baja con el scroll y remata en una rosa, bordó/oro/marfil, fotos de chiquita y de hoy en arcos. **Sin planilla ni tablero:** confirma por WhatsApp. **Se descartó** nombrar el disfraz ("vaquita"): el dueño pidió sacarlo. **Mapa:** Overpass no respondió; las calles se transcribieron de los tiles de OpenStreetMap (grilla rotada 22,8°). Sin fecha límite para confirmar (no la mandó). Galería: sin permiso todavía.
