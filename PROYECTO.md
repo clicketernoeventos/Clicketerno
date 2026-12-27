@@ -2541,6 +2541,8 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **almendra15** (27/12/2026): sin permiso para la galería; no mandó hasta cuándo se confirma.
+
 - **luz (22/12/2026)**, lo tiene que mandar la familia o el dueño: hasta cuándo se confirma. *(La /exec ya está conectada; el tablero vive en `/luz/listado`; falta ver entrar una confirmación de prueba.)*
 
 - **Boleto de respuesta + topes + borrar desde el panel (18/12/2026):** hecho en `magnolia15/` (muestra) y en `invitaciones/plantilla-panel/` y `apps-script/evento-nuevo.gs.txt` (versión 3). Falta: (1) pasar el boleto a las tarjetas nuevas con planilla (copiar la sección `#confirmar` de magnolia15 y adaptar colores); (2) las planillas ya entregadas no tienen los topes ni el borrado hasta pegar el código nuevo y *Versión nueva* (los botones del panel no aparecen en ellas); (3) a magnolia15 todavía le falta planilla propia si se vende con confirmación en vivo.
