@@ -513,6 +513,19 @@ html.cerrado .guia{opacity:0}
 .guia .bolita{width:18px;height:18px}
 .guia .bolita canvas{left:-11px;top:-11px;width:40px;height:40px}
 .guia .chispa{width:18px;height:18px;margin:-9px 0 0 -9px}
+.js #confirmar.cerrada{display:none}
+/* la foto de la entrada: detrás de todo, apenas en las palabras y
+   encendida cuando aparece el nombre */
+.foto-intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;transition:opacity .9s}
+#sobre.espera .foto-intro{opacity:.42}
+#sobre.va .foto-intro{animation:fotoIntro 3.6s both}
+@keyframes fotoIntro{0%,68%{opacity:.16;transform:scale(1.1)}100%{opacity:.88;transform:scale(1)}}
+#sobre .foto-intro.sola{opacity:.88}
+#sobre::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,rgba(4,7,20,.9) 82%)}
+.tapa{z-index:1}
+.toca,.golpes{z-index:3}
+#sobre .tapa canvas{opacity:.35}
+#sobre .goo{background:transparent;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 /* el botón de la música se corre mientras se baja y vuelve al frenar */
 .repro{transition:opacity .35s}
 .repro.baja{opacity:0;pointer-events:none;transition:none}
@@ -712,8 +725,47 @@ html.cerrado .guia{opacity:0}
     <ul class="prohibidos ap" id="prohibidos"></ul>
   </section>
 
+  <!-- ══════════ 10 · el regalo: solo con alias ══════════ -->
+  <section class="seccion negra" id="regalo" hidden>
+    <p class="mini ap">Si querés hacerme un regalo</p>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>Regalo</i></span></h2>
+    <div class="alias-caja ap">
+      <p class="mini">Alias para transferir</p>
+      <b id="alias"></b>
+      <p class="mini" id="titular"></p>
+      <button class="pildora" type="button" id="copiar"><span id="copiarTxt">Copiar alias</span></button>
+      <div class="cbu" id="cbuCaja">
+        <p class="mini">CBU</p>
+        <b id="cbu"></b>
+        <button class="pildora" type="button" id="copiarCbu"><span id="copiarCbuTxt">Copiar CBU</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 11 · el cierre ══════════ -->
+  <section class="seccion negra" id="cierre">
+    <p class="mini ap">Te espero el <span id="cierreFecha"></span></p>
+    <!-- la foto del final, como la referencia: a todo el ancho, con la
+         hora enorme y los datos chicos encima. La <img> la crea el JS. -->
+    <div class="final foto-final" id="fotoFinal" hidden>
+            <p class="hora-f" id="horaFinal"></p>
+      <p class="mini dato-f" id="datoFinal"></p>
+      <span class="raya-f" aria-hidden="true"></span>
+      <span class="mas" aria-hidden="true"></span>
+      <p class="mini lado-f" aria-hidden="true">Música<br>Gente<br>Brillo<br>Historias</p>
+      <p class="mini pie-f" id="pieFinal"></p>
+    </div>
+    <div class="mision">
+      <p class="mini ap">Una última cosa</p>
+      <h2 class="tit" aria-label="Tu misión"><span class="ln" style="--f:34;--i:0"><i>Tu</i></span><span class="ln" style="--f:19;--i:1"><i>misión:</i></span></h2>
+      <p class="orden ap">Venir, bailar y disfrutar.</p>
+      <p class="acepta ap">¿Aceptas?</p>
+      <button class="pildora llena-h ap" type="button" id="aceptar" aria-controls="confirmar" aria-expanded="false">Sí, acepto</button>
+    </div>
+  </section>
+
   <!-- ══════════ 9 · la confirmación ══════════ -->
-  <section class="seccion hueso" id="confirmar">
+  <section class="seccion hueso cerrada" id="confirmar">
     <div class="fila ap"><p class="mini">Cuento con vos</p><p class="mini der" id="hasta"></p></div>
     <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:21"><i>¿Venís?</i></span></h2>
     <p class="cuerpo ap">Quiero que seas parte de mi noche. Decime que sí.</p>
@@ -776,45 +828,6 @@ html.cerrado .guia{opacity:0}
     </form>
   </section>
 
-  <!-- ══════════ 10 · el regalo: solo con alias ══════════ -->
-  <section class="seccion negra" id="regalo" hidden>
-    <p class="mini ap">Si querés hacerme un regalo</p>
-    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>Regalo</i></span></h2>
-    <div class="alias-caja ap">
-      <p class="mini">Alias para transferir</p>
-      <b id="alias"></b>
-      <p class="mini" id="titular"></p>
-      <button class="pildora" type="button" id="copiar"><span id="copiarTxt">Copiar alias</span></button>
-      <div class="cbu" id="cbuCaja">
-        <p class="mini">CBU</p>
-        <b id="cbu"></b>
-        <button class="pildora" type="button" id="copiarCbu"><span id="copiarCbuTxt">Copiar CBU</span></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══════════ 11 · el cierre ══════════ -->
-  <section class="seccion negra" id="cierre">
-    <p class="mini ap">Te espero el <span id="cierreFecha"></span></p>
-    <!-- la foto del final, como la referencia: a todo el ancho, con la
-         hora enorme y los datos chicos encima. La <img> la crea el JS. -->
-    <div class="final foto-final" id="fotoFinal" hidden>
-            <p class="hora-f" id="horaFinal"></p>
-      <p class="mini dato-f" id="datoFinal"></p>
-      <span class="raya-f" aria-hidden="true"></span>
-      <span class="mas" aria-hidden="true"></span>
-      <p class="mini lado-f" aria-hidden="true">Música<br>Gente<br>Brillo<br>Historias</p>
-      <p class="mini pie-f" id="pieFinal"></p>
-    </div>
-    <div class="mision">
-      <p class="mini ap">Una última cosa</p>
-      <h2 class="tit" aria-label="Tu misión"><span class="ln" style="--f:34;--i:0"><i>Tu</i></span><span class="ln" style="--f:19;--i:1"><i>misión:</i></span></h2>
-      <p class="orden ap">Venir, bailar y disfrutar.</p>
-      <p class="acepta ap">¿Aceptas?</p>
-      <button class="pildora llena-h ap" type="button" id="aceptar">Acepto la misión</button>
-    </div>
-  </section>
-
   <footer id="pie">
     <p class="firma"><a href="https://clicketerno.com.ar" target="_blank" rel="noopener">Hecha por Click Eterno</a></p>
   </footer>
@@ -846,6 +859,7 @@ const CONFIG = {
   ],
   plan: [],
   trivia: [],
+  fotoIntro: "fotos/estrella.webp",
   fotoPortada: "fotos/portada.webp",
   fotoFinal: "fotos/cierre.webp",
   fotos: [
@@ -957,6 +971,14 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
   else { const f = $('#fotos'); if (f) f.remove(); }
   const st = $('#selloTxt');
   if (st) st.textContent = (CONFIG.quien + ' · Mis XV · ' + (F ? F.corta : '') + ' · ').toUpperCase();
+
+  /* la foto de la entrada */
+  const so = $('#sobre');
+  if (so && CONFIG.fotoIntro){
+    const im = new Image(); im.alt = ''; im.className = 'foto-intro'; im.decoding = 'async';
+    im.onload = () => { so.prepend(im); if (!so.classList.contains('espera') && !so.classList.contains('va')) im.classList.add('sola'); };
+    im.src = CONFIG.fotoIntro;
+  }
 
   /* la foto de la portada: detrás de la hora, cuando cargó */
   const nn = $('#noche');
@@ -1387,7 +1409,6 @@ const SONIDO = (function(){
        mudo sonando cambia la sesión a "reproducción" y se escucha igual. */
     try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     try{ const m = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); m.loop = true; m.play().catch(() => {}); }catch(e){}
-    if (tema) try{ A.createMediaElementSource(tema).connect(musica); }catch(e){}
     if (boton){ boton.hidden = false; boton.addEventListener('click', () => {
       /* con la canción terminada, el botón la vuelve a poner */
       if (tema && activo && !sonando){ tocar(); return; }
@@ -1427,14 +1448,14 @@ const SONIDO = (function(){
   const ahora = () => A.currentTime + .04;
   return {
     prender,
-    intro(){ if (!A) return; const t = ahora(); intro(t); if (tema){ tema.currentTime = 0; tocar(); } else musicaDesde(t + 2.55); },
+    intro(){ if (!A) return; const t = ahora(); intro(t); if (!tema) musicaDesde(t + 2.55); },
     entrar(){ if (!A) return; const t = ahora();
       /* la canción salta a medio segundo antes de donde levanta: el
          woosh crece ese medio segundo y el golpe cae con ella */
       if (tema){ const s = Math.max(0, (C.entra || .5) - .5); if (saltable(s)) try{ tema.currentTime = s; }catch(e){} tocar(); }
       else if (!reloj) musicaDesde(t + .02);
       entrar(t); },
-    golpe(){ if (!A) return; const t = ahora(); if (t < ultGolpe + .5) return; ultGolpe = t; golpe(t + .3); },
+    golpe(){ if (!A || tema) return; const t = ahora(); if (t < ultGolpe + .5) return; ultGolpe = t; golpe(t + .3); },
     tic(){ if (A) tic(ahora()); },
     acierto(){ if (A) acierto(ahora()); },
     error(){ if (A) error(ahora()); },
@@ -1696,15 +1717,17 @@ const BOLA = (function(){
   });
 })();
 
-/* ══════════ aceptar la misión: deja marcado "Ahí voy" y sube al formulario ══════════ */
+/* ══════════ "¿Aceptas?": recién ahí se abre la confirmación ══════════ */
 (function(){
-  const b = $('#aceptar'); if (!b) return;
+  const b = $('#aceptar'), c = $('#confirmar'); if (!b || !c) return;
+  const abrir = () => { c.classList.remove('cerrada'); b.setAttribute('aria-expanded', 'true'); };
+  const y = $('#yaFue'); if (y && !y.hidden) abrir();
   b.addEventListener('click', () => {
+    abrir(); b.textContent = 'Misión aceptada';
     const si = $('input[name="Confirma"][value="Sí"]');
-    if (si){ si.checked = true; si.dispatchEvent(new Event('change', {bubbles:true})); }
-    const y = $('#yaFue'), a = (y && !y.hidden) ? y : $('#confirmar');
-    b.textContent = 'Misión aceptada';
-    a.scrollIntoView({behavior: menosMovimiento ? 'auto' : 'smooth', block:'start'});
+    if (si && !$('input[name="Confirma"]:checked')){ si.checked = true; si.dispatchEvent(new Event('change', {bubbles:true})); }
+    dispatchEvent(new Event('resize'));
+    c.scrollIntoView({behavior: menosMovimiento ? 'auto' : 'smooth', block:'start'});
   });
 })();
 
