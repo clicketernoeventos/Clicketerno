@@ -5526,3 +5526,14 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **Pidió:** XV, 20:30, Multiespacio Señor Frog's (Güemes 534, Pico Truncado), la instrumental de La bella y la bestia, colores cálidos, animaciones, algo de La bella y la bestia, transiciones, bordes y sombras, dress code "comodidad absoluta", confirmar por WhatsApp (+54 9 2976 24-4160) diciendo cuántos son, alias AlmenCoquet.V26 (Almendra Vera).
 
 **Se hizo:** puertas de castillo en vez de sobre, rosa encantada bajo campana (dibujo propio, sin personajes de Disney), pétalo que baja con el scroll y remata en una rosa, bordó/oro/marfil, fotos de chiquita y de hoy en arcos. **Sin planilla ni tablero:** confirma por WhatsApp. **Se descartó** nombrar el disfraz ("vaquita"): el dueño pidió sacarlo. **Mapa:** Overpass no respondió; las calles se transcribieron de los tiles de OpenStreetMap (grilla rotada 22,8°). Sin fecha límite para confirmar (no la mandó). Galería: sin permiso todavía.
+
+## rebecca15 — Los XV de Rebecca (27/12/2026)
+
+**Pidió** (formulario de la familia, cinco fotos, el enlace de Maps y el video con la canción): tarjeta "Signature (estilo la de Sofi)", sin sección de música ni trivia; sábado 06/02/2027 20:30, Salón La Mirada, Osvaldo Soriano 151 (Comodoro Rivadavia); azul noche y plateado con estrellas, bola de boliche y brillos; dress code elegante, evitar azul y plateado; alias Rebe.misquince; canción "We Found Love"; la frase "No es una noche más, es mi noche y quiero que seas parte de ella"; al final "Tu Misión: Venir, bailar y disfrutar. ¿Aceptas?"; y la foto de espaldas con el 15 para el cierre.
+
+**Base**: copia de `paula15/` (modelo afiche, tema "noche"), con el acento pasado a plata, lo claro a blanco plata, estrellas dibujadas (semilla = fecha) en lo azul y la bola de espejos chiquita de `pia18/` bajando por el borde. Sus fotos van **en color** (ya son plata). Portada la de la estrella con el 15, tríptico de dos, cierre la de espaldas, limpia, con la hora abajo.
+**La misión** es nueva: bloque final con botón "Acepto la misión", que deja marcado "Ahí voy" y sube al formulario.
+**Descartado**: playlist, renglón de canción del formulario y trivia (lo pidió el dueño); la música de fondo sí va (el audio del video, entero).
+**Mapa**: calles de OpenStreetMap por Nominatim (`polygon_geojson=1` en la consulta inversa da la forma de cada calle; Overpass cortó la conexión).
+**Faltan**: titular del alias, hasta cuándo se confirma, hora de fin y la **/exec** de su planilla (con ella, el panel en `rebecca15/listado`).
+**Galería**: no hay permiso de la familia; no entra.
