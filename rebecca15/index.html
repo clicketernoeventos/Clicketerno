@@ -568,6 +568,25 @@ html.cerrado .guia{opacity:0}
 .noche.con-foto{z-index:3}
 .grano{display:none}
 .noche.con-foto .mas{display:none}
+/* ── el principio: cielo azul con bolas de espejos y estrellas de brillantina
+   (la referencia de la familia, dibujada por nosotros). Aparecen cuando
+   arranca la música, flotan y van apenas difuminadas. ── */
+.cielo-ini{position:relative;height:calc(var(--u)*82);margin:calc(var(--u)*-16) calc(var(--m)*-1) calc(var(--u)*8);overflow:hidden;pointer-events:none;
+  background:var(--estrellas) center top/540px 900px,
+    radial-gradient(60% 40% at 22% 30%,rgba(60,92,180,.45),transparent),radial-gradient(50% 45% at 78% 72%,rgba(40,70,150,.55),transparent),
+    radial-gradient(45% 30% at 62% 14%,rgba(8,14,40,.8),transparent),linear-gradient(165deg,#142452,#0A1230 55%,#101D45);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--u)*9),0 100%)}
+.cielo-ini span{position:absolute;display:block;opacity:0;transform:translateY(34px) scale(.3) rotate(-30deg)}
+.cielo-ini img{display:block;width:100%;height:auto}
+.cielo-ini.ya span{opacity:var(--o,1);transform:none;transition:opacity .8s var(--d),transform 1.3s var(--d) cubic-bezier(.25,1.45,.4,1)}
+.cielo-ini.ya img{animation:flota var(--t,5s) ease-in-out var(--d) infinite alternate}
+.cielo-ini:not(.vista) img{animation-play-state:paused}
+@keyframes flota{from{transform:translateY(-6px) rotate(-6deg)}to{transform:translateY(8px) rotate(7deg)}}
+.cielo-ini i{position:absolute;width:16px;height:16px;margin:-8px;opacity:0;
+  background:radial-gradient(circle,#fff 0 12%,transparent 30%),linear-gradient(#fff,#fff) center/100% 1px no-repeat,linear-gradient(#fff,#fff) center/1px 100% no-repeat}
+.cielo-ini.ya.vista i{animation:centella 2.6s var(--d) ease-in-out infinite}
+@keyframes centella{0%,55%,100%{opacity:0;transform:scale(.3)}75%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+#portada>.fila,#portada .tit,#portada .quien-es,#portada .cuenta{position:relative;z-index:1}
 /* el botón de la música se corre mientras se baja y vuelve al frenar */
 .repro{transition:opacity .35s}
 .repro.baja{opacity:0;pointer-events:none;transition:none}
@@ -601,6 +620,7 @@ html.cerrado .guia{opacity:0}
   .js .foto.cargo .cuadro{clip-path:none}.js .foto.cargo .cuadro img{filter:grayscale(1) contrast(1.08)}
   .js .prohibidos .tela::after{transform:rotate(-45deg)}
   .js .foto-final img{transform:none;filter:none}
+  .cielo-ini span{opacity:var(--o,1);transform:none}
   .guia{display:none}
   .js .foto-final .hora-f{opacity:1;transform:none}
   .js .sello{opacity:1;transform:none}
@@ -664,6 +684,7 @@ html.cerrado .guia{opacity:0}
 
   <!-- ══════════ 2 · la portada ══════════ -->
   <section class="seccion hueso" id="portada">
+    <div class="cielo-ini" id="cieloIni" aria-hidden="true"></div>
     <div class="fila">
       <p class="mini">Invitación<br>personal</p>
       <p class="mini der">N.º 015<br>Entrada libre de excusas</p>
@@ -1775,6 +1796,27 @@ const BOLA = (function(){
     dispatchEvent(new Event('resize'));
     c.scrollIntoView({behavior: menosMovimiento ? 'auto' : 'smooth', block:'start'});
   });
+})();
+
+/* ══════════ el cielo del principio: aparece cuando arranca la música ══════════ */
+(function(){
+  const c = $('#cieloIni'); if (!c) return;
+  /* archivo, izquierda %, arriba %, ancho %, difuminado px, opacidad, demora s */
+  [['estrella-plata', 4, 8, 17, 2.5, .75, .5], ['velo', 36, -4, 26, 2, .9, .9], ['bola', 58, -14, 30, 3, .7, .7],
+   ['bola', -9, 50, 36, 1, .95, .35], ['estrella-azul', 22, 24, 30, .4, 1, .15], ['bola', 55, 36, 58, .4, 1, 0],
+   ['estrella-plata', 66, 16, 36, 0, 1, .55], ['estrella-plata', 41, 46, 21, .6, 1, .75], ['estrella-azul', 86, 4, 12, 1.5, .85, 1],
+   ['estrella-plata', 24, 74, 14, 1, .9, .95]].forEach(([f, x, y, w, b, o, d], i) => {
+    const s = document.createElement('span'), im = new Image();
+    s.style.cssText = 'left:' + x + '%;top:' + y + '%;width:' + w + '%;--o:' + o + ';--d:' + d + 's;--t:' + (4 + i % 4) + 's';
+    if (b) s.style.filter = 'blur(' + b + 'px)';
+    im.alt = ''; im.onload = () => s.appendChild(im); im.onerror = () => s.remove(); im.src = 'fotos/' + f + '.webp'; c.appendChild(s);
+  });
+  [[64, 52], [80, 66], [38, 34], [14, 66], [76, 24], [52, 10]].forEach(([x, y], i) => {
+    const t = document.createElement('i'); t.style.cssText = 'left:' + x + '%;top:' + y + '%;--d:' + (.6 + i * .43) + 's'; c.appendChild(t); });
+  const ya = () => c.classList.add('ya');
+  const ab = $('#abrir'); if (ab && $('#sobre')) ab.addEventListener('click', () => setTimeout(ya, 350)); else ya();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => c.classList.toggle('vista', es[0].isIntersecting)).observe(c);
+  else c.classList.add('vista');
 })();
 
 /* ══════════ marcar la opción elegida ══════════ */
