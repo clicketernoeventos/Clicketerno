@@ -17,7 +17,7 @@
 <meta property="og:image" content="og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,900;1,900&family=Space+Grotesk:wght@300;400;500;700&family=Reenie+Beanie&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,900;1,900&family=Space+Grotesk:wght@300;400;500;700&family=Great+Vibes&family=Reenie+Beanie&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ════════════════════════════════════════════════
    REBECCA · MIS XV — modelo "afiche", tema "noche"
@@ -557,6 +557,17 @@ html.cerrado .guia{opacity:0}
 .toca,.golpes{z-index:3}
 #sobre .tapa canvas{opacity:.35}
 #sobre .goo{background:transparent;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+/* el nombre en cursiva (pedido de la familia) */
+#sobre .goo .a,.quien-es .elNom,.firma-nom{font-family:'Great Vibes','Snell Roundhand',cursive;font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
+#sobre .goo{line-height:1.2}
+#sobre .goo .a{font-size:calc(var(--u) * 30)}
+.quien-es strong .elNom{display:block;font-size:calc(var(--u)*13);line-height:1.15;margin-top:2px}
+/* la foto de la portada, limpia: sin velo, sin grano y sin oscurecer */
+.noche.con-foto::before{display:none}
+.noche.con-foto>img{filter:none}
+.noche.con-foto{z-index:3}
+.grano{display:none}
+.noche.con-foto .mas{display:none}
 /* el botón de la música se corre mientras se baja y vuelve al frenar */
 .repro{transition:opacity .35s}
 .repro.baja{opacity:0;pointer-events:none;transition:none}
@@ -896,7 +907,7 @@ const CONFIG = {
   plan: [],
   trivia: [],
   fotoIntro: "fotos/estrella.webp",
-  fotoPortada: "fotos/portada.webp",
+  fotoPortada: "fotos/portada-15.webp",
   fotoFinal: "fotos/cierre.webp",
   fotos: [
     { src: "fotos/estrella.webp", pie: "mi noche" },
