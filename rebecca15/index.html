@@ -165,8 +165,8 @@ html.cerrado #portada{opacity:0}
    chicos, todos). Con "menos movimiento" no hay ninguno. */
 #sobre.va .destello{animation:destello 2.8s linear both}
 @keyframes golpe{
-  0%{opacity:0;transform:rotate(-7deg) scale(2.7);filter:blur(14px)}
-  16%{opacity:1;transform:rotate(-7deg) scale(1);filter:blur(0)}
+  0%{opacity:0;transform:rotate(-7deg) scale(4.2);filter:blur(18px)}
+  16%{opacity:1;transform:rotate(-7deg) scale(1.08);filter:blur(0);text-shadow:0 0 34px rgba(160,185,255,.9)}
   82%{opacity:1;transform:rotate(-7deg) scale(.95)}
   100%{opacity:0;transform:rotate(-7deg) scale(.9)}
 }
@@ -174,7 +174,7 @@ html.cerrado #portada{opacity:0}
 
 .tapa{position:relative;width:var(--col);height:100%;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top) + 18px) var(--m) calc(env(safe-area-inset-bottom) + 22px)}
-#sobre.va .tapa{animation:aparece .9s 2.55s both}
+#sobre.va .tapa{animation:aparece .25s 2.55s both}
 @keyframes aparece{from{opacity:0}to{opacity:1}}
 #ruido{position:absolute;left:0;top:0;width:100%;height:64%;pointer-events:none}
 .tapa .fila{position:relative;z-index:1}
@@ -514,13 +514,44 @@ html.cerrado .guia{opacity:0}
 .guia .bolita canvas{left:-11px;top:-11px;width:40px;height:40px}
 .guia .chispa{width:18px;height:18px;margin:-9px 0 0 -9px}
 .js #confirmar.cerrada{display:none}
-/* la foto de la entrada: detrás de todo, apenas en las palabras y
-   encendida cuando aparece el nombre */
-.foto-intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;transition:opacity .9s}
-#sobre.espera .foto-intro{opacity:.42}
-#sobre.va .foto-intro{animation:fotoIntro 3.6s both}
-@keyframes fotoIntro{0%,68%{opacity:.16;transform:scale(1.1)}100%{opacity:.88;transform:scale(1)}}
-#sobre .foto-intro.sola{opacity:.88}
+/* la foto de la entrada: NO se ve al principio; estalla con el nombre */
+.foto-intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0}
+#sobre.va .foto-intro{animation:fotoIntro 1.3s 2.55s cubic-bezier(.16,1,.3,1) both,fotoZoom 9s 3.85s ease-out forwards}
+@keyframes fotoIntro{0%{opacity:0;transform:scale(1.5);filter:brightness(2.6)}12%{opacity:1}100%{opacity:.9;transform:scale(1.08);filter:brightness(1)}}
+@keyframes fotoZoom{from{opacity:.9;transform:scale(1.08)}to{opacity:.9;transform:scale(1)}}
+/* ── la entrada imponente: rayos que giran, una onda por golpe, la pantalla
+   que tiembla y fogonazos de cámara con el nombre. Los fogonazos van como
+   mucho 3 por segundo (epilepsia fotosensible). ── */
+.rayos,.ondas,.flashcam{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rayos{z-index:0;opacity:0}
+.rayos::before{content:"";position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(150,178,255,.3) 0deg 3deg,transparent 7deg 20deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 3%,#000 9%,transparent 46%);mask-image:radial-gradient(circle,transparent 3%,#000 9%,transparent 46%)}
+#sobre.va .rayos{animation:rayos 3s .2s linear both}
+#sobre.va .rayos::before{animation:giran 3s .2s cubic-bezier(.5,0,.9,.6) both}
+@keyframes rayos{0%{opacity:0}12%{opacity:.6}78%{opacity:1}100%{opacity:0}}
+@keyframes giran{from{transform:rotate(0) scale(.6)}to{transform:rotate(110deg) scale(1.3)}}
+.ondas{z-index:2}
+.ondas i{position:absolute;left:50%;top:50%;width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;
+  border:2px solid #E4EAFA;box-shadow:0 0 26px #9DB4FF,inset 0 0 26px #9DB4FF;opacity:0}
+#sobre.va .ondas i{animation:ondaG .75s cubic-bezier(.1,.7,.3,1) both}
+#sobre.va .ondas i:nth-child(1){animation-delay:.36s}
+#sobre.va .ondas i:nth-child(2){animation-delay:1.06s}
+#sobre.va .ondas i:nth-child(3){animation-delay:1.78s}
+#sobre.va .ondas i:nth-child(4){animation-delay:2.58s;animation-duration:1.3s}
+@keyframes ondaG{0%{opacity:0;transform:scale(.2)}12%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
+.flashcam{z-index:4;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,35%),#fff 0%,rgba(225,233,255,.85) 22%,rgba(160,185,255,0) 65%)}
+#sobre.va .flashcam{animation:pop .3s ease-out both}
+#sobre.va .flashcam.f1{--x:50%;--y:40%;animation-delay:2.55s;animation-duration:.45s}
+#sobre.va .flashcam.f2{--x:14%;--y:20%;animation-delay:3.05s}
+#sobre.va .flashcam.f3{--x:88%;--y:34%;animation-delay:3.5s}
+#sobre.va .flashcam.f4{--x:30%;--y:58%;animation-delay:3.95s}
+@keyframes pop{0%{opacity:0}14%{opacity:1}100%{opacity:0}}
+#sobre.va .golpes{animation:tiembla 3s linear both}
+@keyframes tiembla{0%,11%,100%{translate:0 0}12%{translate:-9px 6px}14%{translate:8px -5px}16%{translate:-4px 2px}18%,34%{translate:0 0}
+  35%{translate:10px 6px}37%{translate:-9px -5px}39%{translate:4px 2px}41%,58%{translate:0 0}59%{translate:-14px -8px}61%{translate:13px 9px}63%{translate:-8px 4px}66%{translate:0 0}}
+#sobre.va .goo{animation:estalla .7s 2.55s cubic-bezier(.16,1,.3,1) both}
+@keyframes estalla{0%{opacity:0;transform:scale(2.4)}30%{opacity:1}100%{opacity:1;transform:scale(1)}}
 #sobre::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,rgba(4,7,20,.9) 82%)}
 .tapa{z-index:1}
 .toca,.golpes{z-index:3}
@@ -551,7 +582,8 @@ html.cerrado .guia{opacity:0}
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .golpes,.destello{display:none}
+  .golpes,.destello,.rayos,.ondas,.flashcam{display:none}
+  #sobre .foto-intro{opacity:.85}
   .js .ap,.js .tit .ln>i,.js .titila{opacity:1;transform:none}
   .js .ahi{clip-path:none}
   .js #calendario td.elDia path,.js .percha path{stroke-dashoffset:0}
@@ -575,7 +607,11 @@ html.cerrado .guia{opacity:0}
     <span style="--s:14">una noche</span>
     <span style="--s:27">más</span>
   </div>
+  <div class="rayos" aria-hidden="true"></div>
+  <div class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="destello" aria-hidden="true"></div>
+  <div class="flashcam f1" aria-hidden="true"></div><div class="flashcam f2" aria-hidden="true"></div>
+  <div class="flashcam f3" aria-hidden="true"></div><div class="flashcam f4" aria-hidden="true"></div>
   <div class="toca">
     <button id="empezar" type="button">
       <span class="aro"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2l17 10L4 22z"/></svg></span>
@@ -976,7 +1012,7 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
   const so = $('#sobre');
   if (so && CONFIG.fotoIntro){
     const im = new Image(); im.alt = ''; im.className = 'foto-intro'; im.decoding = 'async';
-    im.onload = () => { so.prepend(im); if (!so.classList.contains('espera') && !so.classList.contains('va')) im.classList.add('sola'); };
+    im.onload = () => so.prepend(im);
     im.src = CONFIG.fotoIntro;
   }
 
@@ -1427,6 +1463,7 @@ const SONIDO = (function(){
     woosh('limpio2', t0 + 1.06, .6); destello(t0 + 1.1, 1.26);                 /* PARA, con el destello */
     woosh('limpio3', t0 + 1.79, .7); destello(t0 + 1.79, 1.5);                 /* ESTO? */
     [.36, .70, 1.06, 1.40, 1.80, 2.14, 2.55].forEach(s => chasquido(t0 + s));  /* un clic con cada fogonazo */
+    [3.05, 3.5, 3.95].forEach(s => chasquido(t0 + s));                        /* los flashes de cámara */
     riserMetal(t0 + .2, t0 + 2.4);                                             /* sube por debajo de las tres… */
     estampido(t0 + 2.6);                                                       /* …silencio, y el nombre: el cierre */
     musica.gain.setValueAtTime(.0001, t0 + 2.55); musica.gain.exponentialRampToValueAtTime(tema ? .75 : .42, t0 + 3.4);
