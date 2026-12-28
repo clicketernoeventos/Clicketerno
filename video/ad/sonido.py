@@ -12,7 +12,7 @@ import sys, os, subprocess, struct, tempfile
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 MU, SF, OUT = sys.argv[1:4]
-R = 48000; FR = R/30; TOT = 704; LAR = int(TOT*FR)
+R = 48000; FR = R/30; TOT = 992; LAR = int(TOT*FR)
 rng = np.random.default_rng(20261228)
 def fr(f): return int(round(f*FR))
 def lee(n, vel=1.0):
@@ -88,14 +88,15 @@ def midi(pistas):
     o=np.zeros((LAR,2)); n=min(LAR,len(x)); o[:n]=x[:n]; return o
 # acordes por media vuelta (32 cuadros): Lam Fa Do Sol
 AC=[(45,[57,60,64],[69,72,76,74,72,76]),(41,[57,60,65],[69,72,77,76,72,69]),(48,[55,60,64],[67,72,76,74,72,67]),(43,[55,59,62],[71,74,79,77,74,71])]
-def ac(f): return AC[(f//32)%4]
+ACO=[0,1,2,3,0, 0,1,2,3, 0,1,3, 0,1,2,3,1,3, 0,1,2,3, 0,1,2,3, 1,0]       # qué acorde va en cada 32 (hasta 864)
+def ac(f): return AC[[0,1,3,0][min(3,(f-880)//32)] if f>=880 else ACO[min(27,f//32)]]
 # qué suena en cada tramo: [desde, hasta, batería, bajo, bronces, marimba, guitarra]
-TR=[(0,64,.8,0,0,.5,.0),(64,128,1,1,1,.7,.8),(128,160,0,0,0,0,0),(160,224,1,1,.55,1,1),(224,256,.0,.5,0,.8,0),(256,320,1,1,1,1,1),(320,384,1,1,.75,.6,1),(384,448,.7,.8,0,1,.8),(448,544,1,1,1,.8,1),(544,576,0,0,0,0,0),(592,688,1,1,1,1,1)]
+TR=[(0,64,.8,0,0,.5,.0),(64,128,1,1,1,.7,.8),(128,160,0,0,0,0,0),(160,256,1,1,.55,1,1),(256,288,.0,.5,0,.8,0),(288,384,1,1,1,1,1),(384,480,1,1,.7,.7,1),(480,576,1,1,.95,1,1),(576,640,.7,.8,0,1,.8),(640,832,1,1,1,.8,1),(832,864,0,0,0,0,0),(880,976,1,1,1,1,1)]
 kick=[];br=[];ma=[];gu=[];pe=[];ba=[];sn=[];ha=[]
 PASOS=[0,12,24]                                             # el 3-3-2 en cuadros, dentro de 32
 for a,z,d,b,B,m,g in TR:
     for f in range(a,z,4):
-        h=f%32; s=h//4; raiz,ch,mel=ac(f); fill = f>=z-8 and z in (128,320,384,544)
+        h=(f-a)%32; s=h//4; raiz,ch,mel=ac(f); fill = f>=z-8 and z in (128,384,480,576,832)
         if d:
             if f%16==0 and not fill: kick.append((f,1.0*d))
             if s in (3,6): sn.append((f,(1 if s==3 else .85)*d))
@@ -122,9 +123,9 @@ for a,z,d,b,B,m,g in TR:
                 n=(ch+[ch[0]+12])[[0,2,1,3,2,1,3,2][i]]+12
                 if f0+i*4<z: ma.append((f0+i*4,4,n,(92 if i%3==0 else 66)*m))
 # golpes de todos juntos en los cortes en seco
-for f,ch in ((0,[45,57,64,69,76]),(16,[41,53,60,65,77]),(32,[43,55,62,67,79]),(128,[45,57,64,69]),(136,[48,55,64,72]),(144,[43,55,62,71,79]),(256,[45,57,64,69,76,81]),(544,[41,57,65,72]),(548,[41,57,65,77]),(560,[43,55,62,71]),(568,[43,59,67,74,79]),(592,[45,57,64,69,76,81]),(688,[45,57,64,69,76,81])):
-    for n in ch: br.append((f,7 if f<688 else 12,n,116))
-for f in range(480,528,8):
+for f,ch in ((0,[45,57,64,69,76]),(16,[41,53,60,65,77]),(32,[43,55,62,67,79]),(128,[45,57,64,69]),(136,[48,55,64,72]),(144,[43,55,62,71,79]),(288,[45,57,64,69,76,81]),(832,[41,57,65,72]),(840,[41,57,65,77]),(848,[43,55,62,71]),(856,[43,59,67,74,79]),(880,[45,57,64,69,76,81]),(976,[45,57,64,69,76,81])):
+    for n in ch: br.append((f,7 if f<976 else 12,n,116))
+for f in range(704,800,8):
     for n in ac(f)[1]: br.append((f,4,n+(12 if (f//8)%2 else 0),104))
 if __name__=='__main__':
     bronce=midi([(0,61,br),(1,62,[(f,d,n,v*.62) for f,d,n,v in br]),(2,56,[(f,d,n,v*.55) for f,d,n,v in br if n>66])])
@@ -133,7 +134,7 @@ if __name__=='__main__':
     for f,g in kick: pon(K,cola(M('bd_haus'),.28),f,.95*g); pon(K,cola(M('bd_fat'),.2),f,.35*g)
     for f,g in sn: pon(D,cola(M('sn_dolf',1.06),.2),f,.42*g); pon(D,cola(M('elec_hi_snare',1.1),.13),f,.16*g); palmada(D,f,.34*g)
     for f,g in ha: pon(D,cola(M('drum_cymbal_closed',1.25),.06),f,.2*g,pan=.18 if (f//4)%2 else -.18)
-    for f in (64,160,256,320,448,592): pon(D,cola(M('drum_splash_hard'),1.3),f,.26)
+    for f in (64,160,288,384,480,640,704,880): pon(D,cola(M('drum_splash_hard'),1.3),f,.26)
     for f,d,n,g in ba:                                                                        # el bajo: seno gordo con un dedo de sierra
         N_=fr(d)+int(.03*R); t=np.arange(N_)/R; hz=440*2**((n-69)/12); h=hz*(1+.5*np.exp(-t*60)); ph=2*np.pi*np.cumsum(h)/R; x=np.tanh(1.7*np.sin(ph)+.75*np.sin(2*ph)+.5*np.sin(3*ph)+.3*np.sin(5*ph)); e=np.minimum(1,t/.004)*np.minimum(1,(N_/R-t)/.03)*np.exp(-t*1.3); pon(B_,x*e,f,.3*g)
     # ───────────── los efectos, uno por cada cosa que pasa en pantalla ─────────────
@@ -153,41 +154,49 @@ if __name__=='__main__':
     golpe(e,128,.8); bum(g,128,.7,.5); golpe(e,136,.8); bum(g,136,.7,.5); golpe(e,144,1); bum(g,144,1.1,.9); pon(e,cola(M('perc_impact1'),.6),144,.4); sube(e,145,159.6,.6,250,11000); soplo(e,159,.6,13,3,200,6000,900)
     # 4 · canción
     bum(g,160,1.05,.9); pon(e,cola(M('vinyl_scratch'),.45),160,.34); soplo(e,163,.45,4,9,700,2200,400,(.5,-.2)); golpe(e,168,.55)
+    soplo(e,175,.35,4,6,500,2400,500,(-.3,.2)); clic(e,176,.8); pop(e,176,440,.5); pop(e,184,660,.55,.3); soplo(e,187,.3,8,9,300,1500,350,(.4,-.4))
     # 5 · fotos
-    soplo(e,192,.7,6,9,400,3400,500,(-.9,.9)); golpe(e,192,.55); golpe(e,200,.55); rw=M('vinyl_rewind'); pon(e,cola(rw,1.0),193,.3)
-    for f in (198,205,212,218): obturador(e,f,.95)
+    soplo(e,208,.7,6,9,400,3400,500,(-.9,.9)); golpe(e,208,.55); golpe(e,216,.55); rw=M('vinyl_rewind'); pon(e,cola(rw,1.0),209,.3)
+    for f in (214,221,228,240,248): obturador(e,f,.95)
+    pop(e,232,494,.55,-.3); soplo(e,235,.3,8,9,300,1500,350,(-.4,.4))
     # 6 · el contador: un clic por número, cada vez más agudo; silencio; y el estallido
-    soplo(e,225,.45,4,9,500,1500,300)
-    for i in range(17): h=440*2**(i/12*1.42); tono(e,225+i*1.72,h,.07,.17+.007*i,((1,1),(2,.5),(3,.25)),pan=(-1)**i*.3); clic(e,225+i*1.72,.2+.012*i)
-    sube(e,228,253.5,.62,220,12000); bum(g,256,1.45,1.9,190,30); pon(g,cola(M('misc_cineboom'),2.2),256,.55); pon(e,cola(M('drum_cymbal_hard'),1.8),256,.3)
-    for i in range(14): tono(e,257+i*1.3+rng.random(),1600+rng.random()*2600,.35,.035,((1,1),(2.76,.4)),pan=rng.uniform(-.8,.8))
-    golpe(e,256,.7); soplo(e,286,.5,9,4,300,2800,500)
-    # 7 · mapa: el pin cae silbando y clava
-    soplo(e,290,.5,5,9,400,2000,300,(-.4,.3)); golpe(e,296,.5); n=fr(7); t=np.arange(n)/n; pon(e,np.sin(2*np.pi*np.cumsum(2300-1700*t)/R)*(t**1.2)*.8,297,.1); golpe(e,304,1); bum(g,304,.95,.6); [tono(e,304.5+i*2,hz,.5,.13) for i,hz in enumerate((880,1319))]; golpe(e,312.5,.22)
-    # 8 · la ráfaga
-    for i,f in enumerate((320,336,352,368)): soplo(e,f+1,.55,4,6,600,3600,600,((-1)**i*.9,-(-1)**i*.6)); golpe(e,f,.8); bum(g,f,.7,.4); golpe(e,f+3,.4)
-    clic(e,343,.8); pop(e,343,380,.4); tono(e,345,1046.5,.16,.26); tono(e,348,1568,.45,.28)
-    for i in range(9): clic(e,356+i*1.25+rng.random()*.3,.42,.7+rng.random()*.4)
-    clic(e,375,.8); pop(e,375,380,.4); pon(e,cola(M('perc_till'),1.1),376.5,.95)
+    soplo(e,257,.45,4,9,500,1500,300)
+    for i in range(17): h=440*2**(i/12*1.42); tono(e,257+i*1.72,h,.07,.17+.007*i,((1,1),(2,.5),(3,.25)),pan=(-1)**i*.3); clic(e,257+i*1.72,.2+.012*i)
+    sube(e,260,285.5,.62,220,12000); bum(g,288,1.45,1.9,190,30); pon(g,cola(M('misc_cineboom'),2.2),288,.55); pon(e,cola(M('drum_cymbal_hard'),1.8),288,.3)
+    for i in range(14): tono(e,289+i*1.3+rng.random(),1600+rng.random()*2600,.35,.035,((1,1),(2.76,.4)),pan=rng.uniform(-.8,.8))
+    golpe(e,288,.7); golpe(e,293,.4); pop(e,312,587,.55); soplo(e,334,.5,9,4,300,2800,500)
+    # 7 · mapa: el pin cae silbando y clava; el dedo toca "Cómo llegar"
+    soplo(e,338,.5,5,9,400,2000,300,(-.4,.3)); golpe(e,344,.5); n=fr(7); t=np.arange(n)/n; pon(e,np.sin(2*np.pi*np.cumsum(2300-1700*t)/R)*(t**1.2)*.8,345,.1); golpe(e,352,1); bum(g,352,.95,.6); [tono(e,352.5+i*2,hz,.5,.13) for i,hz in enumerate((880,1319))]; golpe(e,360.5,.22)
+    clic(e,364,.85); pop(e,368,440,.55,.25); tono(e,369,1319,.3,.14); soplo(e,372,.25,8,8,300,1500,350,(.4,-.4))
+    # 8 · los cuatro detalles: entra, título, lo que pasa y el cartel
+    for i,f in enumerate((384,432,480,528)):
+        soplo(e,f+1,.55,4,6,600,3600,600,((-1)**i*.9,-(-1)**i*.6)); golpe(e,f,.8); bum(g,f,.7,.4); golpe(e,f+8,.45); soplo(e,f+29,.28,8,9,300,1500,350,((-1)**i*.4,-(-1)**i*.4))
+        pop(e,f+(24 if i==0 else 32),[494,587,440,659][i],.55,(-1)**i*.25)
+    clic(e,444,.85); pop(e,444,380,.4); tono(e,448,1046.5,.16,.26); tono(e,451,1568,.45,.28)
+    for i in range(12): clic(e,487+i*1.7+rng.random()*.4,.42,.7+rng.random()*.4)
+    clic(e,540,.85); pop(e,540,380,.4); pon(e,cola(M('perc_till'),1.1),543,.95)
     # 9 · confirman
-    soplo(e,385,.55,4,8,500,2600,400,(.9,-.2)); golpe(e,384,.55); golpe(e,392,.5)
-    for i in range(8): clic(e,386+i*1.2+rng.random()*.3,.36,.7+rng.random()*.4)
-    clic(e,400,.85); pop(e,400,420,.5); soplo(e,411,.2,4,4,800,1800,700); clic(e,415,.9); pop(e,415,520,.5)
-    for i,hz in enumerate((659.3,784,880,1046.5)): f=417+i*8; tono(e,f,hz,.16,.27,pan=(-1)**i*.25); tono(e,f+2,hz*1.5,.4,.25,pan=(-1)**i*.25); golpe(e,f,.24)
+    soplo(e,577,.55,4,8,500,2600,400,(.9,-.2)); golpe(e,576,.55); golpe(e,584,.5)
+    for i in range(8): clic(e,578+i*1.2+rng.random()*.3,.36,.7+rng.random()*.4)
+    clic(e,592,.85); pop(e,592,420,.5); soplo(e,603,.2,4,4,800,1800,700); clic(e,607,.9); pop(e,607,520,.5)
+    for i,hz in enumerate((659.3,784,880,1046.5)): f=609+i*8; tono(e,f,hz,.16,.27,pan=(-1)**i*.25); tono(e,f+2,hz*1.5,.4,.25,pan=(-1)**i*.25); golpe(e,f,.24)
+    pop(e,640,494,.6,-.2); golpe(e,640,.35)
     # 10 · el panel
-    soplo(e,449,.6,6,9,400,2800,350); golpe(e,448,.7); bum(g,448,.9,.7); golpe(e,456,.5); pop(e,464,660,.55,.2); tono(e,465,1319,.5,.16)
-    # 11 · cada una distinta: un obturador por invitación
-    for i,f in enumerate(range(480,528,8)): obturador(e,f,1.5); soplo(e,f+.5,.5,3,4,900,3800,900,((-1)**i*.7,-(-1)**i*.7)); bum(g,f,.45,.2)
-    soplo(e,530,.7,5,14,2600,1100,200); bum(g,528,1,.9); pon(e,cola(M('elec_cymbal'),.7),528,.14)
-    # 12 · 24 horas · $20.000
-    golpe(e,544,.9); bum(g,544,.8,.4); golpe(e,548,1); bum(g,548,1.1,.8); golpe(e,552,.5); [clic(e,553+i*2,.7,.55+.25*(i%2)) for i in range(3)]
-    golpe(e,560,.9); bum(g,560,.8,.4); [clic(e,561+i*.8,.4,.8+i*.05) for i in range(9)]; pon(e,cola(M('perc_till'),1.0),567.5,1.0); bum(g,568,1,.6)
+    soplo(e,657,.6,6,9,400,2800,350); golpe(e,656,.7); bum(g,656,.9,.7); golpe(e,664,.5); pop(e,672,660,.55,.2); tono(e,673,1319,.5,.16); clic(e,680,.9); soplo(e,682,.4,5,7,500,2200,400,(.5,-.5)); pop(e,688,784,.55,-.2)
+    # 11 · cada una distinta: un obturador por invitación, y brillitos
+    for i,f in enumerate(range(704,800,16)):
+        obturador(e,f,1.5); soplo(e,f+.5,.55,4,6,900,3800,900,((-1)**i*.7,-(-1)**i*.7)); bum(g,f,.7,.35); golpe(e,f,.4); clic(e,f+8,.3)
+        for q in range(5): tono(e,f+3+q*1.9+rng.random(),1900+rng.random()*2700,.3,.03,((1,1),(2.76,.4)),pan=rng.uniform(-.8,.8))
+    golpe(e,712,.4); golpe(e,800,.6); golpe(e,808,.45); soplo(e,802,.7,5,14,2600,1100,200); bum(g,800,1,.9); pon(e,cola(M('elec_cymbal'),.7),800,.14)
+    # 12 · 24 horas: el número corre como un reloj
+    golpe(e,832,.9); bum(g,832,.8,.4); golpe(e,840,1); bum(g,840,1.1,.7); golpe(e,848,.8); [clic(e,837+i*1.6,.55,.55+.25*(i%2)) for i in range(11)]
+    [tono(e,856+i*1.3,hz,.5,.16) for i,hz in enumerate((880,1319,1760))]; bum(g,856,1,.6); golpe(e,856,.6)
     # 13 · el cierre
-    pop(e,576,300,.75); sube(e,577,591,.5,300,9000); soplo(e,587,.5,8,5,300,4000,900)
-    bum(g,592,1.35,1.6,180,32); pon(g,cola(M('bd_boom'),1.8),592,.42); obturador(e,592,1.8); [tono(e,592.5+i*1.4,hz,.9,.085) for i,hz in enumerate((880,1319,1760,2637))]
-    golpe(e,608,.7); golpe(e,616,.6); pop(e,624,494,.55); clic(e,640,1); pop(e,640,560,.6); tono(e,642,1319,.4,.14); pop(e,656,660,.5,-.3); pop(e,664,830,.5,.3)
-    for i in range(4): pop(e,628+i*16,240,.16,.35)
-    bum(g,688,1.1,.9); obturador(e,697,2.0)
+    pop(e,864,300,.75); sube(e,865,879,.5,300,9000); soplo(e,875,.5,8,5,300,4000,900)
+    bum(g,880,1.35,1.6,180,32); pon(g,cola(M('bd_boom'),1.8),880,.42); obturador(e,880,1.8); [tono(e,880.5+i*1.4,hz,.9,.085) for i,hz in enumerate((880,1319,1760,2637))]
+    golpe(e,896,.7); golpe(e,904,.6); pop(e,912,494,.55); clic(e,928,1); pop(e,928,560,.6); tono(e,930,1319,.4,.14); pop(e,944,660,.5,-.3); pop(e,952,830,.5,.3)
+    for i in range(4): pop(e,916+i*16,240,.16,.35)
+    bum(g,976,1.1,.9); obturador(e,985,2.0)
     # ───────────── la mezcla ─────────────
     def sala(x,seg=.5,mez=.16):
         n=int(seg*R); ir=ruido(n)*np.exp(-np.arange(n)/R*9)[:,None]; ir=fil(ir,'band',[350,6500]); ir/=np.sqrt((ir**2).sum(0)); return x+mez*np.stack([fftconvolve(x[:,c],ir[:,c])[:len(x)] for c in (0,1)],1)
@@ -195,14 +204,14 @@ if __name__=='__main__':
     for f,_ in kick:
         i=fr(f); n=min(int(.2*R),LAR-i); env[i:i+n]=np.minimum(env[i:i+n],1-.55*np.exp(-np.arange(n)/R*17))
     hu=np.ones(LAR)                                                                           # y los golpes grandes hacen un hueco
-    for f,s_ in ((256,.5),(592,.4),(64,.28)): i=fr(f); n=int(s_*R); hu[i:i+n]=np.minimum(hu[i:i+n],1-.5*np.exp(-np.arange(n)/R*8))
-    for f0,f1 in ((253.6,256),(159.4,160)): hu[fr(f0):fr(f1)]*=.05                              # el silencio de antes
+    for f,s_ in ((288,.5),(880,.4),(64,.28)): i=fr(f); n=int(s_*R); hu[i:i+n]=np.minimum(hu[i:i+n],1-.5*np.exp(-np.arange(n)/R*8))
+    for f0,f1 in ((285.6,288),(159.4,160)): hu[fr(f0):fr(f1)]*=.05                              # el silencio de antes
     nor=lambda x:x/(np.sqrt((x**2).mean())+1e-9)
     bronce=fil(nor(bronce),'high',180); marim=fil(nor(marim),'high',220); guit=fil(nor(guit),'high',260); perc=fil(nor(perc),'high',300)
     mus=sala(bronce*.125+marim*.075+guit*.055,.7,.2)*env[:,None]+perc*.042+B_*env[:,None]
     intro=np.ones(LAR); a,z=fr(0),fr(64); mx=mus+D*1.15
     lp=fil(mx[a:z],'low',2600); k=np.linspace(0,1,z-a)[:,None]**2; mx[a:z]=lp*(1-k)+mx[a:z]*k                      # la primera vuelta se abre de a poco
-    a,z=fr(384),fr(416); lp=fil(mx[a:z],'low',1500); k=np.linspace(0,1,z-a)[:,None]**3; mx[a:z]=lp*(1-k)+mx[a:z]*k
+    a,z=fr(576),fr(608); lp=fil(mx[a:z],'low',1500); k=np.linspace(0,1,z-a)[:,None]**3; mx[a:z]=lp*(1-k)+mx[a:z]*k
     mez=(mx*.95+K*.6)*hu[:,None]+sala(FX,.45,.14)*1.3+GR*.5
     mez=fil(mez,'high',34); mez=mez+.45*fil(mez,'high',2600,1)-.2*fil(mez,'low',70,1); mez/=np.percentile(np.abs(mez),99.9)
     def lim(x,te=.86):                                                                         # limitador con anticipo

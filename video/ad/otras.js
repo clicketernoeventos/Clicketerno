@@ -1,6 +1,6 @@
 /* La portada, ya abierta, de cada invitación de MUESTRA (nombres
-   inventados): son las que se ven en "cada una, distinta". Las de
-   clientes no van: un aviso no es la galería. */
+   inventados): van en la pared del final de "cada una, distinta". Las de
+   clientes las filma capturar.js, con otro nombre y otra fecha. */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://127.0.0.1:8099', OUT = path.join(__dirname, 'img/otras');
 const L = { claraybruno:'#lacre', juliayfranco:'#telon', mateoylucas:'#abrir', emiliadisco:'#abrir', magnolia15:'#abrir', lola15:'#empezar', catalina15:'#abrir' };

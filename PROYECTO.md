@@ -1660,7 +1660,7 @@ Se rehacen con `bash video/armar.sh <cual>` y tardan uno o dos minutos.
 | `reel` | `reel-invitaciones.mp4` | el reel con música, 15 s (ver `video/DECISIONES.md`) |
 | `vivo` | `muro-vivo-comercial.mp4` | el comercial del muro, vertical, 26 s con música |
 | `bash video/panel.sh` | `panel-de-la-fiesta.mp4` y `panel-whatsapp.mp4` | el panel de la fiesta: qué trae y cómo se usa, vertical, 30 s con música, **con la marca nueva** (06/12/2026). Graba la plantilla del panel con los datos de `/panelmodelo`, sin la cinta de MODELO y sin Puerta, Muro, Rollo ni Música |
-| `bash video/ad/armar.sh` | `aviso-invitaciones.mp4` | el aviso de Instagram de las invitaciones: vertical, 23,5 s, con música y efectos propios (28/12/2026). La protagonista es `pia18` con la fecha y el alias cambiados. Todo en `video/ad/LEEME.md` |
+| `bash video/ad/armar.sh` | `aviso-invitaciones.mp4` | el aviso de Instagram de las invitaciones: vertical, 33 s, sin precio, con música y efectos propios (28/12/2026). La protagonista es `pia18` con la fecha, el salón y el alias cambiados; las otras portadas van con otro nombre. Todo en `video/ad/LEEME.md` |
 
 **Las pantallas no se dibujan: se capturan de la app de verdad.** Mostrar
 una pantalla que no existe como si existiera es mentirle al cliente.
@@ -2561,7 +2561,7 @@ menores).
 - **maria15 (05/12/2026)**, los XV de María (23/01/2027, 21 h, Salón Sueño de Ángel, San José, Entre Ríos): planilla conectada y `maria15/listado/` armado (07/12); falta **hasta cuándo** se confirma. La contraseña del tablero es su mail (solo en la copia del Apps Script). Sin fotos, por pedido.
 - **chiara15 (04/12/2026)**, "chiara gomez fest", sus XV: las **fotos** ya están (14/12), faltan el **titular** del alias `chiara.gmp`, **hasta cuándo** se confirma. La planilla ya está conectada (04/12) y su panel de la fiesta (el nuevo, con familias y mesas) en `chiara15/listado`. El mapa dibujado ya está.
 - **trinidadyhernan (03/12/2026)**, boda de Trinidad y Hernán: falta el **titular de la cuenta** del alias `BODA.TRINIHER` y confirmar si "Hernán" va con acento. Sin confirmación (lo pidieron así): no lleva planilla.
-- **Aviso de Instagram (28/12/2026)**, `video/ad/`: antes de pautarlo falta el **sí por escrito de la mamá o el papá de Pia** (es menor hasta el 10/02/2027 y sale su cara y fotos de chiquita). Si cambian el precio o las 24 horas de la web, rehacerlo.
+- **Aviso de Instagram (28/12/2026)**, `video/ad/`: antes de pautarlo falta el **sí por escrito de la mamá o el papá de Pia** (es menor hasta el 10/02/2027 y sale su cara y fotos de chiquita). Si cambian las 24 horas de la web, rehacerlo (el precio no va: lo sacó el dueño).
 - **piaxviii (02/12/2026)**, el save the date "de estudio" de Pia (aparte de pia18): que el dueño **la escuche** (la entrada va cortada al ritmo del audio del video de TikTok) y diga si Pia con el reloj de arena queda bien. Para un recorte de verdad de Pia (sin la mesa de atrás) hace falta permitir instalar un recortador de fondo (rembg); hoy el reloj está dibujado delante de la foto. La trivia, si llega, se carga en las dos.
 - **pia18 (04/12/2026)**: el dueño tiene que pegar el Apps Script nuevo (pestaña Canciones) en el de Pia y elegir *Versión nueva*; después probar una canción desde la invitación y aprobarla en la pestaña Música del panel. Falta el **titular** del alias y que la escuche.
 - **mia15**: `invitacion_mirar.js` dice "la portada APARECE de golpe: no
