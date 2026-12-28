@@ -515,10 +515,12 @@ html.cerrado .guia{opacity:0}
 .guia .chispa{width:18px;height:18px;margin:-9px 0 0 -9px}
 .js #confirmar.cerrada{display:none}
 /* la foto de la entrada: NO se ve al principio; estalla con el nombre */
-.foto-intro{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0}
+.foto-intro{position:absolute;left:0;top:0;width:100%;height:72%;object-fit:cover;object-position:35% 0;opacity:0;
+  -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}
+@media (min-aspect-ratio:4/5){.foto-intro{height:100%;object-fit:contain;object-position:50% 0}}
 #sobre.va .foto-intro{animation:fotoIntro 1.3s 2.55s cubic-bezier(.16,1,.3,1) both,fotoZoom 9s 3.85s ease-out forwards}
-@keyframes fotoIntro{0%{opacity:0;transform:scale(1.5);filter:brightness(2.6)}12%{opacity:1}100%{opacity:.9;transform:scale(1.08);filter:brightness(1)}}
-@keyframes fotoZoom{from{opacity:.9;transform:scale(1.08)}to{opacity:.9;transform:scale(1)}}
+@keyframes fotoIntro{0%{opacity:0;transform:scale(1.5);filter:brightness(2.6)}12%{opacity:1}100%{opacity:1;transform:scale(1.08);filter:brightness(1)}}
+@keyframes fotoZoom{from{opacity:1;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
 /* ── la entrada imponente: rayos que giran, una onda por golpe, la pantalla
    que tiembla y fogonazos de cámara con el nombre. Los fogonazos van como
    mucho 3 por segundo (epilepsia fotosensible). ── */
@@ -555,7 +557,7 @@ html.cerrado .guia{opacity:0}
 #sobre::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,rgba(4,7,20,.9) 82%)}
 .tapa{z-index:1}
 .toca,.golpes{z-index:3}
-#sobre .tapa canvas{opacity:.35}
+#sobre .tapa canvas{display:none}            /* sin granulado sobre su foto */
 #sobre .goo{background:transparent;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 /* el nombre en cursiva (pedido de la familia) */
 #sobre .goo .a,.quien-es .elNom,.firma-nom{font-family:'Great Vibes','Snell Roundhand',cursive;font-style:normal;font-weight:400;text-transform:none;letter-spacing:0}
@@ -927,8 +929,8 @@ const CONFIG = {
   ],
   plan: [],
   trivia: [],
-  fotoIntro: "fotos/estrella.webp",
-  fotoPortada: "fotos/portada-15.webp",
+  fotoIntro: "fotos/intro-15.webp",
+  fotoPortada: "fotos/portada.webp",
   fotoFinal: "fotos/cierre.webp",
   fotos: [
     { src: "fotos/estrella.webp", pie: "mi noche" },
