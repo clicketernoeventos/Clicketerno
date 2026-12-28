@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # El aviso de Instagram de las invitaciones: video/aviso-invitaciones.mp4
-# (1080x1920, 23,5 s, con música y efectos). Ver video/ad/LEEME.md.
+# (1080x1920, 33 s, con música y efectos). Ver video/ad/LEEME.md.
 #     bash video/ad/armar.sh          todo (filma, pinta, suena y une)
 #     bash video/ad/armar.sh rapido   sin volver a filmar la invitación
 set -euo pipefail
@@ -14,7 +14,7 @@ if [ ! -f "$MU/hecho" ]; then      # sonidos libres: Sonic Pi (CC0) y FluidR3 (M
 fi
 if [ "${1:-}" != rapido ]; then
   (cd ../.. && exec python3 pruebas/servidor.py 8094 >/dev/null 2>&1) & SV=$!; trap 'kill $SV 2>/dev/null || true' EXIT; sleep 2; export BASE=http://127.0.0.1:8094
-  node otras.js; node capturar.js entrada & node capturar.js cine rollo confirmar panel & node capturar.js ocho fecha mapa trivia dress musica regalo & wait %2 %3 %4
+  node otras.js; node capturar.js entrada p-luz p-sophia15 p-malena15 & node capturar.js cine rollo confirmar panel p-chiara15 & node capturar.js ocho fecha mapa trivia dress musica regalo p-gonzalo50 p-rebecca15 & wait %2 %3 %4
 fi
 node clips.js
 python3 sonido.py "$MU/usr/share/sonic-pi/samples" "$MU/usr/share/sounds/sf2/FluidR3_GM.sf2" "$AD/img/audio.wav"
