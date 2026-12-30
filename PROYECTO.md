@@ -2421,6 +2421,23 @@ arreglado** (cada cosa con su prueba en `pruebas/noche.js` y
   apuntaban a un navegador que ya no existe. Ahora una suite que se corta
   cuenta como falla.
 
+**Las copias de cada foto (30/12/2026, pedido del dueño: "2 o 3 planes de
+backup").** El revelado NO sube nada: las fotos suben mientras se sacan y
+revelar solo las muestra. Cada una vive en: (1) el teléfono, hasta que las
+otras dos confirman; (2) el rollo o el muro; (3) `ce-respaldo`, mismo
+Supabase (necesita `respaldo.sql`); (4) **Google Drive del dueño**, otra
+empresa: `apps-script/copia-fotos.gs.txt` copia cada 5 minutos, sin esperar
+al revelado, saca del respaldo lo que falte en el álbum y deja un RESUMEN con
+cuántas faltan. Usa la llave `service_role`, que vive SOLO en el Apps Script
+del dueño, nunca en el repo ni en un chat. Lo mide `pruebas/copia_drive.js`.
+Si se usa: sumar Google Drive a `privacidad.html` (hoy dice que Google es solo
+para invitaciones) y borrar la carpeta a los 90 días como todo lo demás.
+`pruebas/rollo_fiesta.js` simula la fiesta entera (12 teléfonos, 240 fotos,
+35% de los pedidos fallando, revelado y zip).
+Una foto que la base rechaza (por ejemplo, volvió la señal con el rollo ya
+cerrado) queda en el teléfono con el cartel para guardarla; cerrar el rollo
+avisa que conviene hacerlo al otro día.
+
 **Falta del lado del dueño**: ver que el proyecto de Supabase no esté pausado,
 pegar `subida_manual.sql`, `respaldo.sql` y `enero.sql` (en ese orden, no hay
 apuro entre la web y el SQL: anda igual antes y después), contratar Pro y

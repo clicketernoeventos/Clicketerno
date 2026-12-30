@@ -288,7 +288,8 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     await p.click('#disparo'); await p.waitForTimeout(3000);
     ok(est.devueltas === 1, 'se devuelve el lugar del cupo', 'devueltas ' + est.devueltas);
     ok((await contador(p)) === CUPO, 'el contador vuelve a ' + CUPO, 'contador ' + (await contador(p)));
-    ok(((await cola(p)) || []).length === 0, 'y no queda nada insistiendo en la cola');
+    /* desde el 30/12/2026 la foto rechazada NO se tira: queda para guardarla a mano */
+    { const q = (await cola(p)) || []; ok(q.length === 1 && q[0].estado === 'rechazada', 'la foto queda guardada en el teléfono y no insiste', JSON.stringify(q.map((x) => x.estado))); }
     await ctx.close();
   }
 
