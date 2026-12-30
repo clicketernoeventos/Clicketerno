@@ -5564,7 +5564,7 @@ En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba c
 
 **emma15 — las fotos (30/12/2026).** Llegaron 19 fotos de chica ("elegí cuál va de portada, cómo pasarlas sin que sea tedioso y una para el cierre"). Todas en blanco y negro, por la paleta. Portada: la nieve con los brazos en alto, en la entrada con el nombre y después detrás del cromo. Cierre: los brazos abiertos en el bosque, con la bola de espejos colgada. Las otras 17 son un **mazo** (`#fotos`): caen solas en 3,5 s, una vez, y después se pasan tocando, tirándolas de costado o con "Otra foto". Reemplaza al rollo de `pia18`, que con 17 fotos era bajar y bajar. Ocupa una pantalla y se pide recién cerca de verse: 400 KB en total. Las que venían en malla o de cuerpo entero van recortadas a la cara y los hombros, porque la dirección es pública. Trampa: el mazo lleva `isolation:isolate`; sin eso sus `z-index` tapaban el botón. El título era "Así empezó"; no gustó, tampoco "Siempre fui así", y eligió que la sección vaya **sin título**.
 
-## juliana — La fiesta de Juliana (30/12/2026)
+## juliana — Los XV de Juliana (30/12/2026)
 
 **Pidió** (formulario del cliente, seis fotos y el MP3): Juliana; 27/03/2027 a las 21:00; Adeliz Eventos, ruta 11 km 321, La Costa; alias `Rodriguez.julyy`; la melodía de "Un mundo ideal" (violín, cello y piano); azul noche y plateado con luna y estrellas; elegante sport, no ir de azul; confirmación sí; su frase. El dueño: *"Hacela animada e impactante."*
 **La idea: un solo cielo y la luna de hilo.** Se entra tocando una luna finita: se llena, destella, las estrellas salen disparadas y escriben "Juliana" como una constelación. La luna es foto de la NASA (LRO, dominio público) girada como se la ve desde acá, y las fases también son las del hemisferio sur (la creciente se ilumina desde la izquierda).
@@ -5574,6 +5574,6 @@ En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba c
 **Mapa**: el salón figura en OpenStreetMap y en Google (36,5046° S · 56,7147° O, Costa Chica). Calles reales, bajadas una vez.
 **La canción**: el MP3 entero sin los silencios de las puntas (2:39), suena una vez. La versión que mandaron es orquestal: el reproductor dice "Versión instrumental", no "violín, cello y piano".
 **Lo que se veía bien y estaba mal**: una estrella prendida sobre la "l" hacía leer "Jutiana" (al final quedan solo las de las puntas); la lunita del costado, agrandada con `scale` suelto, se iba de la pantalla (el `scale` multiplica también el `translate`).
-**No dice "XV"**: el formulario no lo aclara y no se inventó.
+**XV**: el formulario no lo aclaraba y salió sin decirlo; el dueño lo confirmó el mismo día. "Mis XV" va en la portada, el cierre, el título y la imagen del link.
 **La contraseña del tablero es su mail** (va en la copia del Apps Script, nunca acá).
-**Faltan**: qué festeja, el titular del alias, hasta cuándo se confirma, a qué hora termina, la `/exec`. Galería: permiso no preguntado.
+**Faltan**: el titular del alias, hasta cuándo se confirma, a qué hora termina, la `/exec`. Galería: permiso no preguntado.
