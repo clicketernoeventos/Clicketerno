@@ -1,7 +1,7 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 (async()=>{
 // simulamos un teléfono en Argentina, que es donde el bug pegaba
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({});
 const ctx=await b.newContext({viewport:{width:414,height:896},timezoneId:'America/Argentina/Buenos_Aires'});
 const p=await ctx.newPage();
 const err=[]; p.on('pageerror',e=>err.push(e.message));

@@ -71,7 +71,7 @@ async function montarRutas(page, cfg) {
 
 (async () => {
   const browser = await chromium.launch({
-    executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+    
     args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']
   });
   const R=[]; const ok=(t,c,d='')=>R.push((c?'  ✓ ':'  ✗ ')+t+(c||!d?'':'   ['+d+']'));

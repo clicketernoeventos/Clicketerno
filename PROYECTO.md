@@ -325,6 +325,7 @@ prueba— vuelve a valer la regla entera.
 
     sql/claves.sql → sql/rollo.sql → sql/blindaje.sql → sql/blindaje2.sql
     → sql/rafaga.sql → sql/camaras.sql → sql/activacion.sql
+    → sql/subida_manual.sql → sql/respaldo.sql → sql/enero.sql
 
 `blindaje.sql` va **después de los dos primeros**: reemplaza políticas y
 funciones que ellos crean. `blindaje2.sql` va **al final**: cierra el muro
@@ -2379,6 +2380,51 @@ marca-mansion/herramientas/glifos.json` (Bodoni Moda y Jost en .woff2),
 marca-mansion/herramientas/glifos.json marca-mansion/logos` y
 `node marca-mansion/herramientas/png.js marca-mansion/logos`. La app
 `/mansion` todavía tiene la cara vieja: se cambia cuando el dueño apruebe.
+
+## Puesta a punto para la primera fiesta vendida (30/12/2026, evento del 02/01/2027)
+
+Revisión completa del muro y del rollo. **Lo que se encontró roto y quedó
+arreglado** (cada cosa con su prueba en `pruebas/noche.js` y
+`pruebas/rollo_rapido.js`, que contra el código anterior dan 21 fallas):
+
+- **Los saludos de voz no entraban nunca**: la app manda `audio` y la puerta
+  de la base solo aceptaba `voz`. La app reintenta con `voz` y `enero.sql`
+  acepta los dos. En la pantalla, el saludo se deja escuchar entero.
+- **Pantalla del salón**: un corte de wifi vaciaba el contador y proyectaba un
+  error; ahora sigue con lo que tiene y dice "Reconectando…". Lo que llega
+  junto hace fila y sale todo (antes solo la última). Aprobar salteado o bajar
+  una se ve en la vuelta siguiente: `colaNueva` pide desde el ÚLTIMO conocido,
+  que vuelve de testigo. No se duerme (wake lock). Una foto se muestra cuando
+  ya bajó.
+- **Rollo**: el disparador esperaba a que la foto subiera dos veces, y sin
+  señal no dejaba sacar. Ahora la foto va a la COLA y sube por atrás:
+  reserva → respaldo → rollo → miniatura. La ruta es única en la base, así que
+  repetir una reserva da "duplicate" y no gasta otra del cupo. La cámara pide
+  1920 px (antes salía en 640x480) y se guarda a 1600.
+- **Miniaturas del rollo** (`FOTO-min.jpg`): el álbum las usa en la grilla.
+  Necesitan `enero.sql`; sin él se apagan solas y se ve la foto entera.
+- **Sin señal al escanear el QR**: las dos apps lo dicen y siguen probando
+  (antes: callejón sin salida en el rollo, "poné el código" en el muro).
+- **`guardarMeta` manda solo lo que cambió**: un panel abierto desde temprano
+  podía volver a tapar un rollo ya revelado.
+- **El respaldo del muro sale A LA PAR del álbum** (cambia el "respaldo
+  primero" del 14/12: de a una atrás de la otra el invitado esperaba el
+  doble). Un video de más de 6 MB va primero al álbum. El envío no se da por
+  cerrado sin la copia. En el rollo sigue siendo respaldo primero.
+- **Archivos hasta 50 MB**: es el tope de Supabase gratis. Con Pro se puede
+  subir (Storage → Settings) y ahí cambiar `MAX_MB` en `muro.html`.
+- **Interfaz**: "Sacar una foto ahora" y nombre recordado para el invitado;
+  moderación de a dos con "Aprobar todas"; el QR del cartel, mucho más grande.
+- **Los filtros "Natural" y "Clásico" no se podían elegir en el teléfono**
+  (la tira centrada los dejaba fuera de la pantalla).
+- **`pruebas/todo.sh` daba por buenas ocho suites del rollo que no corrían**:
+  apuntaban a un navegador que ya no existe. Ahora una suite que se corta
+  cuenta como falla.
+
+**Falta del lado del dueño**: ver que el proyecto de Supabase no esté pausado,
+pegar `subida_manual.sql`, `respaldo.sql` y `enero.sql` (en ese orden, no hay
+apuro entre la web y el SQL: anda igual antes y después), contratar Pro y
+hacer una prueba real con 15–20 teléfonos en el salón.
 
 ## La cola de subidas y el respaldo de las fotos (14/12/2026)
 

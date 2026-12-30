@@ -20,7 +20,7 @@ const enDias=n=>{
 };
 
 (async()=>{
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({});
 
 for(const caso of [
   {dias:200, hay:false, dice:null,             que:'faltan 200 días: no molesta'},

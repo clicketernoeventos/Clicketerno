@@ -33,7 +33,7 @@ const texto=async p=>(await p.evaluate(()=>document.body.innerText||'')).toLower
 /* Sin cámara de mentira el disparador no hace nada: la app no le gasta una
    foto al invitado si el cuadro viene negro, que es lo correcto. Mismos
    argumentos que rollo_hostil y rollo_navegador. */
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+const b=await chromium.launch({
   args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const ctx=await b.newContext({viewport:TELEFONO});
 const p=await ctx.newPage();

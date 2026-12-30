@@ -221,6 +221,10 @@ option{background:#0C1A33}
 .previa img,.previa video{width:100%;display:block;max-height:56vh;max-height:56dvh;object-fit:contain;background:#000}
 .previa .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;
   background:rgba(0,0,0,.6);border:1px solid var(--hilo);color:var(--champan);backdrop-filter:blur(6px)}
+.sacar-ya{display:block;text-align:center;cursor:pointer;margin:-10px 0 24px}
+/* se cortó el wifi de la pantalla del salón: lo tiene que ver el organizador,
+   no los invitados */
+body .envivo.sin-red{opacity:.55;animation:none!important}
 .onda{display:inline-flex;gap:3px;align-items:flex-end;height:15px;vertical-align:middle;margin-right:10px}
 .onda i{width:2px;background:var(--oro);border-radius:2px;animation:onda .9s ease-in-out infinite}
 @keyframes onda{0%,100%{height:4px}50%{height:15px}}
@@ -359,14 +363,20 @@ option{background:#0C1A33}
 .palanca:after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:var(--mute);transition:.35s var(--e)}
 .palanca[aria-pressed=true]{border-color:var(--oro)}
 .palanca[aria-pressed=true]:after{transform:translateX(22px);background:var(--oro)}
-.cola{display:grid;grid-template-columns:1fr;gap:12px;margin-top:18px}
+/* de a dos también en el teléfono: moderar es mirar muchas y tocar rápido */
+.cola{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 @media(min-width:470px){.cola{grid-template-columns:1fr 1fr}}
 .espera{border:1px solid var(--gris)}
 .espera img,.espera video{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .espera .tx{padding:16px;font-size:14px;line-height:1.6;min-height:100px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:italic}
 .espera .par{display:flex;border-top:1px solid var(--gris)}
-.espera .par button{flex:1;min-width:0;padding:13px 6px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
-.espera .par button+button{border-left:1px solid var(--gris)}
+.espera{display:flex;flex-direction:column}
+.espera .tx{flex:1}
+.espera .tx-de{padding:8px 10px 9px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.espera .par{flex-direction:column}
+.espera .par button{flex:1;min-width:0;padding:15px 4px;font-size:13px;font-weight:600}
+.espera .par .si{background:#1F4A8A;color:#fff}
+.espera .par button+button{border-top:1px solid var(--gris)}
 .si{color:var(--oro)}.no{color:#7D93AE}
 .cierre{text-align:center;padding-top:30px}
 .cierre .filete{max-width:190px;margin:0 auto 20px}
@@ -746,7 +756,9 @@ body.en-demo .dejar{top:calc(var(--cinta) + 18px)}
 .sala-cartel .qr-g{background:#fff;padding:clamp(10px,1.2vw,20px);line-height:0;border-radius:6px;
   box-shadow:0 26px 60px -28px rgba(0,0,0,.9)}
 .sala-cartel .qr-g canvas,.sala-cartel .qr-g img{
-  width:clamp(140px,30vh,290px)!important;height:clamp(140px,30vh,290px)!important;display:block}
+  /* es LO que hay que ver desde la última mesa: a 30vh, en un televisor de 50
+     pulgadas no se podía escanear a más de tres metros */
+  width:clamp(140px,44vh,640px)!important;height:clamp(140px,44vh,640px)!important;display:block}
 .sala-cartel .como{font-size:clamp(11px,1.15vw,17px);letter-spacing:.3em;text-transform:uppercase;
   color:var(--mute)}
 .sala-cartel .cod-g{font-size:clamp(12px,1.3vw,19px);letter-spacing:.42em;color:var(--oro)}
@@ -1396,7 +1408,7 @@ body .epigrafe .dice,body .placa .cita{text-shadow:0 2px 16px rgba(0,0,0,.45)}
   display:grid;place-items:center;background:var(--azul,#1F4A8A);color:#fff;font-size:12px;letter-spacing:0}
 .tono{width:52px;height:52px}
 .tono:hover{transform:scale(1.12)}
-.oro-btn.listo{animation:ready 1.6s ease-in-out infinite}
+.oro-btn.listo{animation:ready 1.6s ease-in-out 3}
 @keyframes ready{50%{transform:scale(1.025)}}
 .portada .puerta .ico-p{width:56px;height:56px}
 .portada .puerta .ico-p svg{width:25px;height:25px}
@@ -1496,6 +1508,7 @@ body.claro .sumate a svg{fill:#1D7232}
 body.claro .pendientes p{color:#30445E}
 body.claro .cabecera{background:rgba(255,255,255,0.9)}
 body.claro .barra-abajo{background:rgba(255,255,255,0.9)}
+body.claro .barra-abajo button[aria-selected=true]{color:#fff}
 body.claro .barra-abajo button[aria-selected=true] .globo-n{background:#F0F5FC}
 body.claro .accesos .aro-a{background:rgba(12,26,51,0.02)}
 body.claro .pastilla{background:rgba(255,255,255,0.9)}
@@ -1744,6 +1757,18 @@ const esperarRed=(ms,tope=20000)=>new Promise(listo=>{
   window.addEventListener('online',seguir);
 });
 
+/* Con el wifi saturado un pedido puede quedar colgado sin contestar ni
+   fallar, y la pantalla se quedaba esperando para siempre. A los 30 s se
+   corta y se trata como cualquier corte de señal. */
+const cortarA=ms=>{
+  if(typeof AbortController==='undefined') return {signal:undefined, listo(){}};
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+  return {signal:c.signal, listo(){ clearTimeout(t); }};
+};
+/* Cuánto se espera una subida, según lo que pesa: a una foto de 300 KB no se
+   le dan tres minutos (se corta y se reintenta), a un video de 40 MB sí. */
+const esperaSubida=blob=>Math.min(480000, 30000+Math.round((blob&&blob.size||0)/40));
+
 const SB = {
   cab(extra, clave, activacion){
     const c=Object.assign({
@@ -1764,10 +1789,11 @@ const SB = {
        mensaje, que cambia según de dónde venga. Un corte de red no llega
        acá como respuesta: lo tira el propio fetch, y por eso se marca
        aparte con 0. */
-    let r;
-    try{ r = await fetch(NUBE.url+ruta, opciones); }
-    catch(e){ throw conEstado(new Error(e&&e.message||'Failed to fetch'), 0); }
-    const txt = await r.text();                 // siempre texto, nunca falla
+    let r, txt;
+    const corte=cortarA(30000);
+    try{ r = await fetch(NUBE.url+ruta, {...opciones, signal:corte.signal}); txt = await r.text(); }
+    catch(e){ throw conEstado(new Error('Failed to fetch'), 0); }
+    finally{ corte.listo(); }
     if(!r.ok) throw conEstado(new Error(txt || ('HTTP '+r.status)), r.status);
     if(!txt) return null;                        // guardado correcto, sin contenido
     try{ return JSON.parse(txt); }catch(e){ return null; }
@@ -1925,7 +1951,7 @@ const SB = {
          fiesta ajena, que es la que se proyecta en el salón. Los caminos
          llevan un id al azar, así que nunca necesitamos pisar nada: si el
          camino ya existe, que falle. */
-      x.timeout=180000;
+      x.timeout=esperaSubida(blob);
       if(x.upload&&alAvanzar) x.upload.onprogress=e=>{
         if(e.lengthComputable) alAvanzar(e.loaded/e.total);
       };
@@ -1945,7 +1971,10 @@ const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':
            'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm',
            'audio/webm':'webm','audio/mp4':'m4a','audio/mpeg':'mp3',
            'audio/aac':'aac','audio/ogg':'ogg','audio/wav':'wav','audio/x-m4a':'m4a'};
-const MAX_MB=60;
+/* 50 y no 60: es el tope por archivo que trae Supabase para todo el proyecto
+   (el del depósito, 60, queda por encima y no manda). Un video de 55 subía
+   entero, tardaba minutos y recién ahí lo rechazaba. */
+const MAX_MB=50;
 /* Respalda UN recuerdo antes de mandarlo al álbum: el archivo (si tiene) y una
    fichita .json con quién lo mandó, qué escribió y cuándo, para poder
    reponerlo entero si al álbum no llega. Devuelve true si quedó respaldado
@@ -1957,9 +1986,11 @@ async function respaldarItem(c,it){
   if(RESPALDO.apagado) return true;
   try{
     const ext=it.blob?(EXT[it.blob.type]||'jpg'):'';
-    if(it.blob) await SB.respaldo(`${c}/${it.id}.${ext}`, it.blob);
+    /* La ficha va primero porque pesa nada: si el respaldo no está puesto, se
+       sabe ahí y no después de haber subido una foto al vidrio. */
     const ficha={id:it.id,kind:it.kind,autor:it.autor||'',texto:it.texto||'',estado:it.estado,ts:it.ts,ext};
     await SB.respaldo(`${c}/${it.id}.json`, new Blob([JSON.stringify(ficha)],{type:'application/json'}));
+    if(it.blob) await SB.respaldo(`${c}/${it.id}.${ext}`, it.blob);
     return true;
   }catch(e){
     const n=e&&typeof e.estado==='number'?e.estado:null;
@@ -1984,7 +2015,7 @@ async function subirArchivo(blob, base, alAvanzar, esReintento){
    los dos (igual que normalizarCodigo). */
 const COLA=(()=>{
   const BD='ce-cola', ALM='pend', memoria=new Map();
-  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false;
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false;
   const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
   const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
   /* si IndexedDB no está (modo privado de algunos navegadores) queda la
@@ -1997,6 +2028,9 @@ const COLA=(()=>{
       q.onupgradeneeded=()=>{ try{ q.result.createObjectStore(ALM,{keyPath:'id'}); }catch(e){} };
       q.onsuccess=()=>ok(q.result);
       q.onerror=q.onblocked=()=>ok(null);
+      /* Hay iPhones en los que abrir el cajón no contesta NUNCA (ni bien ni
+         mal), y la foto quedaba esperando para siempre sin salir. */
+      setTimeout(()=>ok(null),3000);
     });
     return abierta;
   }
@@ -2007,6 +2041,7 @@ const COLA=(()=>{
         const t=db.transaction(ALM,modo), r=fn(t.objectStore(ALM));
         t.oncomplete=()=>ok(r&&'result' in r?r.result:true);
         t.onerror=t.onabort=()=>ok(null);
+        setTimeout(()=>ok(null),5000);
       }catch(e){ ok(null); }
     });
   });
@@ -2038,8 +2073,10 @@ const COLA=(()=>{
        fue un corte (se vuelve a intentar más tarde, y se corta la tanda: sin
        señal, insistir con las demás es gastar batería). */
     async drenar(){
-      if(corriendo||!config) return;
-      corriendo=true; subiendoAhora=true; refrescar();
+      if(!config) return;
+      if(corriendo){ otraVuelta=true; return; }   // llegó algo mientras mandaba: da otra vuelta al terminar
+      corriendo=true; subiendoAhora=true; otraVuelta=false; refrescar();
+      let cortado=false;
       try{
         for(const r of await api.todos()){
           if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
@@ -2052,15 +2089,20 @@ const COLA=(()=>{
           }
           catch(e){
             if(e&&e.rechazo){
-              await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
-              if(config.alRechazar){ try{ await config.alRechazar(r,e); }catch(_){} }
+              let quitar=false;
+              if(config.alRechazar){ try{ quitar=(await config.alRechazar(r,e))==='quitar'; }catch(_){} }
+              if(quitar) await api.quitar(r.id);
+              else await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
             }else{
+              const primera=!r.intentos;
               await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
-              break;
+              if(primera&&config.alCortar){ try{ config.alCortar(r); }catch(_){} }
+              cortado=true; break;
             }
           }
         }
       }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+      if(otraVuelta&&!cortado) return api.drenar();
     },
     /* bajar al teléfono lo que no se pudo subir: la última salida */
     async guardarCopias(){
@@ -2098,7 +2140,10 @@ const COLA=(()=>{
       if(!config||!document.body) return;
       const lista=await api.todos();
       /* lo que se está mandando AHORA no cuenta: no es "sin subir", es subiendo */
-      const pend=lista.filter(r=>r.estado!=='rechazada'&&r.falta!=='respaldo'&&!enCurso.has(r.id)), mal=lista.filter(r=>r.estado==='rechazada');
+      const pend=lista.filter(r=>r.estado!=='rechazada'&&r.falta!=='respaldo'&&!enCurso.has(r.id)
+        /* la que acaba de salir del disparador se está subiendo bien: avisar
+           recién si se cortó o si ya tarda */
+        &&!(r.fondo&&!r.intentos&&Date.now()-(r.creado||0)<15000)), mal=lista.filter(r=>r.estado==='rechazada');
       /* el cartel NUNCA puede tapar lo que el invitado necesita tocar: en la
          pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
          etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
@@ -2168,7 +2213,7 @@ const COLA_MURO_CONFIG={
   async subir(r){
     if(r.falta==='respaldo'){ await sumar(r.codigo,{...r.item,blob:r.blob||null},null,true,{soloRespaldo:true}); return; }
     const it={...r.item, blob:r.blob||null};
-    try{ await sumar(r.codigo, it, null, true); if(it.resp===false) return 'parcial'; }
+    try{ await sumar(r.codigo, it, null, true); if(!(await it.respP)) return 'parcial'; }
     catch(e){
       const n=e&&typeof e.estado==='number'?e.estado:null;
       if(n!==null && n>=400 && n<500 && n!==408 && n!==429) e.rechazo=true;
@@ -2280,12 +2325,26 @@ async function eventoPorCodigo(c){
          cerrada, ese camino devuelve vacío y el que decide es ella, no
          nosotros: lo que no puede pasar es que la pantalla muera acá. */
       if(/PGRST202|does not exist|not found|404/i.test(e&&e.message||'')) hayFuncionesNuevas=false;
+      /* Un corte no es "no existe". Seguir por el camino viejo devolvía vacío
+         y al invitado le decíamos que la fiesta no existía. */
+      else if(seVuelveAIntentar(e)) throw e;
     }
   }
   return (await SB.ver('ce_eventos',`codigo=eq.${encodeURIComponent(c)}&select=*`))[0]||null;
 }
+/* true = la última lectura del evento falló por la señal (y no porque el
+   evento no exista). Quien dibuja decide con esto qué decir. */
+let metaSinSenal=false;
+/* Cómo estaba cada evento cuando se leyó: ver guardarMeta(). */
+const comoEstaba={};
 async function meta(c){
   if(!HAY_NUBE) return leerLocal(kMeta(c),null);
+  const m=await metaDeLaNube(c);
+  if(m) comoEstaba[c]=JSON.parse(JSON.stringify(m));
+  return m;
+}
+async function metaDeLaNube(c){
+  metaSinSenal=false;
   try{
     /* Con la clave guardada leemos derecho de la tabla: es el organizador,
        la base lo deja, y así ve también lo que está esperando aprobación. */
@@ -2295,7 +2354,7 @@ async function meta(c){
     }
     return await eventoPorCodigo(c);
   }
-  catch(e){ console.error(e); return null; }
+  catch(e){ metaSinSenal=seVuelveAIntentar(e); console.error(e); return null; }
 }
 /* Columnas que se fueron agregando con el tiempo. Si la base todavía no
    las tiene, no se rompe nada: se vuelve a guardar sin ese dato y se anota
@@ -2328,6 +2387,16 @@ async function guardarMeta(m){
     delete copia.portadaBlob;
   }
   for(const c of COLUMNAS_NUEVAS) if(faltaColumna[c]) delete copia[c];
+  /* Se manda solo lo que cambió. Antes iba la fila ENTERA como estaba al
+     abrir el panel: con el muro y el rollo en la misma fiesta, el rollo se
+     revelaba a las 2 y el que tocaba un botón en un panel del muro abierto
+     desde las 9 lo volvía a esconder sin enterarse. Lo mismo con dos
+     personas en el panel. Los datos fijos van siempre: la base los pide
+     aunque sea un cambio. */
+  const antes=!m.claveNueva && comoEstaba[m.codigo];
+  if(antes) for(const k of Object.keys(copia))
+    if(!['codigo','nombre','fecha','tipo','creado'].includes(k)
+       && k in antes && JSON.stringify(antes[k])===JSON.stringify(copia[k])) delete copia[k];
   delete copia.claveNueva;      // la clave va en la cabecera, nunca en la fila
   const activacion=m.activacion||'';
   delete copia.activacion;      // el código de activación, también
@@ -2344,6 +2413,10 @@ async function guardarMeta(m){
       return SB.guardar('ce_eventos',copia, m.claveNueva);
     }
   };
+  const quedo=()=>{
+    if('portada' in copia) m.portada=copia.portada;
+    comoEstaba[m.codigo]=JSON.parse(JSON.stringify({...m,portadaBlob:undefined,claveNueva:undefined,activacion:undefined}));
+  };
   try{
     await mandar();
   }catch(e){
@@ -2358,7 +2431,7 @@ async function guardarMeta(m){
       }
       try{
         await mandar();
-        m.portada=copia.portada;
+        quedo();
         return;   // quien llamó mira sinColumna() y avisa lo que corresponda
       }catch(e2){ e=e2; }
     }
@@ -2366,13 +2439,20 @@ async function guardarMeta(m){
     recado('No se pudo guardar: '+motivo(e));
     throw e;
   }
-  m.portada = copia.portada;
+  quedo();
 }
 
 /* traduce el error técnico a algo que se entienda */
 function motivo(e){
   const t=(e&&e.message)||'';
-  if(/Failed to fetch|NetworkError/i.test(t)) return 'sin conexión con la base';
+  if(/Failed to fetch|NetworkError|tard[óo] demasiado/i.test(t)) return 'sin conexión con la base';
+  /* Lo que contesta la puerta del muro, dicho para el invitado. Va antes del
+     28000 genérico, que lo convertía en "falta la clave del evento". */
+  if(/est[áa] cerrado/i.test(t)) return 'el muro de esta fiesta ya cerró';
+  if(/tope de recuerdos/i.test(t)) return 'esta fiesta ya llegó al máximo de recuerdos';
+  if(/muchas juntas/i.test(t)) return 'están llegando muchas juntas, probá en un minuto';
+  if(/exceeded the maximum|too large|413/i.test(t)) return 'el archivo es demasiado pesado';
+  if(/mime type/i.test(t)) return 'ese tipo de archivo no se puede mandar';
   if(/relation .* does not exist|PGRST205|42P01/i.test(t)) return 'faltan las tablas (correr el SQL)';
   /* Los del código de activación van ANTES del 28000 genérico: la base
      los manda con ese mismo código y ahí abajo se convertirían en "falta
@@ -2412,27 +2492,36 @@ async function itemsDe(c, campos, desde, cuanto){
       hayFuncionesNuevas=false;
     }catch(e){
       if(/PGRST202|does not exist|not found|404/i.test(e&&e.message||'')) hayFuncionesNuevas=false;
+      else if(seVuelveAIntentar(e)) throw e;     // un corte no es "no hay nada"
     }
   }
   return await SB.ver('ce_items',
     `codigo=eq.${encodeURIComponent(c)}&select=${campos}&order=ts.asc,id.asc`
     +`&offset=${desde}&limit=${cuanto}`);
 }
+/* El saludo de voz se llama "audio" en la app y "voz" en la base. */
+const comoSaludo=v=>{ if(v&&v.kind==='voz') v.kind='audio'; return v; };
 async function porTandas(c, campos){
   let desde=0, todo=[];
   for(;;){
     const tanda=await itemsDe(c, campos, desde, POR_TANDA);
     if(!tanda||!tanda.length) break;
-    todo=todo.concat(tanda);
+    todo=todo.concat(tanda.map(comoSaludo));
     if(tanda.length<POR_TANDA) break;
     desde+=POR_TANDA;
     if(desde>20000) break;          // tope de seguridad: nadie sube tanto
   }
   return todo;
 }
-async function indice(c){
+/* La misma lista, pero si no se pudo leer TIRA el error en vez de devolver
+   vacío: "no hay señal" y "no hay fotos" no son lo mismo. La usa la pantalla
+   del salón, que con un parpadeo del wifi se quedaba en cero. */
+async function indiceFirme(c){
   if(!HAY_NUBE) return (await leerLocal(kIndex(c),[])).sort((a,b)=>a.ts-b.ts);
-  try{ return await porTandas(c,'id,kind,autor,ts,estado'); }
+  return await porTandas(c,'id,kind,autor,ts,estado');
+}
+async function indice(c){
+  try{ return await indiceFirme(c); }
   catch(e){ console.error('indice',e); recado('No se pudo leer el muro: '+motivo(e)); return []; }
 }
 /* Traer los recuerdos de a uno era una llamada por foto: un álbum de 200
@@ -2464,6 +2553,7 @@ async function item(c,id){
         try{ v = await SB.rpc('ce_item',{p_codigo:c, p_id:id}); }
         catch(err){ v = (await SB.ver('ce_items',`id=eq.${encodeURIComponent(id)}&select=*`))[0]||null; }
       }
+      comoSaludo(v);
       if(v) v.data = v.url || '';
     }catch(e){ console.error(e); return null; }
   }
@@ -2504,6 +2594,12 @@ async function anotarItem(fila, clave){
     try{ return await SB.crear('ce_items', fila, clave); }
     catch(e){
       if(yaEstaba(e)) return null;
+      /* La puerta de la base (blindaje2.sql) acepta "voz" y la app mandaba
+         "audio": NINGÚN saludo de voz entraba. Se manda con el nombre que la
+         base conoce, y anda igual antes y después de sql/enero.sql. */
+      if(fila.kind==='audio' && /tipo de recuerdo/i.test((e&&e.message)||'')){
+        fila={...fila,kind:'voz'}; i--; continue;
+      }
       ultimo=e;
       if(!seVuelveAIntentar(e) && !esRafaga(e)) throw e;
     }
@@ -2531,9 +2627,33 @@ async function sumar(c,it,alAvanzar,esReintento,opc){
     if(!(await respaldarItem(c,it))) throw conEstado(new Error('sin señal para el respaldo'),0);
     return;
   }
-  /* 1) PRIMERO el respaldo, 2) después el álbum. */
-  it.resp=await respaldarItem(c,it);
+  /* El respaldo sale primero y NO se lo espera: el álbum sale enseguida al
+     lado. Antes iban en fila (respaldo, ficha, foto, miniatura, base) y el
+     invitado esperaba el doble mirando la barra. Un video va al revés: son
+     decenas de megas y mandarlo dos veces a la vez ahoga la subida, así que
+     primero el que se proyecta y después su copia. Mientras tanto el
+     archivo sigue guardado en el teléfono (ver COLA). */
+  const pesado=!!it.blob && it.blob.size>6*1024*1024;
+  let soltar; const turno=new Promise(s=>{ soltar=s; });
+  it.respP=(async()=>{ if(pesado) await turno; return respaldarItem(c,it); })();
+  try{ await sumarAlAlbum(c,it,alAvanzar,esReintento); }
+  finally{ soltar(); }
+}
+/* Lo que hace quien llamó cuando el recuerdo YA está en el álbum: soltar la
+   copia del teléfono, pero recién cuando el respaldo también llegó. */
+async function cerrarEnvio(id,it){
+  await COLA.marcar(id,{falta:'respaldo'});
+  it.respP.then(ok=>ok?COLA.quitar(id):null).catch(()=>{}).then(()=>COLA.liberar(id));
+}
+async function sumarAlAlbum(c,it,alAvanzar,esReintento){
   let url='';
+  /* la miniatura viaja al lado de la foto, no detrás */
+  const mini=(it.blob&&it.kind==='foto')?(async()=>{
+    try{
+      const chica=await miniaturaBlob(it.blob);
+      if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica, null, esReintento);
+    }catch(e){ console.warn('la foto subió pero sin miniatura',e); }
+  })():null;
   if(it.blob){
     try{
       url = await subirArchivo(it.blob, `${c}/${it.id}`, alAvanzar, esReintento);
@@ -2542,12 +2662,7 @@ async function sumar(c,it,alAvanzar,esReintento,opc){
        foto entera como toda la vida. Lo que no puede pasar es que un
        error acá tire abajo una foto que YA está subida y que el invitado
        se quede con "no se pudo" habiendo funcionado. */
-    if(it.kind==='foto'){
-      try{
-        const chica=await miniaturaBlob(it.blob);
-        if(chica) await SB.archivo(`${c}/${it.id}-min.jpg`, chica, null, esReintento);
-      }catch(e){ console.warn('la foto subió pero sin miniatura',e); }
-    }
+    if(mini) await Promise.race([mini, new Promise(s=>setTimeout(s,4000))]);
   }
   try{
     await anotarItem({id:it.id, codigo:c, kind:it.kind, url,
@@ -2588,7 +2703,9 @@ async function borrarEvento(codigo,avisar){
      prefijo solo trae las carpetas, así que pedimos las rutas reales a la
      base ANTES de borrar el evento (al borrarlo, cae en cascada). */
   let rutasRollo=[];
-  try{ rutasRollo=await SB.rpc('ce_rutas_rollo',{p_codigo:codigo},clave)||[]; }
+  try{ rutasRollo=await SB.rpc('ce_rutas_rollo',{p_codigo:codigo},clave)||[];
+    /* y sus miniaturas, que van al lado de cada una */
+    rutasRollo=rutasRollo.concat(rutasRollo.map(r=>r.replace(/\.jpg$/,'-min.jpg'))); }
   catch(e){ console.warn('no pude listar las fotos del rollo',e); }
   /* Las filas primero: la base solo deja borrar archivos de eventos que ya
      no existen, así nadie puede vaciarle el depósito a una fiesta en curso. */
@@ -3965,7 +4082,9 @@ async function vEvento(codigo, abrirEn){
         <p>Aprobar antes de proyectar<small>Nada llega a la pantalla sin que alguien lo mire primero.</small></p>
         <button class="palanca" id="mod" aria-pressed="${!!m.moderar}"></button></div>
       ${pend.length
-        ? `<p class="titu-s" style="margin-top:26px">Esperando tu aprobación</p><div class="cola" id="cola"></div>`
+        ? `<p class="titu-s" style="margin-top:26px">Esperando tu aprobación</p>
+           <button class="hilo-btn" id="aprobarTodas" style="margin:0 0 14px"${pend.length<2?' hidden':''}>Aprobar todas</button>
+           <div class="cola" id="cola"></div>`
         : apro.length ? ''   /* la grilla de abajo ya cuenta cómo viene la mano */
           : `<div class="vacio-mod">${ESTRELLA}<br>
              ${m.moderar?'No hay nada esperando.<br>Lo que suban tus invitados aparece acá.'
@@ -3974,6 +4093,7 @@ async function vEvento(codigo, abrirEn){
         <p class="titu-s" style="margin-top:34px">Ya está en la pantalla${apro.length>TOPE_PUBLI?` · últimos ${TOPE_PUBLI} de ${apro.length}`:` · ${apro.length}`}</p>
         <p class="pie-nota" style="text-align:left;margin:0 0 2px">
           Tocá cualquiera para bajarlo de la pantalla y del álbum. No se borra: se puede volver a subir.</p>
+        <button class="hilo-btn" id="verUltimo" style="margin:12px 0 4px">Ver lo último que llegó</button>
         <div class="publicados" id="publi"></div>
         ${apro.length>TOPE_PUBLI?`<button class="hilo-btn" id="verTodosPubli" style="margin-top:12px">Ver los ${apro.length}</button>`:''}`:''}
     </section>
@@ -4132,6 +4252,21 @@ async function vEvento(codigo, abrirEn){
       const globo = app.querySelector('#globoPend');
       const enModerar = (app.querySelector('[data-sol="pModerar"]')||{}).getAttribute
         && app.querySelector('[data-sol="pModerar"]').getAttribute('aria-selected')==='true';
+      /* Mirando Moderar, lo nuevo se SUMA abajo. Redibujar todo cada ocho
+         segundos en plena fiesta le corría las fotos de abajo del dedo y
+         volvía a bajar el muro entero cada vez. */
+      if(enModerar && app.querySelector('#cola')){
+        const vigentes=new Set(pend2.map(i=>i.id)), puestas=new Set();
+        app.querySelectorAll('#cola .espera').forEach(d=>{
+          if(vigentes.has(d.dataset.id)) puestas.add(d.dataset.id);
+          else if(!d.matches('.vuela,.se-va')) d.remove();      // la resolvió otro teléfono
+        });
+        for(const i of pend2) if(!puestas.has(i.id)) await ponerEspera(i);
+        if(globo) globo.textContent=pend2.length;
+        const bt=app.querySelector('#aprobarTodas'); if(bt) bt.hidden=pend2.length<2;
+        if(!pend2.length) return redibujar(codigo);
+        return;
+      }
       if(enModerar) return redibujar(codigo);
       if(globo) globo.textContent = pend2.length;
       else if(pend2.length) redibujar(codigo);   // no había globo: hay que dibujarlo
@@ -4206,8 +4341,8 @@ async function vEvento(codigo, abrirEn){
         const item={id, kind:esVideo?'video':'foto', data:'', autor, texto:'', ts:Date.now(), estado:'aprobado'};
         if(HAY_NUBE){ await COLA.poner({id, codigo, item, blob, estado:'enviando'}); COLA.ocupar(id); }
         const itm={...item,blob};
-        try{ await sumar(codigo,itm); } finally{ if(HAY_NUBE) COLA.liberar(id); }
-        if(HAY_NUBE){ if(itm.resp===false) await COLA.marcar(id,{falta:'respaldo'}); else await COLA.quitar(id); }
+        try{ await sumar(codigo,itm); } catch(e){ if(HAY_NUBE) COLA.liberar(id); throw e; }
+        if(HAY_NUBE) await cerrarEnvio(id,itm);
         hechas++;
       }catch(e){ console.error('mano',e); falló++; }
     }
@@ -4421,11 +4556,30 @@ async function vEvento(codigo, abrirEn){
   switche('#cerr','cerrado','Muro cerrado · álbum publicado','Muro abierto de nuevo');
 
   const cola=app.querySelector('#cola');
-  if(cola) for(const p of pend){
-    const it=await item(codigo,p.id); if(!it) continue;
-    const d=document.createElement('div'); d.className='espera';
+  const bTodas=app.querySelector('#aprobarTodas');
+  if(bTodas) bTodas.onclick=async()=>{
+    const ids=[...cola.querySelectorAll('.espera')].map(d=>d.dataset.id);
+    if(!confirm(`¿Aprobar las ${ids.length} de una? Pasan todas a la pantalla.`)) return;
+    bTodas.disabled=true;
+    let hechas=0, mal=0;
+    const uno=async()=>{ while(ids.length){ const id=ids.shift();
+      try{ await cambiarEstado(codigo,id,'aprobado'); hechas++; }catch(e){ mal++; }
+      bTodas.textContent=`Aprobando… ${hechas}`; } };
+    await Promise.all([uno(),uno(),uno(),uno()]);
+    recado(mal?`Aprobé ${hechas}. ${mal} no se pudieron: probá de nuevo.`:`Listo: ${hechas} en la pantalla`);
+    redibujar(codigo);
+  };
+  const bUlt=app.querySelector('#verUltimo');
+  if(bUlt) bUlt.onclick=()=>{ bUlt.disabled=true; bUlt.textContent='Buscando…'; redibujar(codigo); };
+  if(cola) for(const p of pend) await ponerEspera(p);
+  async function ponerEspera(p){
+    const it=await item(codigo,p.id); if(!it||!cola||!cola.isConnected) return;
+    if(cola.querySelector(`.espera[data-id="${CSS.escape(p.id)}"]`)) return;
+    const d=document.createElement('div'); d.className='espera'; d.dataset.id=p.id;
     d.innerHTML=`${it.kind==='foto'?imgMini(it.data,'alt=""'):it.kind==='video'?`<video src="${src(it.data)}" muted></video>`
-      :`<div class="tx">${esc(it.texto||'Saludo de voz')}</div>`}
+      :it.kind==='audio'?`<div class="tx">Saludo de voz<audio src="${src(it.data)}" controls preload="none" style="width:100%;margin-top:12px"></audio></div>`
+      :`<div class="tx">${esc(it.texto||'')}</div>`}
+      <div class="tx-de">${esc(it.autor||'')}</div>
       <div class="par"><button class="si">Aprobar</button><button class="no">Descartar</button></div>`;
     const mover=async(estado,aviso,accion)=>{
       try{
@@ -4438,7 +4592,7 @@ async function vEvento(codigo, abrirEn){
         d.addEventListener('animationend',()=>{
           d.remove();
           if(estado==='aprobado'){
-            const cif=app.querySelector(`[data-kind="${p.kind}"]`);
+            const cif=app.querySelector(`[data-kind="${it.kind}"]`);
             if(cif) contarHasta(cif,(Number(cif.dataset.cifra)||0)+1,420),
                     cif.dataset.cifra=(Number(cif.dataset.cifra)||0)+1;
           }
@@ -4448,6 +4602,7 @@ async function vEvento(codigo, abrirEn){
           if(!quedan){
             const titulo=app.querySelector('#pModerar .titu-s');
             if(titulo) titulo.remove();
+            if(bTodas) bTodas.remove();
             cola.outerHTML=`<div class="vacio-mod">${ESTRELLA}<br>Listo, no queda nada esperando.</div>`;
           }
         },{once:true});
@@ -4627,9 +4782,35 @@ async function vInvitado(){
   campo.addEventListener('keydown',e=>{ if(e.key==='Enter') entrar(); });
 }
 
+/* No hubo señal para abrir la fiesta: se dice, y se sigue probando solo. */
+function vSinSenal(otraVez){
+  parar();
+  app.innerHTML=`
+  <div class="espera-lanza" id="sinSenal"><div>
+    <img src="${LOGO_MARK}" style="width:150px;opacity:.6" alt="Click Eterno">
+    <h1 style="margin-top:26px">Sin señal</h1>
+    <p style="color:var(--suave);line-height:1.8;font-size:15px;max-width:30ch;margin:0 auto 26px">
+      No pudimos abrir la fiesta. Seguimos probando solos: no cierres esta pantalla.</p>
+    <button class="oro-btn" id="reintentar" style="max-width:280px;margin:0 auto">Probar ahora</button>
+  </div></div>`;
+  let yendo=false;
+  const va=async()=>{ if(yendo||!app.querySelector('#sinSenal')) return; yendo=true;
+    const b=app.querySelector('#reintentar'); b.disabled=true; b.textContent='Probando…';
+    await otraVez(); };
+  app.querySelector('#reintentar').onclick=va;
+  relojes.push(setTimeout(va,6000));
+}
+
 async function vSubir(codigo){
   parar();
-  const m=await meta(codigo); if(!m) return ir('invitado');
+  const m=await meta(codigo);
+  if(!m){
+    /* "no hay señal" no es "esa fiesta no existe": antes el que leía el QR
+       con mal wifi terminaba en una pantalla que le pedía un código */
+    if(metaSinSenal) return vSinSenal(()=>vSubir(codigo));
+    recado('No encontré esa fiesta');
+    return ir('invitado');
+  }
   tono(m.tono);
   if(m.cerrado) return vFinal(m);
   if(estaPorAbrir(m)) return vTodavia(m);
@@ -4652,7 +4833,8 @@ async function vSubir(codigo){
     </div>
     <div id="zona"></div>
     <div class="campo"><label for="autor">Tu nombre</label>
-      <input id="autor" type="text" placeholder="Como querés que salga en la pantalla" maxlength="26"></div>
+      <input id="autor" type="text" placeholder="Como querés que salga en la pantalla" maxlength="26"
+        autocomplete="name" value="${esc(guarda.leer('ce:nombre')||'')}"></div>
   <!-- ── el aviso del artículo 6 de la Ley 25.326 ──
        Antes de recolectar un dato personal hay que decir, en forma clara y
        expresa, para qué es, quién lo trata, si darlo es voluntario y cómo
@@ -4697,13 +4879,22 @@ async function vSubir(codigo){
         <div class="campo"><label for="pie">Epígrafe</label><input id="pie" type="text" placeholder="Opcional" maxlength="90"></div>`
       :`<label class="lente" for="file"><span class="aro">${ESTRELLA}</span>
           <b>Elegí una foto o un video</b><span>Se proyecta apenas la mandes</span>
-          <input id="file" type="file" accept="image/*,video/*" hidden></label>`;
-      const f=zona.querySelector('#file');
-      if(f) f.onchange=async e=>{
+          <input id="file" type="file" accept="image/*,video/*" hidden></label>
+        <!-- En muchos Android "elegir archivo" abre solo la galería: el que
+             quería sacar la foto en el momento no encontraba la cámara. -->
+        <label class="hilo-btn sacar-ya" for="fileCam">Sacar una foto ahora
+          <input id="fileCam" type="file" accept="image/*" capture="environment" hidden></label>`;
+      zona.querySelectorAll('#file,#fileCam').forEach(f=>f.onchange=async e=>{
         const a=e.target.files[0]; if(!a) return;
         recado('Preparando…');
         const esVideo=a.type.startsWith('video');
         const blob=esVideo? a : await comprimirBlob(a);
+        /* un formato que este teléfono no sabe abrir (HEIC en Android) no lo
+           abre tampoco la pantalla del salón: mejor decirlo acá */
+        if(!esVideo && blob===a && !/^image\/(jpeg|png|webp|gif)$/i.test(a.type)){
+          e.target.value='';
+          return recado('No puedo abrir esa foto. Probá con otra o sacala ahora.');
+        }
         if(blob.size>MAX_MB*1024*1024){
           e.target.value='';
           return recado(`Pesa ${Math.round(blob.size/1048576)} MB y el límite es ${MAX_MB}. Probá con algo más corto.`);
@@ -4711,7 +4902,7 @@ async function vSubir(codigo){
         if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
         medio={kind:esVideo?'video':'foto', blob, previa:URL.createObjectURL(blob), pesado:blob.size>8*1024*1024};
         pintarZona();
-      };
+      });
       const x=zona.querySelector('.x'); if(x) x.onclick=()=>{
         if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
         if(medio&&medio.id) COLA.quitar(medio.id);   // lo quitó él: no se manda solo
@@ -4783,6 +4974,7 @@ async function vSubir(codigo){
 
   app.querySelector('#enviar').onclick=async()=>{
     const autor=app.querySelector('#autor').value.trim()||'Invitado';
+    if(autor!=='Invitado') guarda.escribir('ce:nombre',autor);   // no se escribe de nuevo en cada foto
     const pie=zona.querySelector('#pie'), msg=zona.querySelector('#msg');
     const texto=(msg?msg.value:pie?pie.value:'').trim();
     if(!medio&&!texto) return recado('Subí algo o escribí una dedicatoria');
@@ -4810,9 +5002,10 @@ async function vSubir(codigo){
         COLA.ocupar(idNuevoItem);
       }
       try{ await sumar(codigo,item,avance); }
-      finally{ if(HAY_NUBE) COLA.liberar(idNuevoItem); }
-      /* en el álbum, pero si el respaldo no llegó queda anotado para completarlo */
-      if(HAY_NUBE){ if(item.resp===false) await COLA.marcar(idNuevoItem,{falta:'respaldo'}); else await COLA.quitar(idNuevoItem); }
+      catch(e){ if(HAY_NUBE) COLA.liberar(idNuevoItem); throw e; }
+      /* ya está en el álbum: la copia del teléfono se suelta cuando el
+         respaldo confirma, sin hacer esperar al invitado */
+      if(HAY_NUBE) await cerrarEnvio(idNuevoItem,item);
       borrarseSolo(codigo, idNuevoItem);
       if(medio&&medio.previa) URL.revokeObjectURL(medio.previa);
       vMomento(m,autor);
@@ -4821,9 +5014,13 @@ async function vSubir(codigo){
       btn.disabled=false; btn.classList.remove('subiendo');
       btn.style.removeProperty('--avance');
       btn.textContent='Enviar a la pantalla';
-      recado((HAY_NUBE
-        ? 'No se pudo enviar ahora. Quedó guardada en tu teléfono y se manda sola cuando haya señal. '
-        : '')+'Falló al '+(e.paso||'preparar')+' · '+(e.name||'')+' · '+motivo(e));
+      /* Dos cosas distintas y se dicen distinto: un corte se arregla solo, una
+         negativa de la fiesta (cerró, no acepta el archivo) no. */
+      const n=typeof e.estado==='number'?e.estado:null;
+      const negada=n!==null&&n>=400&&n<500&&n!==408&&n!==429;
+      if(HAY_NUBE&&!negada) recado('No se pudo enviar ahora: falta señal. Quedó guardada en tu teléfono y se manda sola, no hace falta repetirla.');
+      else recado('No se pudo enviar: '+(e.paso==='subir el archivo'&&/row-level security|42501|403/i.test(e.message||'')
+        ? 'el muro de esta fiesta ya cerró' : motivo(e)));
     }
   };
 }
@@ -4857,7 +5054,7 @@ function vMomento(m,autor){
     </div>
     <h1 class="ital sube" style="font-size:40px">${m.moderar?'Enviado':'Ya está en la pantalla'}</h1>
     <p class="sube" style="animation-delay:.15s;color:var(--suave);line-height:1.8;max-width:30ch;margin:18px auto 0;font-size:15px">
-      ${m.moderar?'El organizador lo aprueba y se proyecta enseguida.':'Levantá la vista, '+esc(autor)+'. Es tuya la que está pasando.'}</p>
+      ${m.moderar?'El organizador lo aprueba y se proyecta enseguida.':'Levantá la vista, '+esc(autor)+': en un ratito pasa la tuya.'}</p>
     ${HAY_DEMO?`<p class="sube" style="animation-delay:.2s;color:var(--oro);font-size:12.5px;
       letter-spacing:.06em;line-height:1.7;max-width:30ch;margin:14px auto 0">
       Es una prueba: tu foto se borra sola en un par de minutos.</p>`:''}
@@ -4871,7 +5068,7 @@ function vMomento(m,autor){
     </div>
   </div></div>`;
   app.querySelector('#otra').onclick=()=>ir('subir/'+m.codigo);
-  app.querySelector('#ver').onclick=()=>ir('pantalla/'+m.codigo);
+  app.querySelector('#ver').onclick=()=>{ window._miraInvitado=m.codigo; ir('pantalla/'+m.codigo); };
 }
 
 async function vPantalla(codigo){
@@ -4887,6 +5084,7 @@ async function vPantalla(codigo){
        Se cae a la demostración, que es lo que la vitrina mostraba antes y
        no depende de nada. Lo agarró pruebas/demo.js. */
     if(EN_MARCO){ location.replace('muro?demo=1&marco=1'); return; }
+    if(metaSinSenal) return vSinSenal(()=>vPantalla(codigo));
     return ir('proyector');
   }
   tono(m.tono);
@@ -4963,7 +5161,10 @@ async function vPantalla(codigo){
     </div>
   </div>`;
   const bSalir=app.querySelector('.botones-sala .dejar:last-child');
-  if(bSalir) bSalir.onclick=()=>ir(HAY_DEMO?'subir/'+codigo:'evento/'+codigo);
+  /* al invitado que entró a mirar desde su teléfono, "Salir" le pedía la
+     clave del organizador */
+  const soyInvitado=!HAY_DEMO&&window._miraInvitado===codigo&&!puedoEditar(codigo);
+  if(bSalir) bSalir.onclick=()=>ir((HAY_DEMO||soyInvitado?'subir/':'evento/')+codigo);
   /* Cuánto mide la fila de modos, de verdad. En un teléfono los botones
      de abajo se apoyan en ella, y si la damos por supuesta —o si cambia
      de alto al envolver— se le montan encima, que es justo lo que hacía
@@ -5024,20 +5225,39 @@ async function vPantalla(codigo){
   const teclas=e=>{
     if(e.key==='f'||e.key==='F') app.querySelector('#completa')?.click();
     if(e.key===' '){ e.preventDefault(); verModo(MODOS[(MODOS.indexOf(modo)+1)%MODOS.length]); }
-    if(e.key==='ArrowRight'&&modo!=='cartel') pasar();
-    if(e.key==='Escape'&&!document.fullscreenElement) ir('evento/'+codigo);
+    if(e.key==='ArrowRight'&&modo!=='cartel') pasar(true);
+    if(e.key==='Escape'&&!document.fullscreenElement) ir((soyInvitado?'subir/':'evento/')+codigo);
   };
   addEventListener('keydown',teclas);
-  const limpiar=()=>removeEventListener('keydown',teclas);
+  /* Que la notebook o el celular no se duerman a mitad de la fiesta: la
+     pantalla se apagaba sola a los diez minutos sin tocar nada. El permiso
+     se pierde al cambiar de pestaña, así que se vuelve a pedir. */
+  let vigilia=null;
+  const noDormir=async()=>{
+    try{
+      if(EN_MARCO||!navigator.wakeLock||document.hidden||(vigilia&&!vigilia.released)) return;
+      vigilia=await navigator.wakeLock.request('screen');
+      if(!tela.isConnected) vigilia.release();
+    }catch(e){}
+  };
+  document.addEventListener('visibilitychange',noDormir);
+  const limpiar=()=>{
+    removeEventListener('keydown',teclas);
+    document.removeEventListener('visibilitychange',noDormir);
+    clearTimeout(apuro);
+    try{ if(vigilia) vigilia.release(); }catch(e){}
+  };
   window._limpiarSala=limpiar;
   pintarQR(app.querySelector('#qrs'),enlaceDe(codigo),256);
-  pintarQR(app.querySelector('#qrGrande'),enlaceDe(codigo),290);
+  pintarQR(app.querySelector('#qrGrande'),enlaceDe(codigo),640);
   pintarQR(app.querySelector('#qrTab'),enlaceDe(codigo),256);
   if(abre&&estaPorAbrir(m))
     contarHacia(app.querySelector('#cuentaCartel'),m,()=>vPantalla(codigo));
 
   const tela=app.querySelector('#tela'), destello=app.querySelector('#destello');
   let ids=[], cursor=-1, vueltas=0, arrancado=false;
+  let espera=[];               // lo que llegó y todavía no se proyectó
+  let actual=null, ultimoCambio=0, ocupadoHasta=0, pasando=false, mosaicoRecien=false, leidoUnaVez=false, apuro=null;
   /* Cada cuántas vueltas del reloj se vuelve a leer TODO. Ver la nota de
      colaNueva(): 30 vueltas de 7 s son tres minutos y medio. */
   const RESINCRO=30;
@@ -5072,18 +5292,45 @@ async function vPantalla(codigo){
       ${it.texto?`<div class="dice">${esc(it.texto)}</div>`:''}</div>`;
   };
 
+  /* Se espera a que la foto haya BAJADO antes de ponerla: con el wifi del
+     salón lento, la toma entraba en negro y la imagen aparecía de golpe
+     después (o nunca, si estaba rota). */
+  const precargar=u=>new Promise(ok=>{
+    const im=new Image(); const t=setTimeout(()=>ok(false),12000);
+    im.onload=()=>{ clearTimeout(t); ok(true); };
+    im.onerror=()=>{ clearTimeout(t); ok(false); };
+    im.src=u;
+  });
+  /* Devuelve true si algo quedó en pantalla. */
   async function mostrar(id,nuevo){
     const it=await item(codigo,id);
-    if(!it||!tela.isConnected) return;        // salimos de la sala mientras cargaba
+    if(!it||!tela.isConnected||modo==='cartel') return false;   // salimos de la sala mientras cargaba
+    if((it.kind==='foto'||it.kind==='video')&&!urlSegura(it.data)) return false;  // sin archivo
+    if(it.kind==='foto'&&!(await precargar(urlSegura(it.data)))) return false;    // no bajó: que pase la que sigue
+    if(!tela.isConnected||modo==='cartel') return false;
     const a=tela.querySelector('.aguarda'); if(a) a.remove();
     if(nuevo){destello.classList.remove('va');void destello.offsetWidth;destello.classList.add('va');}
-    if((it.kind==='foto'||it.kind==='video')&&!urlSegura(it.data)) return;  // sin archivo
+    ocupadoHasta=0;
     if(it.kind==='foto') marco(`<img src="${src(it.data)}" alt="">${epigrafe(it,nuevo)}`, nuevo?'revelar':'kb');
-    else if(it.kind==='video') marco(`<video src="${src(it.data)}" autoplay muted loop playsinline></video>${epigrafe(it,nuevo)}`, nuevo?'revelar':'');
-    else if(it.kind==='audio') marco(`<div class="placa"><div class="cita">Un saludo de voz</div>
+    else if(it.kind==='video'){
+      const d=marco(`<video src="${src(it.data)}" autoplay muted loop playsinline></video>${epigrafe(it,nuevo)}`, nuevo?'revelar':'');
+      /* un video se deja ver entero, hasta 20 segundos */
+      const v=d.querySelector('video');
+      v.onloadedmetadata=()=>{ if(d.isConnected&&isFinite(v.duration)) ocupadoHasta=Date.now()+Math.min(20,v.duration)*1000; };
+    }
+    else if(it.kind==='audio'){
+      const d=marco(`<div class="placa"><div class="cita">Un saludo de voz</div>
       <div class="quien">${esc(it.autor)}</div><audio src="${src(it.data)}" autoplay controls style="margin-top:30px"></audio></div>`,'encaja');
+      /* el saludo dura hasta 15 segundos y la toma cambiaba a los 7: se
+         cortaba por la mitad. Ahora se espera a que termine. */
+      const v=d.querySelector('audio');
+      ocupadoHasta=Date.now()+17000;
+      v.onended=v.onerror=()=>{ if(d.isConnected) ocupadoHasta=0; };
+    }
     else marco(`<div class="placa"><div class="cita">“${esc(it.texto)}”</div>
       <div class="quien">${esc(it.autor)}</div></div>`,'encaja');
+    actual=id; ultimoCambio=Date.now();
+    return true;
   }
   /* costado con lo que viene entrando y tira con las dedicatorias */
   async function pintarTablero(){
@@ -5095,7 +5342,7 @@ async function vPantalla(codigo){
     }
     const cola=app.querySelector('#colaTab');
     if(cola){
-      const enPantalla=ids[cursor];
+      const enPantalla=actual;
       const proximos=[];
       for(const id of [...ids].reverse()){
         if(id===enPantalla) continue;
@@ -5187,11 +5434,16 @@ async function vPantalla(codigo){
     }catch(e){}
   }
 
-  async function mosaico(){
+  async function mosaico(lista){
     const fotos=[];
-    for(const id of ids.slice(-9)){const it=await item(codigo,id); if(it&&it.kind==='foto'&&urlSegura(it.data)) fotos.push(it);}
+    for(const id of (lista||ids.slice(-9))){const it=await item(codigo,id); if(it&&it.kind==='foto'&&urlSegura(it.data)) fotos.push(it);}
     if(fotos.length<4) return false;
-    marco(`<div class="mosaico">${fotos.map((f,i)=>`<img src="${src(f.data)}" style="animation-delay:${i*.1}s">`).join('')}</div>`,'encaja');
+    const llegaron=await Promise.all(fotos.map(f=>precargar(urlSegura(f.data))));
+    const listas=fotos.filter((f,i)=>llegaron[i]);
+    if(listas.length<4||!tela.isConnected||modo!=='muro') return false;
+    const a=tela.querySelector('.aguarda'); if(a) a.remove();
+    marco(`<div class="mosaico">${listas.map((f,i)=>`<img src="${src(f.data)}" style="animation-delay:${i*.1}s">`).join('')}</div>`,'encaja');
+    actual=null; ultimoCambio=Date.now(); ocupadoHasta=0;
     return true;
   }
   /* Solo la PUNTA: los aprobados que vienen después de los que ya tenemos.
@@ -5203,22 +5455,21 @@ async function vPantalla(codigo){
      durante la fiesta las fotos entran de a una, así que casi todo eso era
      volver a bajar lo que ya estaba.
 
-     Como los dos caminos devuelven SOLO lo aprobado y en el mismo orden
-     (ts, id), "cuántos llevamos" es un offset exacto. Una foto nueva y una
-     que el organizador acaba de aprobar caen las dos acá: las dos suben el
-     total de aprobados.
-
-     Lo que esto NO ve es lo que DESAPARECE —un recuerdo borrado, o
-     desaprobado—, porque pedir la punta nunca muestra un hueco de más
-     atrás. Para eso está la relectura completa cada RESINCRO vueltas: sin
-     ella una foto borrada se seguiría proyectando toda la noche. */
+     Se pide desde el ÚLTIMO que ya tenemos, no desde el siguiente: ese
+     último vuelve como testigo. Si vuelve el mismo, lo que venga atrás es
+     lo nuevo. Si vuelve otro, o no vuelve nada, es que en el medio se bajó
+     algo o se aprobó una foto que esperaba desde antes (entra en su lugar
+     por la hora, no al final) y ahí se lee todo de nuevo.
+     Sin el testigo esas dos cosas no se veían hasta la relectura: el
+     organizador bajaba una foto y se seguía proyectando tres minutos y
+     medio, y lo que aprobaba fuera de orden tardaba lo mismo en salir. */
   async function colaNueva(cuantosLlevamos){
     if(!HAY_NUBE) return null;
     try{
       if(puedoEditar(codigo))
         return await SB.ver('ce_items',
           `codigo=eq.${encodeURIComponent(codigo)}&estado=eq.aprobado`
-          +`&select=id,kind,autor,ts,estado&order=ts.asc,id.asc`
+          +`&select=id,kind,autor,texto,url,ts,estado&order=ts.asc,id.asc`
           +`&offset=${cuantosLlevamos}&limit=${POR_TANDA}`, claveDe(codigo));
       if(hayFuncionesNuevas!==false){
         const v=await SB.rpc('ce_items_de',
@@ -5228,6 +5479,11 @@ async function vPantalla(codigo){
     }catch(e){ /* que lea todo */ }
     return null;
   }
+  /* Lo que se ve de la conexión: la pantalla sigue pasando lo que ya tiene,
+     y el organizador se entera de que el wifi se cortó sin que salte un
+     cartel de error a tres metros de ancho. */
+  const conexion=ok=>app.querySelectorAll('.envivo').forEach(e=>{
+    e.lastChild.textContent=ok?'En vivo':'Reconectando…'; e.classList.toggle('sin-red',!ok); });
   async function revisar(){
     const cuenta=app.querySelector('#cuenta');
     if(!cuenta||!tela.isConnected) return false;   // la vista ya no está
@@ -5235,45 +5491,88 @@ async function vPantalla(codigo){
     /* la primera vuelta y cada RESINCRO: todo. El resto: la punta. */
     const todo = !ids.length || (vueltasSondeo % RESINCRO)===0;
     vueltasSondeo++;
-    let cola = todo ? null : await colaNueva(ids.length);
+    const tengo=new Set(ids);
+    let cola = todo ? null : await colaNueva(ids.length-1);
+    if(cola && (!cola.length || cola[0].id!==ids[ids.length-1])) cola=null;   // algo cambió atrás
     if(cola===null){
-      const idx=(await indice(codigo)).filter(i=>i.estado==='aprobado');
-      nuevos=idx.filter(i=>!ids.includes(i.id));
-      ids=idx.map(i=>i.id);
-    }else{
-      /* el camino sin clave trae la fila entera: aprovecharla evita un
-         pedido más por foto cuando le toque proyectarse */
-      for(const v of cola) if(v && typeof v.url==='string' && !cacheItem[codigo+v.id]){
-        v.data=v.url; cacheItem[codigo+v.id]=v;
+      let idx;
+      try{ idx=(await indiceFirme(codigo)).filter(i=>i.estado==='aprobado'); }
+      catch(e){
+        /* Un parpadeo del wifi NO es una fiesta vacía: antes la lista volvía
+           en blanco, el contador caía a cero y la proyección se frenaba.
+           Se sigue pasando lo que ya había. */
+        console.warn('sala sin señal',(e&&e.message)||e); conexion(false); return false;
       }
-      nuevos=cola.filter(i=>i.estado==='aprobado' && !ids.includes(i.id));
+      if(!tela.isConnected) return false;
+      nuevos=idx.filter(i=>!tengo.has(i.id));
+      const quedan=new Set(idx.map(i=>i.id));
+      for(const id of ids) if(!quedan.has(id)) delete cacheItem[codigo+id];   // bajado: que no vuelva
+      ids=idx.map(i=>i.id);
+      espera=espera.filter(id=>quedan.has(id));
+      if(actual && !quedan.has(actual)){ actual=null; ultimoCambio=0; ocupadoHasta=0; }
+    }else{
+      /* la fila viene entera: aprovecharla evita un pedido más por foto
+         cuando le toque proyectarse */
+      for(const v of cola) if(v && typeof v.url==='string' && !cacheItem[codigo+v.id]){
+        comoSaludo(v); v.data=v.url; cacheItem[codigo+v.id]=v;
+      }
+      nuevos=cola.filter(i=>i.estado==='aprobado' && !tengo.has(i.id));
       ids=ids.concat(nuevos.map(i=>i.id));
     }
+    conexion(true);
     if(cuenta.dataset.n!==String(ids.length)){
       cuenta.innerHTML='<b style="font:inherit">0</b><small>En el muro</small>';
       contarHasta(cuenta.querySelector('b'),ids.length,700);
       cuenta.dataset.n=String(ids.length);
       cuenta.classList.remove('salta'); void cuenta.offsetWidth; cuenta.classList.add('salta');
     }
-    if(modo==='tablero') await pintarTablero();
     const ya=app.querySelector('#yaHay');
     if(ya) ya.innerHTML=ids.length
       ? `Ya mandaron <b>${ids.length}</b> ${ids.length===1?'recuerdo':'recuerdos'}`
       : '';
-    if(nuevos.length){
-      const ultimo=nuevos[nuevos.length-1].id;
-      cursor=ids.indexOf(ultimo);
-      await mostrar(ultimo,arrancado); arrancado=true; return true;
+    /* Todo lo que llega hace fila y se proyecta. Antes, si entraban diez
+       juntas se mostraba la última y las otras nueve esperaban su turno en
+       la vuelta general: con trescientas fotos, media hora. */
+    if(leidoUnaVez) espera.push(...nuevos.map(i=>i.id));
+    leidoUnaVez=true;
+    if(!arrancado&&ids.length&&modo!=='cartel'){
+      arrancado=true;
+      if(!espera.length){
+        for(let k=1;k<=Math.min(4,ids.length);k++) if(await mostrar(ids[ids.length-k],false)) break;
+      }
     }
-    if(!arrancado&&ids.length){cursor=ids.length-1; await mostrar(ids[cursor],false); arrancado=true;}
-    return false;
+    if(espera.length&&modo!=='cartel'&&Date.now()-ultimoCambio>3500) await pasar();
+    if(modo==='tablero') await pintarTablero();
+    return !!nuevos.length;
   }
-  async function pasar(){
-    if(!ids.length||!tela.isConnected) return;
-    vueltas++;
-    if(modo==='muro' && vueltas%6===0 && await mosaico()) return;
-    cursor=(cursor+1)%ids.length;
-    await mostrar(ids[cursor],false);
+  /* La que sigue: primero lo recién llegado, después la vuelta general. */
+  async function pasar(aMano){
+    if(!ids.length||!tela.isConnected||modo==='cartel'||pasando) return;
+    if(!aMano&&Date.now()<ocupadoHasta) return;      // hay un saludo de voz o un video a medias
+    pasando=true;
+    try{
+      if(espera.length){
+        /* en el brindis llegan de a montones: de a nueve en un mosaico */
+        if(modo==='muro'&&espera.length>=14&&!mosaicoRecien){
+          const nueve=espera.slice(0,9);
+          if(await mosaico(nueve)){ espera=espera.filter(id=>!nueve.includes(id)); mosaicoRecien=true; return; }
+        }
+        mosaicoRecien=false;
+        for(let k=0;k<4&&espera.length;k++) if(await mostrar(espera.shift(),true)) return;
+      }
+      vueltas++;
+      if(modo==='muro' && vueltas%6===0 && await mosaico()) return;
+      for(let k=0;k<4;k++){
+        cursor=(cursor+1)%ids.length;
+        if(ids.length>1&&ids[cursor]===actual) continue;
+        if(await mostrar(ids[cursor],false)) return;
+      }
+    }finally{
+      pasando=false;
+      /* con fila larga, el doble de rápido */
+      clearTimeout(apuro);
+      if(espera.length>5) apuro=setTimeout(()=>pasar().catch(e=>console.error('sala',e)),3500);
+    }
   }
   await revisar().catch(e=>console.error('sala',e));
   /* En la fiesta arranca en el cartel, que es lo primero que hace falta
@@ -5284,12 +5583,19 @@ async function vPantalla(codigo){
      contador y el QR chiquito, todo junto. Un QR a pantalla completa
      adentro de una notebook dibujada no dice nada de lo que hace el
      producto — y encima no se puede escanear desde ahí. */
-  verModo(EN_MARCO?'tablero':(HAY_DEMO?'muro':'cartel'));
+  verModo(EN_MARCO?'tablero':(HAY_DEMO||soyInvitado?'muro':'cartel'));
+  /* Mirar si hay algo nuevo y pasar de foto son dos cosas: con la red lenta
+     la consulta puede tardar veinte segundos y la proyección no la espera. */
+  let mirando=false;
   timerSala=setInterval(async()=>{
-    try{
-      const hubo=await revisar();
-      if(!hubo && modo!=='cartel') await pasar();  // en el cartel no se pasan fotos
-    }catch(e){ console.error('sala',e); }         // una noche entera sin cortarse
+    if(!mirando){
+      mirando=true;
+      const r=revisar().catch(e=>console.error('sala',e)).finally(()=>{ mirando=false; });
+      await Promise.race([r,new Promise(s=>setTimeout(s,1500))]);
+    }
+    noDormir();
+    try{ if(Date.now()-ultimoCambio>5000) await pasar(); }
+    catch(e){ console.error('sala',e); }          // una noche entera sin cortarse
   },7000);
 }
 
@@ -5315,7 +5621,8 @@ function vFinal(m){
    que dibuja los botones de abajo. */
 async function vAlbum(codigo,abrirEn){
   parar();
-  const m=await meta(codigo); if(!m) return ir('portada');
+  const m=await meta(codigo);
+  if(!m) return metaSinSenal?vSinSenal(()=>vAlbum(codigo,abrirEn)):ir('portada');
   tono(m.tono);
   app.innerHTML=`${barra('Álbum','Revelando')}
     <div class="album">
@@ -5403,7 +5710,7 @@ async function vAlbum(codigo,abrirEn){
     ${solapa('aRecuerdos',IC.recuerdos,'Recuerdos')}
     ${solapa('aGuardar',IC.guardar,'Guardar')}
   </nav>`;
-  app.querySelector('.volver-flota').onclick=()=>ir('evento/'+codigo);
+  app.querySelector('.volver-flota').onclick=()=>ir((HAY_NUBE&&!puedoEditar(codigo)&&!m.cerrado?'subir/':'evento/')+codigo);
   /* se puede entrar directo a una solapa: #album/CODIGO/guardar */
   const pedida=abrirEn?'a'+abrirEn[0].toUpperCase()+abrirEn.slice(1):'';
   activarSolapas(pedida && app.querySelector(`[data-sol="${pedida}"]`) ? pedida : 'aFotos');
