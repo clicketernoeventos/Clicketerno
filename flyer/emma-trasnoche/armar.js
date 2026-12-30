@@ -12,6 +12,7 @@ fs.mkdirSync(CUADROS, { recursive: true });
 
 const CSS = `
 #sonido,.toca{display:none!important}
+.nieve{display:none!important}
 #sobre .tapa{display:block;padding:0;width:540px;text-align:center;animation:none!important;opacity:1!important}
 #sobre .golpes span{white-space:nowrap}
 .fx{position:absolute;left:0;right:0;opacity:0}

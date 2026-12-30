@@ -406,23 +406,6 @@ html.cerrado #portada{opacity:0}
 #quince .dedo.fuera{opacity:0}
 #quince .dedo svg{display:block;width:16px;height:16px;margin:6px auto 0}
 
-#rollo{height:calc(100vh * 2.8)}
-#rollo .fijo{justify-content:center;padding-top:calc(env(safe-area-inset-top) + 10px)}
-#rollo .tit{margin-top:10px}
-.ventana{position:relative;margin:calc(var(--u)*7) calc(var(--m) * -1) 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.ventana::-webkit-scrollbar{display:none}
-.ventana{overscroll-behavior-x:contain}
-/* la tira de película: negra, con sus agujeritos arriba y abajo */
-.tira{pointer-events:none;display:flex;gap:calc(var(--u)*3);width:max-content;padding:calc(var(--u)*7) calc(var(--col) * .2);background:#000;position:relative;will-change:transform;
-  background-image:radial-gradient(circle at 50% 50%,#202123 0 34%,transparent 36%),radial-gradient(circle at 50% 50%,#202123 0 34%,transparent 36%);
-  background-size:calc(var(--u)*4.4) calc(var(--u)*4.4);background-repeat:repeat-x;background-position:0 calc(var(--u)*1.3),0 calc(100% - var(--u)*1.3)}
-.tira figure{flex:none;width:calc(var(--col) * .6);margin:0;position:relative;opacity:0;transition:opacity .5s,transform .45s cubic-bezier(.2,.9,.2,1)}
-.tira figure.lista{opacity:1}
-.tira img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.1) brightness(.72);transition:filter .45s}
-.tira figure.foco{transform:scale(1.06)}
-.tira figure.foco img{filter:none}
-.tira figcaption{position:absolute;left:0;right:0;top:calc(var(--u) * -5.6);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#97989A;
-  display:flex;justify-content:space-between}
 /* los mandos del rollo: flechas para tocar, el contador y la salida
    (pedido del dueño: "por si alguna persona grande no se da cuenta que
    hay que deslizar para arriba") */
@@ -436,17 +419,6 @@ html.cerrado #portada{opacity:0}
 .contador{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--u)*6)}
 .contador .barra{flex:1;height:1px;background:#323335;margin:0 14px;position:relative}
 .contador .barra i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleX(0)}
-
-/* los dos recuerdos del cierre: polaroids que se acomodan con el dedo */
-.recuerdos{position:relative;height:calc(var(--u)*96);margin:calc(var(--u)*4) 0 calc(var(--u)*2)}
-.recuerdos figure{position:absolute;width:calc(var(--u)*54);margin:0;background:#F4F5F7;padding:calc(var(--u)*2.2) calc(var(--u)*2.2) calc(var(--u)*10);
-  box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0;transition:opacity .6s;will-change:transform}
-.recuerdos figure.lista{opacity:1}
-.recuerdos figure:nth-child(1){left:0;top:calc(var(--u)*4)}
-.recuerdos figure:nth-child(2){right:0;top:calc(var(--u)*30)}
-.recuerdos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%}
-.recuerdos figcaption{position:absolute;left:0;right:0;bottom:calc(var(--u)*1.6);text-align:center;font-family:var(--mano);font-size:calc(var(--u)*8);line-height:1;color:#232426}
-
 
 /* ══════════ 8b · ¡Vos elegís la música! (como el de Julieta) ══════════ */
 .disco-ic{width:calc(var(--u)*16);height:calc(var(--u)*16);margin-top:calc(var(--u)*6);color:var(--hueso)}
@@ -587,15 +559,61 @@ html.cerrado #portada{opacity:0}
 .final .hilo-f{position:absolute;left:50%;top:0;width:1px;height:33%;background:linear-gradient(transparent,#C6CACF)}
 .firma-fin{margin-top:calc(var(--u)*21)}
 
+/* ══════════ LAS FOTOS (30/12/2026), todas en blanco y negro ══════════ */
+/* la de la nieve: aparece con el nombre en la entrada y sigue en la
+   portada. Se funde a negro abajo, donde va el cromo. */
+.nieve{position:absolute;left:50%;top:0;width:min(100vw,900px);transform:translateX(-50%);height:66%;z-index:1;overflow:hidden;opacity:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 52%,transparent 96%);mask-image:linear-gradient(#000 52%,transparent 96%)}
+.nieve img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:brightness(.86)}
+#sobre.va .nieve.lista{animation:nieve 1.5s 5.9s cubic-bezier(.2,.8,.2,1) both}
+#sobre.va .nieve.lista img{animation:acerca 5s 5.9s cubic-bezier(.1,.7,.2,1) both}
+@keyframes nieve{from{opacity:0}to{opacity:1}}
+@keyframes acerca{from{transform:scale(1.28)}to{transform:none}}
+@media (min-width:700px){.nieve{-webkit-mask-image:radial-gradient(ellipse 50% 62% at 50% 36%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 50% 62% at 50% 36%,#000 45%,transparent 100%)}}
+.port-foto{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*104);overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 38%,transparent 84%);mask-image:linear-gradient(#000 38%,transparent 84%)}
+/* la sombra de arriba: sobre ella se leen los dos rótulos */
+.port-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,9,10,.86) 0,rgba(8,9,10,.72) 15%,transparent 34%)}
+.port-foto.lista{opacity:1}
+.port-foto img{display:block;width:100%;height:112%;object-fit:cover;object-position:50% 40%;filter:brightness(.86);will-change:transform}
+#portada .fila,#portada .tit{position:relative;z-index:1}
+#portada .port-foto + .fila .mini{color:var(--hueso)}
+#portada.con-foto .tit{margin-top:calc(var(--u)*62)}
+/* EL MAZO: las fotos caen una arriba de la otra, de corrido y una sola
+   vez; después se pasan tocando o tirándolas para un costado. Ocupa una
+   pantalla: el que no quiere mirarlas sigue de largo. */
+.mazo{position:relative;height:calc(var(--u)*112);margin-top:calc(var(--u)*8);touch-action:pan-y;cursor:pointer;isolation:isolate;-webkit-user-select:none;user-select:none}
+.mazo figure{position:absolute;left:50%;top:50%;width:calc(var(--u)*68);margin:0;padding:calc(var(--u)*2.4) calc(var(--u)*2.4) calc(var(--u)*9);background:#F4F5F6;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);visibility:hidden;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));will-change:transform;
+  transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.mazo figure.cayo{visibility:visible}
+.js .mazo figure.cae{animation:cae .5s cubic-bezier(.2,.9,.2,1) both}
+.mazo figure.mano{transition:none}
+.mazo figure.vuela{transform:translate(-50%,-50%) translate(calc(var(--s)*130vw),-6vh) rotate(calc(var(--s)*28deg))}
+.mazo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.mazo figcaption{position:absolute;left:0;right:0;bottom:calc(var(--u)*2.8);text-align:center;font:500 11px/1.2 var(--mono);letter-spacing:.14em;color:var(--gris-h)}
+@keyframes cae{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(calc(var(--r)*3)) scale(1.7)}35%{opacity:1}
+  100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+.otra{display:flex;justify-content:center;margin-top:calc(var(--u)*4);position:relative;z-index:1}
+/* el cierre: los brazos abiertos, con la bola colgada en el bosque */
+.final{height:calc(var(--u)*92)}
+.final .abrazo{position:absolute;inset:0;opacity:0;transition:opacity .8s;overflow:hidden;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 24%,#000 72%,transparent 99%);mask-image:linear-gradient(transparent 0,#000 24%,#000 72%,transparent 99%)}
+.final .abrazo.lista{opacity:1}
+.final .abrazo img{display:block;width:100%;height:112%;object-fit:cover;object-position:50% 40%;will-change:transform}
+.final #bolaFin{left:auto;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*56);height:calc(var(--u)*56);margin:0}
+.final .hilo-f{left:auto;right:calc(var(--u)*22);height:calc(var(--u)*12)}
+
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .golpes,.destello,.flash,#estallido{display:none}
+  .nieve.lista{opacity:1}
   .js .metal #calendario td.elDia b{transform:none}
   .js .ap,.js .tit .ln>i,.js .titila{opacity:1;transform:none}
   .js .ahi{clip-path:none}
   .js #calendario td.elDia path,.js .percha path{stroke-dashoffset:0}
-  #quince,#rollo{height:auto}
+  #quince{height:auto}
   .fijo{position:relative;height:auto;min-height:0;padding:calc(var(--u)*8) 0}
   #ocho{position:relative;left:auto;top:auto;margin:0 auto;width:100%;height:calc(var(--col) * .9)}
   .cuenta15,.onda15,.flash15{display:none}
@@ -613,6 +631,7 @@ html.cerrado #portada{opacity:0}
 
 <!-- ══════════ 1 · la entrada ══════════ -->
 <div id="sobre">
+  <div class="nieve" id="nieve" aria-hidden="true"></div>
   <canvas id="estallido" aria-hidden="true"></canvas>
   <div class="golpes" aria-hidden="true">
     <span class="cromo" style="--s:46">13</span>
@@ -655,6 +674,7 @@ html.cerrado #portada{opacity:0}
 
   <!-- ══════════ 2 · la portada ══════════ -->
   <section class="seccion negra" id="portada">
+    <div class="port-foto" id="portFoto"></div>
     <div class="fila">
       <p class="mini">Save the date<br>Mis 15</p>
       <p class="mini der">N.º 015<br>Prohibido faltar</p>
@@ -706,21 +726,13 @@ html.cerrado #portada{opacity:0}
     </div>
   </section>
 
-  <!-- ══════════ 2c · el rollo: las fotos corren de costado ══════════ -->
-  <section class="seccion negra escena" id="rollo">
-    <div class="fijo">
-      <div class="fila ap"><p class="mini">Rollo 01 · Archivo familiar</p><p class="mini der">Revelado<br>para la ocasión</p></div>
-      <h2 class="tit"><span class="ln" style="--f:14"><i>Rebobinemos</i></span></h2>
-      <div class="ventana" id="ventana"><div class="tira" id="tira"></div></div>
-      <p class="mini pista">Deslizá de costado o seguí bajando</p>
-      <div class="mando">
-        <button type="button" class="flecha" id="rolloAnt" aria-label="Foto anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5"/></svg></button>
-        <div class="contador mini" aria-hidden="true"><span id="cuadro">01</span><span class="barra"><i id="barra"></i></span><span id="cuadros">09</span></div>
-        <button type="button" class="flecha" id="rolloSig" aria-label="Foto siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button>
-      </div>
-      <button type="button" class="pildora seguir" id="rolloSeguir">Seguir bajando
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1v13M3 9l5 5 5-5"/></svg></button>
-    </div>
+  <!-- ══════════ 2c · las fotos: caen en un mazo y se pasan de a una ══════════ -->
+  <section class="seccion negra" id="fotos">
+    <div class="fila ap"><p class="mini">Archivo familiar</p><p class="mini der"><span id="nFoto">01</span> / <span id="nFotos"></span></p></div>
+    <h2 class="tit" style="margin-top:10px"><span class="ln" style="--f:15"><i>Así empezó</i></span></h2>
+    <div class="mazo" id="mazo"></div>
+    <div class="otra"><button class="pildora" type="button" id="otraFoto">Otra foto
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button></div>
   </section>
 
   <!-- ══════════ 3 · guardá la fecha ══════════ -->
@@ -936,7 +948,6 @@ html.cerrado #portada{opacity:0}
   <!-- ══════════ 11 · el cierre ══════════ -->
   <section class="seccion negra" id="cierre">
     <p class="mini ap">Ahora te toca a vos.</p>
-    <div class="recuerdos" id="recuerdos" aria-hidden="true"></div>
     <div class="nos">
       <h2 class="tit" style="margin-top:14px" aria-label="Nos vemos ahí">
         <span class="ln" style="--f:30;--i:0"><i>Nos</i></span>
@@ -948,7 +959,7 @@ html.cerrado #portada{opacity:0}
       <p class="mini">Te espero,<br><span class="elNom">Emma</span></p>
       <p class="mini der" id="cierreFecha"></p>
     </div>
-    <div class="final" aria-hidden="true"><span class="hilo-f"></span><canvas id="bolaFin"></canvas></div>
+    <div class="final"><div class="abrazo" id="abrazo"></div><span class="hilo-f"></span><canvas id="bolaFin" aria-hidden="true"></canvas></div>
   </section>
 
   <footer id="pie">
@@ -979,11 +990,12 @@ const CONFIG = {
   dressTexto: "",
   plan: [],
   trivia: [],
-  /* LAS FOTOS: todavía no llegaron. Al poner los archivos acá aparece sola
-     cada sección: `rollo` es la tira que corre de costado ("Rebobinemos",
-     de 4 fotos para arriba) y `recuerdos` son dos polaroids en el cierre. */
-  rollo: [],
-  recuerdos: [],
+  /* LAS FOTOS que mandó la familia, en blanco y negro (la paleta que
+     pidieron). `mazo` va de bebé a más grande: caen en ese orden y la
+     última queda arriba. Vacío, la sección no se dibuja. */
+  portada: "fotos/portada.webp",
+  cierre: "fotos/cierre.webp",
+  mazo: Array.from({length: 17}, (_, i) => "fotos/" + String(i + 1).padStart(2, "0") + ".webp"),
   /* La canción que mandó la clienta (30 s). Empieza con el toque de "Entrar" y arranca de lleno, así que
      `entra` es el primer golpe (medido: 0,6 s). */
   cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: .6 },
@@ -1099,25 +1111,62 @@ const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 
 const foto = (fig, src, alt) => { const im = new Image(); im.decoding = 'async'; im.alt = alt || '';
   im.onload = () => fig.classList.add('lista'); im.src = src; fig.prepend(im); };
 (function(){
-  /* el rollo */
-  const tira = $('#tira'), R = CONFIG.rollo || [];
-  if (tira){
-    if (!R.length) $('#rollo').remove();
-    else {
-      R.forEach((src, i) => { const f = document.createElement('figure');
-        f.innerHTML = '<figcaption><span>' + String(i + 1).padStart(2, '0') + 'A</span><span>◂ ' + esc(CONFIG.quien) + '</span></figcaption>';
-        foto(f, src, CONFIG.quien + ', foto ' + (i + 1)); tira.appendChild(f); });
-      const c = $('#cuadros'); if (c) c.textContent = String(R.length).padStart(2, '0');
-    }
+  const nv = $('#nieve'), pf = $('#portFoto'), ab = $('#abrazo');
+  if (CONFIG.portada){
+    foto(nv, CONFIG.portada);
+    /* el nombre baja a su lugar solo si la foto llegó de verdad */
+    const im = new Image(); im.alt = CONFIG.quien + ' de chica, con los brazos en alto en la nieve';
+    im.onload = () => { pf.classList.add('lista'); $('#portada').classList.add('con-foto'); }; im.onerror = () => pf.remove(); im.src = CONFIG.portada; pf.append(im);
+  } else { nv.remove(); pf.remove(); }
+  /* el mazo y la del cierre se piden recién cuando falta poco para verlas */
+  const cerca = (n, f) => { if (!('IntersectionObserver' in window)) return f();
+    const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)){ o.disconnect(); f(); } }, {rootMargin:'0px 0px 1400px 0px'}); o.observe(n); };
+  if (CONFIG.cierre) cerca(ab, () => foto(ab, CONFIG.cierre, CONFIG.quien + ' de chica, con los brazos abiertos en el bosque')); else ab.remove();
+
+  const sec = $('#fotos'), mazo = $('#mazo'), M = CONFIG.mazo || [];
+  if (!M.length){ sec.remove(); return; }
+  const dd = n => String(n).padStart(2, '0'), r = azar(SEMILLA + 5), n1 = $('#nFoto');
+  $('#nFotos').textContent = dd(M.length);
+  let pila = [], listo = false;                       /* la última de `pila` es la de arriba */
+  const orden = () => { pila.forEach((f, i) => f.style.zIndex = i + 1); if (pila.length) n1.textContent = pila[pila.length - 1].dataset.n; };
+  function pasar(lado){
+    if (!listo || pila.length < 2) return;
+    const f = pila.pop(); pila.unshift(f);
+    f.classList.remove('cae', 'mano'); f.style.transform = ''; f.style.setProperty('--s', lado || 1);
+    n1.textContent = pila[pila.length - 1].dataset.n;
+    if (menosMovimiento){ orden(); return; }
+    SONIDO.obturador();
+    f.style.zIndex = 99; void f.offsetWidth; f.classList.add('vuela');
+    /* afuera de la pantalla pasa abajo de todo y vuelve */
+    setTimeout(() => { orden(); f.classList.remove('vuela'); }, 330);
   }
-  /* los dos recuerdos del cierre */
-  const rec = $('#recuerdos'), M = CONFIG.recuerdos || [];
-  if (rec){
-    if (!M.length) rec.remove();
-    else M.slice(0, 2).forEach((src, i) => { const f = document.createElement('figure');
-      f.innerHTML = '<figcaption>' + (i ? '15' : esc(CONFIG.quien)) + '</figcaption>';
-      foto(f, src); rec.appendChild(f); });
-  }
+  cerca(sec, () => {
+    let faltan = M.length; const figs = M.map((src, i) => {
+      const f = document.createElement('figure'), ult = i === M.length - 1; f.dataset.n = dd(i + 1);
+      f.style.cssText = '--x:' + (ult ? 0 : (r() - .5) * 22).toFixed(1) + 'px;--y:' + (ult ? 0 : (r() - .5) * 22).toFixed(1) + 'px;--r:' + (ult ? -2 : (r() - .5) * 17).toFixed(1) + 'deg';
+      f.innerHTML = '<figcaption>' + esc(CONFIG.quien) + ' · ' + dd(i + 1) + '</figcaption>';
+      const im = new Image(); im.alt = CONFIG.quien + ' de chica, foto ' + (i + 1); im.draggable = false;
+      im.onload = () => { f.classList.add('lista'); faltan--; }; im.onerror = () => { f.remove(); figs[i] = null; faltan--; };
+      im.src = src; f.prepend(im); mazo.appendChild(f); return f; });
+    /* caen cuando el mazo está a la vista; si alguna tarda se la espera un poco */
+    const caer = () => { let t0 = Date.now(); (function espera(){
+      if (faltan && Date.now() - t0 < 3500) return setTimeout(espera, 80);
+      pila = figs.filter(Boolean); if (!pila.length){ sec.remove(); return; }
+      pila.forEach((f, i) => { f.style.zIndex = i + 1; const sale = () => { f.classList.add('cayo'); if (!menosMovimiento) f.classList.add('cae'); n1.textContent = f.dataset.n; };
+        if (menosMovimiento) sale(); else setTimeout(sale, i * 210); });
+      setTimeout(() => { listo = true; orden(); }, menosMovimiento ? 0 : pila.length * 210 + 300); })(); };
+    if (!('IntersectionObserver' in window)) return caer();
+    const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)){ o.disconnect(); caer(); } }, {threshold:.35}); o.observe(mazo);
+  });
+  $('#otraFoto').addEventListener('click', () => pasar(1));
+  /* el dedo: de costado la tira, un toque la pasa; para arriba sigue siendo bajar */
+  let x0 = null, dx = 0;
+  mazo.addEventListener('pointerdown', e => { if (!listo) return; x0 = e.clientX; dx = 0; });
+  addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; const f = pila[pila.length - 1];
+    f.classList.remove('cae'); f.classList.add('mano'); f.style.transform = 'translate(-50%,-50%) translate(' + dx + 'px,0) rotate(' + (dx * .06).toFixed(1) + 'deg)'; });
+  const soltar = vale => { if (x0 === null) return; x0 = null; const f = pila[pila.length - 1]; f.classList.remove('mano');
+    if (vale && (Math.abs(dx) > 50 || Math.abs(dx) < 6)) pasar(dx < 0 ? -1 : 1); else f.style.transform = ''; };
+  addEventListener('pointerup', () => soltar(true)); addEventListener('pointercancel', () => soltar(false));
 })();
 
 /* ══════════ el papel y los datos tipo afiche ══════════ */
@@ -1862,23 +1911,8 @@ function despertar(){
   const fijo15 = $('#fijo15'), halo15 = $('#halo15'), cuenta15 = $('#cuenta15');
   let numero = 0, pum = false, p15 = 0;
   const ocho = $('#quince'), ochoCv = $('#ocho'), frases = $$('#quince .fr'), dedo = $('#quince .dedo'), ochoTit = $('#quince .tit');
-  const rollo = $('#rollo'), tira = $('#tira'), ventana = $('#ventana'), barra = $('#barra'), cuadro = $('#cuadro');
-  const ant = $('#rolloAnt'), sig = $('#rolloSig');
-  let manoHasta = 0, autoHasta = 0;
-  /* DE COSTADO CON EL DEDO: la tira se mueve sola y la PÁGINA la
-     acompaña hasta el mismo punto, así al terminar las fotos se sigue
-     bajando como si nada. */
-  if (ventana && rollo) ventana.addEventListener('scroll', () => {
-    if (performance.now() < autoHasta) return;
-    manoHasta = performance.now() + 220;
-    const r = rollo.getBoundingClientRect(), H = innerHeight, sobra = ventana.scrollWidth - ventana.clientWidth;
-    if (sobra > 0 && r.top <= 1 && r.bottom >= H - 1)
-      scrollTo(0, scrollY + r.top + (ventana.scrollLeft / sobra) * (r.height - H));
-    if (!pedido){ pedido = true; requestAnimationFrame(mover); }
-  }, {passive:true});
   const corren = $$('[data-corre]'), zapa = $('#zapa'), dress = $('#dress');
-  const rec = $$('#recuerdos figure'), recCaja = $('#recuerdos');
-  let largo = 0, foco = -1, cruzo = false, llego = false;
+  let largo = 0, cruzo = false, llego = false;
   if (ruta){ largo = ruta.getTotalLength(); ruta.style.strokeDasharray = largo; ruta.style.strokeDashoffset = largo; }
   if (riel) riel.style.transform = 'scaleY(0)';
   const entre = (v) => Math.max(0, Math.min(1, v));
@@ -1924,28 +1958,6 @@ function despertar(){
         else if (p < .62) cruzo = false;
       } }
 
-    /* EL ROLLO: la tira corre de costado y el cuadro del medio se revela */
-    if (rollo && tira && ventana){ const r = rollo.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < H){
-        const sobra = Math.max(0, ventana.scrollWidth - ventana.clientWidth);
-        /* bajando, la tira corre sola; si el dedo la está moviendo de
-           costado, manda el dedo (y la página lo sigue, ver más abajo) */
-        let p = tramo(rollo, H);
-        if (performance.now() > manoHasta){ autoHasta = performance.now() + 80; ventana.scrollLeft = p * sobra; }
-        else p = sobra ? ventana.scrollLeft / sobra : 0;
-        if (barra) barra.style.transform = 'scaleX(' + p.toFixed(3) + ')';
-        if (ant) ant.disabled = p < .01;
-        if (sig) sig.disabled = p > .99;
-        const figs = tira.children, mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
-        let mejor = 0, dist = 1e9;
-        for (let i = 0; i < figs.length; i++){ const b = figs[i].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad);
-          if (d < dist){ dist = d; mejor = i; } }
-        if (figs.length && mejor !== foco){
-          if (foco >= 0 && figs[foco]) figs[foco].classList.toggle('foco', false);
-          figs[mejor].classList.add('foco'); if (foco >= 0) SONIDO.obturador(); foco = mejor;
-          if (cuadro) cuadro.textContent = String(mejor + 1).padStart(2, '0'); }
-      } }
-
     /* EL MAPA: se acuesta, la ruta se dibuja, el punto viaja y llega */
     if (ruta && mapa){ const r = mapa.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H){
@@ -1968,13 +1980,6 @@ function despertar(){
         if (zapa) zapa.style.transform = 'rotate(' + (Math.sin(p * Math.PI * 5) * 7 * (1 - p * .5)).toFixed(1) + 'deg)';
       } }
 
-    /* LOS RECUERDOS: llegan torcidos y se enderezan */
-    if (recCaja && rec.length){ const r = recCaja.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < H){
-        const p = entre((H - r.top) / (H * .9));
-        rec.forEach((f, i) => { const s = i ? 1 : -1;
-          f.style.transform = 'translate(' + (s * (1 - p) * 40).toFixed(1) + '%,' + ((1 - p) * 30).toFixed(1) + '%) rotate(' + (s * (4 + (1 - p) * 22)).toFixed(1) + 'deg)'; });
-      } }
 
     if (riel && plan){ const r = plan.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H) riel.style.transform = 'scaleY(' + entre((H * .7 - r.top) / r.height) + ')'; }
@@ -1984,6 +1989,9 @@ function despertar(){
         luna.style.transform = 'translateY(' + ((1 - s) * 125).toFixed(1) + '%) scale(' + (1.25 - .25 * s).toFixed(3) + ')';
         cerroA.style.transform = 'translateY(' + ((1 - p) * 9).toFixed(2) + '%) scale(1.08)';
         cerroB.style.transform = 'translateY(' + ((1 - p) * 3).toFixed(2) + '%) scale(' + (1 + p * .06).toFixed(3) + ')'; } }
+    /* las dos fotos grandes corren un poco más lento que la página */
+    [['#portFoto', 0], ['#abrazo', 1]].forEach(([q]) => { const c = $(q), im = c && $('img', c); if (!im) return; const r = c.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H) im.style.transform = 'translateY(' + (-10 * entre((H - r.top) / (H + r.height))).toFixed(2) + '%)'; });
     /* EL CROMO: la luz cruza la letra mientras la letra cruza la pantalla */
     cromos.forEach(n => { const r = n.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) n.style.setProperty('--luz', (100 * entre((r.top + r.height / 2) / H * 1.5 - .12)).toFixed(1)); });
     /* la bola grande del cierre gira con el dedo */
@@ -1995,37 +2003,6 @@ function despertar(){
 })();
 
 
-
-/* ══════════ los mandos del rollo ══════════
-   Una flecha = una foto. Con la escena pegada, mover la tira es bajar la
-   página hasta donde esa foto queda en el medio. "Seguir bajando" salta
-   a la sección siguiente. */
-(function(){
-  const rollo = $('#rollo'), ventana = $('#ventana'), tira = $('#tira');
-  if (!rollo || !ventana || !tira) return;
-  const suave = menosMovimiento ? 'auto' : 'smooth';
-  function ir(paso){
-    const figs = tira.children; if (!figs.length) return;
-    const mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
-    let i = 0, dist = 1e9;
-    for (let k = 0; k < figs.length; k++){ const b = figs[k].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad); if (d < dist){ dist = d; i = k; } }
-    const j = Math.max(0, Math.min(figs.length - 1, i + paso)), f = figs[j];
-    const objetivo = ventana.scrollLeft + (f.getBoundingClientRect().left + f.offsetWidth / 2 - mitad);
-    const sobra = ventana.scrollWidth - ventana.clientWidth, H = innerHeight, r = rollo.getBoundingClientRect();
-    const pegada = document.documentElement.classList.contains('mueve') && r.height > H * 1.5;
-    if (pegada && sobra > 0){
-      const k = Math.max(0, Math.min(1, objetivo / sobra));
-      scrollTo({top: scrollY + r.top + k * (r.height - H), behavior: suave});
-    } else ventana.scrollTo({left: objetivo, behavior: suave});
-  }
-  const a = $('#rolloAnt'), b = $('#rolloSig'), seguir = $('#rolloSeguir');
-  if (a) a.addEventListener('click', () => ir(-1));
-  if (b) b.addEventListener('click', () => ir(1));
-  if (seguir) seguir.addEventListener('click', () => {
-    const sig = rollo.nextElementSibling; if (!sig) return;
-    scrollTo({top: scrollY + sig.getBoundingClientRect().top + 2, behavior: suave});
-  });
-})();
 
 /* ══════════ la cuenta regresiva ══════════
    El objetivo sale de la cadena CON su zona (−03:00). */
