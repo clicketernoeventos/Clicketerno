@@ -5578,4 +5578,5 @@ En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba c
 **Lo que se veía bien y estaba mal**: una estrella prendida sobre la "l" hacía leer "Jutiana" (al final quedan solo las de las puntas); la lunita del costado, agrandada con `scale` suelto, se iba de la pantalla (el `scale` multiplica también el `translate`).
 **XV**: el formulario no lo aclaraba y salió sin decirlo; el dueño lo confirmó el mismo día. "Mis XV" va en la portada, el cierre, el título y la imagen del link.
 **La contraseña del tablero es su mail** (va en la copia del Apps Script, nunca acá).
+**Música en la confirmación (30/12/2026)**: el dueño la pidió; "Un tema que no puede faltar" (columna "Canción"), que el Apps Script copia a la pestaña Canciones. El panel va con `canciones: true`.
 **Faltan**: el titular del alias, hasta cuándo se confirma, a qué hora termina, la `/exec`. Galería: permiso no preguntado.
