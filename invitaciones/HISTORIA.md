@@ -5559,3 +5559,5 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **Fotos**: todavía no hay. `CONFIG.rollo` y `CONFIG.recuerdos` ya las esperan; vacíos no se dibujan.
 En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba como un cruce de clientas.
 **Galería**: no hay permiso de la familia; no entra.
+
+**emma15 — los que llegan a las 00:00 (30/12/2026).** La familia tiene invitados para después de la cena. El dueño no quiso dos links: esos invitados reciben por WhatsApp un **flyer** (video vertical de 16 s con la canción, e imagen), sin link y sin confirmación en la planilla. Dice "sábado 13, trasnoche: ya es la madrugada del domingo 14" para que nadie vaya la noche equivocada. Se rehace con `flyer/emma-trasnoche/armar.js`. Descartado: la misma tarjeta con un segundo link que cambiaba la hora.
