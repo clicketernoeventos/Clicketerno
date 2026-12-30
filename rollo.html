@@ -1242,9 +1242,17 @@ const SB = {
     const mapa={};
     for(let i=0;i<rutas.length;i+=100){
       const tanda=rutas.slice(i,i+100);
-      const r = await this.pedir('/storage/v1/object/sign/ce-rollos', {
-        method:'POST', headers:this.cab(), body:JSON.stringify({expiresIn:21600, paths:tanda})
-      });
+      /* La noche del revelado entran todos juntos: un tropiezo en UNA tanda no
+         puede dejar al invitado sin álbum. */
+      let r;
+      for(let vez=1;;vez++){
+        try{
+          r = await this.pedir('/storage/v1/object/sign/ce-rollos', {
+            method:'POST', headers:this.cab(), body:JSON.stringify({expiresIn:21600, paths:tanda})
+          });
+          break;
+        }catch(e){ if(vez>=4) throw e; await esperarRed(700*vez+Math.random()*600); }
+      }
       (r||[]).forEach(x=>{ if(x&&x.signedURL&&x.path) mapa[x.path]=NUBE.url+'/storage/v1'+x.signedURL; });
     }
     /* Si una ruta no vuelve firmada (el archivo no se subió, o la regla del
@@ -1735,16 +1743,18 @@ const COLA_ROLLO_CONFIG={
       throw e;
     }
   },
-  /* Una negativa devuelve el lugar. La que sacó recién y sigue en la cámara se
-     suelta y se le avisa; la vieja queda aparte para guardarla a mano. */
+  /* Una negativa devuelve el lugar, se le avisa, y la foto queda aparte en el
+     teléfono para guardarla a mano. */
   async alRechazar(r,e){
     let devuelta=!!r.reservar;                    // nunca llegó a gastarla
     if(!r.reservar){
       try{ await SB.rpc('ce_devolver_foto',{p_codigo:r.codigo,p_token:r.token,p_ruta:r.ruta}); devuelta=true; }catch(_){}
     }
-    const viva=r.fondo&&document.querySelector('#disparo');
     if(avisoDeCola){ try{ avisoDeCola.devuelta(r,e,devuelta); }catch(_){} }
-    return viva?'quitar':'';
+    /* La foto NUNCA se tira: queda en el teléfono y el cartel deja guardarla.
+       Alguien que sacó sin señal y volvió cuando el rollo ya estaba cerrado
+       la perdía para siempre. */
+    return '';
   },
   alCortar(r){ if(avisoDeCola) avisoDeCola.cortada(r); },
   alDescartar:r=>r.reservar?null:devolverCupo(r)
@@ -3327,8 +3337,11 @@ async function bajarTodas(m, boton){
         /* Sin URL firmada, fetch(undefined) baja ESTA PÁGINA y la mete en
            el zip como si fuera una foto. Mejor contarla como fallada. */
         if(!mapa[f.ruta]) throw new Error('sin archivo');
-        const r=await fetch(mapa[f.ruta]);
-        if(!r.ok) throw new Error('HTTP '+r.status);
+        let r;
+        for(let vez=1;;vez++){
+          try{ r=await fetch(mapa[f.ruta]); if(!r.ok) throw new Error('HTTP '+r.status); break; }
+          catch(e){ if(vez>=6) throw e; await esperarRed(500*vez); }
+        }
         const tipo=(r.headers.get('content-type')||'');
         if(tipo && !/^image\//i.test(tipo)) throw new Error('no es una foto');
         const quien=(f.nombre||'invitado').replace(/[^\wáéíóúñÁÉÍÓÚÑ .-]/g,'').trim().slice(0,24)||'invitado';
@@ -3454,7 +3467,10 @@ async function vAjustes(codigo){
   };
   const bO=$('#ocultar'); if(bO) bO.onclick=()=>guardar({revelado:false,revela_en:null},'Oculto de nuevo');
   const bC=$('#copiarClave'); if(bC) bC.onclick=()=>copiar(clave,'Clave copiada');
-  $('#cerrar').onclick=()=>guardar({cerrado:!m.cerrado}, m.cerrado?'Rollo abierto':'Rollo cerrado');
+  $('#cerrar').onclick=()=>{
+    if(!m.cerrado&&!confirm('¿Cerrar el rollo? Las fotos que todavía estén en un teléfono sin señal ya no van a poder entrar. Conviene cerrarlo al otro día.')) return;
+    guardar({cerrado:!m.cerrado}, m.cerrado?'Rollo abierto':'Rollo cerrado');
+  };
   /* ── revisar el respaldo ── */
   $('#revisarResp').onclick=async(e)=>{
     const b=e.currentTarget, est=$('#respEstado'); b.disabled=true; est.textContent='Revisando…';
@@ -3815,7 +3831,6 @@ async function vAlbum(m,guardado){
       });
     });
   };
-  await pintarGrilla(gMias, mias);
 
   let todasCargadas=false;
   app.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=async()=>{
@@ -3824,6 +3839,9 @@ async function vAlbum(m,guardado){
     gMias.hidden=!esMias; gTodas.hidden=esMias;
     if(!esMias&&!todasCargadas){ todasCargadas=true; await pintarGrilla(gTodas, todas); }
   });
+  /* después de enganchar las pestañas: con la red lenta, "Álbum completo" no
+     hacía nada hasta que terminaban de bajar las propias */
+  await pintarGrilla(gMias, mias);
 }
 
 /* Al cambiar de pantalla hay que barrer lo que vive colgado del body: el

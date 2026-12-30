@@ -1,0 +1,180 @@
+/* ═══════════════════════════════════════════════════════════════
+   CLICK ETERNO · copia de las fotos en Google Drive
+   ═══════════════════════════════════════════════════════════════
+
+   Cada 5 minutos copia a TU Google Drive todo lo que entró al rollo y al
+   muro de las fiestas que pongas abajo. Es una copia aparte, en otra
+   empresa: si Supabase se cae, si el revelado falla o si alguien borra el
+   evento, las fotos siguen en una carpeta tuya y se bajan todas juntas
+   (botón derecho sobre la carpeta → Descargar).
+   No espera al revelado: las del rollo se copian mientras se sacan. NO
+   compartas la carpeta antes de revelar, porque ahí ya se ven.
+   Solo lee: no puede cambiar ni borrar nada del muro ni del rollo.
+
+   ── QUÉ HAY QUE HACER ──
+   1. En script.google.com → Proyecto nuevo. Borrá lo que haya y pegá esto.
+   2. Completá las dos líneas de abajo (los códigos y la llave).
+   3. Arriba elegí la función `empezar` y tocá Ejecutar. Aceptá los permisos.
+   4. En tu Drive aparece la carpeta "Click Eterno · copia de fotos".
+      Adentro, el archivo RESUMEN dice cuántas hay y si falta alguna.
+   Para otra fiesta: agregá el código y ejecutá `empezar` de nuevo.
+   Se apaga solo cuatro días después de la última fiesta; `terminar` lo
+   apaga antes.
+
+   La LLAVE es la "service_role" de Supabase (Project Settings → API Keys →
+   Legacy). Abre todo: va solo acá, en tu cuenta. No la mandes por
+   WhatsApp ni por ningún chat, y no compartas este proyecto con nadie. */
+
+var FIESTAS = ['PEGAR-CODIGO'];          // uno o varios: ['QUI-AB12CD', 'BOD-XY34ZW']
+var LLAVE   = 'PEGAR-LLAVE';             // empieza con eyJ
+
+var NUBE    = 'https://kuqlqgrwsospwjexodqa.supabase.co';
+var CARPETA = 'Click Eterno · copia de fotos';
+var CADA    = 5;                         // minutos
+var TOPE_MS = 4 * 60 * 1000;             // Google corta a los 6 minutos
+var TANDA   = 8;                         // fotos a la vez
+
+function empezar() {
+  if (!FIESTAS.length || FIESTAS.some(function (c) { return !/^[A-Za-z0-9-]{4,48}$/.test(c) || c === 'PEGAR-CODIGO'; }))
+    throw new Error('Falta poner el código de la fiesta en FIESTAS.');
+  if (!/^eyJ/.test(LLAVE)) throw new Error('Falta la LLAVE. Tiene que ser la service_role, la que empieza con eyJ.');
+  FIESTAS.forEach(function (c) { if (!evento_(c)) throw new Error('No existe la fiesta ' + c + ', o la llave no es la service_role.'); });
+  terminar();
+  ScriptApp.newTrigger('copiar').timeBased().everyMinutes(CADA).create();
+  copiar();
+}
+function terminar() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'copiar') ScriptApp.deleteTrigger(t);
+  });
+}
+
+function copiar() {
+  var llave = LockService.getScriptLock();
+  if (!llave.tryLock(1000)) return;                       // la vuelta anterior sigue
+  var fin = Date.now() + TOPE_MS, error = null, quedaAlguna = false;
+  try {
+    FIESTAS.forEach(function (c) {
+      try { if (copiarFiesta_(c, fin)) quedaAlguna = true; }
+      catch (e) { error = error || e; quedaAlguna = true; }   // que una no frene a la otra
+    });
+  } finally { llave.releaseLock(); }
+  if (!quedaAlguna) terminar();
+  if (error) throw error;                                 // así Google te avisa por mail
+}
+
+/* Devuelve true mientras haya que seguir mirando esta fiesta. */
+function copiarFiesta_(cod, fin) {
+  var ev = evento_(cod);
+  var raiz = carpeta_(DriveApp, CARPETA);
+  var dir = carpeta_(raiz, ((ev && ev.nombre) || 'Fiesta') + ' (' + cod + ')', '(' + cod + ')');
+  var estado = leer_(dir, '_no_borrar.json');
+  try { estado = JSON.parse(estado || '{}'); } catch (e) { estado = {}; }
+  var hechas = estado.hechas || (estado.hechas = {});
+  if (!ev) return false;                                  // se borró: lo copiado queda
+
+  /* ── qué debería haber ── */
+  var lista = [], textos = [], enMuro = {};
+  var nombres = {};
+  todas_('ce_rollos?codigo=eq.' + cod + '&select=token,nombre&order=token').forEach(function (r) { nombres[r.token] = r.nombre; });
+  todas_('ce_disparos?codigo=eq.' + cod + '&select=id,ruta,token,ts&order=ts,id').forEach(function (d) {
+    lista.push({ k: d.ruta, donde: 'Rollo', de: ['ce-rollos/' + d.ruta, 'ce-respaldo/' + d.ruta], quien: nombres[d.token], ts: d.ts, ext: 'jpg' });
+  });
+  todas_('ce_items?codigo=eq.' + cod + '&select=id,kind,url,autor,texto,ts&order=ts,id').forEach(function (i) {
+    enMuro[i.id] = 1;
+    var m = /\/ce-medios\/([^?]+)/.exec(i.url || '');
+    if (i.texto) textos.push(hora_(i.ts) + '  ' + (i.autor || 'Invitado') + ': ' + i.texto);
+    if (!m) return;
+    var ruta = decodeURIComponent(m[1]), ext = (/\.(\w+)$/.exec(ruta) || [0, 'jpg'])[1];
+    lista.push({ k: 'muro/' + i.id, donde: 'Muro', de: ['ce-medios/' + ruta, 'ce-respaldo/' + ruta], quien: i.autor, ts: i.ts, ext: ext });
+  });
+  /* lo que llegó al respaldo y no al muro: justo lo que se quiere rescatar */
+  fichas_(cod).forEach(function (id) {
+    if (enMuro[id] || hechas['muro/' + id] || hechas['ficha/' + id]) return;
+    var r = UrlFetchApp.fetchAll([pedido_('ce-respaldo/' + cod + '/' + id + '.json')])[0];
+    if (r.getResponseCode() !== 200) return;
+    var f = JSON.parse(r.getContentText());
+    if (f.texto) textos.push(hora_(f.ts) + '  ' + (f.autor || 'Invitado') + ': ' + f.texto + '   [no llegó al muro]');
+    if (f.ext) lista.push({ k: 'muro/' + id, donde: 'Muro', de: ['ce-respaldo/' + cod + '/' + id + '.' + f.ext], quien: f.autor, ts: f.ts, ext: f.ext, suelta: true });
+  });
+
+  /* ── bajar lo que falta ── */
+  var faltan = lista.filter(function (x) { return !hechas[x.k]; }), nuevas = 0, dirs = {};
+  for (var i = 0; i < faltan.length && Date.now() < fin;) {
+    /* un video puede pesar 50 MB: de a uno, que la memoria no alcanza */
+    var n = 1;
+    if (faltan[i].ext === 'jpg') while (n < TANDA && faltan[i + n] && faltan[i + n].ext === 'jpg') n++;
+    var tanda = faltan.slice(i, i + n); i += n;
+    [0, 1].forEach(function (vuelta) {                    // 0: el álbum · 1: el respaldo
+      var van = tanda.filter(function (x) { return !hechas[x.k] && x.de[vuelta]; });
+      if (!van.length) return;
+      var rs;
+      try { rs = UrlFetchApp.fetchAll(van.map(function (x) { return pedido_(x.de[vuelta]); })); }
+      catch (e) { return; }                               // se vuelve a probar en la próxima
+      rs.forEach(function (r, j) {
+        if (r.getResponseCode() !== 200) return;
+        var x = van[j], b = r.getBlob();
+        if (!b.getBytes().length) return;
+        var d = dirs[x.donde] || (dirs[x.donde] = carpeta_(dir, x.donde));
+        d.createFile(b.setName(hora_(x.ts) + ' - ' + limpio_(x.quien) + ' - ' + x.k.split('/').pop().replace(/\.\w+$/, '').slice(-6) + (x.suelta ? ' - NO ESTA EN EL MURO' : '') + '.' + x.ext));
+        hechas[x.k] = 1; nuevas++;
+      });
+    });
+    if (nuevas) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
+  }
+
+  /* ── contarlo ── */
+  var resumen = ['Rollo', 'Muro'].map(function (d) {
+    var t = lista.filter(function (x) { return x.donde === d; }), ok = t.filter(function (x) { return hechas[x.k]; }).length;
+    return d + ': ' + ok + ' copiadas de ' + t.length + (ok < t.length ? '  ←  FALTAN ' + (t.length - ok) : '');
+  }).join('\n');
+  var pend = lista.filter(function (x) { return !hechas[x.k]; });
+  if (pend.length) resumen += '\n\nLas que faltan pueden estar todavía subiendo desde un teléfono con poca señal:\n'
+    + pend.map(function (x) { return '· ' + x.donde + ' · ' + (x.quien || 'Invitado') + ' · ' + hora_(x.ts); }).join('\n');
+  if (nuevas || estado.resumen !== resumen || estado.textos !== textos.length) {
+    escribir_(dir, 'RESUMEN.txt', ev.nombre + ' (' + cod + ')\nÚltimo cambio: ' + hora_(Date.now()) + '\n\n' + resumen);
+    if (textos.length) escribir_(dir, 'Mensajes del muro.txt', textos.join('\n'));
+    estado.resumen = resumen; estado.textos = textos.length;
+    escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
+  }
+  return !ev.fecha || Date.now() < new Date(ev.fecha + 'T12:00:00-03:00').getTime() + 4 * 86400000;
+}
+
+/* ── lo de abajo no se toca ── */
+function cab_() { return { apikey: LLAVE, Authorization: 'Bearer ' + LLAVE }; }
+function pedido_(ruta) {
+  return { url: NUBE + '/storage/v1/object/authenticated/' + ruta.split('/').map(encodeURIComponent).join('/'), headers: cab_(), muteHttpExceptions: true };
+}
+function pedir_(ruta, op) {
+  op = op || {}; op.headers = cab_(); op.muteHttpExceptions = true;
+  var r = UrlFetchApp.fetch(NUBE + ruta, op);
+  if (r.getResponseCode() >= 300) throw new Error('Supabase contestó ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  return JSON.parse(r.getContentText() || '[]');
+}
+function evento_(cod) { return pedir_('/rest/v1/ce_eventos?codigo=eq.' + cod + '&select=codigo,nombre,fecha')[0] || null; }
+function todas_(q) {                                      // la base entrega de a mil
+  var out = [], t;
+  do { t = pedir_('/rest/v1/' + q + '&limit=1000&offset=' + out.length); out = out.concat(t); } while (t.length === 1000);
+  return out;
+}
+function fichas_(cod) {
+  var ids = [], t, desde = 0;
+  do {
+    t = pedir_('/storage/v1/object/list/ce-respaldo', { method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({ prefix: cod + '/', limit: 1000, offset: desde, sortBy: { column: 'name', order: 'asc' } }) });
+    desde += t.length;
+    t.forEach(function (x) { if (/\.json$/.test(x.name)) ids.push(x.name.replace(/\.json$/, '')); });
+  } while (t.length === 1000);
+  return ids;
+}
+function carpeta_(en, nombre, contiene) {
+  /* por el código y no por el nombre: si le cambian el título a la fiesta,
+     sigue siendo la misma carpeta */
+  if (contiene) { var c = en.searchFolders("title contains '" + contiene.replace(/[()]/g, '') + "'"); if (c.hasNext()) return c.next(); }
+  else { var f = en.getFoldersByName(nombre); if (f.hasNext()) return f.next(); }
+  return en.createFolder(nombre);
+}
+function leer_(dir, n) { var f = dir.getFilesByName(n); return f.hasNext() ? f.next().getBlob().getDataAsString() : ''; }
+function escribir_(dir, n, t) { var f = dir.getFilesByName(n); if (f.hasNext()) f.next().setContent(t); else dir.createFile(n, t); }
+function hora_(ts) { return Utilities.formatDate(new Date(Number(ts) || Date.now()), 'America/Argentina/Buenos_Aires', 'yyyy-MM-dd HH.mm.ss'); }
+function limpio_(s) { return String(s || 'Invitado').replace(/[\\\/:*?"<>|\n\r]/g, ' ').trim().slice(0, 40) || 'Invitado'; }
