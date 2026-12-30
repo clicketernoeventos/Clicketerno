@@ -22,7 +22,7 @@
 /* ════════════════════════════════════════════════
    EMMA · MIS 15 — save the date "cromo"
    Negro, blanco y plata: lo que pidió la clienta. Tres
-   ideas y nada más: la bola de espejos que estalla y
+   ideas y nada más: la estrella de cristal que estalla y
    arma el nombre, las letras de cromo por las que corre
    una luz con el dedo, y la cordillera de noche hecha de
    puntos (la fiesta es en Bariloche).
@@ -149,7 +149,7 @@ html.cerrado #portada{opacity:0}
 /* LA ENTRADA DE EMMA, segundo a segundo (los golpes de `intro()` y el
    lienzo `ESTALLIDO` usan estos mismos tiempos):
    0,25 "13" · 0,95 "03" · 1,65 "27", con la pantalla dada vuelta en cada
-   uno · 2,3 baja la bola de espejos y llena todo de luces · 4,3 estalla ·
+   uno · 2,3 baja la estrella de cristal y llena todo de luces · 4,3 estalla ·
    4,8 los espejitos vuelven y arman el nombre · 5,9 ya es la letra ·
    6,9 el nombre se aplasta y salta "Quince" */
 .golpes span{font-style:normal}
@@ -555,9 +555,9 @@ html.cerrado #portada{opacity:0}
 .mapa .olas{fill:none;stroke:#43474C;stroke-width:1}
 .mapa .costa{fill:none;stroke:#8E949B;stroke-width:1.4}
 .mapa .nombres .lago-n{font-size:9px;letter-spacing:.3em;fill:#C6CACF;stroke:#08090A;stroke-width:5;paint-order:stroke}
-/* la bola grande del final */
+/* la estrella grande del final */
 .final{height:calc(var(--u)*104);margin-top:calc(var(--u)*4)}
-.final #bolaFin{left:50%;top:0;width:calc(var(--u)*104);height:calc(var(--u)*104);margin-left:calc(var(--u)*-52)}
+.final #astroFin{left:50%;top:0;width:calc(var(--u)*104);height:calc(var(--u)*104);margin-left:calc(var(--u)*-52)}
 .final .hilo-f{position:absolute;left:50%;top:0;width:1px;height:33%;background:linear-gradient(transparent,#C6CACF)}
 .firma-fin{margin-top:calc(var(--u)*21)}
 
@@ -597,14 +597,14 @@ html.cerrado #portada{opacity:0}
 @keyframes cae{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(calc(var(--r)*3)) scale(1.7)}35%{opacity:1}
   100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
 .otra{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:calc(var(--u)*4);position:relative;z-index:1}
-/* el cierre: los brazos abiertos, con la bola colgada en el bosque */
+/* el cierre: los brazos abiertos, con la estrella colgada en el bosque */
 .final{height:calc(var(--u)*92)}
 .final .abrazo{position:absolute;inset:0;opacity:0;transition:opacity .8s;overflow:hidden;
   -webkit-mask-image:linear-gradient(transparent 0,#000 24%,#000 72%,transparent 99%);mask-image:linear-gradient(transparent 0,#000 24%,#000 72%,transparent 99%)}
 .final .abrazo.lista{opacity:1}
 .final .abrazo img{display:block;width:100%;height:112%;object-fit:cover;object-position:50% 40%;will-change:transform}
-.final #bolaFin{left:auto;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*56);height:calc(var(--u)*56);margin:0}
-.final .hilo-f{left:auto;right:calc(var(--u)*22);height:calc(var(--u)*12)}
+.final #astroFin{left:auto;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*56);height:calc(var(--u)*56);margin:0}
+.final .hilo-f{left:auto;right:calc(var(--u)*22);height:calc(var(--u)*7.4)}
 
 /* ══════════ LAS ESTRELLAS (30/12/2026, pedido de la familia) ══════════
    Cuatro cosas: el cielo pintado atrás de lo negro (`.astros`, se corre
@@ -1002,7 +1002,7 @@ html.cerrado #portada{opacity:0}
       <p class="mini">Te espero,<br><span class="elNom">Emma</span></p>
       <p class="mini der" id="cierreFecha"></p>
     </div>
-    <div class="final"><div class="abrazo" id="abrazo"></div><span class="hilo-f"></span><canvas id="bolaFin" aria-hidden="true"></canvas></div>
+    <div class="final"><div class="abrazo" id="abrazo"></div><span class="hilo-f"></span><canvas id="astroFin" aria-hidden="true"></canvas></div>
   </section>
 
   <footer id="pie">
@@ -1417,64 +1417,62 @@ const OCHO = (function(){
 })();
 if (OCHO && menosMovimiento) addEventListener('load', () => OCHO.pintar(1, 0, 0));
 
-/* ══════════ la bola de espejos ══════════
-   La de catalina15, de cualquier tamaño: espejitos sobre una esfera con
-   una luz fija. La usan la entrada (baja y estalla) y el cierre (gira
-   con el dedo). Los destellos salen de los espejos que agarran la luz. */
-const BOLA = (function(){
-  const INCL = .24, ci = Math.cos(INCL), si = Math.sin(INCL);
-  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
-  const LUZ = norm([-.4, -.5, .78]), BRILLO = norm([-.18, -.3, .94]);
-  const ruido = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3 + SEMILLA % 89) * 43758.5453; return s - Math.floor(s); };
-  const punto = (la, lo, g) => { const x = Math.cos(la) * Math.sin(lo + g), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo + g);
-    return { x: x * ci - y * si, y: x * si + y * ci, z }; };
-  const ESQ = [[-.45, -.45], [-.45, .45], [.45, .45], [.45, -.45]];
-  const ESTRELLA = [[-1,0],[-.06,-.06],[0,-1],[.06,-.06],[1,0],[.06,.06],[0,1],[-.06,.06]];
-  return function(cv, giro, lado, FIL, COL){
-    FIL = FIL || 14; COL = COL || 28;
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round((lado || 64) * dpr);
+/* ══════════ LA ESTRELLA DE CRISTAL ══════════
+   Reemplaza a la bola de espejos (pedido, 30/12/2026). Cinco puntas con
+   volumen, cada cara partida en espejitos inclinados un pelo distinto:
+   al girar se prenden y se apagan. `t` son los segundos: de a una, las
+   puntas y el centro largan un destello suave (nunca un parpadeo). */
+const ASTRO = (function(){
+  const N = 5, HONDO = .36, DENTRO = .47, PARTE = 5, IN = .1, ci = Math.cos(IN), si = Math.sin(IN);
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return v.map(x => x / l); };
+  const mez = (a, b, c, u, v) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * u + (c[i] - a[i]) * v);
+  const LUZ = norm([-.45, -.6, .66]), BRILLO = norm([-.2, -.3, .93]), caras = [], puntas = [];
+  const borde = Array.from({length: N * 2}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / N, q = i % 2 ? DENTRO : 1; return [Math.cos(a) * q, Math.sin(a) * q, 0]; });
+  borde.forEach((p, i) => { if (!(i % 2)) puntas.push(p); });
+  [1, -1].forEach(lado => borde.forEach((p, i) => {
+    const q = borde[(i + 1) % borde.length], c = [0, 0, HONDO * lado];
+    const u = p.map((x, k) => x - c[k]), v = q.map((x, k) => x - c[k]);
+    let n = norm([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]); if (n[2] * lado < 0) n = n.map(x => -x);
+    for (let f = 0; f < PARTE; f++) for (let k = 0; k < PARTE - f; k++) [0, 1].forEach(m => { if (m && k + f >= PARTE - 1) return;
+      const g = (a, b) => mez(c, p, q, a / PARTE, b / PARTE), id = i * 97 + f * 13 + k * 5 + m * 3 + (lado > 0 ? 0 : 1000);
+      caras.push({ t: m ? [g(f + 1, k), g(f + 1, k + 1), g(f, k + 1)] : [g(f, k), g(f + 1, k), g(f, k + 1)],
+        n: norm([n[0] + (picado(id, 3) - .5) * .42, n[1] + (picado(id, 7) - .5) * .42, n[2]]), b: n, az: picado(id, 11) }); });
+  }));
+  return function(cv, giro, lado, t){
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(lado * dpr); t = t || 0;
     if (cv.width !== W){ cv.width = W; cv.height = W; }
-    const k = cv.getContext('2d'); k.clearRect(0, 0, W, W);
-    const cx = W / 2, cy = W / 2, R = W * .19;
-    /* el halo: la bola iluminada */
-    const h0 = k.createRadialGradient(cx, cy, R * .6, cx, cy, W * .5);
-    h0.addColorStop(0, 'rgba(255,255,255,.42)'); h0.addColorStop(.45, 'rgba(205,210,218,.16)'); h0.addColorStop(1, 'rgba(205,210,218,0)');
+    const k = cv.getContext('2d'), c = W / 2, R = W * .27;
+    giro -= .46 * Math.sin(2 * giro);      /* se demora de frente y pasa rápido de canto: siempre se lee estrella */
+    const cg = Math.cos(giro), sg = Math.sin(giro); k.clearRect(0, 0, W, W);
+    const gira = v => { const x = v[0] * cg + v[2] * sg, z = -v[0] * sg + v[2] * cg; return [x, v[1] * ci - z * si, v[1] * si + z * ci]; };
+    const h0 = k.createRadialGradient(c, c, 0, c, c, W * .5);
+    h0.addColorStop(0, 'rgba(255,255,255,.5)'); h0.addColorStop(.45, 'rgba(205,210,218,.17)'); h0.addColorStop(1, 'rgba(205,210,218,0)');
     k.fillStyle = h0; k.fillRect(0, 0, W, W);
-    k.fillStyle = '#18191B'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
-    const dLa = Math.PI / FIL, dLo = Math.PI * 2 / COL, chispas = [];
-    for (let f = 0; f < FIL; f++) for (let c = 0; c < COL; c++){
-      const la = -Math.PI / 2 + (f + .5) * dLa, lo = (c + .5) * dLo, n = punto(la, lo, giro);
-      if (n.z < .02) continue;
-      const az = ruido(f, c);
-      const luz = Math.max(0, n.x * LUZ[0] + n.y * LUZ[1] + n.z * LUZ[2]);
-      const esp = Math.pow(Math.max(0, n.x * BRILLO[0] + n.y * BRILLO[1] + n.z * BRILLO[2]), 14);
-      const v = Math.round(Math.max(34, Math.min(255, 46 + luz * 130 + az * 55 + (((f + c) & 1) ? 14 : -10) + esp * 190)));
-      let col = 'rgb(' + v + ',' + Math.min(255, v + 1) + ',' + Math.min(255, v + 4) + ')';
-      k.beginPath();
-      ESQ.forEach(([a, b], q) => { const p = punto(la + a * dLa, lo + b * dLo, giro), X = cx + p.x * R, Y = cy + p.y * R;
-        if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
-      k.closePath(); k.fillStyle = col; k.fill();
-      if (esp > .3) chispas.push({ x: cx + n.x * R, y: cy + n.y * R, e: esp });
-    }
-    const g = k.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
-    g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(.75, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
-    k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
-    chispas.sort((a, b) => b.e - a.e).filter((s, q, t) => t.slice(0, q).every(o => Math.hypot(o.x - s.x, o.y - s.y) > R * .5)).slice(0, 2).forEach(s => {
-      const r = W * (.1 + .12 * s.e) * (lado > 64 ? .5 : 1);
-      const h = k.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
-      h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(.2, 'rgba(255,255,255,.45)'); h.addColorStop(1, 'rgba(255,255,255,0)');
-      k.fillStyle = h; k.fillRect(s.x - r, s.y - r, r * 2, r * 2);
-      k.fillStyle = 'rgba(255,255,255,.95)'; k.beginPath();
-      ESTRELLA.forEach(([a, b], q) => { const X = s.x + a * r * 1.3, Y = s.y + b * r * 1.3; if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
-      k.closePath(); k.fill();
+    let luces = [];
+    k.lineJoin = 'round'; k.lineWidth = Math.max(.6, W * .0016);
+    caras.map(f => ({ f, b: gira(f.b), p: f.t.map(gira) })).filter(o => o.b[2] > 0)
+      .sort((a, b) => (a.p[0][2] + a.p[1][2] + a.p[2][2]) - (b.p[0][2] + b.p[1][2] + b.p[2][2])).forEach(({ f, p }) => {
+      const n = gira(f.n), luz = Math.max(0, n[0] * LUZ[0] + n[1] * LUZ[1] + n[2] * LUZ[2]), esp = Math.pow(Math.max(0, n[0] * BRILLO[0] + n[1] * BRILLO[1] + n[2] * BRILLO[2]), 26);
+      const v = Math.round(Math.max(30, Math.min(255, 52 + luz * luz * 170 + f.az * 58 + esp * 150)));
+      k.beginPath(); p.forEach((q, i) => k[i ? 'lineTo' : 'moveTo'](c + q[0] * R, c + q[1] * R)); k.closePath();
+      k.fillStyle = 'rgb(' + v + ',' + Math.min(255, v + 1) + ',' + Math.min(255, v + 4) + ')'; k.fill(); k.strokeStyle = 'rgba(12,13,15,.38)'; k.stroke();
+      if (esp > .72) luces.push({ x: c + (p[0][0] + p[1][0] + p[2][0]) / 3 * R, y: c + (p[0][1] + p[1][1] + p[2][1]) / 3 * R, e: esp * .55 });
     });
+    luces = luces.sort((a, b) => b.e - a.e).slice(0, 1);
+    /* los destellos por turno: arranca uno cada 0,7 s y cada uno dura 1,2 */
+    const turno = [0, 3, 5, 1, 4, 2], j = Math.floor(t / .7);
+    [j, j - 1].forEach(i => { const q = (t - i * .7) / 1.2; if (i < 0 || q >= 1) return; const u = turno[i % 6], v = gira(u === 5 ? [0, 0, HONDO] : puntas[u]);
+      luces.push({ x: c + v[0] * R, y: c + v[1] * R, e: Math.pow(Math.sin(q * Math.PI), 2) * (u === 5 ? 1.5 : 1.15), g: q * .5 }); });
+    luces.forEach(s => { const r = W * .085 * s.e; if (r < 1) return; const h = k.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+      h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(.2, 'rgba(255,255,255,.4)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+      k.fillStyle = h; k.fillRect(s.x - r, s.y - r, r * 2, r * 2); k.fillStyle = '#fff'; estrella(k, s.x, s.y, r * 1.9, s.g || 0, .045); estrella(k, s.x, s.y, r * .7, (s.g || 0) + .785, .08); });
   };
 })();
 
 /* ══════════ la estrella de cuatro puntas ══════════
    Una sola forma para todo: el lienzo la dibuja y el SVG la repite. */
-function estrella(c, x, y, L, g){
-  const s = Math.sin(g || 0), k = Math.cos(g || 0), q = .13;
+function estrella(c, x, y, L, g, fina){
+  const s = Math.sin(g || 0), k = Math.cos(g || 0), q = fina || .13;
   c.beginPath();
   [[0,-1],[q,-q],[1,0],[q,q],[0,1],[-q,q],[-1,0],[-q,-q]].forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + (a * k - b * s) * L, y + (a * s + b * k) * L));
   c.closePath(); c.fill();
@@ -1482,7 +1480,7 @@ function estrella(c, x, y, L, g){
 const ESTRELLA = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path fill="currentColor" d="M0-10C.7-2.2 2.2-.7 10 0 2.2.7.7 2.2 0 10-.7 2.2-2.2.7-10 0-2.2-.7-.7-2.2 0-10z"/></svg>';
 
 /* ══════════ EL ESTALLIDO: la entrada ══════════
-   Un lienzo que cubre la pantalla. Baja la bola de espejos, gira cada vez
+   Un lienzo que cubre la pantalla. Baja la estrella de cristal, gira cada vez
    más rápido y llena todo de luces; a los 4,3 s estalla y cada espejito
    vuela, vuelve y se acomoda EXACTO sobre las letras del nombre (se lee
    dónde está escrito y con qué tamaño). Cuando está armado, la letra de
@@ -1494,7 +1492,7 @@ function ESTALLIDO(){
   const col = Math.min(W, 540), r = azar(SEMILLA + 31), lado = Math.round(col * 1.5), R = lado * .19;
   const bx = W / 2, by = H * .42, off = document.createElement('canvas'), PUM = 4.3;
   const e01 = v => Math.max(0, Math.min(1, v)), sua = v => v * v * (3 - 2 * v), fuera = v => 1 - Math.pow(1 - v, 3);
-  /* las luces que la bola tira por las paredes */
+  /* las luces que la estrella tira por las paredes */
   const luces = Array.from({length: 110}, () => ({ a: r() * 6.283, d: .12 + r() * 1.05, s: 3 + r() * 7, v: .6 + r() * .8, f: r() * 6.28 }));
   const estrellas = Array.from({length: 110}, () => ({ x: r() * W, y: r() * H, s: .5 + r() * 1.3, f: r() * 6.28 }));
   /* de dónde sale y adónde va cada espejito */
@@ -1520,7 +1518,7 @@ function ESTALLIDO(){
   const CROMO = [[.16,255],[.38,214],[.53,146],[.57,98],[.63,174],[.8,247],[1,184]];
   const tono = u => { let a = CROMO[0]; if (u <= a[0]) return a[1];
     for (const b of CROMO){ if (u <= b[0]) return a[1] + (b[1] - a[1]) * (u - a[0]) / Math.max(.001, b[0] - a[0]); a = b; } return a[1]; };
-  let giro = 0, antes = 0; const t0 = performance.now();
+  let giro = -1, antes = 0; const t0 = performance.now();
   function cuadro(ahora){
     if (!cv.isConnected) return;
     const t = (ahora - t0) / 1000, dt = Math.min(.05, t - antes); antes = t;
@@ -1528,7 +1526,7 @@ function ESTALLIDO(){
     const cielo = e01((t - 2) / 1.2);
     if (cielo > 0){ c.fillStyle = '#fff';
       estrellas.forEach(s => { c.globalAlpha = cielo * (.2 + .5 * Math.abs(Math.sin(t * .9 + s.f))); c.fillRect(s.x, s.y, s.s, s.s); }); }
-    /* ── la bola ── */
+    /* ── la estrella ── */
     if (t > 2.2 && t < PUM){
       const q = e01((t - 2.25) / .95), baja = 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2);   /* llega, se pasa y vuelve */
       const furia = e01((t - 3.3) / 1), y = -R * 1.2 + (by + R * 1.2) * baja, tx = (r() - .5) * furia * furia * 9, ty = (r() - .5) * furia * furia * 9;
@@ -1544,8 +1542,8 @@ function ESTALLIDO(){
       luces.forEach(l => { const a = l.a + giro * .32 * l.v, d = l.d * H * .62, x = bx + Math.cos(a) * d, yy = y + Math.sin(a) * d * .9;
         c.globalAlpha = luz * (.25 + .6 * Math.abs(Math.sin(giro * .8 + l.f))); estrella(c, x, yy, l.s * 1.5, a * .2); });
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-      c.fillStyle = '#C6CACF'; c.fillRect(bx - .5 + tx, 0, 1, Math.max(0, y - R));
-      BOLA(off, giro, lado, 20, 40);
+      c.fillStyle = '#C6CACF'; c.fillRect(bx - .5 + tx, 0, 1, Math.max(0, y - lado * .265));
+      ASTRO(off, giro, lado, t * 1.5);
       const z = 1 + furia * furia * .16; c.drawImage(off, bx - lado * z / 2 + tx, y - lado * z / 2 + ty, lado * z, lado * z);
     }
     /* ── después, las luces siguen corriendo despacio detrás del nombre y se quedan quietas ── */
@@ -1868,7 +1866,7 @@ const SONIDO = (function(){
   function intro(t0){
     [['limpio1', .25, 1], ['limpio2', .95, 1.26], ['limpio3', 1.65, 1.5]].forEach(([w, t, k]) => {       /* 13 · 03 · 27 */
       woosh(w, t0 + t + .1, .75); destello(t0 + t + .1, k); chasquido(t0 + t + .06); });
-    riserMetal(t0 + 1.9, t0 + 4.2); woosh('oscuro', t0 + 2.75, .7);                                       /* baja la bola… */
+    riserMetal(t0 + 1.9, t0 + 4.2); woosh('oscuro', t0 + 2.75, .7);                                       /* baja la estrella… */
     [1568, 2093, 2637, 3136].forEach((f, i) => tono(sala, 'sine', f, 0, t0 + 2.7 + i * .3, .4, .03));     /* …y tira luces */
     estampido(t0 + 4.3, .8); chasquido(t0 + 4.3); chasquido(t0 + 4.36); destello(t0 + 4.46, 2);          /* estalla */
     for (let i = 0; i < 16; i++) tono(efectos, 'sine', 1400 + (i * 733 % 2600), 0, t0 + 4.85 + i * .06, .22, .028);  /* los vidrios vuelven */
@@ -2001,6 +1999,14 @@ const SONIDO = (function(){
   let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho){ ancho = innerWidth; C = null; cielos.forEach(o => o.ok = false); } pedir(); });
   pedir();
 
+  /* LA ESTRELLA DEL CIERRE: se hamaca con el dedo y va dando destellos
+     mientras se la ve (lo pidieron así: es lo único que no para) */
+  const fin = $('#astroFin'); let anda = false, antes = 0;
+  const pintarFin = t => ASTRO(fin, Math.sin(scrollY * .006 + .5) * .95, fin.clientWidth, t);
+  function latir(ms){ if (!anda) return; if (ms - antes > 30){ antes = ms; pintarFin(ms / 1000); } requestAnimationFrame(latir); }
+  if (menosMovimiento || !('IntersectionObserver' in window)) pintarFin(.6);
+  else new IntersectionObserver(e => { const ve = e[e.length - 1].isIntersecting; if (ve && !anda){ anda = true; requestAnimationFrame(latir); } else if (!ve) anda = false; }).observe(fin);
+
   /* EL TOQUE: saltan estrellitas de donde se apoyó el dedo */
   function salpicar(x, y, n, lejos, osc){
     if (menosMovimiento || !document.body.animate) return;
@@ -2069,7 +2075,7 @@ function despertar(){
   document.documentElement.classList.add('mueve');
   const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
   const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), noche = $('#noche'), luna = $('#luna'), cerroA = $('#cerroA'), cerroB = $('#cerroB'),
-        bolaFin = $('#bolaFin'), cromos = $$('main .cromo');
+        cromos = $$('main .cromo');
   const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
   const fijo15 = $('#fijo15'), halo15 = $('#halo15'), cuenta15 = $('#cuenta15');
   let numero = 0, pum = false, p15 = 0;
@@ -2157,8 +2163,6 @@ function despertar(){
       if (r.bottom > 0 && r.top < H) im.style.transform = 'translateY(' + (-10 * entre((H - r.top) / (H + r.height))).toFixed(2) + '%)'; });
     /* EL CROMO: la luz cruza la letra mientras la letra cruza la pantalla */
     cromos.forEach(n => { const r = n.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) n.style.setProperty('--luz', (100 * entre((r.top + r.height / 2) / H * 1.5 - .12)).toFixed(1)); });
-    /* la bola grande del cierre gira con el dedo */
-    if (bolaFin){ const r = bolaFin.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) BOLA(bolaFin, scrollY * .005, r.width, 20, 40); }
   }
   addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } }, {passive:true});
   addEventListener('resize', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } });
