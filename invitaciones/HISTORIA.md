@@ -5549,3 +5549,13 @@ Llegó la `/exec`: `CONFIG.endpoint` en la tarjeta y `emilia15/listado/` (copia 
 **Cuarta vuelta de rebecca15.** La familia pidió el nombre en cursiva (Great Vibes: entrada, portada e imagen para compartir) y en la portada la foto de costado con el 15, en blanco y negro (`fotos/portada-15.webp`; la anterior queda en la carpeta por las copias guardadas).
 **Quinta vuelta de rebecca15.** Mandaron tres referencias (bolas de espejos, estrellas de brillantina plata y azul, cielo azul): al principio de la invitación va un cielo con ese estilo, **dibujado por nosotros** (`fotos/bola.webp`, `estrella-*.webp`, `velo.webp`; las imágenes de la referencia son de internet y no se usan). Aparecen al tocar "Entrar a la fiesta", con la música, flotan solo mientras se ven y van apenas difuminadas.
 **Sexta vuelta de rebecca15.** La foto en blanco y negro con el 15 iba en la **entrada** ("Tocá para empezar"), no en la sección de abajo: pasa a `fotos/intro-15.webp`, sin el granulado, y la sección de abajo vuelve a `fotos/portada.webp`. Ante "la portada", preguntar cuál es o mostrar captura.
+
+## emma15 — Save the date de los 15 de Emma (30/12/2026)
+
+**Pidió** (formulario de la familia y un audio): EMMA; 13/03/2027 a las 21; BEC, Calle España 415, San Carlos de Bariloche; alias Emma.cvu; blanco, negro y plateado; elegante sport; con confirmación. El dueño: "estilo save the date, con mucho impacto y animaciones". Que son **sus 15** lo confirmó el dueño: la familia no lo había escrito.
+**Base**: la maquinaria de `pia18/` sin fotos ni videos y sin la bolita del borde. **Lo nuevo**: la entrada (13 · 03 · 27, baja una bola de espejos, estalla y los espejitos arman el nombre: `ESTALLIDO`), la letra de cromo con la luz atada al dedo (`.cromo`), la cordillera de noche en capas de puntos con la luna que sale (`PICOS_A/B`), la plata cepillada (`.metal`), el 15 que llega en remolino y el blazer que se hamaca.
+**Mapa**: España 415 confirmada en OpenStreetMap (Bariloche Eventos y Convenciones), con la costa del Nahuel Huapi. La ruta va por la costanera y España, en la mano de las calles.
+**La canción** es el audio que mandaron: 31 s, con 1,6 s de silencio adelante que se cortó. Arranca al tocar "Entrar" y no pasa por el Web Audio (lo aprendido en `rebecca15/`).
+**Fotos**: todavía no hay. `CONFIG.rollo` y `CONFIG.recuerdos` ya las esperan; vacíos no se dibujan.
+En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba como un cruce de clientas.
+**Galería**: no hay permiso de la familia; no entra.

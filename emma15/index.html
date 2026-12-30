@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- El modo oscuro de Android da vuelta la invitación entera. Se declara
+     que la pieza SABE de oscuro y que su versión oscura es la misma. -->
+<meta name="color-scheme" content="light dark">
+<style>@media (prefers-color-scheme: dark){:root{color-scheme:light dark}}</style>
+<title>Emma · Mis 15</title>
+<meta name="description" content="Los 15 de Emma. Guardá la fecha: sábado 13 de marzo de 2027.">
+<meta name="theme-color" content="#08090A">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Emma · Mis 15">
+<meta property="og:description" content="Guardá la fecha: sábado 13 de marzo de 2027, 21 h. Tocá y entrá.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=Space+Grotesk:wght@300;400;500;700&family=Monsieur+La+Doulaise&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   EMMA · MIS 15 — save the date "cromo"
+   Negro, blanco y plata: lo que pidió la clienta. Tres
+   ideas y nada más: la bola de espejos que estalla y
+   arma el nombre, las letras de cromo por las que corre
+   una luz con el dedo, y la cordillera de noche hecha de
+   puntos (la fiesta es en Bariloche).
+   ════════════════════════════════════════════════ */
+:root{
+  --negro:#08090A;
+  --noche:#08090A;
+  --hueso:#F4F5F6;       /* blanco */
+  --hueso-2:#C6CACF;     /* plata */
+  --gris-n:#979CA3;      /* gris sobre negro · 7,2:1 */
+  --gris-h:#4C5157;      /* gris sobre blanco · 7,3:1 */
+  --acento:#E3E6EA;      /* plata brillante: SOLO sobre negro */
+  --brillo:linear-gradient(100deg,#8A9097 0%,#FFFFFF 38%,#AEB3BA 55%,#F2F3F5 72%,#8E949B 100%);
+  /* el CROMO: cielo claro arriba, el horizonte oscuro al medio y el piso
+     que vuelve a brillar. Es lo que hace que una letra parezca metal. */
+  --cromo:linear-gradient(180deg,#FFFFFF 16%,#D3D7DC 38%,#8C929A 53%,#5C626A 57%,#A9AEB5 63%,#F6F7F8 80%,#B4B9C0 100%);
+  --titulos:'Unbounded','Arial Black','Helvetica Neue',Arial,sans-serif;
+  --texto-f:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --mano:'Monsieur La Doulaise','Segoe Script','Snell Roundhand',cursive;
+  /* los datos chicos, en letra de máquina: lo que hace que se vea afiche */
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --col:min(100vw,540px);
+  --u:calc(var(--col) / 100);
+  --m:calc(var(--u) * 6);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:var(--negro)}
+html.cerrado,html.cerrado body{overflow:hidden;height:100%}
+body{background:var(--negro);color:var(--hueso);font-family:var(--texto-f);font-size:16px;line-height:1.5;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+[hidden]{display:none!important}
+
+/* el grano de toda la pieza: una sola capa quieta por arriba de todo */
+.grano{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* `clip` y no `hidden`: con hidden el main se vuelve una caja que scrollea
+   y las escenas pegadas (position:sticky) dejan de pegarse */
+main{width:var(--col);margin:0 auto;position:relative;overflow:hidden}
+@supports (overflow:clip){ main{overflow:clip} }
+.seccion{position:relative;padding:calc(var(--u)*16) var(--m) calc(var(--u)*18);overflow:hidden}
+.hueso{background:var(--hueso);color:var(--negro)}
+/* LOS CORTES EN DIAGONAL: cada sección que viene pegada a otra se monta
+   sobre la de arriba con el borde inclinado, una vez para cada lado. */
+.seccion + .seccion{--sesgo:calc(var(--u)*7);margin-top:calc(var(--sesgo) * -1);padding-top:calc(var(--u)*16 + var(--sesgo));
+  clip-path:polygon(0 var(--sesgo),100% 0,100% 100%,0 100%)}
+.seccion + .seccion:nth-of-type(even){clip-path:polygon(0 0,100% var(--sesgo),100% 100%,0 100%)}
+/* EL PAPEL: grano, polvo y rayones dibujados en el momento (semilla = la
+   fecha). Va encima con "multiplicar" en lo claro y "trama" en lo oscuro:
+   no tapa nada y el texto se sigue leyendo igual. */
+.hueso::after,.negra::after{content:"";position:absolute;inset:0;pointer-events:none;background-size:520px 520px}
+.hueso::after{background-image:var(--papel-claro,none);mix-blend-mode:multiply}
+.negra::after,.azul::after{background-image:var(--papel-oscuro,none);mix-blend-mode:screen}
+.negra{background:var(--negro);color:var(--hueso)}
+.azul{background:var(--noche);color:var(--hueso)}
+.hueso{color:var(--negro)}
+
+/* ══════════ piezas compartidas ══════════ */
+.mini{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;line-height:1.5}
+.hueso .mini{color:var(--gris-h)} .negra .mini,.azul .mini{color:var(--gris-n)}
+/* el BRILLO DE PLATA: una pasada de luz que cruza una vez, cuando entra */
+.plata{background:var(--brillo);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+.plata.entro,.entro .plata{animation:pasada 2.2s .35s cubic-bezier(.4,0,.2,1) both}
+@keyframes pasada{from{background-position:100% 0}to{background-position:0 0}}
+.fila{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.fila .der{text-align:right}
+.cuerpo{font-size:16px;line-height:1.55;max-width:34em}
+.mas{position:absolute;width:22px;height:22px;pointer-events:none}
+.mas::before,.mas::after{content:"";position:absolute;background:currentColor}
+.mas::before{left:50%;top:0;bottom:0;width:1px}
+.mas::after{top:50%;left:0;right:0;height:1px}
+
+/* los títulos de afiche: cada renglón llena el ancho (lo mide el JS) y
+   entra de abajo, de un saque. `--f` es el tamaño sin JS. */
+.tit{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;line-height:.86}
+.ln{display:block;overflow:hidden;white-space:nowrap;padding-top:.16em;margin-top:-.1em;
+  font-size:calc(var(--u) * var(--f,18))}
+.ln>i{display:inline-block;font-style:normal;will-change:transform}
+/* LOS TÍTULOS Y LOS BLOQUES GRANDES TITILAN al aparecer, como un tubo
+   que arranca (lo de la referencia). SOLO los títulos: con los bloques
+   también era demasiado (lo dijo el dueño el 24/11/2026). Tres apagones en un segundo, nunca
+   más: es el mismo tope de los fogonazos. Pasa una vez. */
+.js .tit .ln>i,.js .titila{opacity:0}
+.js .tit.entro .ln>i{animation:titila 1s calc(var(--i,0) * 120ms) linear both}
+.js .titila.entro{animation:titila 1s .15s linear both}
+@keyframes titila{
+  0%{opacity:0} 6%{opacity:1} 14%{opacity:1} 15%{opacity:.12} 30%{opacity:.12} 31%{opacity:1}
+  46%{opacity:1} 47%{opacity:.2} 56%{opacity:.2} 57%{opacity:1} 100%{opacity:1}
+}
+.js .ap{opacity:0;transform:translateY(26px)}
+.js .ap.entro{opacity:1;transform:none;transition:opacity .7s ease,transform .8s cubic-bezier(.16,1,.3,1);
+  transition-delay:calc(var(--i,0) * 90ms)}
+
+.pildora{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;
+  border-radius:99px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;text-decoration:none;
+  border:1.5px solid currentColor}
+.pildora.llena-h{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
+.pildora.llena-n{background:var(--negro);color:var(--hueso);border-color:var(--negro)}
+.pildora svg{width:14px;height:14px;flex:none}
+
+/* la cinta que corre con el dedo */
+.cinta{overflow:hidden;white-space:nowrap;pointer-events:none;padding:11px 0;
+  font-family:var(--titulos);font-stretch:125%;font-weight:900;font-style:italic;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.cinta span{display:inline-block;will-change:transform}
+.cinta.h{background:var(--hueso);color:var(--negro)}
+.cinta.n{background:var(--negro);color:var(--hueso);border-block:1px solid #2a2a2a}
+.cinta b{color:var(--acento);font-weight:900;padding:0 .5em}
+.cinta.h b{color:var(--negro)}
+
+/* ══════════ 1 · la entrada (hace de sobre) ══════════ */
+html:not(.js) #sobre{display:none}
+#sobre{position:fixed;inset:0;z-index:50;background:#000;color:var(--hueso);overflow:hidden}
+/* de la entrada a la portada va un CRUCE: una se apaga mientras la otra se enciende */
+/* la entrada se apaga un poco ANTES de que la portada termine de encenderse: si van parejas, en un teléfono lento se ve un instante la entrada todavía firme encima */
+#sobre.abierto{opacity:0;transform:scale(1.06);transition:opacity .42s ease-out,transform .62s ease;pointer-events:none}
+#portada{transition:opacity .62s ease}
+html.cerrado #portada{opacity:0}
+.golpes{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+.golpes span{grid-area:1/1;font-family:var(--titulos);font-stretch:125%;font-weight:900;font-style:italic;text-transform:uppercase;
+  letter-spacing:-.03em;line-height:1;opacity:0;font-size:calc(var(--u) * var(--s))}
+.destello{position:absolute;inset:0;z-index:4;background:var(--hueso);mix-blend-mode:difference;opacity:0;pointer-events:none}
+/* LA ENTRADA DE EMMA, segundo a segundo (los golpes de `intro()` y el
+   lienzo `ESTALLIDO` usan estos mismos tiempos):
+   0,25 "13" · 0,95 "03" · 1,65 "27", con la pantalla dada vuelta en cada
+   uno · 2,3 baja la bola de espejos y llena todo de luces · 4,3 estalla ·
+   4,8 los espejitos vuelven y arman el nombre · 5,9 ya es la letra ·
+   6,9 el nombre se aplasta y salta "Quince" */
+.golpes span{font-style:normal}
+#sobre.va .golpes span{animation:golpe .68s cubic-bezier(.2,.9,.2,1) both}
+#sobre.va .golpes span:nth-child(1){animation-delay:.25s}
+#sobre.va .golpes span:nth-child(2){animation-delay:.95s}
+#sobre.va .golpes span:nth-child(3){animation-delay:1.65s}
+#estallido{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+/* el fogonazo del estallido: uno solo */
+.flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+#sobre.va .flash{animation:disparo .55s 4.28s ease-out both}
+@keyframes disparo{0%{opacity:0} 6%{opacity:.95} 100%{opacity:0}}
+/* LOS FOGONAZOS (24/11/2026, mirando la referencia cuadro por cuadro: la
+   pantalla entera se da vuelta, negro a blanco, mientras pasa cada
+   palabra). La referencia lo hace 8 a 12 veces por segundo; ACÁ VAN COMO
+   MUCHO 3 POR SEGUNDO, que es el tope que no dispara convulsiones en
+   gente con epilepsia fotosensible (la invitación la abren abuelos,
+   chicos, todos). Con "menos movimiento" no hay ninguno. */
+#sobre.va .destello{animation:destello .16s .3s linear both,destello .16s 1s linear,destello .22s 1.7s linear}
+@keyframes golpe{
+  0%{opacity:0;transform:rotate(-7deg) scale(2.7);filter:blur(14px)}
+  16%{opacity:1;transform:rotate(-7deg) scale(1);filter:blur(0)}
+  82%{opacity:1;transform:rotate(-7deg) scale(.95)}
+  100%{opacity:0;transform:rotate(-7deg) scale(.9)}
+}
+@keyframes destello{0%{opacity:0} 4%{opacity:1} 55%{opacity:1} 60%{opacity:0} 100%{opacity:0}}
+
+.tapa{position:relative;z-index:3;width:var(--col);height:100%;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 18px) var(--m) calc(env(safe-area-inset-bottom) + 22px)}
+#sobre.va .tapa{animation:aparece .5s 5.75s both}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+.tapa .fila{position:relative;z-index:1}
+.tapa .mini{color:var(--hueso);background:#000;padding:4px 6px;margin:-4px -6px}
+.tapa-centro{margin:auto 0 0;position:relative;z-index:1}
+.goo{display:grid;font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;letter-spacing:-.04em;line-height:.9;
+  padding:.1em 0 .06em}
+.goo span{grid-area:1/1;align-self:center;justify-self:start;white-space:nowrap;line-height:1.1}
+/* las letras de la entrada NO se tocan: agrandadas e invisibles mientras
+   saltan, tapaban el botón de "Entrar a la fiesta" y el toque no entraba */
+.goo,.goo span{pointer-events:none}
+.goo .a{font-size:calc(var(--u) * 22)}
+.goo .b{font-size:calc(var(--u) * 17);opacity:0}   /* las dos las ajusta el JS al ancho */
+/* el nombre se APLASTA y salta la otra palabra, y vuelve. Pasa UNA vez.
+   Antes era un derretido (desenfoque + contraste alto) y en el iPhone se
+   veía como una mancha gris borrosa: Safari no aplica el contraste del
+   padre mientras el hijo anima su desenfoque. Ahora es solo transform y
+   opacidad, que andan igual en todos lados. */
+#sobre.va .goo.liquido{color:#fff}
+.goo .a{transform-origin:0 100%}
+.goo .b{transform-origin:20% 70%}
+#sobre.va .goo .a{animation:derriteA 4.4s 6.9s both}
+#sobre.va .goo .b{animation:derriteB 4.4s 6.9s both}
+@keyframes derriteA{
+  0%{transform:none;opacity:1} 12%{transform:scale(.94,1.12)} 21%{transform:scale(1.35,0);opacity:1} 22%,66%{transform:scale(1.35,0);opacity:0}
+  67%{transform:scale(1.35,0);opacity:1} 76%{transform:scale(.94,1.12)} 84%,100%{transform:none;opacity:1}
+}
+@keyframes derriteB{
+  0%,21%{transform:scale(2.6) rotate(-8deg);opacity:0} 29%{transform:scale(.9) rotate(2deg);opacity:1}
+  35%,58%{transform:none;opacity:1} 63%{transform:scale(1.12);opacity:1} 67%,100%{transform:scale(0);opacity:0}
+}
+#abrir{margin-top:22px;min-height:52px;padding:0 26px;border:1.5px solid var(--hueso);border-radius:99px;
+  font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;display:inline-flex;align-items:center;gap:12px;
+  color:var(--hueso);background:#000}
+#abrir svg{width:16px;height:16px}
+#sobre.va #abrir svg{animation:empuja .7s 6.3s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes empuja{0%{transform:translateX(-10px);opacity:0}100%{transform:none;opacity:1}}
+.tapa-pie{margin-top:calc(var(--u)*16);position:relative;z-index:1}
+
+/* la espera: sin un toque el navegador no deja sonar nada, así que la
+   entrada arranca con el dedo. El latido pasa tres veces y se queda. */
+.toca{position:absolute;inset:0;z-index:5;display:none;place-items:center;pointer-events:none}
+#sobre.espera .toca{display:grid}
+#sobre.espera .tapa{opacity:0}
+#empezar{pointer-events:auto;display:grid;justify-items:center;gap:16px;padding:28px;color:var(--hueso)}
+#empezar .aro{width:86px;height:86px;border:1.5px solid var(--hueso);border-radius:50%;display:grid;place-items:center;animation:latido 1.5s ease-in-out 3}
+#empezar .aro svg{width:26px;height:26px;margin-left:5px}
+#empezar b{font-size:11px;letter-spacing:.26em;text-transform:uppercase;font-weight:700}
+#empezar small{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris-n);margin-top:-8px}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+#sonido{position:fixed;z-index:70;right:max(12px,calc((100vw - var(--col)) / 2 + 12px));bottom:calc(env(safe-area-inset-bottom) + 14px);
+  width:46px;height:46px;border-radius:50%;background:#000;color:var(--hueso);border:1.5px solid var(--hueso);display:grid;place-items:center}
+#sonido svg{width:20px;height:20px}
+#sonido .raya{display:none}
+#sonido[aria-pressed="true"] .raya{display:block}
+#sonido[aria-pressed="true"] .onda{display:none}
+
+/* ══════════ 2 · la portada ══════════ */
+#portada{padding-top:calc(env(safe-area-inset-top) + 22px);padding-bottom:0}
+#portada .tit{margin-top:calc(var(--u)*9)}
+.quien-es{margin-top:calc(var(--u)*8);border-top:1.5px solid var(--negro);padding-top:14px}
+.quien-es strong{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:17px;letter-spacing:.01em;line-height:1.15;display:block}
+.cuenta{display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(var(--u)*6);border-top:1px solid rgba(10,10,10,.28)}
+.cuenta div{padding:14px 0 16px;border-right:1px solid rgba(10,10,10,.28);text-align:center}
+.cuenta div:last-child{border-right:0}
+.cuenta b{display:block;font-weight:300;font-size:calc(var(--u)*11.5);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.cuenta .mini{margin-top:8px;letter-spacing:.16em;font-size:9.5px}
+.noche{position:relative;background:var(--negro);color:var(--hueso);margin:0 calc(var(--m) * -1);height:calc(var(--u)*128);overflow:hidden}
+.noche canvas{position:absolute;left:0;top:-6%;width:100%;height:112%;pointer-events:none;will-change:transform}
+.noche .hora{position:absolute;left:var(--m);top:calc(var(--u)*5);font-weight:300;font-size:calc(var(--u)*17);line-height:1;letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;background:var(--negro);padding-right:.1em}
+.noche .abajo{position:absolute;left:var(--m);bottom:calc(var(--u)*6);background:var(--negro);padding:6px 8px 6px 0}
+.noche .lado{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*8);writing-mode:vertical-rl;background:var(--negro);padding:6px 0}
+.noche .abajo.mini,.noche .lado.mini{color:var(--hueso-2)}
+
+/* ══════════ 3 · guardá la fecha ══════════ */
+#calendario{margin-top:calc(var(--u)*10)}
+#calendario .mes{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;display:flex;justify-content:space-between;
+  border-bottom:1px solid #3a3a3a;padding-bottom:12px}
+#calendario table{width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed}
+#calendario th{font-size:10px;letter-spacing:.14em;color:var(--gris-n);font-weight:500;padding:10px 0}
+#calendario td{text-align:center;font-size:17px;font-weight:300;height:calc(var(--u)*12.4);position:relative;color:var(--hueso-2);
+  font-variant-numeric:tabular-nums}
+#calendario td.elDia{color:var(--hueso);font-weight:700;font-size:20px}
+#calendario td.elDia svg{position:absolute;left:50%;top:50%;width:calc(var(--u)*11.6);height:calc(var(--u)*11.6);
+  transform:translate(-50%,-50%) rotate(-8deg);overflow:visible;pointer-events:none}
+#calendario td.elDia path{fill:none;stroke:var(--acento);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:0}
+.js #calendario td.elDia path{stroke-dashoffset:240}
+.js #calendario.entro td.elDia path{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s .5s cubic-bezier(.6,0,.2,1)}
+.cuando{margin-top:calc(var(--u)*7);display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.cuando strong{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:19px;line-height:1.15;display:block}
+
+/* ══════════ 4 · dónde ══════════ */
+.lugar{margin-top:calc(var(--u)*7);border-top:1.5px solid var(--negro);padding-top:14px}
+.lugar strong{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:22px;line-height:1.1;display:block}
+.lugar span{display:block;font-size:15px;margin-top:4px}
+/* EL MAPA: un plano de noche dibujado (no es el plano real: el dato cierto
+   es el botón). Al bajar se ACUESTA como si se apoyara en una mesa, la
+   ruta se va dibujando con el dedo y un punto de luz la recorre hasta el
+   pin. Las cuadras se prenden de a una, como ventanas. */
+.mapa{position:relative;background:var(--negro);color:var(--hueso);margin:calc(var(--u)*8) calc(var(--m) * -1) calc(var(--u) * -18);
+  height:calc(var(--u)*124);overflow:hidden;perspective:calc(var(--u)*160);perspective-origin:50% 0}
+.mapa .plano{position:absolute;inset:-8% -14% 0;transform-origin:50% 100%;will-change:transform;pointer-events:none}
+.mapa .plano>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapa .calles path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mapa .calles .fino{stroke:#3F4042;stroke-width:1}
+.mapa .calles .grueso{stroke:#797A7C;stroke-width:2.4}
+/* overflow:hidden no recorta un <text> de SVG: es para que la prueba no mida la caja de un renglón GIRADO */
+.mapa .nombres text{overflow:hidden;font-family:var(--mono);font-size:6.6px;letter-spacing:.14em;fill:#97989A;text-anchor:middle}
+.mapa .ruta-fondo{fill:none;stroke:#393A3C;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 7}
+.mapa .ruta{fill:none;stroke:var(--acento);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.mapa .auto{fill:#fff}
+.mapa .halo{fill:url(#haloG)}
+.mapa .pin{fill:var(--acento)}
+.mapa .pin-c{fill:var(--negro)}
+.mapa .aro{fill:none;stroke:var(--acento);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.mapa.entro .aro{animation:aro 1.6s .5s ease-out 2}
+.mapa.entro .aro+.aro{animation-delay:1.3s}
+@keyframes aro{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.mapa .aca{position:absolute;left:calc(var(--u)*47);top:calc(var(--u)*27);background:var(--negro);padding:6px 8px;color:var(--hueso);
+  border:1px solid #454648;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.mapa .aca.llego{opacity:1;transform:none}
+.mapa .aca b{display:block;font-family:var(--titulos);font-stretch:125%;font-weight:900;font-size:13px;letter-spacing:.02em;margin-top:2px}
+.mapa .rosa{position:absolute;right:calc(var(--m) - 4px);top:calc(var(--u)*6);width:44px;height:44px;color:var(--hueso-2);pointer-events:none}
+.mapa .botones{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--u)*7);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.mapa .botones .pildora{background:var(--negro)}
+.mapa .botones .pildora.llena-h{background:var(--hueso)}
+.mapa .coords{position:absolute;left:calc(var(--m) + 30px);top:calc(var(--u)*6);background:var(--negro);padding:4px 6px;color:var(--gris-n)}
+.plan .acto{color:var(--gris-n);margin-bottom:4px;letter-spacing:.16em}
+.mapa .mas{left:var(--m);top:calc(var(--u)*6);color:var(--gris-n)}
+
+/* ══════════ 5 · la trivia ══════════ */
+#trivia .tit{margin-bottom:calc(var(--u)*7)}
+.t-caja{border-top:1.5px solid var(--negro);padding-top:14px;min-height:calc(var(--u)*92)}
+.t-preg{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:21px;line-height:1.12;margin:10px 0 18px;letter-spacing:-.01em}
+.t-opc{display:grid;gap:10px}
+.t-opc button{min-height:50px;border:1.5px solid var(--negro);border-radius:99px;padding:8px 20px;text-align:left;font-size:13px;
+  letter-spacing:.08em;text-transform:uppercase;font-weight:500;display:flex;gap:14px;align-items:center;color:var(--negro);
+  transition:background .25s,color .25s,transform .25s}
+.t-opc button small{font-size:10px;font-weight:700;letter-spacing:.1em}
+.t-opc button.era{background:var(--negro);color:var(--hueso)}
+.t-opc button.no{text-decoration:line-through;opacity:.55;transform:translateX(8px)}
+.t-opc button:disabled{cursor:default}
+.t-sig{margin-top:16px;width:100%}
+.t-fin b{display:block;font-family:var(--titulos);font-stretch:125%;font-weight:900;font-size:calc(var(--u)*34);line-height:.9;letter-spacing:-.05em;margin:10px 0 12px}
+
+/* ══════════ 6 · el plan ══════════ */
+.plan{position:relative;margin-top:calc(var(--u)*10);list-style:none}
+.plan li{display:grid;grid-template-columns:calc(var(--u)*27) 1fr;gap:calc(var(--u)*9);padding:0 0 calc(var(--u)*11);position:relative}
+.plan li:last-child{padding-bottom:0}
+.plan time{font-weight:300;font-size:calc(var(--u)*8.6);line-height:1;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.plan h3{font-family:var(--titulos);font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:17px;line-height:1.15}
+.plan p{font-size:14px;color:var(--hueso-2);margin-top:5px;line-height:1.45}
+.plan li::after{content:"";position:absolute;left:calc(var(--u)*31.5 - 5px);top:calc(var(--u)*2.6);width:10px;height:10px;border-radius:50%;
+  background:var(--negro);border:1.5px solid var(--hueso);z-index:1}
+.riel{position:absolute;left:calc(var(--u)*31.5 - .5px);top:calc(var(--u)*3);bottom:calc(var(--u)*6);width:1px;background:#333;pointer-events:none}
+.riel i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleY(1)}
+
+/* ══════════ 7 · dress code ══════════ */
+.placa{display:inline-block;background:var(--negro);color:var(--hueso);font-family:var(--titulos);font-stretch:125%;font-weight:900;font-style:italic;
+  text-transform:uppercase;font-size:calc(var(--u)*7.4);line-height:1;padding:.42em .6em .4em;transform:rotate(-3deg);margin:calc(var(--u)*9) 0 calc(var(--u)*7) -4px}
+/* la zapatilla: se dibuja sola y después salta con el dedo */
+.percha{position:absolute;right:calc(var(--u)*-1);top:calc(var(--u)*80);width:calc(var(--u)*40);pointer-events:none}
+.percha svg{display:block;width:100%;overflow:visible}
+.percha path{fill:none;stroke:var(--negro);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.js .percha path{stroke-dashoffset:1}
+.js .percha.ap.entro path{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s .3s cubic-bezier(.6,0,.2,1)}
+#dress .cuerpo{max-width:58%}
+/* las palabras del baile: entran de costado con el dedo */
+.bailar{margin-top:calc(var(--u)*10);font-family:var(--titulos);font-stretch:125%;font-weight:900;font-style:italic;text-transform:uppercase;
+  line-height:.92;letter-spacing:-.03em;font-size:calc(var(--u)*10.5);pointer-events:none}
+.bailar span{display:block;white-space:nowrap;will-change:transform}
+.bailar span:nth-child(2){text-align:right}
+.bailar .caja{text-align:right}
+.bailar .caja b{display:inline-block;background:var(--negro);color:var(--hueso);padding:.04em .16em 0;font-weight:900;transform:rotate(-2deg)}
+
+/* ══════════ las escenas atadas al dedo ══════════
+   Una sección alta con una caja PEGADA (sticky) adentro: mientras se baja,
+   la caja queda quieta y lo de adentro se mueve según cuánto se bajó.
+   Sin sticky (un iPhone viejo) la caja pasa de largo y se ve igual. */
+.escena{overflow:visible;padding-bottom:0}
+@supports (overflow:clip){ .escena{overflow:clip} }
+.fijo{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+#quince{height:calc(100vh * 3.2)}
+#quince .fijo{align-items:stretch;text-align:center;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 15vh);
+  margin:0 calc(var(--m) * -1);padding-left:var(--m);padding-right:var(--m)}
+/* EL 18 CON MÁS IMPACTO (pedido del dueño, 02/12/2026): al bajar corre
+   un contador gigante del 01 al 14 mientras miles de puntos de plata
+   vuelan desde afuera y arman el 18. Cuando se completa: fogonazo, la
+   pantalla tiembla, sale una onda, golpe grave y cae "Quince" con
+   "años" a mano. Al seguir bajando, el 18 estalla hacia la cámara.
+   Todo atado al dedo: si se sube, se desarma y se puede volver a ver. */
+#ocho{position:absolute;left:50%;top:44%;width:calc(var(--col) * 1.05);height:calc(var(--col) * 1.05);margin:calc(var(--col) * -.525) 0 0 calc(var(--col) * -.525);
+  pointer-events:none;will-change:transform;transform-origin:50% 53%}
+.halo15{position:absolute;left:50%;top:44%;width:calc(var(--col) * 1.3);height:calc(var(--col) * 1.3);margin:calc(var(--col) * -.65) 0 0 calc(var(--col) * -.65);
+  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.3) 0,rgba(200,204,210,.12) 38%,transparent 66%);opacity:0;pointer-events:none}
+.cuenta15{position:absolute;left:0;right:0;top:44%;margin-top:calc(var(--col) * -.27);text-align:center;font-family:var(--titulos);font-stretch:125%;font-weight:900;
+  font-size:calc(var(--col) * .46);line-height:1.1;letter-spacing:-.05em;color:var(--hueso);pointer-events:none;opacity:0;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(255,255,255,.4)}
+.cuenta15.ve{opacity:1}
+.cuenta15.pop{animation:pop15 .24s cubic-bezier(.2,.9,.2,1)}
+@keyframes pop15{from{transform:scale(1.4);filter:blur(4px);opacity:.4}to{transform:none;filter:none;opacity:1}}
+.onda15{position:absolute;left:50%;top:44%;width:calc(var(--col) * .5);height:calc(var(--col) * .5);margin:calc(var(--col) * -.25) 0 0 calc(var(--col) * -.25);
+  border:2px solid #E2E3E5;border-radius:50%;opacity:0;pointer-events:none}
+.flash15{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+#fijo15.pum .onda15{animation:onda15 1s ease-out}
+#fijo15.pum .flash15{animation:flash15 .4s ease-out}
+#fijo15.pum{animation:tiembla .5s linear}
+@keyframes onda15{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(3.4)}}
+@keyframes flash15{0%{opacity:.92}100%{opacity:0}}
+@keyframes tiembla{0%,100%{transform:none}12%{transform:translate(-9px,5px)}25%{transform:translate(8px,-6px)}38%{transform:translate(-6px,-4px)}
+  52%{transform:translate(5px,4px)}66%{transform:translate(-3px,2px)}82%{transform:translate(2px,-1px)}}
+#quince .anos.fr{position:absolute;z-index:1;right:calc(var(--u)*8);top:calc(44% + var(--col) * .16);font-family:var(--mano);font-size:calc(var(--u)*24);line-height:1;
+  color:#E8E9EB;transform:rotate(-9deg) translateY(20px);text-shadow:0 0 18px rgba(8,9,10,.9),0 0 4px rgba(8,9,10,.9)}
+#quince .anos.fr.vis{transform:rotate(-9deg)}
+#quince .tit.golpe15{transform:scale(.3);transition:opacity .2s,transform .55s cubic-bezier(.3,1.5,.5,1)}
+#quince .tit.golpe15.vis{transform:none}
+#quince .fr{position:relative;z-index:1;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
+#quince .fr.vis{opacity:1;transform:none}
+#quince .fr.mini{align-self:center;background:var(--noche);padding:6px 10px;color:var(--hueso-2)}
+#quince .fr.arriba{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 14vh);margin-left:-60px;width:120px}
+#quince .tit{background:var(--noche);margin:0 calc(var(--m) * -1);padding:.08em var(--m) .02em}
+#quince .abajo-f{margin-top:12px}
+#quince .dedo{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--gris-n);transition:opacity .4s}
+#quince .dedo.fuera{opacity:0}
+#quince .dedo svg{display:block;width:16px;height:16px;margin:6px auto 0}
+
+#rollo{height:calc(100vh * 2.8)}
+#rollo .fijo{justify-content:center;padding-top:calc(env(safe-area-inset-top) + 10px)}
+#rollo .tit{margin-top:10px}
+.ventana{position:relative;margin:calc(var(--u)*7) calc(var(--m) * -1) 0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ventana::-webkit-scrollbar{display:none}
+.ventana{overscroll-behavior-x:contain}
+/* la tira de película: negra, con sus agujeritos arriba y abajo */
+.tira{pointer-events:none;display:flex;gap:calc(var(--u)*3);width:max-content;padding:calc(var(--u)*7) calc(var(--col) * .2);background:#000;position:relative;will-change:transform;
+  background-image:radial-gradient(circle at 50% 50%,#202123 0 34%,transparent 36%),radial-gradient(circle at 50% 50%,#202123 0 34%,transparent 36%);
+  background-size:calc(var(--u)*4.4) calc(var(--u)*4.4);background-repeat:repeat-x;background-position:0 calc(var(--u)*1.3),0 calc(100% - var(--u)*1.3)}
+.tira figure{flex:none;width:calc(var(--col) * .6);margin:0;position:relative;opacity:0;transition:opacity .5s,transform .45s cubic-bezier(.2,.9,.2,1)}
+.tira figure.lista{opacity:1}
+.tira img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 30%;filter:grayscale(1) contrast(1.1) brightness(.72);transition:filter .45s}
+.tira figure.foco{transform:scale(1.06)}
+.tira figure.foco img{filter:none}
+.tira figcaption{position:absolute;left:0;right:0;top:calc(var(--u) * -5.6);font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#97989A;
+  display:flex;justify-content:space-between}
+/* los mandos del rollo: flechas para tocar, el contador y la salida
+   (pedido del dueño: "por si alguna persona grande no se da cuenta que
+   hay que deslizar para arriba") */
+.mando{display:flex;align-items:center;gap:10px;margin-top:calc(var(--u)*5)}
+.mando .contador{flex:1;margin:0}
+.flecha{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--hueso-2);color:var(--hueso);display:grid;place-items:center;background:var(--negro)}
+.flecha svg{width:18px;height:18px}
+.flecha:disabled{opacity:.35;cursor:default}
+.seguir{align-self:center;margin-top:calc(var(--u)*5);background:var(--negro)}
+.pista{text-align:center;margin-top:10px;color:var(--gris-n)}
+.contador{display:flex;justify-content:space-between;align-items:center;margin-top:calc(var(--u)*6)}
+.contador .barra{flex:1;height:1px;background:#323335;margin:0 14px;position:relative}
+.contador .barra i{position:absolute;inset:0;background:var(--acento);transform-origin:0 0;transform:scaleX(0)}
+
+/* los dos recuerdos del cierre: polaroids que se acomodan con el dedo */
+.recuerdos{position:relative;height:calc(var(--u)*96);margin:calc(var(--u)*4) 0 calc(var(--u)*2)}
+.recuerdos figure{position:absolute;width:calc(var(--u)*54);margin:0;background:#F4F5F7;padding:calc(var(--u)*2.2) calc(var(--u)*2.2) calc(var(--u)*10);
+  box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:0;transition:opacity .6s;will-change:transform}
+.recuerdos figure.lista{opacity:1}
+.recuerdos figure:nth-child(1){left:0;top:calc(var(--u)*4)}
+.recuerdos figure:nth-child(2){right:0;top:calc(var(--u)*30)}
+.recuerdos img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 25%}
+.recuerdos figcaption{position:absolute;left:0;right:0;bottom:calc(var(--u)*1.6);text-align:center;font-family:var(--mano);font-size:calc(var(--u)*8);line-height:1;color:#232426}
+
+
+/* ══════════ 8b · ¡Vos elegís la música! (como el de Julieta) ══════════ */
+.disco-ic{width:calc(var(--u)*16);height:calc(var(--u)*16);margin-top:calc(var(--u)*6);color:var(--hueso)}
+.disco-ic svg{width:100%;height:100%;display:block}
+.js .disco-ic.entro svg{animation:gira 2.4s cubic-bezier(.2,.8,.2,1) 1 both}
+@keyframes gira{from{transform:rotate(-200deg)}to{transform:none}}
+#musica .cuerpo{margin-top:calc(var(--u)*5);color:var(--hueso-2)}
+.form-c{margin-top:calc(var(--u)*7);border-top:1.5px solid var(--hueso);position:relative}
+.form-c label{display:block;margin:20px 0 4px;font:500 10.5px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--hueso-2)}
+.form-c input[type=text]{display:block;width:100%;min-height:52px;padding:10px 2px;background:transparent;color:var(--hueso);border:0;border-bottom:1.5px solid var(--hueso-2);
+  border-radius:0;font:400 17px/1.4 var(--texto-f);outline:0;appearance:none;-webkit-appearance:none}
+.form-c input::placeholder{color:var(--gris-n);opacity:1}
+.form-c input:focus-visible{border-bottom-width:3px;border-bottom-color:var(--hueso)}
+.form-c input.trampa{position:absolute!important;left:-9999px!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;border:0!important;margin:0!important;opacity:0!important;pointer-events:none!important}
+.form-c .pildora{width:100%;margin-top:26px;cursor:pointer}
+.form-c .pildora[disabled]{opacity:.6;cursor:default}
+.c-msg{margin-top:14px;font-size:15px;font-weight:500;min-height:1.5em}
+.c-msg.mal{text-decoration:underline;font-weight:700}
+.c-msg.ok{font-weight:700}
+#musica .gracias{margin-top:18px;color:var(--gris-n)}
+
+/* ══════════ 9 · la confirmación ══════════ */
+#confirmar .cuerpo{margin-top:calc(var(--u)*6)}
+#rsvp{margin-top:26px;border-top:1.5px solid var(--negro)}
+.campo{margin-top:22px}
+.campo>label,.persona .quien{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.campo input[type=text],.campo select,.campo textarea{width:100%;min-height:50px;border:0;border-bottom:1.5px solid var(--negro);border-radius:0;
+  background:transparent;color:var(--negro);font:400 17px/1.4 var(--texto-f);padding:10px 2px;outline:0;appearance:none;-webkit-appearance:none}
+.campo textarea{resize:vertical;min-height:92px}
+.campo select{background-image:linear-gradient(45deg,transparent 50%,var(--negro) 50%),linear-gradient(135deg,var(--negro) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 55%,calc(100% - 8px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:30px}
+.campo input:focus-visible,.campo select:focus-visible,.campo textarea:focus-visible{border-bottom-width:3px}
+.campo ::placeholder{color:var(--gris-h);opacity:1}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.radios label{position:relative;min-height:60px;border:1.5px solid var(--negro);display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:13px;letter-spacing:.04em;padding:8px;cursor:pointer;
+  transition:background .2s,color .2s}
+.radios input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.radios label.elegida{background:var(--negro);color:var(--hueso)}
+.persona{margin-top:26px;padding-top:6px;border-top:1px dashed var(--negro)}
+.persona .quien{margin-top:16px;margin-bottom:0}
+.aviso-datos{margin-top:26px;font-size:13.5px;line-height:1.55}
+.aviso-datos summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.aviso-datos a{display:inline-block;padding:13px 0;font-weight:700}
+#enviar{margin-top:18px;width:100%;min-height:60px;background:var(--negro);color:var(--hueso);font-family:var(--titulos);font-weight:900;
+  text-transform:uppercase;font-size:16px;letter-spacing:.06em}
+#enviar:disabled{opacity:.6}
+.aviso{margin-top:14px;font-size:15px;font-weight:500;min-height:1.5em}
+.aviso.mal{font-weight:700;text-decoration:underline}
+.aviso.bien{font-weight:700}
+.ya-fue{margin-top:26px;border:1.5px solid var(--negro);padding:22px}
+.ya-fue .ante{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.ya-nom{font-family:var(--titulos);font-weight:900;text-transform:uppercase;font-size:26px;line-height:1.05;margin:8px 0 10px}
+.btn.hueco{margin-top:14px;min-height:48px;padding:0 20px;border:1.5px solid var(--negro);border-radius:99px;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;font-weight:700;color:var(--negro)}
+
+/* ══════════ 10 · el regalo (solo si hay alias) ══════════ */
+.alias-caja{margin-top:calc(var(--u)*8);border:1.5px solid var(--hueso);padding:20px}
+.alias-caja b{display:block;font-family:var(--titulos);font-stretch:125%;font-weight:900;font-size:22px;margin:6px 0 4px;word-break:break-all}
+.alias-caja .pildora{margin-top:14px}
+.alias-caja .cbu{margin-top:20px;padding-top:18px;border-top:1px solid var(--gris-n)}
+.alias-caja .cbu b{font-family:var(--mono);font-weight:500;font-size:17px;letter-spacing:.04em}
+#regalo .cuerpo{margin-top:calc(var(--u)*6);color:var(--hueso-2)}
+
+/* la trivia va sobre azul noche: cada bloque con su propia tinta */
+#trivia.azul .t-caja{border-top-color:var(--hueso)}
+#trivia.azul .t-opc button{border-color:var(--hueso-2);color:var(--hueso)}
+#trivia.azul .t-opc button.era{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
+#trivia.azul .pildora.llena-n{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
+#trivia.azul .t-fin b{color:var(--hueso)}
+
+/* ══════════ 11 · el cierre ══════════ */
+#cierre{padding-bottom:0}
+#cierre .tit{color:var(--hueso-2);position:relative;z-index:1}
+.nos{position:relative}
+.ahi{position:absolute;z-index:2;right:calc(var(--u)*2);top:calc(var(--u)*40);font-family:var(--mano);font-size:calc(var(--u)*36);line-height:.7;
+  color:var(--acento);transform:rotate(-9deg);pointer-events:none;background:transparent}
+.js .ahi{clip-path:inset(-20% 100% -20% -10%)}
+.js .tit.entro ~ .ahi{clip-path:inset(-20% -10% -20% -10%);transition:clip-path 1s .75s cubic-bezier(.6,0,.2,1)}
+.final{position:relative;margin:calc(var(--u)*8) calc(var(--m) * -1) 0;height:calc(var(--u)*92);overflow:hidden}
+.final canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.firma-fin{position:relative;z-index:1;margin-top:calc(var(--u)*24)}
+#pie{background:var(--negro);color:var(--gris-n);padding:26px var(--m) calc(env(safe-area-inset-bottom) + 30px);text-align:center;font-size:12px}
+.firma a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--hueso);text-decoration:none;font-weight:700;letter-spacing:.04em}
+.ico-wsp{width:18px;height:18px}
+.muestra{margin-top:6px;letter-spacing:.16em;text-transform:uppercase;font-size:10px}
+
+/* ══════════ lo propio de Emma ══════════ */
+/* la letra de cromo: la luz (`--luz`, de 0 a 100) la mueve el dedo. El
+   color de atrás es plata para el que no sepa recortar el fondo. */
+.cromo{color:#D3D7DC;background-image:linear-gradient(105deg,rgba(255,255,255,0) 42%,#fff 50%,rgba(255,255,255,0) 58%),var(--cromo);
+  background-size:320% 100%,100% 100%;background-position:calc(var(--luz,0) * 1%) 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.06em}   /* el aire de la derecha: con las letras apretadas el recorte se comía la última */
+/* la plata cepillada: fondo claro con SU tinta (negra: 7,9:1 en lo más oscuro) */
+.metal{color:var(--negro);background-color:#C6CACF;background-image:repeating-linear-gradient(91deg,rgba(255,255,255,.13) 0 1px,rgba(0,0,0,.03) 1px 3px),
+  linear-gradient(118deg,#A6ABB2 0%,#ECEEF0 20%,#B9BEC4 41%,#F8F9FA 60%,#ADB2B9 80%,#E2E5E8 100%)}
+.metal .mini,.metal .cuerpo{color:var(--negro)}
+.metal #calendario .mes{border-color:var(--negro)}
+.metal #calendario th{color:var(--negro)}
+.metal #calendario td{color:#17191B;font-weight:400}
+.metal #calendario td.elDia{color:var(--hueso);font-weight:700}
+/* el círculo es el fondo del propio número, no un dibujo atrás: así el 13 siempre trae su tinta */
+.metal #calendario td.elDia b{position:relative;z-index:1;display:inline-grid;place-items:center;width:calc(var(--u)*10.4);height:calc(var(--u)*10.4);border-radius:50%;background:var(--negro)}
+.js .metal #calendario td.elDia b{transform:scale(0)}
+.js .metal #calendario.entro td.elDia b{transform:none;transition:transform .6s .5s cubic-bezier(.3,1.7,.5,1)}
+.metal #calendario td.elDia path{stroke:var(--negro);stroke-width:2}
+#regalo.metal .cuerpo{color:var(--negro)}
+.metal .alias-caja{border-color:var(--negro);background:var(--negro);color:var(--hueso)}
+.metal .alias-caja .mini{color:var(--hueso-2)}
+/* la portada, de noche */
+#portada .quien-es{border-color:var(--hueso)}
+#portada .cuenta,#portada .cuenta div{border-color:rgba(244,245,246,.28)}
+#portada .tit{letter-spacing:-.05em}
+/* LA CORDILLERA: cinco dibujos de puntos, uno adelante del otro; cada
+   uno se mueve a su ritmo con el dedo y la luna sale de atrás del cerro */
+.noche{height:calc(var(--u)*150);margin-top:calc(var(--u)*4)}
+.noche canvas{top:0;height:100%}
+.noche #lago{top:auto;bottom:0;height:24%}
+.noche #luna{left:auto;right:4%;top:9%;width:44%;height:auto;aspect-ratio:1}
+.noche .hora,.noche .abajo{z-index:2}
+.noche .hora{background:none;top:calc(var(--u)*9)}
+.noche .abajo{background:none;top:calc(var(--u)*29);bottom:auto}
+.fugaz{position:absolute;left:8%;top:44%;width:34%;height:1.5px;background:linear-gradient(90deg,transparent,#fff);opacity:0;transform:rotate(-24deg);pointer-events:none}
+.noche.entro .fugaz{animation:fugaz 1.1s 1.1s ease-out 1}
+@keyframes fugaz{0%{opacity:0;transform:rotate(-24deg) translateX(-40%) scaleX(.2)}25%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(170%) scaleX(1)}}
+/* el blazer: se dibuja solo y después se hamaca en la percha con el dedo */
+#dress .percha{position:relative;right:auto;top:auto;width:calc(var(--u)*56);margin:calc(var(--u)*6) auto 0}
+#dress .percha svg{transform-origin:50% 4%}
+#dress .placa{margin-bottom:0;font-size:calc(var(--u)*5.9);white-space:nowrap}
+.js #dress .placa.ap.entro{transform:rotate(-3deg)}
+.cuando strong{margin-top:6px}
+/* el agua del lago, a rayitas */
+.mapa .olas{fill:none;stroke:#43474C;stroke-width:1}
+.mapa .costa{fill:none;stroke:#8E949B;stroke-width:1.4}
+.mapa .nombres .lago-n{font-size:9px;letter-spacing:.3em;fill:#C6CACF;stroke:#08090A;stroke-width:5;paint-order:stroke}
+/* la bola grande del final */
+.final{height:calc(var(--u)*104);margin-top:calc(var(--u)*4)}
+.final #bolaFin{left:50%;top:0;width:calc(var(--u)*104);height:calc(var(--u)*104);margin-left:calc(var(--u)*-52)}
+.final .hilo-f{position:absolute;left:50%;top:0;width:1px;height:33%;background:linear-gradient(transparent,#C6CACF)}
+.firma-fin{margin-top:calc(var(--u)*21)}
+
+/* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .golpes,.destello,.flash,#estallido{display:none}
+  .js .metal #calendario td.elDia b{transform:none}
+  .js .ap,.js .tit .ln>i,.js .titila{opacity:1;transform:none}
+  .js .ahi{clip-path:none}
+  .js #calendario td.elDia path,.js .percha path{stroke-dashoffset:0}
+  #quince,#rollo{height:auto}
+  .fijo{position:relative;height:auto;min-height:0;padding:calc(var(--u)*8) 0}
+  #ocho{position:relative;left:auto;top:auto;margin:0 auto;width:100%;height:calc(var(--col) * .9)}
+  .cuenta15,.onda15,.flash15{display:none}
+  .halo15{opacity:.6}
+  #quince .anos{position:relative;right:auto;top:auto;align-self:flex-end;margin-top:-10px}
+  #quince .fr{opacity:1;transform:none}
+  #quince .tit{margin-top:0}
+  #quince .dedo{display:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="grano" aria-hidden="true"></div>
+
+<!-- ══════════ 1 · la entrada ══════════ -->
+<div id="sobre">
+  <canvas id="estallido" aria-hidden="true"></canvas>
+  <div class="golpes" aria-hidden="true">
+    <span class="cromo" style="--s:46">13</span>
+    <span class="cromo" style="--s:46">03</span>
+    <span class="cromo" style="--s:46">27</span>
+  </div>
+  <div class="flash" aria-hidden="true"></div>
+  <div class="destello" aria-hidden="true"></div>
+  <div class="toca">
+    <button id="empezar" type="button">
+      <span class="aro"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2l17 10L4 22z"/></svg></span>
+      <b>Tocá para empezar</b>
+      <small>Con sonido</small>
+    </button>
+  </div>
+  <div class="tapa">
+    <div class="fila">
+      <p class="mini">Save the date<br>Mis 15</p>
+      <p class="mini der" id="tapaFecha"></p>
+    </div>
+    <div class="tapa-centro">
+      <p class="goo liquido" aria-label="Emma"><span class="a elNom cromo" aria-hidden="true">Emma</span><span class="b cromo" aria-hidden="true">Quince</span></p>
+      <button id="abrir" type="button">Entrar a la fiesta
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+    <div class="fila tapa-pie">
+      <p class="mini" id="tapaCiudad"></p>
+    </div>
+  </div>
+</div>
+
+<div class="repro"><button id="sonido" class="play" type="button" hidden aria-label="Pausar la música" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="raya" d="M17 9l5 6M22 9l-5 6"/>
+  </svg>
+</button></div>
+
+<main id="papel">
+
+  <!-- ══════════ 2 · la portada ══════════ -->
+  <section class="seccion negra" id="portada">
+    <div class="fila">
+      <p class="mini">Save the date<br>Mis 15</p>
+      <p class="mini der">N.º 015<br>Prohibido faltar</p>
+    </div>
+    <h1 class="tit" id="titPortada" aria-label="Emma, mis 15">
+      <span class="ln" style="--f:46;--i:0"><i class="cromo">Em</i></span>
+      <span class="ln" style="--f:46;--i:1"><i class="cromo">ma</i></span>
+    </h1>
+    <div class="quien-es fila ap">
+      <strong>Guardá<br>la fecha</strong>
+      <p class="mini der" id="portFecha"></p>
+    </div>
+    <div class="cuenta ap" aria-label="Cuánto falta">
+      <div><b id="cD">0</b><p class="mini">Días</p></div>
+      <div><b id="cH">00</b><p class="mini">Horas</p></div>
+      <div><b id="cM">00</b><p class="mini">Min</p></div>
+      <div><b id="cS">00</b><p class="mini">Seg</p></div>
+    </div>
+    <div class="noche ap" id="noche">
+      <canvas id="cielo" aria-hidden="true"></canvas>
+      <i class="fugaz" aria-hidden="true"></i>
+      <canvas id="luna" aria-hidden="true"></canvas>
+      <canvas id="cerroA" aria-hidden="true"></canvas>
+      <canvas id="cerroB" aria-hidden="true"></canvas>
+      <canvas id="lago" aria-hidden="true"></canvas>
+      <p class="hora" id="laHora"></p>
+      <p class="mini abajo">Quince se cumplen una vez.<br>Y te quiero ahí.</p>
+    </div>
+  </section>
+
+  <div class="cinta h" aria-hidden="true"><span data-desliza="-0.5" id="cinta1"></span></div>
+
+  <!-- ══════════ 2b · el 18: se acerca, se queda y se atraviesa ══════════ -->
+  <section class="seccion negra escena" id="quince">
+    <div class="fijo" id="fijo15">
+      <span class="halo15" id="halo15" aria-hidden="true"></span>
+      <canvas id="ocho" aria-hidden="true"></canvas>
+      <p class="cuenta15" id="cuenta15" aria-hidden="true">01</p>
+      <span class="onda15" aria-hidden="true"></span>
+      <span class="flash15" aria-hidden="true"></span>
+      <p class="mini fr arriba" data-de=".03">Emma cumple</p>
+      <p class="anos fr" data-de=".5" aria-hidden="true">años</p>
+      <h2 class="tit fr golpe15" data-de=".46" aria-label="Quince años">
+        <span class="ln" style="--f:13;--i:0"><i>Quince</i></span>
+      </h2>
+      <p class="mini fr abajo-f" data-de=".52">Y se festeja a lo grande</p>
+      <p class="mini dedo" aria-hidden="true">Deslizá
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v13M3 9l5 5 5-5"/></svg></p>
+    </div>
+  </section>
+
+  <!-- ══════════ 2c · el rollo: las fotos corren de costado ══════════ -->
+  <section class="seccion negra escena" id="rollo">
+    <div class="fijo">
+      <div class="fila ap"><p class="mini">Rollo 01 · Archivo familiar</p><p class="mini der">Revelado<br>para la ocasión</p></div>
+      <h2 class="tit"><span class="ln" style="--f:14"><i>Rebobinemos</i></span></h2>
+      <div class="ventana" id="ventana"><div class="tira" id="tira"></div></div>
+      <p class="mini pista">Deslizá de costado o seguí bajando</p>
+      <div class="mando">
+        <button type="button" class="flecha" id="rolloAnt" aria-label="Foto anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5"/></svg></button>
+        <div class="contador mini" aria-hidden="true"><span id="cuadro">01</span><span class="barra"><i id="barra"></i></span><span id="cuadros">09</span></div>
+        <button type="button" class="flecha" id="rolloSig" aria-label="Foto siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button>
+      </div>
+      <button type="button" class="pildora seguir" id="rolloSeguir">Seguir bajando
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 1v13M3 9l5 5 5-5"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ══════════ 3 · guardá la fecha ══════════ -->
+  <section class="seccion metal" id="sFecha">
+    <p class="mini ap">Anotalo ya</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:17;--i:0"><i>Guardá</i></span>
+      <span class="ln" style="--f:15;--i:1"><i>la fecha</i></span>
+    </h2>
+    <div id="calendario" class="ap"></div>
+    <div class="cuando ap">
+      <div><p class="mini">Es el</p><strong id="cuando"></strong></div>
+      <span id="agendarAca"></span>
+    </div>
+  </section>
+
+  <!-- ══════════ 4 · dónde ══════════ -->
+  <section class="seccion hueso" id="donde">
+    <div class="fila ap"><p class="mini">La dirección</p><p class="mini der">Llegá a tiempo:<br>la entrada no se repite</p></div>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:23"><i>Dónde</i></span></h2>
+    <div class="lugar ap">
+      <strong id="lugar"></strong>
+      <span id="calle"></span>
+    </div>
+    <div class="mapa ap" id="mapa">
+      <div class="plano" id="plano" aria-hidden="true">
+        <svg viewBox="0 0 360 374" preserveAspectRatio="xMidYMid slice">
+          <defs><radialGradient id="haloG"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+          <!-- LAS CALLES DE VERDAD alrededor de España 415 (OpenStreetMap,
+               bajadas una vez el 30/12/2026 y guardadas acá: la página no llama
+               a ningún servicio de mapas). Arriba, la costa del Nahuel Huapi. -->
+          <clipPath id="agua"><path d="M-47 108L32 115L79 126L137 133L188 140L251 142L305 140L368 137L387 123L407 110L438 101L501 106L618 113L560 -60L-120 -60z"/></clipPath>
+          <path class="olas" clip-path="url(#agua)" d="M-80 -40h29M-30 -40h24M20 -40h26M63 -40h31M111 -40h28M151 -40h20M188 -40h7M217 -40h16M246 -40h21M289 -40h18M327 -40h29M370 -40h11M401 -40h13M435 -40h26M-67 -33h20M-15 -33h26M48 -33h18M86 -33h28M135 -33h11M155 -33h10M200 -33h21M254 -33h15M282 -33h22M322 -33h10M362 -33h7M406 -33h27M-71 -26h10M-35 -26h17M20 -26h22M77 -26h12M126 -26h30M166 -26h20M208 -26h14M237 -26h22M284 -26h19M323 -26h6M343 -26h17M386 -26h27M429 -26h19M-89 -19h7M-60 -19h20M-13 -19h27M52 -19h19M90 -19h20M119 -19h14M161 -19h18M206 -19h10M255 -19h24M295 -19h13M322 -19h9M341 -19h14M371 -19h12M412 -19h9M-70 -12h5M-45 -12h30M27 -12h27M93 -12h14M148 -12h14M189 -12h22M244 -12h22M288 -12h28M334 -12h13M387 -12h18M423 -12h6M-81 -5h15M-49 -5h13M0 -5h30M42 -5h13M71 -5h17M100 -5h16M139 -5h22M184 -5h26M225 -5h16M274 -5h14M313 -5h31M367 -5h19M408 -5h14M-79 2h12M-34 2h10M-11 2h24M35 2h10M73 2h9M97 2h24M158 2h7M192 2h25M258 2h18M309 2h6M339 2h9M375 2h10M419 2h25M-71 9h6M-47 9h24M-0 9h13M32 9h25M90 9h30M141 9h17M176 9h22M215 9h25M259 9h12M302 9h30M369 9h30M437 9h5M-89 16h14M-41 16h22M-3 16h12M18 16h30M75 16h14M98 16h20M152 16h11M192 16h24M254 16h9M290 16h14M327 16h21M358 16h28M399 16h22M-80 23h8M-36 23h28M28 23h17M69 23h6M108 23h13M137 23h21M170 23h7M208 23h14M242 23h22M294 23h24M348 23h13M393 23h26M436 23h7M-76 30h8M-52 30h10M-29 30h17M12 30h11M51 30h7M91 30h10M128 30h24M180 30h30M249 30h13M302 30h17M336 30h11M377 30h11M421 30h13M-81 37h15M-36 37h12M-6 37h26M56 37h26M120 37h6M147 37h29M206 37h29M275 37h22M309 37h16M342 37h18M392 37h14M428 37h8M-68 44h17M-35 44h30M36 44h21M77 44h7M125 44h10M145 44h7M177 44h24M231 44h29M301 44h16M334 44h9M370 44h25M405 44h25M-69 51h19M-9 51h15M23 51h30M68 51h12M99 51h17M130 51h21M185 51h30M231 51h21M262 51h25M314 51h29M379 51h19M430 51h30M-75 58h7M-42 58h14M-20 58h24M28 58h25M82 58h13M132 58h25M166 58h28M209 58h20M249 58h5M273 58h14M326 58h25M378 58h10M399 58h28M-67 65h11M-20 65h14M19 65h18M68 65h10M91 65h29M133 65h29M196 65h21M249 65h7M268 65h22M322 65h6M354 65h17M386 65h6M428 65h19M-82 72h27M-31 72h24M21 72h10M65 72h9M90 72h15M119 72h15M151 72h15M193 72h15M218 72h27M263 72h15M297 72h15M349 72h30M395 72h22M433 72h31M-68 79h9M-44 79h21M-13 79h20M29 79h24M87 79h21M129 79h28M197 79h20M237 79h10M278 79h25M313 79h7M345 79h20M378 79h7M419 79h8M-89 86h8M-50 86h15M5 86h12M29 86h29M76 86h16M119 86h24M184 86h16M220 86h30M291 86h6M336 86h7M376 86h28M422 86h23M-87 93h22M-49 93h7M-0 93h27M36 93h30M101 93h17M138 93h10M182 93h8M199 93h8M246 93h23M280 93h5M296 93h9M334 93h19M390 93h8M411 93h7M-66 100h18M-15 100h9M36 100h25M97 100h15M149 100h23M185 100h25M237 100h6M277 100h8M310 100h15M352 100h20M400 100h29M-87 107h28M-20 107h18M39 107h20M82 107h17M118 107h8M139 107h12M179 107h9M209 107h23M246 107h26M302 107h28M366 107h11M404 107h17M434 107h30M-63 114h26M4 114h17M61 114h26M101 114h18M143 114h30M205 114h10M228 114h8M262 114h11M290 114h15M315 114h23M362 114h30M424 114h30M-66 121h8M-29 121h28M19 121h24M78 121h29M135 121h21M194 121h19M241 121h19M301 121h9M343 121h15M377 121h9M402 121h8M418 121h31M-61 128h22M-17 128h26M22 128h31M71 128h8M91 128h8M108 128h24M158 128h6M185 128h17M214 128h10M247 128h29M300 128h8M329 128h31M379 128h28M-81 135h24M-47 135h26M-11 135h10M18 135h20M58 135h28M127 135h19M176 135h15M203 135h29M257 135h29M303 135h23M337 135h9M369 135h28M416 135h17M-65 142h15M-38 142h12M15 142h30M72 142h17M102 142h22M137 142h22M201 142h23M248 142h22M303 142h26M349 142h13M397 142h25M-85 149h15M-45 149h13M6 149h27M61 149h16M96 149h30M153 149h23M188 149h28M234 149h7M263 149h20M319 149h11M346 149h7M364 149h29M428 149h12M-60 156h13M-24 156h20M12 156h9M56 156h11M100 156h20M133 156h30M194 156h18M242 156h6M286 156h23M331 156h13M354 156h22M389 156h9M440 156h7M-82 163h26M-20 163h16M5 163h6M36 163h13M84 163h10M135 163h28M185 163h17M237 163h16M287 163h8M324 163h5M343 163h23M392 163h20M437 163h21M-62 170h27M-19 170h6M5 170h22M38 170h28M88 170h8M115 170h26M150 170h23M202 170h12M252 170h18M309 170h24M352 170h10M373 170h30M421 170h10"/>
+          <path class="costa" d="M-47 108L32 115L79 126L137 133L188 140L251 142L305 140L368 137L387 123L407 110L438 101L501 106L618 113"/>
+          <g class="calles"><path class="fino" d="M36 375L45 391L51 401L54 410L56 417L58 433L57 442L56 452L50 472L28 539L3 619L3 620L-0 629M127 402L136 446L138 463L139 473L137 502L137 507L137 512L131 542L127 557L121 571L114 587L108 600L106 602L105 604L96 620L79 641L52 669L47 675M346 478L345 473L343 465L336 433L334 419L330 408L326 399L321 392L315 384L305 374L295 367L286 361L276 356M405 404L402 407L398 409L396 412L392 417L378 437L357 467M466 413L459 412L447 410L427 407L414 406L405 404M-52 348L-35 372L-30 382L-26 392L-25 398L-24 407L-27 421L-35 447L-55 514L-72 567M85 332L94 334L107 336L135 344L149 349L161 354L178 362L195 372L209 382L231 402M191 333L205 346L211 355L216 363L222 372L226 381L229 391L231 402L233 414L233 419L232 423L230 433M310 330L311 333L312 336L315 341L318 346L322 350L325 353L330 355L335 358L341 359L347 360L450 373L460 374M473 367L465 372L460 374L448 381L423 395L405 404M-96 289L-87 290L-18 314L-5 317L15 319L42 321L51 322L66 327L85 332M85 332L97 343L108 356L114 365L118 372L122 380L124 387L127 402M276 356L249 350L231 345L191 333L164 317L150 310L47 277L7 259L-28 241M313 309L312 314L311 327L310 330L308 335L305 339L302 342L298 347L292 351L286 354L281 356L276 356M-28 241L-47 231L-64 220L-69 214L-72 208L-72 202L-72 197L-71 193L-69 189M62 178L65 182L71 185L132 211L139 213L238 233L246 235L254 237L259 238L262 239L269 241L270 241L277 244L283 246L290 249L297 253L314 262L327 269M313 309L314 302L315 299L316 292L318 286L320 281L322 276L325 272L327 269L331 265L336 260L342 256L347 253L353 251L358 248L360 248L366 247L370 246L374 246L382 246L392 247L398 248L405 249M405 249L437 253L439 254L456 257L460 257L467 258L470 259L482 260L485 261L487 260L488 258L489 256L489 256L490 251L491 246L491 243L491 241L490 239L488 238L474 236L455 234L442 232M332 193L332 196L332 200L331 206L330 213L329 219L327 223L314 262M405 249L407 247L408 242L416 193L417 189L417 184M128 213L119 251"/><path class="grueso" d="M-251 338L-247 336L-243 336L-196 338L-185 338L-140 335L-129 335L-118 335L-110 336L-101 337L-52 348L36 375L127 402M230 433L222 431L219 430L127 402M450 327L438 326L426 324L398 321L394 320M394 320L390 319L387 319L322 310L313 309L307 307L303 306L301 306L291 303L211 280L163 266L134 258L126 256L118 254L113 252L110 251L101 248L75 240L57 235L1 218L-6 215L-15 213L-23 210L-31 207M-50 199L-44 202L-40 204L-36 206L-31 207M62 178L73 179L79 179L80 179L91 178L97 178L118 178L139 179L144 179L153 180L182 184L184 184L189 185L210 188L211 189L231 192L243 194L244 194L256 194L273 195L295 195L315 194L326 193L332 193L339 193L359 192L417 189L420 189L463 189L477 189L507 190M62 178L41 179L35 180L30 180L13 180L-0 181L-27 181M508 183L498 183L477 184L462 184L420 184L417 184L408 185L340 188L332 188L326 189L295 190L275 189L254 189L244 189L244 189L231 187L212 184L190 180L185 179L161 176L144 174L141 173L122 173L102 173L91 173L85 173L80 174L70 175L62 178"/></g>
+          <g class="nombres"><text transform="translate(244 234) rotate(12)" dy="-3.5">ESPAÑA</text><text transform="translate(231 285) rotate(16)" dy="-3.5">AV. SAN MARTÍN</text><text transform="translate(149 171) rotate(3)" dy="-3.5">AV. J. M. DE ROSAS</text><text transform="translate(108 296) rotate(18)" dy="-3.5">SALTA</text><text transform="translate(357 248) rotate(-8)" dy="-3.5">LIBERTAD</text><text transform="translate(119 340) rotate(14)" dy="-3.5">TUCUMÁN</text><text class="lago-n" x="180" y="96">LAGO NAHUEL HUAPI</text></g>
+          <!-- la ruta va por calles reales y en su mano: la costanera (Av. Rosas)
+               hacia el oeste, y España de vuelta hasta el salón -->
+          <path class="ruta-fondo" d="M508 183L498 183L477 184L462 184L420 184L417 184L408 185L340 188L332 188L326 189L295 190L275 189L254 189L244 189L244 189L231 187L212 184L190 180L185 179L161 176L144 174L141 173L122 173L102 173L91 173L85 173L80 174L70 175L62 178L65 182L71 185L132 211L139 213L190 223"/>
+          <path class="ruta" id="ruta" d="M508 183L498 183L477 184L462 184L420 184L417 184L408 185L340 188L332 188L326 189L295 190L275 189L254 189L244 189L244 189L231 187L212 184L190 180L185 179L161 176L144 174L141 173L122 173L102 173L91 173L85 173L80 174L70 175L62 178L65 182L71 185L132 211L139 213L190 223"/>
+          <circle class="halo" id="halo" cx="508" cy="183" r="16"/>
+          <circle class="auto" id="auto" cx="508" cy="183" r="4.5"/>
+          <circle class="aro" cx="190" cy="223" r="12"/>
+          <circle class="aro" cx="190" cy="223" r="12"/>
+          <path class="pin" id="pinMapa" d="M190 223c-8-11-13-17-13-24a13 13 0 1 1 26 0c0 7-5 13-13 24z"/>
+          <circle class="pin-c" cx="190" cy="199" r="4.8"/>
+        </svg>
+      </div>
+      <svg class="rosa" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="22" cy="24" r="13"/><path d="M22 13l4 11-4 11-4-11z" fill="currentColor" fill-opacity=".25"/><path d="M19 1h0M18 8V1l6 7V1"/></svg>
+      <span class="mas" aria-hidden="true"></span>
+      <p class="mini aca" id="aca">La fiesta es acá<b id="acaLugar"></b></p>
+      <div class="botones" id="mapaAca"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 5 · la trivia ══════════ -->
+  <section class="seccion azul" id="trivia">
+    <p class="mini ap">Antes de venir, un examen</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:11;--i:0"><i>¿Quién conoce</i></span>
+      <span class="ln" style="--f:13;--i:1"><i>más a <span class="elNom">Emma</span>?</i></span>
+    </h2>
+    <div class="t-caja ap" id="tCaja"></div>
+  </section>
+
+  <!-- ══════════ 6 · el plan ══════════ -->
+  <section class="seccion negra" id="plan">
+    <div class="fila ap"><p class="mini">Minuto a minuto</p><p class="mini der">Sujeto a<br>ganas de bailar</p></div>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>El plan</i></span></h2>
+    <ol class="plan" id="elPlan"></ol>
+  </section>
+
+  <!-- ══════════ 7 · dress code ══════════ -->
+  <section class="seccion hueso" id="dress">
+    <p class="mini ap">Cómo venir</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:23;--i:0"><i>Dress</i></span>
+      <span class="ln" style="--f:25;--i:1"><i>code</i></span>
+    </h2>
+    <div class="percha ap" aria-hidden="true"><svg viewBox="0 0 200 232" id="zapa">
+      <path pathLength="1" d="M100 32c0-7 9-7 9-15 0-6-5-9-9-9s-9 3-9 9"/>
+      <path pathLength="1" d="M100 32L46 58M100 32l54 26"/>
+      <path pathLength="1" d="M76 44C58 50 40 56 32 66 20 84 14 130 10 186l24 6c4-30 8-56 12-74M124 44c18 6 36 12 44 22 12 18 18 64 22 120l-24 6c-4-30-8-56-12-74"/>
+      <path pathLength="1" d="M46 118c2 36 0 70-4 100 18 6 36 7 56 5M154 118c-2 36 0 70 4 100-18 6-40 8-60 5V138"/>
+      <path pathLength="1" d="M76 44L62 74l14 6-6 10 28 48M124 44l14 30-14 6 6 10-32 48"/>
+      <path pathLength="1" d="M76 44c8 10 16 14 24 16 8-2 16-6 24-16M100 60l-9 9 9 8 9-8zM96 77l-5 34M104 77l6 32"/>
+      <path pathLength="1" d="M52 172l28 3M120 175l28-3M122 104l18-3"/>
+      <path pathLength="1" d="M105 150a2.4 2.4 0 1 0 .1 0M105 178a2.4 2.4 0 1 0 .1 0"/>
+    </svg></div>
+    <p class="placa ap" id="dressTitulo"></p>
+    <p class="cuerpo ap" id="dressTexto"></p>
+    <div class="bailar" aria-hidden="true">
+      <span data-corre="-1">A bailar</span>
+      <span class="caja" data-corre="1"><b>toda</b></span>
+      <span data-corre="-1">la noche</span>
+    </div>
+  </section>
+
+
+  <!-- ══════════ 8b · ¡Vos elegís la música! ══════════ -->
+  <section class="seccion azul" id="musica">
+    <p class="mini ap">Tu canción, en mi noche</p>
+    <h2 class="tit" style="margin-top:14px">
+      <span class="ln" style="--f:17;--i:0"><i>Vos elegís</i></span>
+      <span class="ln" style="--f:15;--i:1"><i>la música</i></span>
+    </h2>
+    <div class="disco-ic ap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="4.5"/><path d="M12 24a12 12 0 0 1 12-12M36 24a12 12 0 0 1-12 12"/></svg></div>
+    <p class="cuerpo ap">Quiero saber qué canciones te gustaría escuchar en mi fiesta. Mandame la tuya y la sumo a la lista de la noche.</p>
+    <form id="formCancion" class="form-c ap" novalidate autocomplete="off">
+      <label for="fCancion">Nombre de la canción</label>
+      <input id="fCancion" name="cancion" type="text" maxlength="80" required placeholder="Ej. De música ligera" autocomplete="off">
+      <label for="fArtista">Artista</label>
+      <input id="fArtista" name="artista" type="text" maxlength="60" required placeholder="Ej. Soda Stereo" autocomplete="off">
+      <label for="fQuien">Tu nombre (opcional)</label>
+      <input id="fQuien" name="quien" type="text" maxlength="40" placeholder="¿Quién la recomienda?" autocomplete="given-name">
+      <input id="fWeb" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trampa">
+      <button class="pildora llena-h" id="enviarCancion" type="submit">Enviar mi canción</button>
+      <p class="c-msg" id="cMsg" role="status" aria-live="polite"></p>
+    </form>
+    <p class="mini ap" style="margin-top:18px">¡Gracias por ayudarme a crear la banda sonora de la noche!</p>
+  </section>
+
+  <div class="cinta n" aria-hidden="true"><span data-desliza="0.5" id="cinta2"></span></div>
+
+  <!-- ══════════ 9 · la confirmación ══════════ -->
+  <section class="seccion hueso" id="confirmar">
+    <div class="fila ap"><p class="mini">Cuento con vos</p><p class="mini der" id="hasta"></p></div>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:21"><i>¿Venís?</i></span></h2>
+    <p class="cuerpo ap">Quiero que estés en mis 15. Decime que sí.</p>
+
+    <div class="ya-fue ap" id="yaFue" hidden></div>
+
+    <form id="rsvp" class="ap" novalidate>
+      <div class="campo">
+        <label for="fNombre">Nombre y apellido</label>
+        <input id="fNombre" name="Nombre" type="text" autocomplete="name" required>
+      </div>
+
+      <div class="campo">
+        <label id="lblAsiste">¿Vas a asistir?</label>
+        <div class="radios" role="radiogroup" aria-labelledby="lblAsiste">
+          <label><input type="radio" name="Confirma" value="Sí"> Ahí voy</label>
+          <label><input type="radio" name="Confirma" value="No"> No puedo</label>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="fLugares">¿Cuántos son?</label>
+        <select id="fLugares" name="Cuántos">
+          <option>1</option><option>2</option><option>3</option>
+          <option>4</option><option>5</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="fComida">¿Algún requerimiento en tu comida?</label>
+        <select id="fComida" name="Comida"></select>
+        <input id="fComidaOtro" type="text" placeholder="Contanos cuál"
+               style="margin-top:10px;display:none" aria-label="Qué comida">
+      </div>
+
+      <div id="acomp"></div>
+
+      <div class="campo">
+        <label for="fTema">Un tema que no puede faltar</label>
+        <input id="fTema" name="Canción" type="text" placeholder="Para la lista de la noche">
+      </div>
+
+      <!-- El mensaje sigue a la vista aunque contesten que no. -->
+      <div class="campo">
+        <label for="fMensaje">Un mensaje para <span class="elNom"></span></label>
+        <textarea id="fMensaje" name="Mensaje" rows="3" maxlength="500"
+                  placeholder="Un deseo, algo que le quieras decir…"></textarea>
+      </div>
+
+      <details class="aviso-datos">
+        <summary>Qué pasa con lo que escribís acá</summary>
+        <p>Lo que ponés se usa <b>solo para organizar la fiesta</b>: saber cuántos
+        son, armar las mesas, pasarle al salón las comidas especiales y darle a
+        <span class="elNom"></span> los mensajes que le dejen.
+        La lista la tiene <b><span class="elNom"></span> y su familia</b>, que son quienes organizan;
+        Click Eterno solo la guarda por su cuenta y orden.
+        Contestar es <b>voluntario</b> —podés confirmar sin decir nada de la
+        comida ni de la música— y la lista <b>se borra cuando pasa la fiesta</b>.
+        Si querés que borremos lo tuyo antes, escribinos a
+        <a href="mailto:clicketernoeventos@gmail.com">clicketernoeventos@gmail.com</a>.</p>
+      </details>
+
+      <button id="enviar" type="submit">Confirmar</button>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- ══════════ 10 · el regalo: solo con alias ══════════ -->
+  <section class="seccion metal" id="regalo" hidden>
+    <p class="mini ap">Si querés hacerme un regalo</p>
+    <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>Regalo</i></span></h2>
+    <p class="cuerpo ap" id="regaloFrase"></p>
+    <div class="alias-caja ap">
+      <p class="mini">Alias para transferir</p>
+      <b id="alias"></b>
+      <p class="mini" id="titular"></p>
+      <button class="pildora" type="button" id="copiar"><span id="copiarTxt">Copiar alias</span></button>
+      <div class="cbu" id="cbuCaja">
+        <p class="mini">CVU</p>
+        <b id="cbu"></b>
+        <button class="pildora" type="button" id="copiarCbu"><span id="copiarCbuTxt">Copiar CVU</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 11 · el cierre ══════════ -->
+  <section class="seccion negra" id="cierre">
+    <p class="mini ap">Ahora te toca a vos.</p>
+    <div class="recuerdos" id="recuerdos" aria-hidden="true"></div>
+    <div class="nos">
+      <h2 class="tit" style="margin-top:14px" aria-label="Nos vemos ahí">
+        <span class="ln" style="--f:30;--i:0"><i>Nos</i></span>
+        <span class="ln" style="--f:19;--i:1"><i>vemos</i></span>
+      </h2>
+      <p class="ahi" aria-hidden="true">ahí</p>
+    </div>
+    <div class="fila firma-fin ap">
+      <p class="mini">Te espero,<br><span class="elNom">Emma</span></p>
+      <p class="mini der" id="cierreFecha"></p>
+    </div>
+    <div class="final" aria-hidden="true"><span class="hilo-f"></span><canvas id="bolaFin"></canvas></div>
+  </section>
+
+  <footer id="pie">
+    <p class="firma"><a href="https://clicketerno.com.ar" target="_blank" rel="noopener">Hecha por Click Eterno</a></p>
+  </footer>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   LO ÚNICO QUE SE TOCA
+   Save the date de los 15 de Emma (30/12/2026).
+   `fiesta` va con la zona de Rosario escrita (−03:00) y el día sale de
+   la CADENA, no de `new Date(...)`.
+   Un campo vacío no se dibuja.
+   ═══════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  quien: "Emma",
+  fiesta: "2027-03-13T21:00:00-03:00",
+  ciudad: "San Carlos de Bariloche",
+  folio: "Emma / 15 / 2027",
+  coordenadas: "41.1330° S · 71.3150° O",   // España 415 (OpenStreetMap)
+  confirmarHasta: "",                        // falta: la clienta no lo mandó
+  lugar: "BEC",
+  calle: "España 415, San Carlos de Bariloche",
+  mapa: "https://www.google.com/maps/search/?api=1&query=BEC+Bariloche+Eventos+y+Convenciones%2C+Espa%C3%B1a+415%2C+San+Carlos+de+Bariloche",
+  llegar: "https://www.google.com/maps/dir/?api=1&destination=BEC+Bariloche+Eventos+y+Convenciones%2C+Espa%C3%B1a+415%2C+San+Carlos+de+Bariloche",
+  dressTitulo: "Elegante sport",
+  dressTexto: "",
+  plan: [],
+  trivia: [],
+  /* LAS FOTOS: todavía no llegaron. Al poner los archivos acá aparece sola
+     cada sección: `rollo` es la tira que corre de costado ("Rebobinemos",
+     de 4 fotos para arriba) y `recuerdos` son dos polaroids en el cierre. */
+  rollo: [],
+  recuerdos: [],
+  /* La canción que mandó la clienta (30 s). Empieza con el toque de "Entrar" y arranca de lleno, así que
+     `entra` es el primer golpe (medido: 0,6 s). */
+  cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: .6 },
+  regaloFrase: "Lo más importante es que estés. Si además querés hacerme un regalo, te dejo mi alias.",
+  canciones: false,
+  alias: "Emma.cvu",
+  cbu: "",
+  titular: "",                               // falta pedirlo
+  evento: "",
+  endpoint: ""                               // falta la planilla de la fiesta
+};
+
+const $  = (s, d) => (d || document).querySelector(s);
+const $$ = (s, d) => [...(d || document).querySelectorAll(s)];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.classList.add('js');
+const menosMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ══════════ la fecha, leída de la cadena ══════════ */
+const MESES   = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS_S  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const F = (function(){
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(CONFIG.fiesta || '');
+  if (!m) return null;
+  const f = { anio:+m[1], mes:+m[2], dia:+m[3], hora: m[4] ? m[4] + ':' + m[5] : '' };
+  f.semana = DIAS_S[new Date(f.anio, f.mes-1, f.dia).getDay()];
+  f.corta  = String(f.dia).padStart(2,'0') + '.' + String(f.mes).padStart(2,'0') + '.' + f.anio;
+  return f;
+})();
+const SEMILLA = (String(CONFIG.fiesta).replace(/\D/g,'').slice(0,8) | 0) || 15;
+function azar(s){ return function(){ s |= 0; s = s + 0x6D2B79F5 | 0;
+  let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const picado = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7 + SEMILLA % 97) * 43758.5453; return s - Math.floor(s); };
+
+/* ══════════ lo que sale de CONFIG ══════════ */
+(function(){
+  const pon = (q, t, html) => { const n = $(q); if (!n) return;
+    if (!t) { n.remove(); return; } if (html) n.innerHTML = t; else n.textContent = t; };
+  $$('.elNom').forEach(n => n.textContent = CONFIG.quien);
+  const goo = $('.goo'); if (goo) goo.setAttribute('aria-label', CONFIG.quien);
+  pon('#tapaFecha', F ? esc(F.corta) + '<br>' + esc(F.semana) : '', true);
+  pon('#tapaCiudad', CONFIG.ciudad);
+  pon('#portFecha', F ? esc(F.semana + ' ' + F.corta) + (F.hora ? '<br>' + esc(F.hora + ' h') : '') : '', true);
+  pon('#laHora', F && F.hora);
+  pon('#cuando', F ? F.semana + ' ' + F.dia + ' de ' + MESES[F.mes-1] + (F.hora ? '<br>' + F.hora + ' h' : '') : '', true);
+  pon('#cierreFecha', F ? esc(F.corta) + (CONFIG.lugar ? '<br>' + esc(CONFIG.lugar) : '') : '', true);
+  pon('#lugar', CONFIG.lugar);
+  pon('#calle', CONFIG.calle);
+  if (!CONFIG.lugar && !CONFIG.calle){ const d = $('#donde'); if (d) d.remove(); }
+  pon('#hasta', CONFIG.confirmarHasta ? 'Confirmá antes del<br>' + esc(CONFIG.confirmarHasta) : '', true);
+  pon('#dressTexto', CONFIG.dressTexto);
+  if (CONFIG.dressTitulo) $('#dressTitulo').textContent = CONFIG.dressTitulo;
+  else { const d = $('#dress'); if (d) d.remove(); }
+
+  const flecha = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7"/></svg>';
+  /* el mapa: "Cómo llegar" abre el recorrido desde donde esté el invitado */
+  const bot = $('#mapaAca');
+  if (bot){
+    let h = '';
+    if (CONFIG.llegar) h += '<a class="pildora llena-h" target="_blank" rel="noopener" href="' + esc(CONFIG.llegar) + '">Cómo llegar' + flecha + '</a>';
+    if (CONFIG.mapa)   h += '<a class="pildora" target="_blank" rel="noopener" href="' + esc(CONFIG.mapa) + '">Ver en Maps' + flecha + '</a>';
+    if (h) bot.innerHTML = h; else bot.remove();
+  }
+  pon('#acaLugar', CONFIG.lugar);
+  if (CONFIG.alias){
+    $('#regalo').hidden = false;
+    $('#alias').textContent = CONFIG.alias;
+    pon('#titular', CONFIG.titular ? 'A nombre de ' + CONFIG.titular : '');
+    pon('#regaloFrase', CONFIG.regaloFrase);
+    $('#copiar').addEventListener('click', async () => {
+      try{ await navigator.clipboard.writeText(CONFIG.alias); $('#copiarTxt').textContent = 'Copiado'; }
+      catch(e){ $('#copiarTxt').textContent = 'Mantené apretado el alias para copiarlo'; }
+    });
+    if (CONFIG.cbu){
+      $('#cbu').textContent = CONFIG.cbu;
+      $('#copiarCbu').addEventListener('click', async () => {
+        try{ await navigator.clipboard.writeText(CONFIG.cbu); $('#copiarCbuTxt').textContent = 'Copiado'; }
+        catch(e){ $('#copiarCbuTxt').textContent = 'Mantené apretado el CVU para copiarlo'; }
+      });
+    } else $('#cbuCaja').remove();
+  } else { const r = $('#regalo'); if (r) r.remove(); }
+  pon('#cineFecha', F ? esc(F.corta) + (CONFIG.lugar ? '<br>' + esc(CONFIG.lugar) : '') : '', true);
+  /* Agendar: Google Calendar pide el INSTANTE en UTC, y acá sí va
+     toISOString: no es "qué día es" sino "cuándo empieza". */
+  if (F && F.hora && $('#agendarAca')){
+    const ini = new Date(CONFIG.fiesta), fin = new Date(ini.getTime() + 6 * 3600e3);
+    const z = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+    $('#agendarAca').outerHTML = '<a class="pildora" target="_blank" rel="noopener" href="' +
+      esc('https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Los 15 de ' + CONFIG.quien) +
+          '&dates=' + z(ini) + '/' + z(fin) +
+          '&location=' + encodeURIComponent([CONFIG.lugar, CONFIG.calle].filter(Boolean).join(', '))) +
+      '">Agendar' + flecha + '</a>';
+  }
+
+  const cinta = (F ? F.corta : '') + '<b>✦</b>Los 15 de ' + esc(CONFIG.quien) + '<b>✦</b>Save the date<b>✦</b>' + esc(CONFIG.lugar) + '<b>✦</b>';
+  $$('.cinta span').forEach(s => s.innerHTML = cinta.repeat(8));
+
+  const plan = $('#elPlan');
+  if (plan){
+    if (!CONFIG.plan || !CONFIG.plan.length) $('#plan').remove();
+    else plan.innerHTML = '<span class="riel" aria-hidden="true"><i id="rielI"></i></span>' +
+      CONFIG.plan.map((x, i) => '<li class="ap" style="--i:' + (i % 3) + '"><time>' + esc(x.h) + '</time><div><h3>' + esc(x.t) + '</h3>' +
+        (x.d ? '<p>' + esc(x.d) + '</p>' : '') + '</div></li>').join('');
+  }
+
+})();
+
+/* ══════════ las fotos ══════════
+   Las <img> las crea el JS y cada marco se ve recién cuando su foto
+   cargó: una que no llega no deja un marco blanco vacío. */
+const foto = (fig, src, alt) => { const im = new Image(); im.decoding = 'async'; im.alt = alt || '';
+  im.onload = () => fig.classList.add('lista'); im.src = src; fig.prepend(im); };
+(function(){
+  /* el rollo */
+  const tira = $('#tira'), R = CONFIG.rollo || [];
+  if (tira){
+    if (!R.length) $('#rollo').remove();
+    else {
+      R.forEach((src, i) => { const f = document.createElement('figure');
+        f.innerHTML = '<figcaption><span>' + String(i + 1).padStart(2, '0') + 'A</span><span>◂ ' + esc(CONFIG.quien) + '</span></figcaption>';
+        foto(f, src, CONFIG.quien + ', foto ' + (i + 1)); tira.appendChild(f); });
+      const c = $('#cuadros'); if (c) c.textContent = String(R.length).padStart(2, '0');
+    }
+  }
+  /* los dos recuerdos del cierre */
+  const rec = $('#recuerdos'), M = CONFIG.recuerdos || [];
+  if (rec){
+    if (!M.length) rec.remove();
+    else M.slice(0, 2).forEach((src, i) => { const f = document.createElement('figure');
+      f.innerHTML = '<figcaption>' + (i ? '15' : esc(CONFIG.quien)) + '</figcaption>';
+      foto(f, src); rec.appendChild(f); });
+  }
+})();
+
+/* ══════════ el papel y los datos tipo afiche ══════════ */
+(function(){
+  /* el papel: un SVG con grano, polvo y rayones; uno claro y uno oscuro */
+  function papel(tinta, base){
+    const rr = azar(SEMILLA + (base ? 3 : 9)); let s = '';
+    for (let k = 0; k < 16; k++){                                  /* rayones */
+      const x = rr() * 520, y = rr() * 520, L = 20 + rr() * 140, a = (rr() - .5) * .6 + (rr() < .5 ? 0 : 1.57);
+      const x2 = x + Math.cos(a) * L, y2 = y + Math.sin(a) * L, cx = (x + x2) / 2 + (rr() - .5) * 18, cy = (y + y2) / 2 + (rr() - .5) * 18;
+      s += '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) +
+           '" stroke="' + tinta + '" stroke-opacity="' + (.05 + rr() * .12).toFixed(2) + '" stroke-width="' + (.4 + rr() * .8).toFixed(2) + '" fill="none"/>';
+    }
+    for (let k = 0; k < 70; k++)                                      /* polvo */
+      s += '<circle cx="' + (rr() * 520).toFixed(1) + '" cy="' + (rr() * 520).toFixed(1) + '" r="' + (.4 + rr() * 1.3).toFixed(2) +
+           '" fill="' + tinta + '" fill-opacity="' + (.06 + rr() * .2).toFixed(2) + '"/>';
+    const grano = '<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="' + (SEMILLA % 97) + '"/>' +
+      '<feColorMatrix values="0 0 0 0 ' + base + ' 0 0 0 0 ' + base + ' 0 0 0 0 ' + base + ' 0.5 0 0 0 -0.32"/></filter>' +
+      '<rect width="520" height="520" filter="url(#g)" opacity=".5"/>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520">' + grano + s + '</svg>') + '")';
+  }
+  document.documentElement.style.setProperty('--papel-claro', papel('#1E1F21', 0));
+  document.documentElement.style.setProperty('--papel-oscuro', papel('#E2E3E5', 1));
+
+  /* el folio: arriba de cada sección que arranca con un solo rótulo, a la
+     derecha, el nombre / la fiesta / el año y la fecha, como la referencia */
+  if (CONFIG.folio && F){
+    $$('main > .seccion').forEach(s => {
+      if (s.id === 'portada') return;
+      const pri = s.firstElementChild;
+      if (!pri || !pri.matches('p.mini')) return;
+      const fila = document.createElement('div'); fila.className = 'fila ap';
+      pri.classList.remove('ap'); pri.parentNode.insertBefore(fila, pri); fila.appendChild(pri);
+      fila.insertAdjacentHTML('beforeend', '<p class="mini der" aria-hidden="true">' + esc(CONFIG.folio) + '<br>' + esc(F.corta) + '</p>');
+    });
+  }
+  /* las coordenadas del lugar, al pie del mapa */
+  if (CONFIG.coordenadas && $('#mapa'))
+    $('#mapa').insertAdjacentHTML('beforeend', '<p class="mini coords">' + esc(CONFIG.coordenadas) + '</p>');
+  /* cada momento del plan es un "acto" */
+  $$('#elPlan li').forEach((li, k) => { const h = $('h3', li);
+    if (h) h.insertAdjacentHTML('beforebegin', '<p class="mini acto">Acto ' + String(k + 1).padStart(2, '0') + '</p>'); });
+})();
+
+/* ══════════ los renglones de afiche: cada uno llena el ancho ══════════
+   Se mide el texto a 100 px y se le da el tamaño que lo deja justo. Con
+   la tipografía que cargue, sea la pedida o la de reserva. */
+function ajustar(){
+  $$('.tit .ln').forEach(ln => {
+    const i = ln.firstElementChild; if (!i) return;
+    ln.style.fontSize = '100px';
+    const w = i.offsetWidth, hay = ln.clientWidth;
+    if (!w || !hay){ ln.style.fontSize = ''; return; }
+    ln.style.fontSize = Math.min(100 * (hay - 2) / w, hay * .62) + 'px';
+  });
+}
+ajustar();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustar(); ajustarNombre(); mascara = null;
+  if (typeof OCHO !== 'undefined' && OCHO) OCHO.rehacer(); });
+let anchoAntes = innerWidth;
+function ajustarNombre(){
+  const g = $('.goo'); if (!g) return;
+  $$('span', g).forEach(s => { s.style.fontSize = '100px'; const w = s.offsetWidth, hay = g.clientWidth; s.style.fontSize = w && hay ? Math.min(100 * hay / w, hay * .5) + 'px' : ''; });
+}
+ajustarNombre();
+addEventListener('resize', () => { if (innerWidth !== anchoAntes){ anchoAntes = innerWidth; ajustar(); ajustarNombre(); pintarTramas(true); } });
+
+/* ══════════ las tramas: dibujos hechos de puntos ══════════
+   `luz(x, y, w, h)` devuelve de 0 a 1 cuánta luz hay en ese punto, y la
+   trama tira un punto con esa probabilidad. La semilla es la fecha: sale
+   siempre el mismo dibujo. */
+function tramar(cv, luz, paso, piso){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  /* `piso`: de ahí para abajo es sólido (un cerro tapa la luna y lo de atrás) */
+  if (piso){ c.fillStyle = '#08090A'; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w + 2; x += 2) c.lineTo(x, piso(x, w, h)); c.lineTo(w + 2, h); c.fill(); }
+  c.fillStyle = '#E6E8EB';
+  const r = azar(SEMILLA + w), p = paso || 2.4;
+  for (let y = 0; y < h; y += p) for (let x = 0; x < w; x += p){
+    const v = luz(x, y, w, h);
+    if (v > 0 && r() < v){ const t = p * (.55 + r() * .6); c.fillRect(x + r() * p, y + r() * p, t, t); }
+  }
+}
+/* EL 18 HECHO DE PUNTOS: se escribe el número en un lienzo escondido y
+   cada punto se prende según cuánto número hay debajo, con franjas de
+   brillo en diagonal para que se lea plata y no gris. */
+let mascara = null;
+function luzOcho(x, y, w, h){
+  if (!mascara || mascara.w !== w || mascara.h !== h){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const k = c.getContext('2d'); k.fillStyle = '#fff'; k.textAlign = 'center'; k.textBaseline = 'middle';
+    let f = h * .78; k.font = '900 ' + f + 'px Unbounded, "Arial Black", sans-serif';
+    const an = k.measureText('15').width; if (an > w * .84){ f *= w * .84 / an; k.font = '900 ' + f + 'px Unbounded, "Arial Black", sans-serif'; }
+    k.fillText('15', w / 2, h * .53);
+    mascara = { w, h, d: k.getImageData(0, 0, w, h).data };
+  }
+  const a = mascara.d[((y | 0) * w + (x | 0)) * 4 + 3] / 255;
+  if (!a) return .006;
+  const brillo = .5 + .5 * Math.sin((x * .7 - y) / w * 9);
+  return a * (.5 + .48 * brillo);
+}
+/* ══════════ LA CORDILLERA DE NOCHE ══════════
+   Cada cerro es un pico con dos caras: la que mira a la luna (derecha) va
+   cargada de puntos, como nieve, y la otra queda casi negra. El filo que
+   las separa baja en zigzag. `[x, alto, ladera izq., ladera der.]`. */
+const ruidoV = (x, k) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return picado(i, k) * (1 - s) + picado(i + 1, k) * s; };
+const PICOS_A = [[-.04,.50,.5,.42],[.17,.435,.62,.5],[.36,.49,.5,.55],[.55,.42,.6,.62],[.76,.475,.55,.5],[.97,.43,.6,.5]];
+const PICOS_B = [[-.02,.60,.5,.5],[.10,.565,1.1,.8],[.255,.475,1.5,1.25],[.33,.53,1.6,1.1],[.40,.505,1.7,.62],[.66,.645,.32,.4],[.90,.585,.62,.7],[1.03,.55,.6,.5]];
+const cual = (P, u) => { let m = 9, q = P[0]; for (const p of P){ const y = p[1] + Math.abs(u - p[0]) * (u < p[0] ? p[2] : p[3]); if (y < m){ m = y; q = p; } } return [m, q]; };
+const borde = (P, k) => (x, w, h) => { const u = x / w; return h * (cual(P, u)[0] + (ruidoV(u * 46, k) - .5) * .017 + (ruidoV(u * 130, k + 1) - .5) * .008); };
+const pisoA = borde(PICOS_A, 21), pisoB = borde(PICOS_B, 40);
+const luzCerro = (P, piso, brillo, k) => (x, y, w, h) => {
+  const d = (y - piso(x, w, h)) / h; if (d < 0) return 0;
+  if (d < .0035) return .9;
+  const q = cual(P, x / w)[1], baja = y / h - q[1];
+  const filo = q[0] + (ruidoV(baja * 34, q[0] * 50 | 0) - .5) * (.03 + baja * .5) + baja * .12;
+  const cara = x / w > filo, surco = ruidoV((x / w - q[0]) / (.05 + baja) * 7, q[1] * 90 | 0);
+  const nieve = Math.max(0, 1 - d * k);
+  return (cara ? .32 + .68 * surco : .05 + .16 * (surco > .74 ? 1 : 0)) * nieve * brillo + .006;
+};
+function luzCielo(x, y, w, h){ return y > h * .7 || (x < w * .66 && y > h * .04 && y < h * .26) ? 0 : .0045; }
+function luzLuna(x, y, w, h){
+  const dx = (x - w / 2) / w, dy = (y - h / 2) / h, d = Math.hypot(dx, dy) / .3;
+  if (d > 1) return Math.max(0, .24 * Math.pow(Math.max(0, 1.66 - d) / .66, 2));       /* el halo */
+  const mares = [[-.1,-.08,.1],[.07,-.12,.07],[.02,.07,.12],[-.13,.1,.06],[.15,.05,.05]];
+  let v = .94 - .2 * d * d;
+  mares.forEach(([a, b, q]) => { const e = Math.hypot(dx - a, dy - b) / q; if (e < 1) v -= .42 * (1 - e * e); });
+  return Math.max(.2, v);
+}
+function luzLago(x, y, w, h){
+  const u = y / h, onda = .5 + .5 * Math.sin(y * (1.5 - u * .7) + 2.2 * Math.sin(x / w * 9 + y * .3)), ancho = .035 + .17 * u;
+  if (u < .012) return .5;
+  return Math.min(.95, 1.1 * Math.exp(-Math.pow((x / w - .74) / ancho, 2)) * (onda > .45 ? 1 : .08) + .07 * onda * (1 - u));
+}
+const TRAMAS = [['#cielo', luzCielo, 2.6], ['#luna', luzLuna, 1.9], ['#cerroA', luzCerro(PICOS_A, pisoA, .5, 4.4), 1.8, pisoA],
+  ['#cerroB', luzCerro(PICOS_B, pisoB, 1, 2.5), 1.8, pisoB], ['#lago', luzLago, 2.2, () => 0]];
+const pintadas = new Set();
+function pintarTramas(deNuevo){
+  TRAMAS.forEach(([q, luz, paso, piso]) => { const cv = $(q); if (cv && pintadas.has(q) && (deNuevo || !cv.width)) tramar(cv, luz, paso, piso); });
+}
+if ('IntersectionObserver' in window){
+  const ojo = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const q = '#' + e.target.id, t = TRAMAS.find(x => x[0] === q);
+    if (t && !pintadas.has(q)){ pintadas.add(q); tramar(e.target, t[1], t[2], t[3]); }
+    ojo.unobserve(e.target);
+  }), {rootMargin:'300px'});
+  TRAMAS.forEach(t => { const cv = $(t[0]); if (cv) ojo.observe(cv); });
+} else TRAMAS.forEach(t => { const cv = $(t[0]); if (cv){ pintadas.add(t[0]); tramar(cv, t[1], t[2], t[3]); } });
+
+/* ══════════ EL 18 DE PUNTOS DE PLATA ══════════
+   Cada punto sabe dónde vive dentro del 18 (sale del mismo dibujo del
+   número) y de dónde viene (afuera, en cualquier dirección). `armado` va
+   de 0 (todos afuera) a 1 (el 18 completo) y `estallido` de 0 a 1 (salen
+   disparados hacia la cámara). Los dos salen del dedo. */
+const OCHO = (function(){
+  const cv = document.getElementById('ocho'); if (!cv) return null;
+  let parts = null, W = 0, H = 0, dpr = 1, ultimo = [-1, -1, -1];
+  const TONOS = ['#868789', '#B0B1B3', '#D3D4D6', '#F0F1F3', '#FFFFFF'];
+  function armar(){
+    W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return false;
+    dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    mascara = null;
+    const r = azar(SEMILLA + 77), paso = 3.2, lejos = Math.max(W, H);
+    parts = [];
+    for (let y = 0; y < H; y += paso) for (let x = 0; x < W; x += paso){
+      const v = luzOcho(x, y, W, H);
+      if (v > .02 && r() < v * 1.1){
+        const ang = r() * Math.PI * 2, d = (.55 + r() * .8) * lejos;
+        parts.push({ hx: x + r() * paso, hy: y + r() * paso, ox: W / 2 + Math.cos(ang) * d, oy: H * .53 + Math.sin(ang) * d,
+                     s: paso * (.5 + r() * .55), dl: r() * .45, k: .5 + r() * 1.5, b: v, f: r() * 6.28 });
+      }
+    }
+    return true;
+  }
+  function pintar(armado, estallido, giro){
+    if (!parts && !armar()) return;
+    const clave = [armado.toFixed(3), estallido.toFixed(3), giro.toFixed(2)].join();
+    if (clave === ultimo) return; ultimo = clave;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H * .53;
+    for (const q of parts){
+      let t = Math.max(0, Math.min(1, (armado - q.dl) / (1 - q.dl)));
+      if (t <= 0) continue;
+      t = 1 - Math.pow(1 - t, 3);
+      let x = q.ox + (q.hx - q.ox) * t, y = q.oy + (q.hy - q.oy) * t, s = q.s, a = t;
+      /* llegan en REMOLINO: cuanto más lejos, más girados */
+      if (t < 1){ const g = (1 - t) * (1.6 + q.k * .9), co = Math.cos(g), se = Math.sin(g), dx = x - cx, dy = y - cy; x = cx + dx * co - dy * se; y = cy + dx * se + dy * co; }
+      if (estallido > 0){ const e = estallido * estallido * q.k * 2.4;
+        x += (q.hx - cx) * e; y += (q.hy - cy) * e; s *= 1 + estallido * 2.2 * q.k; a *= 1 - estallido; }
+      if (a <= .01) continue;
+      /* el brillo de plata: franjas en diagonal que corren con el giro */
+      const sh = .5 + .5 * Math.sin((q.hx * .7 - q.hy) / W * 9 + giro);
+      const nivel = Math.max(0, Math.min(4, Math.round(sh * 3 * q.b + (t < 1 ? 1 : 0) + (q.f > 6.1 ? 2 : 0))));
+      c.globalAlpha = a; c.fillStyle = TONOS[nivel]; c.fillRect(x, y, s, s);
+    }
+    c.globalAlpha = 1;
+  }
+  return { pintar, rehacer(){ parts = null; ultimo = ''; } };
+})();
+if (OCHO && menosMovimiento) addEventListener('load', () => OCHO.pintar(1, 0, 0));
+
+/* ══════════ la bola de espejos ══════════
+   La de catalina15, de cualquier tamaño: espejitos sobre una esfera con
+   una luz fija. La usan la entrada (baja y estalla) y el cierre (gira
+   con el dedo). Los destellos salen de los espejos que agarran la luz. */
+const BOLA = (function(){
+  const INCL = .24, ci = Math.cos(INCL), si = Math.sin(INCL);
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / l); };
+  const LUZ = norm([-.4, -.5, .78]), BRILLO = norm([-.18, -.3, .94]);
+  const ruido = (a, b) => { const s = Math.sin(a * 91.7 + b * 47.3 + SEMILLA % 89) * 43758.5453; return s - Math.floor(s); };
+  const punto = (la, lo, g) => { const x = Math.cos(la) * Math.sin(lo + g), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo + g);
+    return { x: x * ci - y * si, y: x * si + y * ci, z }; };
+  const ESQ = [[-.45, -.45], [-.45, .45], [.45, .45], [.45, -.45]];
+  const ESTRELLA = [[-1,0],[-.06,-.06],[0,-1],[.06,-.06],[1,0],[.06,.06],[0,1],[-.06,.06]];
+  return function(cv, giro, lado, FIL, COL){
+    FIL = FIL || 14; COL = COL || 28;
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round((lado || 64) * dpr);
+    if (cv.width !== W){ cv.width = W; cv.height = W; }
+    const k = cv.getContext('2d'); k.clearRect(0, 0, W, W);
+    const cx = W / 2, cy = W / 2, R = W * .19;
+    /* el halo: la bola iluminada */
+    const h0 = k.createRadialGradient(cx, cy, R * .6, cx, cy, W * .5);
+    h0.addColorStop(0, 'rgba(255,255,255,.42)'); h0.addColorStop(.45, 'rgba(205,210,218,.16)'); h0.addColorStop(1, 'rgba(205,210,218,0)');
+    k.fillStyle = h0; k.fillRect(0, 0, W, W);
+    k.fillStyle = '#18191B'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    const dLa = Math.PI / FIL, dLo = Math.PI * 2 / COL, chispas = [];
+    for (let f = 0; f < FIL; f++) for (let c = 0; c < COL; c++){
+      const la = -Math.PI / 2 + (f + .5) * dLa, lo = (c + .5) * dLo, n = punto(la, lo, giro);
+      if (n.z < .02) continue;
+      const az = ruido(f, c);
+      const luz = Math.max(0, n.x * LUZ[0] + n.y * LUZ[1] + n.z * LUZ[2]);
+      const esp = Math.pow(Math.max(0, n.x * BRILLO[0] + n.y * BRILLO[1] + n.z * BRILLO[2]), 14);
+      const v = Math.round(Math.max(34, Math.min(255, 46 + luz * 130 + az * 55 + (((f + c) & 1) ? 14 : -10) + esp * 190)));
+      let col = 'rgb(' + v + ',' + Math.min(255, v + 1) + ',' + Math.min(255, v + 4) + ')';
+      k.beginPath();
+      ESQ.forEach(([a, b], q) => { const p = punto(la + a * dLa, lo + b * dLo, giro), X = cx + p.x * R, Y = cy + p.y * R;
+        if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fillStyle = col; k.fill();
+      if (esp > .3) chispas.push({ x: cx + n.x * R, y: cy + n.y * R, e: esp });
+    }
+    const g = k.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R * 1.02);
+    g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(.75, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.35)');
+    k.fillStyle = g; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.fill();
+    chispas.sort((a, b) => b.e - a.e).filter((s, q, t) => t.slice(0, q).every(o => Math.hypot(o.x - s.x, o.y - s.y) > R * .5)).slice(0, 2).forEach(s => {
+      const r = W * (.1 + .12 * s.e) * (lado > 64 ? .5 : 1);
+      const h = k.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+      h.addColorStop(0, 'rgba(255,255,255,.95)'); h.addColorStop(.2, 'rgba(255,255,255,.45)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+      k.fillStyle = h; k.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+      k.fillStyle = 'rgba(255,255,255,.95)'; k.beginPath();
+      ESTRELLA.forEach(([a, b], q) => { const X = s.x + a * r * 1.3, Y = s.y + b * r * 1.3; if (q) k.lineTo(X, Y); else k.moveTo(X, Y); });
+      k.closePath(); k.fill();
+    });
+  };
+})();
+
+/* ══════════ EL ESTALLIDO: la entrada ══════════
+   Un lienzo que cubre la pantalla. Baja la bola de espejos, gira cada vez
+   más rápido y llena todo de luces; a los 4,3 s estalla y cada espejito
+   vuela, vuelve y se acomoda EXACTO sobre las letras del nombre (se lee
+   dónde está escrito y con qué tamaño). Cuando está armado, la letra de
+   verdad se enciende abajo y los espejos se van. Pasa una vez y para. */
+function ESTALLIDO(){
+  const cv = $('#estallido'), nom = $('.goo .a'); if (!cv || !nom || menosMovimiento) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1), c = cv.getContext('2d');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const col = Math.min(W, 540), r = azar(SEMILLA + 31), lado = Math.round(col * 1.5), R = lado * .19;
+  const bx = W / 2, by = H * .42, off = document.createElement('canvas'), PUM = 4.3;
+  const e01 = v => Math.max(0, Math.min(1, v)), sua = v => v * v * (3 - 2 * v), fuera = v => 1 - Math.pow(1 - v, 3);
+  /* las luces que la bola tira por las paredes */
+  const luces = Array.from({length: 110}, () => ({ a: r() * 6.283, d: .12 + r() * 1.05, s: 3 + r() * 7, v: .6 + r() * .8, f: r() * 6.28 }));
+  const estrellas = Array.from({length: 110}, () => ({ x: r() * W, y: r() * H, s: .5 + r() * 1.3, f: r() * 6.28 }));
+  /* de dónde sale y adónde va cada espejito */
+  let vidrios = [];
+  function armar(){
+    const k = nom.getBoundingClientRect(), fs = parseFloat(getComputedStyle(nom).fontSize), est = getComputedStyle(nom);
+    const w = Math.ceil(k.width), h = Math.ceil(k.height); if (!w || !h) return;
+    const m = document.createElement('canvas'); m.width = w; m.height = h; const x = m.getContext('2d');
+    x.font = '900 ' + fs + 'px Unbounded, "Arial Black", sans-serif'; x.textBaseline = 'alphabetic';
+    if ('letterSpacing' in x) x.letterSpacing = est.letterSpacing;
+    const t = nom.textContent.toUpperCase(), q = x.measureText(t), asc = q.fontBoundingBoxAscent || fs * .95, des = q.fontBoundingBoxDescent || fs * .25;
+    x.fillText(t, 0, h / 2 + (asc - des) / 2);
+    const d = x.getImageData(0, 0, w, h).data, p = Math.max(3.6, w / 92);
+    for (let yy = p / 2; yy < h; yy += p) for (let xx = p / 2; xx < w; xx += p){
+      if (d[((yy | 0) * w + (xx | 0)) * 4 + 3] < 120) continue;
+      const a = r() * 6.283, z = Math.sqrt(r()), v = .35 + r() * r() * 1.5;
+      vidrios.push({ x: k.left + xx, y: k.top + yy, p, ox: bx + Math.cos(a) * z * R, oy: by + Math.sin(a) * z * R,
+        ex: Math.cos(a) * v * H * .5, ey: Math.sin(a) * v * H * .5, g: r() * 6.28, w: 5 + r() * 13, dl: r() * .3 + xx / w * .22,
+        u: yy / h, b: r() });
+    }
+  }
+  /* el mismo cromo de la letra, por altura */
+  const CROMO = [[.16,255],[.38,214],[.53,146],[.57,98],[.63,174],[.8,247],[1,184]];
+  const tono = u => { let a = CROMO[0]; if (u <= a[0]) return a[1];
+    for (const b of CROMO){ if (u <= b[0]) return a[1] + (b[1] - a[1]) * (u - a[0]) / Math.max(.001, b[0] - a[0]); a = b; } return a[1]; };
+  let giro = 0, antes = 0; const t0 = performance.now();
+  function cuadro(ahora){
+    if (!cv.isConnected) return;
+    const t = (ahora - t0) / 1000, dt = Math.min(.05, t - antes); antes = t;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cielo = e01((t - 2) / 1.2);
+    if (cielo > 0){ c.fillStyle = '#fff';
+      estrellas.forEach(s => { c.globalAlpha = cielo * (.2 + .5 * Math.abs(Math.sin(t * .9 + s.f))); c.fillRect(s.x, s.y, s.s, s.s); }); }
+    /* ── la bola ── */
+    if (t > 2.2 && t < PUM){
+      const q = e01((t - 2.25) / .95), baja = 1 + 2.7 * Math.pow(q - 1, 3) + 1.7 * Math.pow(q - 1, 2);   /* llega, se pasa y vuelve */
+      const furia = e01((t - 3.3) / 1), y = -R * 1.2 + (by + R * 1.2) * baja, tx = (r() - .5) * furia * furia * 9, ty = (r() - .5) * furia * furia * 9;
+      giro += dt * (1.6 + furia * furia * 15);
+      const luz = e01((t - 2.8) / .6);
+      c.globalCompositeOperation = 'lighter';
+      /* los haces */
+      for (let i = 0; i < 22; i++){ const a = i / 22 * 6.283 + giro * .16 + picado(i, 4) * .5, an = .008 + picado(i, 8) * .034, L = Math.hypot(W, H);
+        const g = c.createRadialGradient(bx, y, R, bx, y, L * .75); g.addColorStop(0, 'rgba(255,255,255,' + (.2 + .22 * furia) * luz + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.globalAlpha = 1; c.fillStyle = g; c.beginPath(); c.moveTo(bx, y); c.lineTo(bx + Math.cos(a - an) * L, y + Math.sin(a - an) * L); c.lineTo(bx + Math.cos(a + an) * L, y + Math.sin(a + an) * L); c.fill(); }
+      /* las manchitas de luz que corren por la pared */
+      c.fillStyle = '#fff';
+      luces.forEach(l => { const a = l.a + giro * .32 * l.v, d = l.d * H * .62, x = bx + Math.cos(a) * d, yy = y + Math.sin(a) * d * .9;
+        c.globalAlpha = luz * (.25 + .6 * Math.abs(Math.sin(giro * .8 + l.f))); c.save(); c.translate(x, yy); c.rotate(a); c.fillRect(-l.s * .9, -l.s * .5, l.s * 1.8, l.s); c.restore(); });
+      c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      c.fillStyle = '#C6CACF'; c.fillRect(bx - .5 + tx, 0, 1, Math.max(0, y - R));
+      BOLA(off, giro, lado, 20, 40);
+      const z = 1 + furia * furia * .16; c.drawImage(off, bx - lado * z / 2 + tx, y - lado * z / 2 + ty, lado * z, lado * z);
+    }
+    /* ── después, las luces siguen corriendo despacio detrás del nombre y se quedan quietas ── */
+    if (t > 5.6){ const k = e01((t - 5.6) / 1.2), ang = giro * .32 + .9 * (1 - Math.pow(1 - e01((t - 5.6) / 6.4), 2)); c.fillStyle = '#fff';
+      luces.forEach(l => { const a = l.a + ang * l.v, d = l.d * H * .62, x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d * .9;
+        c.globalAlpha = k * (.05 + .22 * Math.abs(Math.sin(ang * 3 + l.f))); c.save(); c.translate(x, y); c.rotate(a); c.fillRect(-l.s * .9, -l.s * .5, l.s * 1.8, l.s); c.restore(); }); }
+    /* ── el estallido y la vuelta ── */
+    if (t >= PUM - .3 && !vidrios.length) armar();
+    if (t >= PUM && t < 6.6){
+      const k = t - PUM, sale = 1 - e01((t - 6.05) / .5);
+      if (k < .9){ const o = fuera(k / .9); c.globalAlpha = (1 - o) * .9; c.strokeStyle = '#fff'; c.lineWidth = 2 + 10 * (1 - o);
+        c.beginPath(); c.arc(bx, by, R + o * H * .75, 0, 6.283); c.stroke(); }
+      for (const v of vidrios){
+        const o = fuera(e01(k / .7)), q = sua(e01((k - .42 - v.dl) / .72));
+        const x0 = v.ox + v.ex * o, y0 = v.oy + v.ey * o + k * k * 46;
+        const x = x0 + (v.x - x0) * q, y = y0 + (v.y - y0) * q, vivo = 1 - q;
+        const s = v.p * (1 + vivo * (.6 + v.b * 1.9)), cara = Math.cos(v.g + k * v.w * vivo * 1.4), an = q < 1 ? v.g * vivo + k * vivo * 4 : 0;
+        const base = tono(v.u), n = Math.round(Math.min(255, base * q + vivo * (90 + 165 * Math.pow(Math.abs(cara), 3)) + (v.b > .93 ? 60 : 0)));
+        c.globalAlpha = sale; c.fillStyle = 'rgb(' + n + ',' + n + ',' + Math.min(255, n + 3) + ')';
+        const an2 = s * (q + vivo * Math.max(.12, Math.abs(cara)));
+        if (vivo < .004) c.fillRect(x - s / 2, y - s / 2, s + .3, s + .3);
+        else { c.save(); c.translate(x, y); c.rotate(an); c.fillRect(-an2 / 2, -s / 2, an2, s); c.restore(); }
+      }
+    }
+    /* ── cuatro destellos sobre el nombre recién armado ── */
+    if (t > 5.8 && t < 7 && vidrios.length) for (let i = 0; i < 4; i++){
+      const v = vidrios[Math.floor(picado(i, 77) * vidrios.length)], k = (t - 5.8 - i * .16) / .6; if (k <= 0 || k >= 1) continue;
+      const L = Math.sin(k * Math.PI) * (26 + 26 * picado(i, 5)); c.globalAlpha = Math.sin(k * Math.PI); c.fillStyle = '#fff'; c.beginPath();
+      [[1,0],[.06,.06],[0,1],[-.06,.06],[-1,0],[-.06,-.06],[0,-1],[.06,-.06]].forEach(([a, b], j) => c[j ? 'lineTo' : 'moveTo'](v.x + a * L, v.y + b * L)); c.fill(); }
+    c.globalAlpha = 1;
+    if (t < 12.2) requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+}
+
+/* ══════════ EL SONIDO ══════════
+   No hay ningún archivo: los golpes y la música los fabrica el navegador
+   (Web Audio). Así cada golpe cae justo con su letra y no hay canción de
+   nadie adentro. La música es una base de pista a 124 que se escucha
+   APAGADA mientras se está en la entrada —como del lado de afuera— y se
+   abre con el toque de "Entrar a la fiesta".
+   Todo recibe su tiempo `t`: el mismo código sirve para sonar en vivo y
+   para volcarlo a un archivo y medirlo. */
+const SONIDO = (function(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const BPM = 124, S16 = 60 / BPM / 4;
+  /* La menor · Fa · Do · Sol: el bajo y las tres notas de cada acorde */
+  const ACORDES = [[55.00,[220.00,261.63,329.63]],[43.65,[174.61,220.00,261.63]],
+                   [65.41,[261.63,329.63,392.00]],[49.00,[196.00,246.94,293.66]]];
+  let A = null, master, musica, filtro, efectos, sala, ruido, activo = true, paso = 0, prox = 0, reloj = null, ultGolpe = 0;
+
+  /* ── la canción ──
+     Un <audio> de verdad, pasado por el mismo filtro que la base: así
+     se escucha apagada en la entrada y se abre al entrar. Suena UNA vez
+     y se rebobina; el botón queda diciendo "escuchar". */
+  const C = CONFIG.cancion, boton = $('#sonido');
+  let tema = null, sonando = false, entro = false;
+  const rotulo = () => { if (!boton) return; const on = activo && (!tema || sonando || !entro);
+    boton.setAttribute('aria-pressed', String(!on));
+    boton.setAttribute('aria-label', on ? 'Pausar la música' : 'Escuchar la música'); };
+  if (C && C.archivos && C.archivos.length){
+    tema = document.createElement('audio'); tema.preload = 'metadata';
+    C.archivos.forEach(a => { const s = document.createElement('source'); s.src = a;
+      s.type = /\.ogg$/i.test(a) ? 'audio/ogg; codecs=opus' : 'audio/mp4'; tema.appendChild(s); });
+    tema.addEventListener('ended', () => { tema.currentTime = 0; sonando = false; rotulo(); });
+    tema.addEventListener('error', () => {}, true);
+    document.body.appendChild(tema);
+    /* PARA PODER SALTAR. El servidor no entrega el audio por pedazos, y
+       así el navegador no deja adelantarlo: un salto lo manda al
+       principio. Con la página ya cargada se baja la canción entera
+       (medio mega) y se le da al <audio> desde la memoria, que sí se
+       puede saltar. Si todavía no llegó cuando tocan, suena igual por el
+       camino normal y sin salto. */
+    const tipo = a => /\.ogg$/i.test(a) ? 'audio/ogg; codecs=opus' : 'audio/mp4';
+    const bajar = () => {
+      const a = C.archivos.find(x => tema.canPlayType(tipo(x))) || C.archivos[0];
+      fetch(a).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+        if (sonando || !tema.paused) return;
+        tema.src = URL.createObjectURL(b);
+      }).catch(() => {});
+    };
+    if (document.readyState === 'complete') bajar(); else addEventListener('load', bajar);
+  }
+  const saltable = s => { try{ const k = tema.seekable; return k.length && k.end(k.length - 1) > s + 1; }catch(e){ return false; } };
+  const tocar = () => { if (!tema) return; sonando = true; const p = tema.play(); if (p && p.catch) p.catch(() => { sonando = false; rotulo(); }); rotulo(); };
+
+  function armar(ctx){
+    A = ctx;
+    const comp = A.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .16;
+    master = A.createGain(); master.gain.value = .66; master.connect(comp); comp.connect(A.destination);
+    filtro = A.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 240; filtro.Q.value = .8;
+    musica = A.createGain(); musica.gain.value = .0001; musica.connect(filtro); filtro.connect(master);
+    efectos = A.createGain(); efectos.gain.value = 1; efectos.connect(master);
+    /* LA SALA: un eco largo hecho de ruido que se apaga. Solo lo usan los
+       sonidos de la intro, para que suenen a trailer y no a batería. */
+    sala = A.createGain(); sala.gain.value = .55;
+    const conv = A.createConvolver(), L = Math.floor(A.sampleRate * 2.6), ir = A.createBuffer(2, L, A.sampleRate);
+    for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c), rr = azar(11 + c);
+      for (let i = 0; i < L; i++) d[i] = (rr() * 2 - 1) * Math.pow(1 - i / L, 3.2); }
+    conv.buffer = ir; sala.connect(conv); conv.connect(master);
+    ruido = A.createBuffer(1, A.sampleRate * 2, A.sampleRate);
+    const d = ruido.getChannelData(0), r = azar(7);
+    for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1;
+  }
+  const ya = t => Math.max(t, A.currentTime + .001);
+  function tono(dest, tipo, f0, f1, t, dur, vol){
+    t = ya(t);
+    const o = A.createOscillator(), g = A.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .03);
+  }
+  function soplo(dest, t, dur, vol, tipo, f0, f1, q, ataque){
+    t = ya(t);
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true;
+    f.type = tipo; f.Q.value = q || .8; f.frequency.setValueAtTime(f0, t);
+    if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (ataque || .004));
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, (t * 7.3) % 1.7); s.stop(t + dur + .03);
+  }
+  function filtrado(dest, tipo, f, desafino, t, dur, vol, c0, c1, ataque){
+    t = ya(t);
+    const o = A.createOscillator(), lp = A.createBiquadFilter(), g = A.createGain();
+    o.type = tipo; o.frequency.value = f; o.detune.value = desafino || 0;
+    lp.type = 'lowpass'; lp.Q.value = 1.2; lp.frequency.setValueAtTime(c0, t); lp.frequency.exponentialRampToValueAtTime(c1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (ataque || .006));
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .03);
+  }
+
+  /* ── los siete "woosh" ──
+     Salen de una referencia que mandó el dueño (un muestrario de siete
+     soplos de transición). No se usó su audio: se MIDIÓ cada uno
+     —cuánto tarda en llegar al pico, cuánto en irse, qué tan grave es en
+     cada tramo— y se rehízo con ruido filtrado. `t` es el instante del
+     PICO, que es lo que tiene que caer con la imagen.
+     sube/baja: segundos antes y después del pico · f0→f1→f2: por dónde
+     pasa el filtro · sub: el grave de abajo · aire: la capa aguda, que
+     es la que se escucha en el parlante de un teléfono. */
+  const WOOSH = {
+    hondo:   { sube:.74, baja:1.5,  tipo:'lowpass',  q:.7,  f0:90,  f1:460, f2:70,  vol:.85, sub:46, subVol:.35, aire:.16 },  /* Deep, Low, cinematic */
+    limpio1: { sube:.28, baja:.5,   tipo:'bandpass', q:.9,  f0:240, f1:520, f2:220, vol:.55, aire:.22 },                      /* Classic, clean */
+    limpio2: { sube:.24, baja:.32,  tipo:'bandpass', q:.9,  f0:300, f1:620, f2:300, vol:.5,  aire:.24 },                      /* Classic, clean 2 */
+    limpio3: { sube:.29, baja:.4,   tipo:'bandpass', q:.9,  f0:220, f1:480, f2:200, vol:.55, aire:.2  },                      /* Classic, clean 3 */
+    oscuro:  { sube:.63, baja:1.1,  tipo:'lowpass',  q:.8,  f0:520, f1:170, f2:60,  vol:.8,  sub:40, subVol:.8,  aire:.08 },  /* Classic, Dark, Fast */
+    aireado: { sube:.85, baja:1.0,  tipo:'bandpass', q:.8,  f0:280, f1:720, f2:380, vol:.34, sub:50, subVol:.4,  aire:.3  },  /* Fast, Close, Airy */
+    hueco:   { sube:1.24, baja:2.6, tipo:'bandpass', q:3.2, f0:120, f1:270, f2:90,  vol:.75, sub:38, subVol:.45, aire:.06 }   /* Hollow, Low, Long */
+  };
+  function capa(tipo, q, f0, f1, f2, vol, ini, t, fin){
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true; f.type = tipo; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, ini); f.frequency.exponentialRampToValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, fin);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, fin);
+    s.connect(f); f.connect(g); g.connect(efectos); s.start(ini, (ini * 5.1) % 1.6); s.stop(fin + .03);
+  }
+  function woosh(nombre, t, mas){
+    const o = WOOSH[nombre], k = mas || 1, ini = ya(t - o.sube);
+    t = Math.max(t, ini + .03); const fin = t + o.baja;
+    capa(o.tipo, o.q, o.f0, o.f1, o.f2, o.vol * k, ini, t, fin);
+    if (o.aire) capa('bandpass', .7, o.f0 * 5, o.f1 * 6, o.f2 * 5, o.vol * o.aire * k, ini, t, t + o.baja * .7);
+    if (o.sub) tono(efectos, 'sine', o.sub * 1.7, o.sub, t - .02, Math.min(1.2, o.baja * .8), o.subVol * k);
+  }
+
+  /* ── los golpes ── */
+  function impacto(t, f){            /* el golpe grave y el polvo; el soplo lo pone su woosh */
+    tono(efectos, 'sine', 160, 36, t, .5 + .2 * f, .95);
+    tono(efectos, 'triangle', 900, 180, t, .05, .3);
+    soplo(efectos, t, .28 * f, .42 * f, 'lowpass', 2200, 180, .7);
+  }
+  const chasquido = t => soplo(efectos, t, .13, .32, 'highpass', 5200, 5200, .7);
+
+  /* ── la intro, segunda versión (pedido del dueño, 19/11/2026) ──
+     "Los golpes parecen de tambor y no un sonido llamativo; elegí uno de
+     estos para cerrar la intro, que genere impacto." Se midió un
+     muestrario de "risers" que mandó (sin usar su audio) y se eligió el
+     RISER + HIT: un ascenso metálico que atraviesa las tres palabras, un
+     silencio cortito y el estampido cuando aparece el nombre.
+     Las palabras ya no llevan bombo: llevan un DESTELLO de metal (un
+     latigazo agudo, una campana inarmónica y un tartamudeo de vidrio),
+     cada una más aguda que la anterior. */
+  function destello(t, alto){
+    t = ya(t);
+    soplo(efectos, t - .09, .12, .16, 'highpass', 2500, 9000, .8, .085);     /* el latigazo que llega */
+    soplo(efectos, t, .07, .34, 'bandpass', 6500, 3000, 1.4);               /* el chasquido */
+    const f = 620 * alto;
+    [[1, .2], [2.76, .12], [5.4, .07], [8.93, .04]].forEach(([k, v]) => {   /* la campana de metal */
+      tono(efectos, 'sine', f * k, f * k * .985, t, 1.1 / Math.sqrt(k), v);
+      tono(sala, 'sine', f * k, 0, t, .5, v * .8);
+    });
+    for (let i = 1; i <= 3; i++)                                           /* el tartamudeo */
+      soplo(efectos, t + i * .045, .03, .12 / i, 'bandpass', 7800, 7800, 3);
+  }
+  function riserMetal(t0, t1){                                            /* "Long Metallic Riser" */
+    t0 = ya(t0); const d = t1 - t0; if (d < .2) return;
+    const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    s.buffer = ruido; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.2;
+    f.frequency.setValueAtTime(380, t0); f.frequency.exponentialRampToValueAtTime(8500, t1);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.05, t0 + d * .5);
+    g.gain.exponentialRampToValueAtTime(.3, t1 - .015); g.gain.linearRampToValueAtTime(0, t1);
+    s.connect(f); f.connect(g); g.connect(efectos); g.connect(sala); s.start(t0); s.stop(t1 + .02);
+    [[2210, 1], [4420, .6], [3310, .4]].forEach(([fr, v]) => {               /* las dos rayas de metal que suben */
+      const o = A.createOscillator(), og = A.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(fr * .5, t0); o.frequency.exponentialRampToValueAtTime(fr * 1.5, t1);
+      og.gain.setValueAtTime(.0001, t0); og.gain.exponentialRampToValueAtTime(.045 * v, t1 - .02); og.gain.linearRampToValueAtTime(0, t1);
+      o.connect(og); og.connect(efectos); o.start(t0); o.stop(t1 + .02);
+    });
+    const o = A.createOscillator(), og = A.createGain();                   /* el piso que tiembla */
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(38, t0); o.frequency.exponentialRampToValueAtTime(96, t1);
+    const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+    og.gain.setValueAtTime(.0001, t0); og.gain.exponentialRampToValueAtTime(.32, t1 - .02); og.gain.linearRampToValueAtTime(0, t1);
+    o.connect(lp); lp.connect(og); og.connect(efectos); o.start(t0); o.stop(t1 + .02);
+  }
+  function estampido(t, f){                                               /* el "Hit": sub largo, estallido y cola de metal */
+    t = ya(t); f = f || 1;
+    const o = A.createOscillator(), g = A.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(88, t); o.frequency.exponentialRampToValueAtTime(31, t + 1.6);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(1 * f, t + .012);
+    g.gain.setValueAtTime(1 * f, t + .35); g.gain.exponentialRampToValueAtTime(.0001, t + 2.3);
+    o.connect(g); g.connect(efectos); o.start(t); o.stop(t + 2.4);
+    soplo(efectos, t, .9, .55 * f, 'lowpass', 9000, 160, .6);              /* el estallido */
+    soplo(sala, t, .5, .5 * f, 'bandpass', 2400, 600, .7);                  /* lo que rebota en la sala */
+    [[293.66, .09], [587.33, .07], [440, .05], [880, .03]].forEach(([fr, v]) => {   /* la cola de metal: una quinta abierta */
+      const os = A.createOscillator(), gs = A.createGain();
+      os.type = 'triangle'; os.frequency.setValueAtTime(fr * .94, t); os.frequency.exponentialRampToValueAtTime(fr, t + .25);
+      gs.gain.setValueAtTime(.0001, t); gs.gain.exponentialRampToValueAtTime(v * f, t + .02); gs.gain.exponentialRampToValueAtTime(.0001, t + 2.2);
+      os.connect(gs); gs.connect(efectos); gs.connect(sala); os.start(t); os.stop(t + 2.3);
+    });
+  }
+  function gota(t, sube){            /* el nombre que se derrite */
+    tono(efectos, 'sine', sube ? 170 : 430, sube ? 430 : 170, t, .55, .2);
+    soplo(efectos, t, .5, .1, 'lowpass', sube ? 300 : 1800, sube ? 1800 : 300, 3);
+  }
+  function golpe(t){                 /* un título que entra al bajar: "Fast, Close, Airy" */
+    woosh('aireado', t, .9);
+  }
+  const tic = t => tono(efectos, 'triangle', 1500, 900, t, .035, .14);
+  function acierto(t){ tono(efectos, 'triangle', 880, 0, t, .14, .2); tono(efectos, 'triangle', 1318.5, 0, t + .09, .3, .2); }
+  const error = t => filtrado(efectos, 'square', 130, 0, t, .24, .16, 600, 200);
+
+  /* ── la música, de a un dieciseisavo ── */
+  function compas(n, t){
+    const s = n % 16, c = Math.floor(n / 16), ac = ACORDES[c % 4], vuelta = c % 8;
+    if (s % 4 === 0) tono(musica, 'sine', 145, 42, t, .3, .8);                                  /* bombo */
+    if (s === 4 || s === 12){ soplo(musica, t, .15, .26, 'bandpass', 1500, 1500, .9);            /* palmas */
+                              soplo(musica, t + .013, .12, .18, 'bandpass', 1900, 1900, .9); }
+    if (s % 4 === 2) soplo(musica, t, .055, .15, 'highpass', 7500, 7500);                        /* platillo */
+    else if (vuelta >= 4 && s % 2 === 1) soplo(musica, t, .03, .05, 'highpass', 8500, 8500);
+    if (s % 4 === 2 || s === 15) filtrado(musica, 'sawtooth', ac[0] * (s === 15 ? 4 : 2), 0, t, .2, .22, 520, 160);  /* bajo */
+    if (s === 0) ac[1].forEach((f, i) => filtrado(musica, 'sawtooth', f, i * 7 - 7, t, S16 * 16, .03, 500, 900, .35)); /* colchón */
+    if (vuelta >= 2){ const k = [0,3,6,8,11,14].indexOf(s);                                       /* punteo */
+      if (k >= 0){ const f = ac[1][(k + c) % 3] * 2;
+        filtrado(musica, 'sawtooth', f, 0, t, .22, .075, 3200, 500);
+        filtrado(musica, 'sawtooth', f, 0, t + S16 * 3, .2, .03, 2000, 400); } }
+    if (vuelta === 7 && s >= 12) soplo(musica, t, .08, .07 + .04 * (s - 12), 'bandpass', 2600, 2600, .8);  /* redoble */
+  }
+  function girar(){ while (prox < A.currentTime + .16){ compas(paso, prox); paso++; prox += S16; } }
+  function musicaDesde(t){ paso = 0; prox = t; if (!reloj) reloj = setInterval(girar, 40); girar(); }
+
+  /* ── lo que se llama desde la página ── */
+  function prender(){
+    if (A || !AC) return !!A;
+    try{ armar(new AC()); }catch(e){ A = null; return false; }
+    if (A.state === 'suspended') A.resume();
+    /* En iPhone el Web Audio obedece la tecla de silencio; un <audio>
+       mudo sonando cambia la sesión a "reproducción" y se escucha igual. */
+    try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    try{ const m = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); m.loop = true; m.play().catch(() => {}); }catch(e){}
+    /* la canción va directo, sin pasar por acá: en el iPhone se entrecortaba
+       al bajar (visto en rebecca15) */
+    if (boton){ boton.hidden = false; boton.addEventListener('click', () => {
+      /* con la canción terminada, el botón la vuelve a poner */
+      if (tema && entro && activo && !sonando){ tocar(); return; }
+      activo = !activo;
+      master.gain.setTargetAtTime(activo ? .66 : .0001, A.currentTime, .03);
+      if (tema && entro){ if (activo) tocar(); else { tema.pause(); sonando = false; } }
+      rotulo(); }); }
+    document.addEventListener('visibilitychange', () => { if (!A) return;
+      if (document.hidden){ A.suspend(); if (tema) tema.pause(); }
+      else { A.resume(); if (tema && sonando && activo) tema.play().catch(() => {}); } });
+    return true;
+  }
+  /* EL OBTURADOR: el "clac-clac" de una cámara de rollo y el silbido
+     del flash cargando. Va con cada foto de la entrada y con cada cuadro
+     del rollo que llega al centro. */
+  function obturador(t, k){
+    k = k || 1; t = ya(t);
+    tono(efectos, 'sine', 2600, 5400, Math.max(ya(t - .2), t - .2), .17, .018 * k);   /* el flash que carga */
+    soplo(efectos, t, .028, .5 * k, 'bandpass', 3800, 2600, 1.3);                   /* la cortina que abre */
+    tono(efectos, 'triangle', 210, 90, t, .05, .22 * k);
+    soplo(efectos, t + .06, .036, .38 * k, 'bandpass', 3000, 2000, 1.3);            /* y cierra */
+    tono(efectos, 'triangle', 160, 80, t + .06, .05, .16 * k);
+  }
+  /* EL GLITCH: un chirrido digital (pulsos cuadrados que saltan de
+     altura) con un soplo que se cierra. Cae con la imagen que se rompe. */
+  function chirrido(t, f){
+    t = ya(t); f = f || 1; const r = azar(Math.floor(t * 1000));
+    for (let i = 0; i < 7; i++) tono(efectos, 'square', 180 + r() * 2200, 0, t + i * .032, .028, .06 * f);
+    soplo(efectos, t, .2, .22 * f, 'bandpass', 3200, 700, 2.4);
+    soplo(efectos, t + .12, .05, .18 * f, 'highpass', 6500, 6500, 1);
+    tono(efectos, 'sawtooth', 70, 40, t, .16, .2 * f);
+  }
+  /* la entrada: los tiempos son los mismos de la animación del CSS */
+  function intro(t0){
+    [['limpio1', .25, 1], ['limpio2', .95, 1.26], ['limpio3', 1.65, 1.5]].forEach(([w, t, k]) => {       /* 13 · 03 · 27 */
+      woosh(w, t0 + t + .1, .75); destello(t0 + t + .1, k); chasquido(t0 + t + .06); });
+    riserMetal(t0 + 1.9, t0 + 4.2); woosh('oscuro', t0 + 2.75, .7);                                       /* baja la bola… */
+    [1568, 2093, 2637, 3136].forEach((f, i) => tono(sala, 'sine', f, 0, t0 + 2.7 + i * .3, .4, .03));     /* …y tira luces */
+    estampido(t0 + 4.3, .8); chasquido(t0 + 4.3); chasquido(t0 + 4.36); destello(t0 + 4.46, 2);          /* estalla */
+    for (let i = 0; i < 16; i++) tono(efectos, 'sine', 1400 + (i * 733 % 2600), 0, t0 + 4.85 + i * .06, .22, .028);  /* los vidrios vuelven */
+    woosh('hondo', t0 + 5.8, .7); gota(t0 + 5.85, true);                                                  /* y son el nombre */
+    musica.gain.setValueAtTime(.0001, t0); musica.gain.exponentialRampToValueAtTime(tema ? .4 : .3, t0 + 1.8);
+    musica.gain.setValueAtTime(tema ? .4 : .3, t0 + 4.2); musica.gain.exponentialRampToValueAtTime(tema ? .8 : .45, t0 + 5.6);
+    woosh('hueco', t0 + 8.14);                                                 /* el nombre se aplasta… */
+    gota(t0 + 9.7, true);                                                      /* …y vuelve */
+  }
+  function entrar(t){
+    /* "Deep, Low, cinematic": crece mientras la entrada se apaga y pega
+       cuando el título de la portada cae. */
+    const p = t + .5;
+    tic(t); woosh('hondo', p, .8); estampido(p, .75); chasquido(p);
+    musica.gain.cancelScheduledValues(t); musica.gain.setValueAtTime(Math.max(.0001, musica.gain.value), t);
+    musica.gain.exponentialRampToValueAtTime(.9, p);
+    filtro.frequency.cancelScheduledValues(t); filtro.frequency.setValueAtTime(filtro.frequency.value, t);
+    filtro.frequency.setValueAtTime(filtro.frequency.value, t + .3);
+    filtro.frequency.exponentialRampToValueAtTime(17000, p + .05);
+    ultGolpe = t + 1.6;
+  }
+  const ahora = () => A.currentTime + .04;
+  return {
+    prender,
+    intro(){ if (!A) return; const t = ahora(); intro(t); if (!tema) musicaDesde(t + 4.9); },
+    entrar(){ if (!A) return; const t = ahora(); entro = true;
+      /* la canción salta a medio segundo antes de donde levanta: el
+         woosh crece ese medio segundo y el golpe cae con ella */
+      if (tema){ const s = Math.max(0, (C.entra || .5) - .5); if (saltable(s)) try{ tema.currentTime = s; }catch(e){} if (activo) tocar(); }
+      else if (!reloj) musicaDesde(t + .02);
+      entrar(t); },
+    golpe(){ if (!A || tema) return; const t = ahora(); if (t < ultGolpe + .5) return; ultGolpe = t; golpe(t + .3); },
+    obturador(){ if (A) obturador(ahora(), .55); },
+    zoom(){ if (!A) return; const t = ahora(); woosh('hondo', t + .45, .9); estampido(t + .5, .45); },
+    llego(){ if (!A) return; const t = ahora(); destello(t, 1.8); acierto(t + .05); },
+    glitch(f){ if (A) chirrido(ahora(), f); },
+    /* el contador: un clic que sube de tono con cada año */
+    cuenta(n){ if (!A) return; const t = ahora();
+      tono(efectos, 'triangle', 500 + n * 70, 0, t, .05, .16); soplo(efectos, t, .03, .14, 'highpass', 5000, 5000, 1); },
+    /* el 18 completo: el estampido más grande, metal y chasquido */
+    impacto15(){ if (!A) return; const t = ahora(); estampido(t, 1.1); destello(t, 2); chasquido(t); woosh('oscuro', t + .05, .8); },
+    brillo(fuerte){ if (!A) return; const t = ahora(), k = fuerte ? 2 : 1;
+      [2093, 2637, 3136].forEach((f, i) => { tono(efectos, 'sine', f, 0, t + i * .055, .45, .035 * k); tono(sala, 'sine', f, 0, t + i * .055, .3, .02 * k); }); },
+    tic(){ if (A) tic(ahora()); },
+    acierto(){ if (A) acierto(ahora()); },
+    error(){ if (A) error(ahora()); },
+    _: { armar, intro, entrar, compas, obturador, S16 }      /* para volcarlo a un archivo y medirlo */
+  };
+})();
+
+/* ══════════ aparecer al bajar ══════════
+   Arranca recién cuando se entra: lo de la portada tiene que golpear
+   cuando se ve, no atrás de la entrada. */
+function despertar(){
+  const todo = $$('.ap, .tit, .titila');
+  if (!('IntersectionObserver' in window) || menosMovimiento){ todo.forEach(n => n.classList.add('entro')); return; }
+  const ojo = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('entro'); ojo.unobserve(e.target);
+      if (e.target.classList.contains('tit')) SONIDO.golpe(); }
+  }), {threshold:.18, rootMargin:'0px 0px -6% 0px'});
+  todo.forEach(n => ojo.observe(n));
+}
+
+/* ══════════ la entrada ══════════ */
+(function(){
+  const sobre = $('#sobre'), raiz = document.documentElement;
+  if (!sobre){ despertar(); return; }
+  raiz.classList.add('cerrado');
+  scrollTo(0, 0);
+  const b0 = $('.goo .b');
+  if (b0) b0.addEventListener('animationend', () => $('.goo').classList.remove('liquido'));
+  let abierto = false, arranco = false;
+  /* El primer toque en cualquier parte arranca la entrada, con sonido. */
+  function arrancar(){
+    if (arranco || abierto) return; arranco = true;
+    SONIDO.prender();
+    sobre.classList.remove('espera'); sobre.classList.add('va');
+    SONIDO.intro(); ESTALLIDO();
+  }
+  if (!menosMovimiento){
+    sobre.classList.add('espera');
+    sobre.addEventListener('click', e => { if (!e.target.closest('#abrir')) arrancar(); });
+  } else $('.goo').classList.remove('liquido');
+  $('#abrir').addEventListener('click', () => {
+    if (abierto) return; abierto = true;
+    SONIDO.prender(); SONIDO.entrar();
+    sobre.classList.add('abierto');
+    raiz.classList.remove('cerrado');
+    setTimeout(despertar, menosMovimiento ? 0 : 260);
+    setTimeout(() => sobre.remove(), menosMovimiento ? 0 : 700);
+  });
+})();
+
+
+
+/* ══════════ lo que se mueve con el dedo ══════════
+   Todo sale de UN número por pieza: cuánto se bajó a través de ella
+   (de 0 a 1). Así va y vuelve con el dedo, nunca se dispara solo. */
+(function(){
+  if (menosMovimiento) return;
+  document.documentElement.classList.add('mueve');
+  const cintas = $$('[data-desliza]').map(n => ({n, k:+n.dataset.desliza, caja:n.parentElement}));
+  const ruta = $('#ruta'), mapa = $('#mapa'), riel = $('#rielI'), plan = $('#elPlan'), noche = $('#noche'), luna = $('#luna'), cerroA = $('#cerroA'), cerroB = $('#cerroB'),
+        bolaFin = $('#bolaFin'), cromos = $$('main .cromo');
+  const plano = $('#plano'), auto = $('#auto'), halo = $('#halo'), aca = $('#aca');
+  const fijo15 = $('#fijo15'), halo15 = $('#halo15'), cuenta15 = $('#cuenta15');
+  let numero = 0, pum = false, p15 = 0;
+  const ocho = $('#quince'), ochoCv = $('#ocho'), frases = $$('#quince .fr'), dedo = $('#quince .dedo'), ochoTit = $('#quince .tit');
+  const rollo = $('#rollo'), tira = $('#tira'), ventana = $('#ventana'), barra = $('#barra'), cuadro = $('#cuadro');
+  const ant = $('#rolloAnt'), sig = $('#rolloSig');
+  let manoHasta = 0, autoHasta = 0;
+  /* DE COSTADO CON EL DEDO: la tira se mueve sola y la PÁGINA la
+     acompaña hasta el mismo punto, así al terminar las fotos se sigue
+     bajando como si nada. */
+  if (ventana && rollo) ventana.addEventListener('scroll', () => {
+    if (performance.now() < autoHasta) return;
+    manoHasta = performance.now() + 220;
+    const r = rollo.getBoundingClientRect(), H = innerHeight, sobra = ventana.scrollWidth - ventana.clientWidth;
+    if (sobra > 0 && r.top <= 1 && r.bottom >= H - 1)
+      scrollTo(0, scrollY + r.top + (ventana.scrollLeft / sobra) * (r.height - H));
+    if (!pedido){ pedido = true; requestAnimationFrame(mover); }
+  }, {passive:true});
+  const corren = $$('[data-corre]'), zapa = $('#zapa'), dress = $('#dress');
+  const rec = $$('#recuerdos figure'), recCaja = $('#recuerdos');
+  let largo = 0, foco = -1, cruzo = false, llego = false;
+  if (ruta){ largo = ruta.getTotalLength(); ruta.style.strokeDasharray = largo; ruta.style.strokeDashoffset = largo; }
+  if (riel) riel.style.transform = 'scaleY(0)';
+  const entre = (v) => Math.max(0, Math.min(1, v));
+  /* cuánto se bajó a través de una escena pegada: 0 cuando su techo toca
+     el de la pantalla, 1 cuando su piso toca el de la pantalla */
+  const tramo = (sec, H) => { const r = sec.getBoundingClientRect(); return entre(-r.top / Math.max(1, r.height - H)); };
+  const suave = v => v * v * (3 - 2 * v);
+  let pedido = false;
+  function mover(){
+    pedido = false;
+    const H = innerHeight;
+
+    cintas.forEach(c => { const r = c.caja.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > H + 40) return;
+      c.n.style.transform = 'translateX(' + ((c.k < 0 ? 0 : -260) + c.k * (H - r.top) * .5) + 'px)'; });
+
+    /* EL 18: el contador corre, los puntos vuelan y lo arman, golpe, y estalla */
+    if (ocho && ochoCv && OCHO){ const r = ocho.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const p = tramo(ocho, H);
+        const armado = entre((p - .02) / .43), estallido = entre((p - .7) / .3);
+        OCHO.pintar(armado, estallido, p * 7);
+        ochoCv.style.transform = 'scale(' + (1 + estallido * .5).toFixed(3) + ')';
+        if (halo15) halo15.style.opacity = (p < .45 ? armado * .35 : (1 - estallido)).toFixed(3);
+        /* el contador: del 01 al 14, uno por cada tramito de dedo */
+        if (cuenta15){
+          const n = Math.max(1, Math.min(14, 1 + Math.floor(p / .42 * 14)));
+          const ve = p > .015 && p < .43;
+          cuenta15.classList.toggle('ve', ve);
+          cuenta15.style.opacity = ve ? (1 - entre((p - .36) / .07) * .85).toFixed(3) : '';
+          if (ve && n !== numero){ numero = n; cuenta15.textContent = String(n).padStart(2, '0');
+            cuenta15.classList.remove('pop'); void cuenta15.offsetWidth; cuenta15.classList.add('pop'); SONIDO.cuenta(n); }
+        }
+        /* el golpe: cuando el 18 se completa */
+        /* (solo si se llegó con el dedo: un salto de golpe —un enlace, una prueba— no dispara el fogonazo) */
+        if (p >= .45 && !pum){ pum = true; if (p - p15 < .12){ fijo15.classList.remove('pum'); void fijo15.offsetWidth; fijo15.classList.add('pum'); SONIDO.impacto15(); } }
+        else if (p < .38) pum = false;
+        p15 = p;
+        frases.forEach(f => f.classList.toggle('vis', p >= +f.dataset.de && p < .72));
+        if (ochoTit) ochoTit.style.opacity = p > .7 ? (1 - entre((p - .7) * 5)).toFixed(3) : '';
+        if (dedo) dedo.classList.toggle('fuera', p > .06);
+        if (p > .74 && !cruzo){ cruzo = true; SONIDO.zoom(); }
+        else if (p < .62) cruzo = false;
+      } }
+
+    /* EL ROLLO: la tira corre de costado y el cuadro del medio se revela */
+    if (rollo && tira && ventana){ const r = rollo.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const sobra = Math.max(0, ventana.scrollWidth - ventana.clientWidth);
+        /* bajando, la tira corre sola; si el dedo la está moviendo de
+           costado, manda el dedo (y la página lo sigue, ver más abajo) */
+        let p = tramo(rollo, H);
+        if (performance.now() > manoHasta){ autoHasta = performance.now() + 80; ventana.scrollLeft = p * sobra; }
+        else p = sobra ? ventana.scrollLeft / sobra : 0;
+        if (barra) barra.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+        if (ant) ant.disabled = p < .01;
+        if (sig) sig.disabled = p > .99;
+        const figs = tira.children, mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
+        let mejor = 0, dist = 1e9;
+        for (let i = 0; i < figs.length; i++){ const b = figs[i].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad);
+          if (d < dist){ dist = d; mejor = i; } }
+        if (figs.length && mejor !== foco){
+          if (foco >= 0 && figs[foco]) figs[foco].classList.toggle('foco', false);
+          figs[mejor].classList.add('foco'); if (foco >= 0) SONIDO.obturador(); foco = mejor;
+          if (cuadro) cuadro.textContent = String(mejor + 1).padStart(2, '0'); }
+      } }
+
+    /* EL MAPA: se acuesta, la ruta se dibuja, el punto viaja y llega */
+    if (ruta && mapa){ const r = mapa.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const p = entre((H * .95 - r.top) / (r.height * .95));
+        if (plano) plano.style.transform = 'rotateX(' + ((1 - suave(entre(p * 1.6))) * 52).toFixed(2) + 'deg) scale(' + (1.12 - .12 * entre(p * 1.6)).toFixed(3) + ')';
+        const k = entre((p - .25) / .6);
+        ruta.style.strokeDashoffset = largo * (1 - k);
+        if (auto){ const q = ruta.getPointAtLength(largo * k);
+          auto.setAttribute('cx', q.x.toFixed(1)); auto.setAttribute('cy', q.y.toFixed(1));
+          halo.setAttribute('cx', q.x.toFixed(1)); halo.setAttribute('cy', q.y.toFixed(1)); }
+        if (k >= .999 && !llego){ llego = true; if (aca){ ponerCartel(); aca.classList.add('llego'); } SONIDO.llego(); }
+        else if (k < .9 && llego){ llego = false; if (aca) aca.classList.toggle('llego', false); }
+      } }
+
+    /* DRESS CODE: las palabras se cruzan y el blazer se hamaca */
+    if (dress && corren.length){ const r = dress.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const p = entre((H - r.top) / (H + r.height));
+        corren.forEach(n => n.style.transform = 'translateX(' + ((.5 - p) * +n.dataset.corre * 70).toFixed(1) + '%)');
+        if (zapa) zapa.style.transform = 'rotate(' + (Math.sin(p * Math.PI * 5) * 7 * (1 - p * .5)).toFixed(1) + 'deg)';
+      } }
+
+    /* LOS RECUERDOS: llegan torcidos y se enderezan */
+    if (recCaja && rec.length){ const r = recCaja.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){
+        const p = entre((H - r.top) / (H * .9));
+        rec.forEach((f, i) => { const s = i ? 1 : -1;
+          f.style.transform = 'translate(' + (s * (1 - p) * 40).toFixed(1) + '%,' + ((1 - p) * 30).toFixed(1) + '%) rotate(' + (s * (4 + (1 - p) * 22)).toFixed(1) + 'deg)'; });
+      } }
+
+    if (riel && plan){ const r = plan.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H) riel.style.transform = 'scaleY(' + entre((H * .7 - r.top) / r.height) + ')'; }
+    /* LA CORDILLERA: la luna sale y cada cerro se mueve a su ritmo */
+    if (noche){ const r = noche.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H){ const p = entre((H - r.top) / (H * .55 + r.height)), s = suave(entre(p * 1.25));
+        luna.style.transform = 'translateY(' + ((1 - s) * 125).toFixed(1) + '%) scale(' + (1.25 - .25 * s).toFixed(3) + ')';
+        cerroA.style.transform = 'translateY(' + ((1 - p) * 9).toFixed(2) + '%) scale(1.08)';
+        cerroB.style.transform = 'translateY(' + ((1 - p) * 3).toFixed(2) + '%) scale(' + (1 + p * .06).toFixed(3) + ')'; } }
+    /* EL CROMO: la luz cruza la letra mientras la letra cruza la pantalla */
+    cromos.forEach(n => { const r = n.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) n.style.setProperty('--luz', (100 * entre((r.top + r.height / 2) / H * 1.5 - .12)).toFixed(1)); });
+    /* la bola grande del cierre gira con el dedo */
+    if (bolaFin){ const r = bolaFin.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) BOLA(bolaFin, scrollY * .005, r.width, 20, 40); }
+  }
+  addEventListener('scroll', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } }, {passive:true});
+  addEventListener('resize', () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } });
+  mover();
+})();
+
+
+
+/* ══════════ los mandos del rollo ══════════
+   Una flecha = una foto. Con la escena pegada, mover la tira es bajar la
+   página hasta donde esa foto queda en el medio. "Seguir bajando" salta
+   a la sección siguiente. */
+(function(){
+  const rollo = $('#rollo'), ventana = $('#ventana'), tira = $('#tira');
+  if (!rollo || !ventana || !tira) return;
+  const suave = menosMovimiento ? 'auto' : 'smooth';
+  function ir(paso){
+    const figs = tira.children; if (!figs.length) return;
+    const mitad = ventana.getBoundingClientRect().left + ventana.clientWidth / 2;
+    let i = 0, dist = 1e9;
+    for (let k = 0; k < figs.length; k++){ const b = figs[k].getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mitad); if (d < dist){ dist = d; i = k; } }
+    const j = Math.max(0, Math.min(figs.length - 1, i + paso)), f = figs[j];
+    const objetivo = ventana.scrollLeft + (f.getBoundingClientRect().left + f.offsetWidth / 2 - mitad);
+    const sobra = ventana.scrollWidth - ventana.clientWidth, H = innerHeight, r = rollo.getBoundingClientRect();
+    const pegada = document.documentElement.classList.contains('mueve') && r.height > H * 1.5;
+    if (pegada && sobra > 0){
+      const k = Math.max(0, Math.min(1, objetivo / sobra));
+      scrollTo({top: scrollY + r.top + k * (r.height - H), behavior: suave});
+    } else ventana.scrollTo({left: objetivo, behavior: suave});
+  }
+  const a = $('#rolloAnt'), b = $('#rolloSig'), seguir = $('#rolloSeguir');
+  if (a) a.addEventListener('click', () => ir(-1));
+  if (b) b.addEventListener('click', () => ir(1));
+  if (seguir) seguir.addEventListener('click', () => {
+    const sig = rollo.nextElementSibling; if (!sig) return;
+    scrollTo({top: scrollY + sig.getBoundingClientRect().top + 2, behavior: suave});
+  });
+})();
+
+/* ══════════ la cuenta regresiva ══════════
+   El objetivo sale de la cadena CON su zona (−03:00). */
+(function(){
+  const d = $('#cD'), h = $('#cH'), m = $('#cM'), s = $('#cS');
+  if (!d) return;
+  const fz = /T/.test(CONFIG.fiesta) ? CONFIG.fiesta : CONFIG.fiesta + 'T00:00:00-03:00';
+  const destino = new Date(fz).getTime();
+  if (!destino) return;
+  const dd = n => String(n).padStart(2,'0');
+  function vuelta(){
+    const falta = destino - Date.now();
+    if (falta <= 0){ d.textContent = h.textContent = m.textContent = s.textContent = '0'; return true; }
+    const t = Math.floor(falta/1000);
+    d.textContent = Math.floor(t/86400);
+    h.textContent = dd(Math.floor(t%86400/3600));
+    m.textContent = dd(Math.floor(t%3600/60));
+    s.textContent = dd(t%60);
+    return false;
+  }
+  if (!vuelta()) setInterval(vuelta, 1000);
+})();
+
+/* ══════════ el calendario ══════════
+   Por componentes, sin zona. La semana arranca el lunes. */
+(function(){
+  const caja = $('#calendario');
+  if (!caja || !F) { if (caja) caja.remove(); return; }
+  const primero = (new Date(F.anio, F.mes-1, 1).getDay() + 6) % 7;
+  const cuantos = new Date(F.anio, F.mes, 0).getDate();
+  const celdas = [];
+  for (let i = 0; i < primero; i++) celdas.push('');
+  for (let dia = 1; dia <= cuantos; dia++) celdas.push(dia);
+  while (celdas.length % 7) celdas.push('');
+  const marca = '<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M44 9C24 6 8 20 9 41c1 20 17 32 35 30 18-2 29-17 27-35C69 19 56 8 38 10"/></svg>';
+  let filas = '';
+  for (let i = 0; i < celdas.length; i += 7)
+    filas += '<tr>' + celdas.slice(i, i+7).map(dia =>
+      dia === '' ? '<td></td>' : dia === F.dia ? '<td class="elDia">' + marca + '<b>' + dia + '</b></td>' : '<td>' + dia + '</td>').join('') + '</tr>';
+  caja.innerHTML =
+    '<p class="mes"><span>' + esc(MESES[F.mes-1]) + '</span><span>' + F.anio + '</span></p>' +
+    '<table role="presentation"><thead><tr>' + ['L','M','M','J','V','S','D'].map(x => '<th>' + x + '</th>').join('') +
+    '</tr></thead><tbody>' + filas + '</tbody></table>';
+})();
+
+/* ══════════ la trivia ══════════ */
+(function(){
+  const caja = $('#tCaja'), T = CONFIG.trivia || [];
+  if (!caja) return;
+  if (!T.length){ $('#trivia').remove(); return; }
+  let n = 0, bien = 0;
+  const dd = x => String(x).padStart(2,'0');
+  function pregunta(){
+    const q = T[n];
+    caja.innerHTML = '<p class="mini">' + dd(n+1) + ' / ' + dd(T.length) + '</p><p class="t-preg">' + esc(q.p) + '</p>' +
+      '<div class="t-opc">' + q.o.map((o, i) => '<button type="button" data-i="' + i + '"><small>' + 'ABCD'[i] + '</small>' + esc(o) + '</button>').join('') + '</div>';
+    $$('.t-opc button', caja).forEach(b => b.addEventListener('click', () => {
+      const i = +b.dataset.i;
+      $$('.t-opc button', caja).forEach(x => { x.disabled = true; if (+x.dataset.i === q.ok) x.classList.add('era'); });
+      if (i === q.ok){ bien++; SONIDO.acierto(); } else { b.classList.add('no'); SONIDO.error(); }
+      caja.insertAdjacentHTML('beforeend', '<button type="button" class="pildora llena-n t-sig">' +
+        (n + 1 < T.length ? 'Siguiente' : 'Ver cómo me fue') + '</button>');
+      $('.t-sig', caja).addEventListener('click', () => { n++; if (n < T.length) pregunta(); else fin(); });
+    }));
+  }
+  function fin(){
+    const frase = bien === T.length ? 'Puntaje perfecto. Te ganaste un lugar cerca de la pista.'
+                : bien ? 'Nada mal. Lo que falta lo repasamos esa noche.'
+                       : 'Ni una. Vení igual: hay tiempo de conocernos.';
+    caja.innerHTML = '<div class="t-fin"><p class="mini">Tu resultado</p><b>' + bien + '/' + T.length + '</b><p class="cuerpo">' + frase + '</p>' +
+      '<button type="button" class="pildora t-sig" style="margin-top:18px">Jugar de nuevo</button></div>';
+    $('.t-sig', caja).addEventListener('click', () => { n = 0; bien = 0; pregunta(); });
+  }
+  pregunta();
+})();
+
+/* ══════════ el cartel del mapa va pegado al pin ══════════ */
+var ponerCartel = () => {};
+(function(){
+  const pin = $('.mapa .pin'), aca = $('.mapa .aca'), mapa = $('#mapa');
+  if (!pin || !aca) return;
+  /* el cartel va a la izquierda del pin si a la derecha no entra */
+  const poner = () => { const p = pin.getBoundingClientRect(), m = mapa.getBoundingClientRect();
+    if (!m.width) return;
+    let x = p.right - m.left + 10;
+    if (x + aca.offsetWidth > m.width - 8) x = p.left - m.left - 24 - aca.offsetWidth;
+    aca.style.left = Math.max(8, x) + 'px'; aca.style.top = (p.top - m.top - 30) + 'px'; };
+  ponerCartel = poner;
+  poner(); addEventListener('resize', poner); addEventListener('load', poner);
+})();
+
+
+/* ══════════ "¡Vos elegís la música!": el formulario de canciones ══════════
+   La página recién dice "anotada" cuando la planilla lo CONTESTÓ (se pide
+   con GET y se lee la respuesta: con un POST a ciegas "listo" sería una
+   suposición). Sin planilla conectada, la sección no se dibuja. */
+(function(){
+  const sec = $('#musica'); if (!sec) return;
+  if (!CONFIG.canciones || !CONFIG.endpoint){ sec.remove(); return; }
+  const f = $('#formCancion');
+  const msg = (t, ok) => { const m = $('#cMsg'); m.textContent = t; m.className = 'c-msg' + (ok === true ? ' ok' : ok === false ? ' mal' : ''); };
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const cancion = $('#fCancion').value.trim(), artista = $('#fArtista').value.trim(), quien = $('#fQuien').value.trim();
+    if (!cancion || !artista){ msg('Falta el nombre de la canción o el artista.', false); (cancion ? $('#fArtista') : $('#fCancion')).focus(); return; }
+    const b = $('#enviarCancion'); b.disabled = true;
+    try {
+      const u = new URL(CONFIG.endpoint);
+      u.searchParams.set('accion', 'sugerir'); u.searchParams.set('cancion', cancion); u.searchParams.set('artista', artista);
+      if (quien) u.searchParams.set('quien', quien); u.searchParams.set('web', $('#fWeb').value);
+      if (CONFIG.evento) u.searchParams.set('evento', CONFIG.evento);
+      const r = await fetch(u.toString(), { cache: 'no-store' });
+      const d = await r.json();
+      if (d && d.ok){ msg(d.duplicada ? 'Esa canción ya estaba en la lista: ¡gracias igual!' : '¡Listo! Tu canción quedó anotada.', true); f.reset(); SONIDO.acierto(); }
+      else msg((d && d.mensaje) || 'No se pudo anotar. Probá de nuevo.', false);
+    } catch(e){ msg('No se pudo enviar: revisá la conexión y probá de nuevo.', false); }
+    b.disabled = false;
+  });
+})();
+
+/* ══════════ marcar la opción elegida ══════════ */
+(function(){
+  const pinta = () => $$('.radios label').forEach(l => l.classList.toggle('elegida', $('input', l).checked));
+  $$('.radios input').forEach(r => r.addEventListener('change', () => { pinta(); SONIDO.tic(); }));
+  pinta();
+})();
+
+/* ══════════ el pie: "Click Eterno" va a WhatsApp ══════════
+   Es el único renglón nuestro en toda la invitación y es por donde entra
+   el próximo cliente: el que la recibe y le gusta toca ahí. El mensaje
+   DICE DE QUÉ INVITACIÓN VIENE, así del otro lado se sabe qué está
+   mirando el que escribe sin tener que preguntarlo. El nombre sale de
+   `CONFIG.quien`, no escrito a mano.
+   El `href` del HTML apunta al sitio a propósito: si el JS no corre, el
+   enlace lleva igual a algún lado. Y el logo de WhatsApp se pone ACÁ, en
+   el mismo lugar donde se arma el enlace: sin JS el enlace va al sitio, y
+   ahí un logo de WhatsApp sería una promesa que no se cumple. */
+(function(){
+  const a = $('.firma a');
+  if (!a) return;
+  const TEL = '5493412506451';   /* 341 250-6451, el del negocio */
+  const texto = 'Hola Click Eterno! Vi la invitación de ' + (CONFIG.quien || '') +
+                ' y quiero consultar por una invitación para mi fiesta.';
+  a.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(texto);
+  /* fill-rule evenodd: sin eso el globo y el auricular se rellenan los dos
+     y queda una mancha en vez de un logo. */
+  a.insertAdjacentHTML('afterbegin',
+    '<svg class="ico-wsp" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">' +
+    '<path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.5.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.4 1.3 4.9L2 22l5.3-1.4c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2"/></svg>');
+})();
+
+
+/* ══════════════════════════════════════════════════════════════════
+   LA CONFIRMACIÓN
+   Portada tal cual de la de Mia, que es la que está medida contra una
+   fiesta de verdad. Lo que trae y por qué:
+
+   · UNA COMIDA POR PERSONA. Eligiendo 5 personas salía una sola opción
+     de comida y el salón recibía cinco platos sin TACC.
+   · EL QUE DICE QUE NO no llena lo que no es suyo. `new FormData(form)`
+     manda TODO lo que esté en el formulario, esté a la vista o no, así
+     que a la planilla le llegaba una fila que dice NO VIENE con
+     "Cuántos: 4" — justo la columna con la que se arman las mesas. Por
+     eso van `hidden` Y `disabled`: lo segundo es lo único que hace que
+     no viajen.
+   · UN SOLO VIAJE. El POST se manda pidiendo leer la respuesta.
+   · Y LA REGLA MÁS VIEJA DEL PROYECTO: si no sabemos que llegó, la
+     pantalla NO dice que llegó.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  const form = $('#rsvp'), aviso = $('#aviso'), boton = $('#enviar');
+  if (!form) return;
+
+  const decir = (txt, clase) => {
+    aviso.textContent = txt;
+    aviso.className = 'aviso' + (clase ? ' ' + clase : '');
+  };
+
+  /* El Apps Script nuevo contesta JSON: {"ok":true}. El viejo contestaba
+     el texto "si". Se aceptan los dos: leerlo mal no se ve como un error,
+     se ve como "no pudimos confirmar" arriba de una confirmación que SÍ
+     se guardó, y el invitado la manda de nuevo. */
+  async function llego(nombre){
+    try{
+      /* `evento` es de la planilla CENTRAL y acá no hay: ésta tiene la
+         suya. Mandado igual viajaría la cadena "undefined". */
+      const r = await fetch(CONFIG.endpoint +
+                            (CONFIG.evento ? '?evento=' + encodeURIComponent(CONFIG.evento) + '&' : '?') +
+                            'confirmado=' + encodeURIComponent(nombre),
+                            {cache:'no-store'});
+      if (!r.ok) return false;
+      const t = (await r.text()).trim();
+      try{
+        const d = JSON.parse(t);
+        if (d && typeof d.ok === 'boolean') return d.ok;
+      }catch(e){}
+      const p = t.toLowerCase();
+      return p === 'si' || p === 'sí' || p === 'true' || p === '1';
+    }catch(e){ return false; }
+  }
+
+  /* ── los nombres y las comidas de los que vienen ── */
+  (function(){
+    const sel = $('#fLugares'), caja = $('#acomp');
+    if (!sel || !caja) return;
+    const viene = () => { const r = $('input[name="Confirma"]:checked');
+      return !r || r.value === 'Sí'; };
+    const soloSiViene = ['#fLugares', '#fComida', '#fTema'];
+    /* Es una ELECCIÓN y no un campo libre: escrito a mano llegan
+       "celiaco", "CELÍACA", "sin tacc" y "no como gluten" en la misma
+       columna, y el que le pasa las comidas al salón las tiene que
+       ordenar a mano. */
+    const COMIDAS = ['Ninguno','Vegetariano','Celíaco','Diabético','Hipertenso',
+                     'No tolerante a la lactosa','Otro'];
+    const opciones = () => COMIDAS.map(o => '<option value="' + esc(o) + '">' + esc(o) + '</option>').join('');
+    /* Lo escrito vive AFUERA de `pintar`. Adentro se perdía en el único
+       caso que importa: contestar "no voy a poder" borra los renglones, y
+       al volver al "sí" ya no había de dónde leerlos. */
+    const tenia = {};
+    const pintar = () => {
+      const va = viene();
+      soloSiViene.forEach(q => {
+        const nodo = $(q); if (!nodo) return;
+        const campo = nodo.closest('.campo');
+        if (campo) campo.hidden = !va;
+        nodo.disabled = !va;
+      });
+      const n = va ? Math.max(1, +sel.value || 1) : 1;
+      $$('input,select', caja).forEach(i => { if (i.name) tenia[i.name] = i.value; });
+      let h = '';
+      for (let k = 2; k <= n; k++){
+        /* Los nombres de los campos SON los títulos de las columnas, y el
+           Apps Script crea la columna sola la primera vez que llega una
+           que no conocía: del otro lado no hay nada que tocar. */
+        const nom = 'Invitado ' + k, com = 'Comida ' + k;
+        h += '<div class="persona">' +
+               '<div class="quien">Invitado ' + k + '</div>' +
+               '<div class="campo"><label for="fInv' + k + '">Nombre y apellido</label>' +
+                 '<input id="fInv' + k + '" name="' + nom + '" type="text" autocomplete="name"' +
+                 ' value="' + esc(tenia[nom] || '') + '"></div>' +
+               '<div class="campo"><label for="fCom' + k + '">¿Algún requerimiento en su comida?</label>' +
+                 '<select id="fCom' + k + '" name="' + com + '">' + opciones() + '</select>' +
+                 '<input id="fCom' + k + 'Otro" type="text" placeholder="Contanos cuál"' +
+                 ' style="margin-top:10px;display:none" aria-label="Qué comida">' +
+               '</div>' +
+             '</div>';
+      }
+      caja.innerHTML = h;
+      $$('select', caja).forEach(se => { if (tenia[se.name]) se.value = tenia[se.name]; });
+      $$('select', caja).forEach(verOtro);
+    };
+    /* "Otro" abre su campito y lo cierra al cambiar de opción. El campo NO
+       tiene `name`: lo que viaja es la columna de la comida, con el texto
+       adentro (lo reemplaza el envío). */
+    function verOtro(se){
+      const otro = document.getElementById(se.id + 'Otro');
+      if (!otro) return;
+      const hay = se.value === 'Otro';
+      otro.style.display = hay ? 'block' : 'none';
+      if (!hay) otro.value = '';
+    }
+    caja.addEventListener('change', e => { if (e.target.tagName === 'SELECT') verOtro(e.target); });
+
+    const comida1 = $('#fComida');
+    if (comida1){
+      comida1.innerHTML = opciones();
+      comida1.addEventListener('change', () => verOtro(comida1));
+    }
+
+    sel.addEventListener('change', pintar);
+    $$('input[name="Confirma"]').forEach(r => r.addEventListener('change', pintar));
+    pintar();
+  })();
+
+  /* ── el que ya confirmó en ESTE aparato ──
+     El caso que de verdad llena la planilla es el mismo invitado
+     volviendo a abrir el link de WhatsApp dos días después y completando
+     todo otra vez. Confirmado una vez, la pantalla le muestra un cartel
+     con su nombre EN LUGAR del formulario. Queda el botón para cambiar
+     la respuesta, que es el otro caso real —el que pasó de "no" a "sí"—.
+     Se guarda SOLO cuando la confirmación llegó de verdad: guardarlo en
+     la muestra sería decirle "ya confirmaste" cuando no se mandó a
+     ningún lado. */
+  const LLAVE = 'ce:rsvp:' + location.pathname;
+  const leerYa = () => { try{ return JSON.parse(localStorage.getItem(LLAVE) || 'null'); }
+                         catch(e){ return null; } };
+  const guardarYa = (nombre, confirma) => { try{
+    localStorage.setItem(LLAVE, JSON.stringify({nombre, confirma}));
+  }catch(e){} };
+
+  const cartel = $('#yaFue');
+  const diaFiesta = F ? F.dia + ' de ' + MESES[F.mes-1] : 'la fiesta';
+  function pintarYa(){
+    const y = leerYa();
+    if (!y || !y.nombre){ cartel.hidden = true; form.hidden = false; return; }
+    cartel.hidden = false;
+    form.hidden = true;
+    cartel.innerHTML =
+      '<p class="ante" style="margin:0">Ya confirmaste</p>' +
+      '<p class="ya-nom">' + esc(y.nombre) + '</p>' +
+      '<p class="cuerpo" style="margin:0 0 4px">' +
+      (y.confirma === 'No' ? 'Nos avisaste que no vas a poder venir. Gracias por decirlo.'
+                           : 'Te esperamos el ' + diaFiesta + '.') + '</p>' +
+      '<button class="btn hueco" type="button" id="cambiarYa">Cambiar mi respuesta</button>';
+    /* El cartel nace con `.ap`, o sea escondido hasta que el observador lo
+       deja entrar — y lo acaba de dibujar el JS, así que puede haberse
+       perdido la vuelta. Se lo deja entrar a mano. */
+    cartel.classList.add('entro');
+    $('#cambiarYa').addEventListener('click', () => {
+      cartel.hidden = true;
+      form.hidden = false;
+      /* Escondido, el formulario nunca intersecó: sin esto vuelve a
+         aparecer recortado y no hay ningún error que lo diga. */
+      form.classList.add('entro');
+      $('#fNombre').value = y.nombre;
+      $('#fNombre').focus();
+    });
+  }
+  pintarYa();
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const nombre = ($('#fNombre').value || '').trim();
+    if (nombre.length < 3){ decir('Escribí tu nombre y apellido.', 'mal'); $('#fNombre').focus(); return; }
+
+    /* Nada viene preseleccionado y hay que elegir. Con el "Sí" puesto de
+       fábrica, el que toca Confirmar sin leer manda un sí que no quiso
+       decir — y eso se paga en comida encargada para gente que no va. */
+    if (!$('input[name="Confirma"]:checked')){
+      decir('Decinos si venís o no.', 'mal');
+      $('.radios').scrollIntoView({block:'center'});
+      return;
+    }
+
+    /* CADA PERSONA QUE VIENE, CON SU NOMBRE (pedido del dueño, 24/11/2026).
+       Con "Cuántos: 4" y los acompañantes en blanco, el tablero mostraba
+       tres "(sin nombre)" y nadie sabía a quién sentar. */
+    const faltaNombre = Array.from(document.querySelectorAll('#acomp input[name^="Invitado "]'))
+      .find(i => !i.disabled && (i.value || '').trim().length < 2);
+    if ($('input[name="Confirma"]:checked').value === 'Sí' && faltaNombre){
+      decir('Escribí el nombre y apellido de cada persona que viene con vos.', 'mal');
+      faltaNombre.focus();
+      return;
+    }
+
+    if (!CONFIG.endpoint){
+      /* Es una muestra. Se dice, no se simula un "listo" que sería falso. */
+      decir('Esto todavía es una muestra: la confirmación no se manda a ningún lado. ' +
+            'En la de verdad, acá te decimos que llegó.', 'bien');
+      return;
+    }
+
+    boton.disabled = true;
+    decir('Mandando…');
+
+    /* Donde eligieron "Otro", lo que va a la planilla es lo que
+       escribieron, no la palabra "Otro": el que le pasa las comidas al
+       salón necesita leer "sin frutos secos". */
+    const fd = new FormData(form);
+    /* A qué pestaña de la planilla central va. No es una respuesta de
+       nadie: la planilla lo usa para elegir la hoja y no lo guarda como
+       columna. */
+    /* Sólo si hay: el doPost crea una columna con el nombre de cada
+       campo que le llega, así que un `evento` vacío le deja al cliente
+       una columna "evento" inútil en su planilla. */
+    if (CONFIG.evento) fd.set('evento', CONFIG.evento);
+    /* El link de cada familia trae ?f=<código> (lo arma el panel de la
+       fiesta): vuelve en "Familia" para saber quién respondió y quién falta. */
+    try{ const fam = (new URLSearchParams(location.search).get('f') || '').replace(/[^0-9a-z]/gi, '').slice(0, 12);
+         if (fam) fd.set('Familia', fam); }catch(e){}
+    $$('select', form).forEach(se => {
+      if (se.name && se.value === 'Otro'){
+        const otro = document.getElementById(se.id + 'Otro');
+        const txt = otro && otro.value.trim();
+        fd.set(se.name, txt ? txt : 'Otro (sin detalle)');
+      }
+    });
+
+    try{
+      let entro = false;
+      try{
+        const r = await fetch(CONFIG.endpoint, {method:'POST', body:fd});
+        if (r.ok){
+          const t = (await r.text()).trim();
+          try{ const d = JSON.parse(t); entro = !!(d && d.ok); }catch(e){ entro = /ok/i.test(t); }
+        }
+      }catch(e){
+        /* Sin permiso para leer la respuesta: se manda a ciegas y se
+           pregunta. Dos intentos cortos en vez de una espera fija larga:
+           casi siempre contesta en el primero. */
+        await fetch(CONFIG.endpoint, {method:'POST', mode:'no-cors', body:fd});
+        for (let i = 0; i < 2 && !entro; i++){
+          await new Promise(res => setTimeout(res, i ? 1500 : 500));
+          entro = await llego(nombre);
+        }
+      }
+
+      if (entro){
+        const r = $('input[name="Confirma"]:checked');
+        guardarYa(nombre, r ? r.value : '');
+        decir('¡Listo, ' + nombre.split(' ')[0] + '! Nos vemos el ' + (F ? F.dia : '') + '.', 'bien');
+        pintarYa();
+      }
+      else decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }catch(e){
+      decir('No pudimos confirmar que haya llegado. Probá de nuevo, o escribinos.', 'mal');
+    }
+    boton.disabled = false;
+  });
+})();
+
+</script>
+</body>
+</html>
