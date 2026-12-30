@@ -66,7 +66,7 @@ const guardado=p=>p.evaluate(()=>{
 });
 
 (async()=>{
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({});
 
 console.log('\n─── entrar con la clave maestra ───');
 {

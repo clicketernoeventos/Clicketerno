@@ -120,9 +120,13 @@ const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAA
     recuerdos, en el teléfono del organizador y con el wifi del salón—.
     Ahora pide solo la punta: los aprobados que vienen DESPUÉS de los que ya
     tiene. Una lectura completa es la que arranca en el principio de la
-    lista (offset 0 / p_desde 0).
+    lista (offset 0 / p_desde 0). La punta se pide desde el ÚLTIMO que ya
+    tiene (el testigo), así que con un solo recuerdo coincidiría con el
+    principio: se suman dos para poder distinguirlas.
     Comprobado contra el código anterior: ahí esta prueba falla (3 lecturas
     completas en 22 segundos). */
+ for(const n of [1,2]) fake.db.ce_items.push({...fake.db.ce_items[0],id:'extra'+n,texto:'Otra '+n,ts:Date.now()+n});
+ await sala.waitForTimeout(8000);
  let salaGordos=0, salaFinos=0;
  sala.on('request', r=>{
    const u=r.url();

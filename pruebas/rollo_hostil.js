@@ -127,7 +127,7 @@ catch(e){
 }
 
 const browser = await chromium.launch({
-  executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  
   args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']
 });
 

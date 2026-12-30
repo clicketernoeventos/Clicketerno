@@ -21,11 +21,11 @@ cd "$(dirname "$0")/.."
 RAIZ="$(pwd)"
 QUE="${1:-todo}"
 
-MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones)
+MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones noche)
 # Mide lo que baja un invitado en las DOS apps, así que necesita los dos
 # puertos levantados. Por eso tiene bloque propio y no vive en ninguna lista.
 AMBAS=(arranque)
-ROLLO=(rollo_navegador rollo_red rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido)
+ROLLO=(rollo_navegador rollo_red rollo_rapido rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido)
 
 azul(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
 falla(){ printf '\033[31m%s\033[0m\n' "$*"; }
@@ -71,7 +71,7 @@ base_de(){ grep -E "^$1=" "$RAIZ/pruebas/linea-base" 2>/dev/null | head -1 | cut
 correr(){                      # correr <archivo.js>
   local t=$1
   printf '  %-22s' "$t"
-  local salida; salida=$(cd "$RAIZ" && timeout 600 node "pruebas/$t.js" 2>&1)
+  local salida; salida=$(cd "$RAIZ" && timeout 600 node "pruebas/$t.js" 2>&1); local cod=$?
   local esperadas; esperadas=$(base_de "$t")
   if [ -n "$esperadas" ]; then
     # Las observaciones se comparan POR MODO. Con un total suelto, una falla
@@ -94,6 +94,13 @@ correr(){                      # correr <archivo.js>
   if echo "$salida" | grep -qE '✗|FALLARON|FALLÓ|Error:|PAGEERROR'; then
     falla "FALLA"
     echo "$salida" | grep -E '✗|FALLARON|FALLÓ|Error:|PAGEERROR' | head -6 | sed 's/^/      /'
+    FALLARON+=("$t")
+  # Y si se cayó sin decir nada de eso, TAMPOCO está bien: ocho suites del
+  # rollo apuntaban a un navegador que ya no existe, no llegaban a abrir la
+  # página y figuraban como "ok" (30/12/2026).
+  elif [ "$cod" -ne 0 ]; then
+    falla "FALLA (se cortó, código $cod)"
+    echo "$salida" | grep -vE '^\s*$' | head -5 | cut -c1-160 | sed 's/^/      /'
     FALLARON+=("$t")
   else
     # No todas las suites marcan cada comprobación con un ✓: algunas cuentan
@@ -142,9 +149,10 @@ sql(){
   # blindaje.sql va SIEMPRE al final: reemplaza políticas y funciones que
   # crearon los dos anteriores, así que el orden importa. Es el mismo orden
   # en el que hay que correrlos en Supabase.
+  # enero.sql va último: reemplaza la puerta del muro y ce_tomar_foto.
   # camaras.sql va DESPUÉS de blindaje.sql: reemplaza ce_mi_rollo entera,
   # así que corrido antes lo pisa el otro. Mismo orden que en Supabase.
-  for par in "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:rollo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:camaras_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras activacion:activacion_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras subida_manual:subida_manual_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras respaldo:respaldo_probar"; do
+  for par in "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:rollo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:camaras_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras activacion:activacion_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras subida_manual:subida_manual_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras respaldo:respaldo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:enero_probar"; do
     local instalar="${par%%:*}" prueba="${par##*:}"
     local args=(); for f in $instalar; do args+=(-f "sql/$f.sql"); done
     printf '  %-22s' "$prueba"

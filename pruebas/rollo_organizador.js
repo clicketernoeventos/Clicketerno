@@ -1,7 +1,7 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const fs=require('fs');
 (async()=>{
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({});
 const ctx=await b.newContext({viewport:{width:414,height:896},deviceScaleFactor:2,acceptDownloads:true});
 const p=await ctx.newPage();
 const err=[]; p.on('pageerror',e=>err.push(e.message));
@@ -47,6 +47,11 @@ console.log('PASO 3  →', await ver('3','h2'));
 console.log('         recomendado:', (await p.textContent('.reco')).trim());
 await p.click('#sig');
 console.log('PASO 4  →', await ver('4','h2'));
+await p.click('#sig');
+console.log('PASO 5  →', await ver('5a','h2'));
+await p.click('#sig');
+console.log('PASO 6  →', await ver('6a','h2'));
+await p.check('#aceptoT');
 await p.click('#sig'); await p.waitForTimeout(1200);
 
 console.log('ROLLO   →', (await p.textContent('.instruccion')).trim());

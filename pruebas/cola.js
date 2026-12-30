@@ -276,7 +276,7 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     const q2 = await cola(p);
     ok(q2 && q2.length === 0, 'al volver la señal se sube sola y la cola queda vacía', JSON.stringify(q2));
     ok(est.tomar === antes, 'reintentar NO gasta otra foto del cupo', 'gastó ' + (est.tomar - antes));
-    const rutas = new Set(est.subidas.map(u => u.split('?')[0]));
+    const rutas = new Set(est.subidas.map(u => u.split('?')[0].replace(/-min\.jpg$/, '.jpg')));   // la miniatura va al lado
     ok(rutas.size === 1, 'siempre a la misma ruta reservada', [...rutas].join(' | '));
     ok(!errs.length, 'sin errores de JS', errs[0]);
     await ctx.close();
@@ -319,13 +319,16 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     await ctx.close();
   }
 
-  titulo('muro: la foto va PRIMERO al respaldo y después al álbum');
+  /* Desde el 30/12/2026 salen A LA PAR (la copia larga primero): de a una
+     atrás de la otra el invitado esperaba el doble. Lo que se sigue exigiendo
+     es que el envío no se dé por cerrado sin la copia. */
+  titulo('muro: la foto sale al respaldo y al álbum a la par');
   {
     const { ctx, p, est } = await muro(browser, 'ok');
     await mandar(p); await p.waitForTimeout(4000);
     const o = (est.orden || []).join('');
     ok(est.respaldos && est.respaldos.length >= 2, 'subió el archivo y su ficha al respaldo (' + (est.respaldos || []).length + ')', 'respaldos: ' + JSON.stringify(est.respaldos));
-    ok(o[0] === 'R' && o.indexOf('A') > o.lastIndexOf('R') - 1 && o.includes('A'), 'el respaldo va antes que el álbum: ' + o, 'orden: ' + o);
+    ok(o[0] === 'R' && o.includes('A'), 'la copia larga primero y las dos llegan: ' + o, 'orden: ' + o);
     ok(est.filas.length === 1, 'y se anotó en la base');
     ok(((await cola(p)) || []).length === 0, 'sin nada pendiente');
     await ctx.close();

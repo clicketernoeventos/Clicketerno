@@ -67,7 +67,7 @@ async function abrir(b,{viewport}={}){
 const titulo=async p=>((await p.locator('h2').first().innerText().catch(()=>''))||'').trim();
 
 (async()=>{
-const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1194/chrome-linux/chrome'});
+const b=await chromium.launch({});
 
 console.log('\n─── el alta, paso por paso ───');
 {
