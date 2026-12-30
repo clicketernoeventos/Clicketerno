@@ -5579,4 +5579,5 @@ En `panelprueba` un nombre inventado "Emma" pasó a "Zoe": la prueba lo tomaba c
 **XV**: el formulario no lo aclaraba y salió sin decirlo; el dueño lo confirmó el mismo día. "Mis XV" va en la portada, el cierre, el título y la imagen del link.
 **La contraseña del tablero es su mail** (va en la copia del Apps Script, nunca acá).
 **Música en la confirmación (30/12/2026)**: el dueño la pidió; "Un tema que no puede faltar" (columna "Canción"), que el Apps Script copia a la pestaña Canciones. El panel va con `canciones: true`.
-**Faltan**: el titular del alias, hasta cuándo se confirma, a qué hora termina, la `/exec`. Galería: permiso no preguntado.
+**Planilla (30/12/2026)**: llegó la `/exec`; conectada en la invitación y en `juliana/listado` (panel nuevo, con Música). Se probó una confirmación completa y se borró.
+**Faltan**: el titular del alias, hasta cuándo se confirma, a qué hora termina. Galería: permiso no preguntado.
