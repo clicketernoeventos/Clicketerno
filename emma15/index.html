@@ -542,6 +542,8 @@ html.cerrado #portada{opacity:0}
 .noche .abajo{background:none;top:calc(var(--u)*29);bottom:auto}
 .fugaz{position:absolute;left:8%;top:44%;width:34%;height:1.5px;background:linear-gradient(90deg,transparent,#fff);opacity:0;transform:rotate(-24deg);pointer-events:none}
 .noche.entro .fugaz{animation:fugaz 1.1s 1.1s ease-out 1}
+.fugaz.f2{left:34%;top:33%;width:26%} .noche.entro .f2{animation-delay:1.55s}
+.fugaz.f3{left:2%;top:58%;width:42%} .noche.entro .f3{animation-delay:2.1s}
 @keyframes fugaz{0%{opacity:0;transform:rotate(-24deg) translateX(-40%) scaleX(.2)}25%{opacity:1}100%{opacity:0;transform:rotate(-24deg) translateX(170%) scaleX(1)}}
 /* el blazer: se dibuja solo y después se hamaca en la percha con el dedo */
 #dress .percha{position:relative;right:auto;top:auto;width:calc(var(--u)*56);margin:calc(var(--u)*6) auto 0}
@@ -604,11 +606,45 @@ html.cerrado #portada{opacity:0}
 .final #bolaFin{left:auto;right:calc(var(--u)*-6);top:calc(var(--u)*-6);width:calc(var(--u)*56);height:calc(var(--u)*56);margin:0}
 .final .hilo-f{left:auto;right:calc(var(--u)*22);height:calc(var(--u)*12)}
 
+/* ══════════ LAS ESTRELLAS (30/12/2026, pedido de la familia) ══════════
+   Cuatro cosas: el cielo pintado atrás de lo negro (`.astros`, se corre
+   más lento que la página), las estrellas de cuatro puntas que se abren
+   al llegar (`.chispa`, plata en lo negro y tinta en lo claro), las
+   fugaces, y la constelación que escribe el nombre (`#cielo15`). */
+.negra,.metal,.hueso{isolation:isolate}
+.astros{position:absolute;left:0;top:-8%;width:100%;height:116%;z-index:-1;pointer-events:none;will-change:transform}
+.chispa{position:absolute;z-index:-1;width:calc(var(--u)*var(--t,9));height:calc(var(--u)*var(--t,9));margin:calc(var(--u)*var(--t,9)/-2) 0 0 calc(var(--u)*var(--t,9)/-2);pointer-events:none;color:#fff}
+.hueso .chispa,.metal .chispa{color:var(--negro)}
+.chispa svg{display:block;width:100%;height:100%;will-change:transform}
+.js .chispa{transform:scale(0) rotate(-120deg)}
+.js .chispa.entro{animation:chispa 1.3s calc(.25s + var(--i,0) * 170ms) cubic-bezier(.2,.9,.2,1) both}
+@keyframes chispa{0%{transform:scale(0) rotate(-120deg)}45%{transform:scale(1.7) rotate(10deg)}70%{transform:scale(.8)}100%{transform:none}}
+.cometa{position:absolute;z-index:-1;left:var(--x,60%);top:var(--y,12%);width:calc(var(--u)*46);height:2px;border-radius:2px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,#fff,rgba(255,255,255,0));transform:rotate(-32deg);transform-origin:0 50%}
+.cometa.entro{animation:cometa 1.25s calc(.3s + var(--i,0) * 420ms) cubic-bezier(.3,.1,.6,1) 1 both}
+@keyframes cometa{0%{opacity:0;transform:rotate(-32deg) translateX(90%) scaleX(.1)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:rotate(-32deg) translateX(-190%) scaleX(1)}}
+/* la constelación: una escena pegada; las líneas las dibuja el dedo */
+#cielo15{height:260vh}
+#cielo15 .fijo{justify-content:space-between;margin:0 calc(var(--m) * -1);padding:calc(env(safe-area-inset-top) + var(--u)*13) var(--m) calc(env(safe-area-inset-bottom) + 11vh)}
+#constel{position:absolute;left:0;top:0;width:var(--col);height:100%;pointer-events:none}
+#cielo15 .fila,#cielo15 .tit{position:relative;z-index:1}
+#cielo15 .tit{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .7s cubic-bezier(.16,1,.3,1)}
+#cielo15 .tit.ve,html:not(.js) #cielo15 .tit{opacity:1;transform:none}
+/* el toque: donde se apoya el dedo saltan estrellitas */
+.polvo{position:fixed;z-index:65;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;color:#fff}
+.polvo.osc{color:var(--negro)}
+.polvo svg{display:block;width:100%;height:100%}
+
 /* ══════════ menos movimiento: todo quieto y a la vista ══════════ */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .golpes,.destello,.flash,#estallido{display:none}
   .nieve.lista{opacity:1}
+  .js .chispa{transform:none}
+  .cometa{display:none}
+  #cielo15{height:auto}
+  #cielo15 .fijo{min-height:92vh}
+  #cielo15 .tit{opacity:1;transform:none}
   .js .metal #calendario td.elDia b{transform:none}
   .js .ap,.js .tit .ln>i,.js .titila{opacity:1;transform:none}
   .js .ahi{clip-path:none}
@@ -695,7 +731,7 @@ html.cerrado #portada{opacity:0}
     </div>
     <div class="noche ap" id="noche">
       <canvas id="cielo" aria-hidden="true"></canvas>
-      <i class="fugaz" aria-hidden="true"></i>
+      <i class="fugaz" aria-hidden="true"></i><i class="fugaz f2" aria-hidden="true"></i><i class="fugaz f3" aria-hidden="true"></i>
       <canvas id="luna" aria-hidden="true"></canvas>
       <canvas id="cerroA" aria-hidden="true"></canvas>
       <canvas id="cerroB" aria-hidden="true"></canvas>
@@ -802,6 +838,15 @@ html.cerrado #portada{opacity:0}
     <div class="fila ap"><p class="mini">Minuto a minuto</p><p class="mini der">Sujeto a<br>ganas de bailar</p></div>
     <h2 class="tit" style="margin-top:14px"><span class="ln" style="--f:19"><i>El plan</i></span></h2>
     <ol class="plan" id="elPlan"></ol>
+  </section>
+
+  <!-- ══════════ 4b · la constelación que escribe el nombre ══════════ -->
+  <section class="seccion negra escena" id="cielo15">
+    <div class="fijo">
+      <canvas id="constel" aria-hidden="true"></canvas>
+      <div class="fila"><p class="mini">Constelación<br><span id="conNom"></span></p><p class="mini der">Hemisferio sur<br><span id="conFecha"></span></p></div>
+      <h2 class="tit" id="conTit"><span class="ln" style="--f:14;--i:0"><i>Una noche</i></span><span class="ln" style="--f:12;--i:1"><i>de estrellas</i></span></h2>
+    </div>
   </section>
 
   <!-- ══════════ 7 · dress code ══════════ -->
@@ -994,7 +1039,8 @@ const CONFIG = {
   portada: "fotos/portada.webp",
   cierre: "fotos/cierre.webp",
   mazo: Array.from({length: 17}, (_, i) => "fotos/" + String(i + 1).padStart(2, "0") + ".webp"),
-  /* La canción que mandó la clienta (30 s). Empieza con el toque de "Entrar" y arranca de lleno, así que
+  /* La canción que mandó la clienta (30 s), alargada a 1:43 repitiendo ocho
+     compases a tiempo, y en bucle: el final cae justo en el principio. Empieza con el toque de "Entrar" y arranca de lleno, así que
      `entra` es el primer golpe (medido: 0,6 s). */
   cancion: { archivos: ["musica.m4a", "musica.ogg"], entra: .6 },
   regaloFrase: "Lo más importante es que estés. Si además querés hacerme un regalo, te dejo mi alias.",
@@ -1288,7 +1334,7 @@ const luzCerro = (P, piso, brillo, k) => (x, y, w, h) => {
   const nieve = Math.max(0, 1 - d * k);
   return (cara ? .32 + .68 * surco : .05 + .16 * (surco > .74 ? 1 : 0)) * nieve * brillo + .006;
 };
-function luzCielo(x, y, w, h){ return y > h * .7 || (x < w * .66 && y > h * .04 && y < h * .26) ? 0 : .0045; }
+function luzCielo(x, y, w, h){ return y > h * .7 || (x < w * .66 && y > h * .04 && y < h * .26) ? 0 : .009; }
 function luzLuna(x, y, w, h){
   const dx = (x - w / 2) / w, dy = (y - h / 2) / h, d = Math.hypot(dx, dy) / .3;
   if (d > 1) return Math.max(0, .24 * Math.pow(Math.max(0, 1.66 - d) / .66, 2));       /* el halo */
@@ -1425,6 +1471,16 @@ const BOLA = (function(){
   };
 })();
 
+/* ══════════ la estrella de cuatro puntas ══════════
+   Una sola forma para todo: el lienzo la dibuja y el SVG la repite. */
+function estrella(c, x, y, L, g){
+  const s = Math.sin(g || 0), k = Math.cos(g || 0), q = .13;
+  c.beginPath();
+  [[0,-1],[q,-q],[1,0],[q,q],[0,1],[-q,q],[-1,0],[-q,-q]].forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](x + (a * k - b * s) * L, y + (a * s + b * k) * L));
+  c.closePath(); c.fill();
+}
+const ESTRELLA = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path fill="currentColor" d="M0-10C.7-2.2 2.2-.7 10 0 2.2.7.7 2.2 0 10-.7 2.2-2.2.7-10 0-2.2-.7-.7-2.2 0-10z"/></svg>';
+
 /* ══════════ EL ESTALLIDO: la entrada ══════════
    Un lienzo que cubre la pantalla. Baja la bola de espejos, gira cada vez
    más rápido y llena todo de luces; a los 4,3 s estalla y cada espejito
@@ -1486,7 +1542,7 @@ function ESTALLIDO(){
       /* las manchitas de luz que corren por la pared */
       c.fillStyle = '#fff';
       luces.forEach(l => { const a = l.a + giro * .32 * l.v, d = l.d * H * .62, x = bx + Math.cos(a) * d, yy = y + Math.sin(a) * d * .9;
-        c.globalAlpha = luz * (.25 + .6 * Math.abs(Math.sin(giro * .8 + l.f))); c.save(); c.translate(x, yy); c.rotate(a); c.fillRect(-l.s * .9, -l.s * .5, l.s * 1.8, l.s); c.restore(); });
+        c.globalAlpha = luz * (.25 + .6 * Math.abs(Math.sin(giro * .8 + l.f))); estrella(c, x, yy, l.s * 1.5, a * .2); });
       c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.fillStyle = '#C6CACF'; c.fillRect(bx - .5 + tx, 0, 1, Math.max(0, y - R));
       BOLA(off, giro, lado, 20, 40);
@@ -1495,7 +1551,13 @@ function ESTALLIDO(){
     /* ── después, las luces siguen corriendo despacio detrás del nombre y se quedan quietas ── */
     if (t > 5.6){ const k = e01((t - 5.6) / 1.2), ang = giro * .32 + .9 * (1 - Math.pow(1 - e01((t - 5.6) / 6.4), 2)); c.fillStyle = '#fff';
       luces.forEach(l => { const a = l.a + ang * l.v, d = l.d * H * .62, x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d * .9;
-        c.globalAlpha = k * (.05 + .22 * Math.abs(Math.sin(ang * 3 + l.f))); c.save(); c.translate(x, y); c.rotate(a); c.fillRect(-l.s * .9, -l.s * .5, l.s * 1.8, l.s); c.restore(); }); }
+        if (CONFIG.portada && Math.hypot(x - bx, y - H * .23) < H * .13) return;   /* la cara queda libre */
+        c.globalAlpha = k * (.05 + .22 * Math.abs(Math.sin(ang * 3 + l.f))); estrella(c, x, y, l.s * 1.6, a * .2); });
+      /* y caen seis fugaces por atrás del nombre */
+      for (let i = 0; i < 6; i++){ const k = (t - 6 - i * .5) / .9; if (k <= 0 || k >= 1) continue;
+        const x = W * (.35 + picado(i, 61) * .75) - k * H * .5, y = H * (picado(i, 62) * .42 - .05) + k * H * .32, L = Math.min(150, H * .2) * Math.sin(k * Math.PI);
+        const g = c.createLinearGradient(x, y, x + L * .84, y - L * .54); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.globalAlpha = Math.sin(k * Math.PI); c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + L * .84, y - L * .54); c.stroke(); c.fillStyle = '#fff'; estrella(c, x, y, 7, k * 2); } }
     /* ── el estallido y la vuelta ── */
     if (t >= PUM - .3 && !vidrios.length) armar();
     if (t >= PUM && t < 6.6){
@@ -1510,7 +1572,8 @@ function ESTALLIDO(){
         const base = tono(v.u), n = Math.round(Math.min(255, base * q + vivo * (90 + 165 * Math.pow(Math.abs(cara), 3)) + (v.b > .93 ? 60 : 0)));
         c.globalAlpha = sale; c.fillStyle = 'rgb(' + n + ',' + n + ',' + Math.min(255, n + 3) + ')';
         const an2 = s * (q + vivo * Math.max(.12, Math.abs(cara)));
-        if (vivo < .004) c.fillRect(x - s / 2, y - s / 2, s + .3, s + .3);
+        if (v.b < .2 && vivo > .25) estrella(c, x, y, s * 2.1 * Math.min(1, vivo * 1.6), an);   /* uno de cada cinco vuela hecho estrella */
+        else if (vivo < .004) c.fillRect(x - s / 2, y - s / 2, s + .3, s + .3);
         else { c.save(); c.translate(x, y); c.rotate(an); c.fillRect(-an2 / 2, -s / 2, an2, s); c.restore(); }
       }
     }
@@ -1543,19 +1606,24 @@ const SONIDO = (function(){
 
   /* ── la canción ──
      Un <audio> de verdad, pasado por el mismo filtro que la base: así
-     se escucha apagada en la entrada y se abre al entrar. Suena UNA vez
-     y se rebobina; el botón queda diciendo "escuchar". */
+     se escucha apagada en la entrada y se abre al entrar. Se repite
+     sola (pedido de la familia, 30/12/2026) y se pausa con el botón. */
   const C = CONFIG.cancion, boton = $('#sonido');
   let tema = null, sonando = false, entro = false;
   const rotulo = () => { if (!boton) return; const on = activo && (!tema || sonando || !entro);
     boton.setAttribute('aria-pressed', String(!on));
     boton.setAttribute('aria-label', on ? 'Pausar la música' : 'Escuchar la música'); };
   if (C && C.archivos && C.archivos.length){
-    tema = document.createElement('audio'); tema.preload = 'metadata';
+    tema = document.createElement('audio'); tema.preload = 'metadata'; tema.loop = true;
     C.archivos.forEach(a => { const s = document.createElement('source'); s.src = a;
       s.type = /\.ogg$/i.test(a) ? 'audio/ogg; codecs=opus' : 'audio/mp4'; tema.appendChild(s); });
     tema.addEventListener('ended', () => { tema.currentTime = 0; sonando = false; rotulo(); });
     tema.addEventListener('error', () => {}, true);
+    /* si el teléfono la frena solo (un aviso, un auricular), sigue; con el
+       botón o con la página escondida, no. Tres intentos y no insiste. */
+    let vueltas = 0;
+    tema.addEventListener('pause', () => setTimeout(() => {
+      if (sonando && activo && tema.paused && !document.hidden && vueltas++ < 3) tema.play().catch(() => { sonando = false; rotulo(); }); }, 400));
     document.body.appendChild(tema);
     /* PARA PODER SALTAR. El servidor no entrega el audio por pedazos, y
        así el navegador no deja adelantarlo: un salto lo manda al
@@ -1851,11 +1919,108 @@ const SONIDO = (function(){
   };
 })();
 
+/* ══════════ LAS ESTRELLAS DE LA PÁGINA ══════════ */
+(function(){
+  const poner = (sec, html) => { const s = $(sec); if (s) s.insertAdjacentHTML('beforeend', html); };
+  /* dónde se abre cada una: x, y en % de la sección y tamaño. Van en los
+     huecos: atrás del texto nunca. */
+  const CH = { '#sFecha': [[86,70.5,10],[74,72,4],[7,57,5]], '#donde': [[91,30,10],[82,33,4]],
+    '#dress': [[84,36,14],[14,45,8],[89,52,5],[10,30,4]], '#confirmar': [[88,2.4,8],[79,3.3,4]], '#regalo': [[60,9,9],[70,13,4]],
+    '#fotos': [[9,9,9],[92,16,6],[7,84,6],[90,88,10]], '#cierre': [[88,6,7],[34,38,5],[12,41,8]] };
+  Object.keys(CH).forEach(q => poner(q, CH[q].map(([x, y, t], i) =>
+    '<i class="chispa" aria-hidden="true" style="left:' + x + '%;top:' + y + '%;--t:' + t + ';--i:' + i + '">' + ESTRELLA + '</i>').join('')));
+  poner('#fotos', '<i class="cometa" style="--x:70%;--y:7%"></i><i class="cometa" style="--x:88%;--y:80%;--i:2"></i>');
+  poner('#cierre', '<i class="cometa" style="--x:80%;--y:9%"></i><i class="cometa" style="--x:95%;--y:30%;--i:1"></i><i class="cometa" style="--x:60%;--y:36%;--i:2"></i>');
+  $$('.cinta b').forEach(b => b.style.fontStyle = 'normal');
+
+  /* el cielo de atrás: se pinta una vez, cuando la sección está por verse */
+  const pintarCielo = (cv, n) => { const w = cv.clientWidth, H = cv.clientHeight; if (!w || !H) return;
+    const d = Math.min(2, devicePixelRatio || 1), c = cv.getContext('2d'), rr = azar(SEMILLA + n * 13);
+    cv.width = w * d; cv.height = H * d; c.scale(d, d); c.fillStyle = '#fff';
+    const cuantas = Math.min(420, w * H / 1900);
+    for (let i = 0; i < cuantas; i++){ const x = rr() * w, y = rr() * H, g = rr();
+      c.globalAlpha = .12 + rr() * .5; if (g > .965) estrella(c, x, y, 3 + rr() * 4, 0); else { c.beginPath(); c.arc(x, y, .35 + g * .75, 0, 6.283); c.fill(); } } };
+  const cielos = ['#portada', '#fotos', '#cierre'].map((q, n) => { const s = $(q); if (!s) return null;
+    const cv = document.createElement('canvas'); cv.className = 'astros'; cv.setAttribute('aria-hidden', 'true'); s.appendChild(cv); return {s, cv, n, ok: false}; }).filter(Boolean);
+
+  /* LA CONSTELACIÓN: cada letra es una lista de estrellas (0 a 1) y el
+     trazo que las une. Los nodos van corridos un pelo, con la semilla,
+     para que parezca encontrada en el cielo y no escrita. */
+  const LETRAS = { E: [[[1,0],[0,.02],[0,.5],[.8,.48],[0,1],[1,.98]], [[0,1],[1,2],[2,3],[2,4],[4,5]]],
+                   M: [[[0,1],[.06,0],[.5,.62],[.94,0],[1,1]], [[0,1],[1,2],[2,3],[3,4]]],
+                   A: [[[0,1],[.24,.56],[.5,0],[.76,.56],[1,1]], [[0,1],[1,2],[2,3],[3,4],[1,3]]] };
+  const sec = $('#cielo15'), cv = $('#constel'), tit = $('#conTit');
+  $('#conNom').textContent = CONFIG.quien; $('#conFecha').textContent = F ? F.corta : '';
+  const nom = CONFIG.quien.toUpperCase().split(''), sirve = nom.length && nom.every(l => LETRAS[l]);
+  if (!sirve) sec.remove();
+  let C = null, brillo = false;
+  function preparar(){
+    const w = cv.clientWidth, H = cv.clientHeight; if (!w || !H) return;
+    const d = Math.min(2, devicePixelRatio || 1), rr = azar(SEMILLA + 77); cv.width = w * d; cv.height = H * d;
+    const nodos = [], lineas = [], porFila = Math.ceil(nom.length / 2), an = w * .33, al = Math.min(w * .42, H * .235), x0 = w * .5 - (an * porFila + w * .1 * (porFila - 1)) / 2;
+    nom.forEach((l, i) => { const base = nodos.length, fx = x0 + (i % porFila) * (an + w * .1), fy = H * .17 + Math.floor(i / porFila) * (al + H * .055);
+      LETRAS[l][0].forEach(([x, y]) => nodos.push({ x: fx + x * an + (rr() - .5) * w * .035, y: fy + y * al + (rr() - .5) * w * .035, t: 5 + rr() * 6, g: (rr() - .5) * .5, de: 2 }));
+      LETRAS[l][1].forEach(([a, b]) => lineas.push([base + a, base + b])); });
+    lineas.forEach(([a, b], i) => { nodos[a].de = Math.min(nodos[a].de, i / lineas.length); nodos[b].de = Math.min(nodos[b].de, (i + 1) / lineas.length); });
+    const fondo = Array.from({length: 190}, () => ({ x: rr() * w, y: rr() * H, r: .4 + rr() * 1, a: .15 + rr() * .5, f: rr() * 6.28, v: .3 + rr() }));
+    C = { w, H, d, nodos, lineas, fondo };
+  }
+  const e01 = v => Math.max(0, Math.min(1, v));
+  function dibujar(p){
+    if (!C) return; const c = cv.getContext('2d'), { w, H, d, nodos, lineas, fondo } = C, k = e01((p - .04) / .66), n = k * lineas.length, kk = (p - .04) / .66;   /* kk sigue de largo: así la última estrella también se enciende */
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, H); c.fillStyle = '#fff';
+    fondo.forEach(s => { c.globalAlpha = s.a * (.55 + .45 * Math.sin(p * 26 * s.v + s.f)); c.beginPath(); c.arc(s.x, ((s.y - p * 60 * s.v) % H + H) % H, s.r, 0, 6.283); c.fill(); });
+    const fin = e01((p - .7) / .12);
+    c.strokeStyle = '#fff'; c.lineWidth = 1 + fin * .8;
+    lineas.forEach(([a, b], i) => { const q = e01(n - i); if (!q) return; const A = nodos[a], B = nodos[b], x = A.x + (B.x - A.x) * q, y = A.y + (B.y - A.y) * q;
+      c.globalAlpha = .5 + .4 * fin; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(x, y); c.stroke();
+      if (q < 1){ c.globalAlpha = 1; estrella(c, x, y, 13, p * 30); } });                    /* la punta que va dibujando */
+    nodos.forEach(s => { const q = e01((kk - s.de) * 14), pum = Math.sin(e01((kk - s.de) * 7) * Math.PI);
+      if (q){ const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.t * 3); g.addColorStop(0, 'rgba(255,255,255,.38)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.globalAlpha = q; c.fillStyle = g; c.fillRect(s.x - s.t * 3, s.y - s.t * 3, s.t * 6, s.t * 6); c.fillStyle = '#fff'; }
+      c.globalAlpha = .55 + .45 * q; estrella(c, s.x, s.y, s.t * (.5 + .6 * q + pum * 1.3 + fin * .25), s.g + pum); });
+    /* con el nombre entero cruza una fugaz, llevada por el dedo */
+    const z = e01((p - .72) / .2);
+    if (z > 0 && z < 1){ const x = w * (1.15 - z * 1.4), y = H * (.06 + z * .5), L = w * .4, g = c.createLinearGradient(x, y, x + L * .82, y - L * .57);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + L * .82, y - L * .57); c.stroke(); estrella(c, x, y, 10, z * 4); }
+    c.globalAlpha = 1;
+    tit.classList.toggle('ve', p > .68);
+    if (p > .7 && !brillo){ brillo = true; SONIDO.brillo(true); } else if (p < .5) brillo = false;
+  }
+
+  let pedido = false;
+  function mover(){ pedido = false; const H = innerHeight;
+    cielos.forEach(o => { const b = o.s.getBoundingClientRect(); if (b.bottom < -200 || b.top > H + 400) return;
+      if (!o.ok){ o.ok = true; pintarCielo(o.cv, o.n); }
+      if (!menosMovimiento) o.cv.style.transform = 'translateY(' + ((b.top - H) / (H + b.height) * -5 - 5).toFixed(2) + '%)'; });
+    if (!sirve) return; const b = sec.getBoundingClientRect(); if (b.bottom < 0 || b.top > H) return;
+    if (!C) preparar(); dibujar(menosMovimiento ? 1 : e01(-b.top / Math.max(1, b.height - H)));
+  }
+  const pedir = () => { if (!pedido){ pedido = true; requestAnimationFrame(mover); } };
+  addEventListener('scroll', pedir, {passive:true});
+  let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho){ ancho = innerWidth; C = null; cielos.forEach(o => o.ok = false); } pedir(); });
+  pedir();
+
+  /* EL TOQUE: saltan estrellitas de donde se apoyó el dedo */
+  function salpicar(x, y, n, lejos, osc){
+    if (menosMovimiento || !document.body.animate) return;
+    for (let i = 0; i < n; i++){ const s = document.createElement('i'), a = Math.random() * 6.283, L = lejos * (.35 + Math.random() * .65), e = .4 + Math.random() * 1.1;
+      s.className = 'polvo' + (osc ? ' osc' : ''); s.setAttribute('aria-hidden', 'true'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.innerHTML = ESTRELLA; document.body.appendChild(s);
+      s.animate([{transform:'translate(0,0) scale(0)', opacity:1}, {transform:'translate(' + Math.cos(a) * L * .8 + 'px,' + Math.sin(a) * L * .8 + 'px) scale(' + e + ') rotate(90deg)', opacity:1, offset:.4},
+        {transform:'translate(' + Math.cos(a) * L + 'px,' + (Math.sin(a) * L + lejos * .5) + 'px) scale(0) rotate(200deg)', opacity:0}], {duration: 650 + Math.random() * 500, easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => s.remove(); }
+  }
+  addEventListener('click', e => { if (!e.clientX && !e.clientY) return; const f = e.target.closest && e.target.closest('.seccion');
+    salpicar(e.clientX, e.clientY, 9, 70, !!(f && f.matches('.hueso,.metal') && !e.target.closest('.llena-n,.alias-caja,#sonido'))); });
+  /* y cuando la confirmación llegó, una lluvia entera */
+  const av = $('#aviso');
+  if (av && window.MutationObserver) new MutationObserver(() => { if (!av.classList.contains('bien')) return; const b = av.getBoundingClientRect(); salpicar(b.left + b.width / 2, b.top, 34, 230, true); }).observe(av, {attributes:true, attributeFilter:['class']});
+})();
+
 /* ══════════ aparecer al bajar ══════════
    Arranca recién cuando se entra: lo de la portada tiene que golpear
    cuando se ve, no atrás de la entrada. */
 function despertar(){
-  const todo = $$('.ap, .tit, .titila');
+  const todo = $$('.ap, .tit, .titila, .chispa, .cometa');
   if (!('IntersectionObserver' in window) || menosMovimiento){ todo.forEach(n => n.classList.add('entro')); return; }
   const ojo = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting){ e.target.classList.add('entro'); ojo.unobserve(e.target);
