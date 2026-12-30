@@ -2588,6 +2588,8 @@ menores).
 
 ## Pendiente, decidido y no hecho
 
+- **emma15** (30/12/2026): faltan la **/exec** de su planilla (con ella, `CONFIG.endpoint` y el panel en `emma15/listado`), hasta cuándo se confirma, el titular del alias, las fotos y, si la quieren entera, la canción completa (mandaron 31 s). Sin permiso para la galería.
+
 - **rebecca15** (27/12/2026): falta ver entrar una confirmación de prueba, titular del alias, hasta cuándo se confirma y hora de fin; sin permiso para la galería.
 
 - **almendra15** (27/12/2026): sin permiso para la galería; no mandó hasta cuándo se confirma.
