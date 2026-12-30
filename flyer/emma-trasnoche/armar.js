@@ -63,7 +63,7 @@ async function abrir(b) {
       $('#nom .a').style.setProperty('--luz', 100 * e01((t - 6.3) / 1.5));
       $('#sierra').style.opacity = e01((t - 6.2) / 1); $('#sierra').style.transform = 'translateY(' + 120 * (1 - sale((t - 6.2) / 1.6)) + 'px)';
       const k = sale((t - 6.6) / 1); $('#f0').style.opacity = e01((t - 6.6) / .2); $('#f0').style.transform = 'translateY(' + -230 * (1 - k) + 'px)';
-      if (t > 6.5) BOLA($('#bola2'), t * 1.1, 420, 20, 40);
+      if (t > 6.5) ASTRO($('#bola2'), t * 1.1, 420, t);
       [['#f1', 7], ['#f2', 7.5], ['#f4', 8.7], ['#f5', 9.2], ['#f6', 9.7]].forEach(([q, d]) => { const n = $(q), v = sale((t - d) / .55); n.style.opacity = v; n.style.transform = 'translateY(' + 26 * (1 - v) + 'px)'; });
       const h = sale((t - 7.9) / .3); $('#f3').style.opacity = e01((t - 7.9) / .08); $('#f3').style.transform = 'scale(' + (1 + 1.6 * (1 - h)) + ')';
       $('#hora').style.setProperty('--luz', 100 * (t < 10.6 ? e01((t - 8.3) / 1.3) : e01((t - 11.2) / 1.4)));
