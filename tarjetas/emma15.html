@@ -594,7 +594,7 @@ html.cerrado #portada{opacity:0}
 .mazo figcaption{position:absolute;left:0;right:0;bottom:calc(var(--u)*2.8);text-align:center;font:500 11px/1.2 var(--mono);letter-spacing:.14em;color:var(--gris-h)}
 @keyframes cae{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(calc(var(--r)*3)) scale(1.7)}35%{opacity:1}
   100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
-.otra{display:flex;justify-content:center;margin-top:calc(var(--u)*4);position:relative;z-index:1}
+.otra{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:calc(var(--u)*4);position:relative;z-index:1}
 /* el cierre: los brazos abiertos, con la bola colgada en el bosque */
 .final{height:calc(var(--u)*92)}
 .final .abrazo{position:absolute;inset:0;opacity:0;transition:opacity .8s;overflow:hidden;
@@ -727,11 +727,9 @@ html.cerrado #portada{opacity:0}
   </section>
 
   <!-- ══════════ 2c · las fotos: caen en un mazo y se pasan de a una ══════════ -->
-  <section class="seccion negra" id="fotos">
-    <div class="fila ap"><p class="mini">Archivo familiar</p><p class="mini der"><span id="nFoto">01</span> / <span id="nFotos"></span></p></div>
-    <h2 class="tit" style="margin-top:10px"><span class="ln" style="--f:15"><i>Así empezó</i></span></h2>
+  <section class="seccion negra" id="fotos" aria-label="Fotos de Emma de chica">
     <div class="mazo" id="mazo"></div>
-    <div class="otra"><button class="pildora" type="button" id="otraFoto">Otra foto
+    <div class="otra"><p class="mini"><span id="nFoto">01</span> / <span id="nFotos"></span></p><button class="pildora" type="button" id="otraFoto">Otra foto
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button></div>
   </section>
 
