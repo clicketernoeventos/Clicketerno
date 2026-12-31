@@ -79,7 +79,9 @@ const URLR = BASE + '/rollo.html?e=' + COD;
   const cuenta = await Promise.all(tel.map((t) => t.p.evaluate(() => { const c = document.querySelector('#cRestan'); return c ? +c.textContent : 0; }))); const debe = tel.map((t) => CUPO - (bd.rollos.get('mono-telefono-' + t.i) || { n: 0 }).n);
   af(cuenta.join() === debe.join(), 'y a cada uno le dice bien cuántas le quedan', `${cuenta} · debía ${debe}`);
   /* cierra el navegador y vuelve justo cuando la nube no contesta: igual saca */
-  { const usadas = (x) => (bd.rollos.get('mono-telefono-' + x.i) || { n: 0 }).n, t = tel.find((x) => usadas(x) < CUPO - 3) || await uno(TEL), antes = (bd.rollos.get('mono-telefono-' + t.i) || { n: 0 }).n; bd.sin = true; await t.p.close(); await t.abrir(); const ok = await t.p.waitForSelector('#disparo', { timeout: 15000 }).then(() => 1).catch(() => 0);
+  const usadas = (x) => (bd.rollos.get('mono-telefono-' + x.i) || { n: 0 }).n;
+  if (!tel.some((x) => usadas(x) < CUPO - 4)) { const x = await uno(TEL); tel.push(x); await x.p.waitForSelector('#disparo', { timeout: 30000 }); await dormir(1500); }      // si los seis gastaron todo, llega uno nuevo
+  { const t = tel.find((x) => usadas(x) < CUPO - 4), antes = (bd.rollos.get('mono-telefono-' + t.i) || { n: 0 }).n; bd.sin = true; await t.p.close(); await t.abrir(); const ok = await t.p.waitForSelector('#disparo', { timeout: 15000 }).then(() => 1).catch(() => 0);
     const dice = ok && await t.p.evaluate(() => +document.querySelector('#cRestan').textContent); af(ok && dice === CUPO - antes, 'si vuelve cuando la nube no contesta, la cámara abre igual y con su cuenta', `${dice} · debía ${CUPO - antes}`);
     await dormir(1500); await tocar(t, '#disparo'); await dormir(1800); const guardada = (await pend(t)).length; bd.sin = false; for (let k = 0; k < 25 && (await pend(t)).length; k++) { await t.p.evaluate(() => dispatchEvent(new Event('online'))).catch(() => {}); await dormir(700); }
     af(guardada === 1 && (bd.rollos.get('mono-telefono-' + t.i) || { n: 0 }).n === antes + 1, 'y la que sacó sube sola cuando vuelve', guardada); }
