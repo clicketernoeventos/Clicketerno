@@ -542,49 +542,95 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
 .rollo-icono{width:100%;max-width:150px;margin:0 auto}
 .cuenta-rev{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:clamp(30px,9vw,42px);margin:18px 0 4px;color:var(--oro)}
 
-/* ── el cuarto de revelado ──
-   Luz roja, las copias caen en la bandeja y la imagen sube desde el papel.
-   Al final se prenden las luces: recién ahí aparecen los colores. */
-.cuarto{position:fixed;inset:0;z-index:80;background:#0b0201;overflow:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  animation:entraCuarto .8s var(--e)}
+/* ── EL SHOW DEL REVELADO (02/01/2027, pedido del dueño: "más dopamínico, un
+   poco de show") ──
+   Cuatro actos: el rollo late y pide que lo toquen, la cuenta de cine, tus
+   fotos saltan de a una con flash, y el final con la noche entera de fondo,
+   el número y los papelitos. Solo se animan transform y opacity: tiene que ir
+   suave en un teléfono de gama baja. */
+.cuarto{position:fixed;inset:0;z-index:80;background:#0C1A33;color:#fff;overflow:hidden;
+  animation:entraCuarto .5s ease-out;-webkit-user-select:none;user-select:none}
 @keyframes entraCuarto{from{opacity:0}to{opacity:1}}
-.cuarto.saliendo{opacity:0;transition:opacity .9s var(--e)}
-/* la lámpara de seguridad, que titila apenas como una de verdad */
-.cuarto .luz{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(78% 58% at 50% 28%,rgba(214,38,26,.5),rgba(74,7,5,.92) 52%,#0b0201 100%);
-  animation:lampara 7s ease-in-out infinite}
-@keyframes lampara{0%,100%{opacity:.93}40%{opacity:1}72%{opacity:.87}}
-.cuarto .polvillo{position:absolute;inset:0;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
-/* el tinte rojo tapa TODO, copias incluidas: es la luz del cuarto */
-.cuarto .tinte{position:absolute;inset:0;pointer-events:none;z-index:6;
-  background:rgba(196,34,24,.34);mix-blend-mode:multiply;transition:opacity 1.4s var(--e)}
-.cuarto.luces .tinte{opacity:0}
-.cuarto .rotulo{position:relative;z-index:7;text-align:center;margin-bottom:26px;height:44px}
-.cuarto .rotulo p{font-size:10.5px;letter-spacing:.36em;text-transform:uppercase;
-  color:rgba(255,214,206,.75)}
-.cuarto .rotulo b{display:block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-style:italic;font-weight:400;
-  font-size:23px;color:#FFEDE8;margin-top:8px}
-/* la bandeja donde se apilan las copias */
-.bandeja{position:relative;z-index:5;width:min(70vw,286px);aspect-ratio:3/4}
-.copia{position:absolute;inset:0;border-radius:2px;overflow:hidden;background:#E6EEF8;
-  padding:7px 7px 26px;box-shadow:0 22px 55px rgba(0,0,0,.65);
-  opacity:0;transform:translateY(-22px) scale(.96) rotate(var(--giro,0deg));
-  transition:opacity .55s var(--e),transform .85s var(--e)}
-.copia.puesta{opacity:1;transform:translateY(0) scale(1) rotate(var(--giro,0deg))}
-/* la imagen sube desde el papel: primero sombras lavadas, después los negros */
-.copia img{width:100%;height:100%;object-fit:cover;display:block;
-  opacity:.05;filter:brightness(2.3) contrast(.16) saturate(.2);
-  transition:opacity 2.4s ease-out,filter 2.6s ease-out}
-.copia.revelada img{opacity:1;filter:none}
-.cuarto .saltear{position:absolute;z-index:7;bottom:calc(26px + env(safe-area-inset-bottom));
-  left:0;right:0;text-align:center;font-size:11px;letter-spacing:.24em;text-transform:uppercase;
-  color:rgba(255,214,206,.55);opacity:0;transition:opacity .6s}
-.cuarto .saltear.visible{opacity:1}
-/* al apagarse, el cartel y el "saltear" se van primero: si no, quedan
-   encima del título del álbum que ya está apareciendo detrás */
-.cuarto.saliendo .rotulo,.cuarto.saliendo .saltear{opacity:0;transition:opacity .3s}
+.cuarto.saliendo{opacity:0;transform:scale(1.06);transition:opacity .8s ease-out,transform .8s ease-out}
+.cuarto button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.sh-gordo{font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;font-weight:800;font-stretch:78%;
+  text-transform:uppercase;letter-spacing:-.01em;line-height:.9}
+/* los rayos del fondo */
+.sh-rayos{position:absolute;left:50%;top:46%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;opacity:.5;
+  background:repeating-conic-gradient(#1F4A8A 0 9deg,#0C1A33 9deg 18deg);animation:shGira 60s linear infinite}
+.sh-sombra{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,transparent 12%,#0C1A33 78%)}
+@keyframes shGira{to{transform:rotate(360deg)}}
+/* 1 · el rollo */
+.sh-puerta{position:absolute;inset:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;padding:24px;text-align:center;transition:opacity .3s,transform .45s cubic-bezier(.5,0,.9,.4)}
+.sh-puerta .rollo{width:min(46vw,190px,30vh);animation:shLate 1.5s ease-in-out infinite;filter:drop-shadow(0 22px 26px rgba(0,0,0,.45))}
+.sh-puerta .rollo svg{display:block;width:100%;height:auto}
+@keyframes shLate{0%,54%,100%{transform:rotate(0) scale(1)}62%{transform:rotate(-7deg) scale(1.05)}70%{transform:rotate(7deg) scale(1.07)}
+  78%{transform:rotate(-5deg) scale(1.05)}86%{transform:rotate(4deg) scale(1.02)}}
+.sh-puerta .nom{font-size:clamp(38px,12vw,70px);max-width:11ch;overflow-wrap:anywhere}
+.sh-puerta .lis{font-size:19px;font-weight:500;color:#D7E6F7}
+.sh-puerta .toca{display:inline-flex;align-items:center;min-height:62px;padding:0 34px;border-radius:99px;background:#F7EFC6;color:#0C1A33;
+  font-weight:700;font-size:19px;position:relative}
+.sh-puerta .toca:after{content:'';position:absolute;inset:0;border-radius:99px;border:3px solid #F7EFC6;animation:shOnda 1.5s ease-out infinite}
+@keyframes shOnda{from{transform:scale(1);opacity:.8}to{transform:scale(1.25,1.6);opacity:0}}
+.sh-puerta.fuera{opacity:0;transform:scale(2.4);pointer-events:none}
+/* 2 · la cuenta de cine */
+.sh-cuenta{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;background:#F7EFC6;color:#0C1A33;overflow:hidden}
+.sh-cuenta.on{opacity:1}
+.sh-cuenta .barre{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;overflow:hidden}
+.sh-cuenta .barre i{position:absolute;left:50%;top:0;width:50%;height:100%;overflow:hidden}
+.sh-cuenta .barre i+i{left:0}
+.sh-cuenta .barre i:before{content:'';position:absolute;inset:0;background:#A8C8EA;transform-origin:0 50%;transform:rotate(-180deg)}
+.sh-cuenta .barre i+i:before{transform-origin:100% 50%}
+.sh-cuenta.tic .barre i:before{animation:shBarreA .4s linear both}
+.sh-cuenta.tic .barre i+i:before{animation:shBarreA .4s .4s linear both}
+@keyframes shBarreA{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
+.sh-cuenta .aro{position:absolute;width:min(74vw,46vh);aspect-ratio:1;border:4px solid #0C1A33;border-radius:50%;box-shadow:0 0 0 12px #F7EFC655,0 0 0 15px #0C1A33}
+.sh-cuenta .cruz{position:absolute;inset:0}
+.sh-cuenta .cruz:before,.sh-cuenta .cruz:after{content:'';position:absolute;background:#0C1A3355}
+.sh-cuenta .cruz:before{left:50%;top:0;bottom:0;width:2px}.sh-cuenta .cruz:after{top:50%;left:0;right:0;height:2px}
+.sh-cuenta b{position:relative;font-size:min(58vw,36vh);line-height:.8}
+.sh-cuenta.tic b{animation:shNum .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes shNum{0%{transform:scale(1.7);opacity:0}28%{transform:scale(1);opacity:1}100%{transform:scale(.94);opacity:1}}
+/* 3 · tus fotos, de a una */
+.sh-titulo{position:absolute;z-index:4;left:0;right:0;top:calc(5vh + env(safe-area-inset-top));text-align:center;font-size:clamp(30px,9vw,56px);
+  opacity:0;transform:translateY(-30px);transition:opacity .3s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+.sh-titulo.on{opacity:1;transform:none}
+.bandeja{pointer-events:none;position:absolute;z-index:3;left:50%;top:51%;width:min(72vw,46vh,400px);aspect-ratio:4/5;margin-left:calc(min(72vw,46vh,400px)/-2);transform:translateY(-50%)}
+.copia{position:absolute;inset:0;background:#fff;padding:4% 4% 15%;border-radius:4px;box-shadow:0 26px 50px -10px rgba(0,0,0,.6);
+  transform:translate(var(--dx),70vh) rotate(var(--g0)) scale(.6);will-change:transform;
+  transition:transform .62s cubic-bezier(.18,1.35,.4,1)}
+.copia.puesta{transform:rotate(var(--giro))}
+.copia.guardada{transform:translate(var(--gx),var(--gy)) rotate(var(--gg)) scale(.5);transition:transform .55s cubic-bezier(.3,.9,.3,1)}
+.copia.vuela{transform:translate(var(--vx),var(--vy)) rotate(var(--g0)) scale(.75);transition:transform .7s cubic-bezier(.6,-.1,.9,.5)}
+.copia .papel{position:relative;width:100%;height:100%;background:#0C1A33;overflow:hidden;border-radius:2px}
+.copia img{width:100%;height:100%;object-fit:cover;display:block}
+/* la foto sube desde el papel blanco: un velo que se va, barato de dibujar */
+.copia .papel:after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#fff,#F7EFC6);opacity:1;transition:opacity .75s ease-out}
+.copia.revelada .papel:after{opacity:0}
+.copia small{position:absolute;left:5%;right:5%;bottom:0;height:15%;display:flex;align-items:center;justify-content:space-between;
+  font-size:clamp(13px,4vw,19px);font-weight:700;color:#0C1A33;white-space:nowrap;overflow:hidden}
+.copia small i{font-style:normal;color:#1F4A8A}
+/* 4 · el final */
+.sh-pared{position:absolute;inset:-4vh -8vw;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:center;transform:rotate(-7deg) scale(1.08);opacity:0;pointer-events:none}
+.sh-pared img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;transform:scale(0);opacity:0}
+.sh-pared.on{opacity:1}
+.sh-pared.on img{transform:scale(1);opacity:.85;transition:transform .5s cubic-bezier(.2,1.5,.4,1),opacity .4s}
+@media(min-width:700px){.sh-pared{grid-template-columns:repeat(6,1fr)}}
+.sh-final{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+  opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(12,26,51,.86) 20%,rgba(12,26,51,.35) 80%)}
+.sh-final.on{opacity:1;transition:opacity .2s}
+.sh-final .n{font-size:clamp(120px,42vw,300px);color:#F7EFC6;line-height:.8;transform:scale(.3)}
+.sh-final .f{font-size:clamp(34px,11vw,72px)}
+.sh-final p{margin-top:16px;font-size:18px;font-weight:500}
+.sh-final.on .n{transform:none;transition:transform .7s cubic-bezier(.2,1.7,.4,1)}
+.sh-papelitos{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.sh-flash{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
+.sh-flash.on{animation:shFlash .5s ease-out both}
+@keyframes shFlash{0%{opacity:.95}100%{opacity:0}}
+.cuarto .saltear{position:absolute;z-index:8;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:48px;padding:0 20px;
+  font-size:16px;font-weight:500;color:#fff;background:rgba(12,26,51,.72);border-radius:99px;opacity:0;pointer-events:none;transition:opacity .4s}
+.cuarto .saltear.visible{opacity:1;pointer-events:auto}
 
 /* ── galería ── */
 .tabs{display:flex;gap:10px;justify-content:center;margin:22px 0 6px}
@@ -804,11 +850,6 @@ body.claro .filtro-chip{background:rgba(255,255,255,0.9);border:1px solid rgba(1
 body.claro .filtro-chip em{color:rgba(12,26,51,0.5)}
 body.claro .disparar{border:3px solid #0C1A33}
 body.claro .native-alt{background:rgba(255,255,255,0.9)}
-body.claro .cuarto{background:#FCF1F0}
-body.claro .cuarto .luz{background:radial-gradient(78% 58% at 50% 28%,rgba(214,38,26,.5),rgba(255,255,255,0.92) 52%,#FCF1F0 100%)}
-body.claro .cuarto .rotulo p{color:rgba(121,38,21,0.75)}
-body.claro .cuarto .rotulo b{color:#792B15}
-body.claro .cuarto .saltear{color:rgba(121,38,21,0.55)}
 body.claro .grilla figure{background:#F6F6F6}
 body.claro .grilla figure::before{background:linear-gradient(105deg,transparent 30%,rgba(168,200,234,.10) 50%,transparent 70%),#F6F6F6}
 body.claro .grilla figcaption{background:linear-gradient(0deg,rgba(255,255,255,0.9),transparent);color:#644E2B}
@@ -837,15 +878,6 @@ body.claro .hilo-btn:hover{border-color:rgba(12,26,51,0.22)}
 .oro-btn:focus-visible,.hilo-btn:focus-visible,.tabs button:focus-visible,.chips button:focus-visible{
   outline:2px solid #A8C8EA;outline-offset:3px}
 
-/* ── El cierre del revelado: un destello que pasa UNA vez al prender las luces ── */
-.cuarto:after{content:'';position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;
-  background:radial-gradient(circle at 50% 46%,rgba(255,246,228,.95),rgba(255,236,200,.35) 38%,transparent 70%)}
-@media(prefers-reduced-motion:no-preference){
-  .cuarto.destello:after{animation:destello 1.1s var(--e) 1 both}
-  .cuarto.destello .rotulo p{animation:rotuloSube .9s var(--e) 1 both}
-}
-@keyframes destello{0%{opacity:0}18%{opacity:.85}100%{opacity:0}}
-@keyframes rotuloSube{0%{letter-spacing:.36em;opacity:.4}60%{letter-spacing:.5em;opacity:1}100%{letter-spacing:.42em;opacity:1}}
 </style>
 </head>
 <body>
@@ -1098,6 +1130,15 @@ const enlaceDelRollo=(c,rev)=>HAY_DEMO
 /* El mensaje solo no alcanza para decidir: hay que saber con qué contestó
    el servidor. 0 = ni contestó (se cortó la red o se agotó el tiempo). */
 const conEstado=(e,estado)=>{ e.estado=estado; return e; };
+/* EL DEPÓSITO CONTESTA 400 Y EL NÚMERO DE VERDAD VA ADENTRO:
+   {"statusCode":"409","error":"Duplicate"}. Medido en producción el
+   31/12/2026. Leyendo solo el 400, "ya la tengo" pasaba por un rechazo: con
+   mala señal se apagaba el respaldo de ese teléfono y la foto que ya estaba
+   arriba se daba por rechazada. */
+const estadoDeposito=x=>{
+  if(x.status!==400) return x.status;
+  try{ return Number(JSON.parse(x.responseText).statusCode)||400; }catch(e){ return 400; }
+};
 /* Se vuelve a intentar lo que puede andar la próxima: un corte, un tiempo
    agotado, un 5xx (el servidor se cayó) o un 429 (pedí demasiado rápido).
    Un 4xx es una negativa y no cambia por insistir. */
@@ -1229,7 +1270,7 @@ const SB = {
       x.setRequestHeader('Content-Type', blob.type||'image/jpeg');
       x.timeout=60000;
       x.onload=()=> (x.status>=200&&x.status<300) ? res(true)
-        : rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), x.status));
+        : rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), estadoDeposito(x)));
       x.onerror=()=>rej(conEstado(new Error('Failed to fetch'), 0));
       x.ontimeout=()=>rej(conEstado(new Error('La subida tardó demasiado'), 0));
       x.send(blob);
@@ -3549,76 +3590,138 @@ async function vAjustes(codigo){
   });
 }
 
-/* ── el cuarto de revelado ──
-   Se ve una sola vez por teléfono: la segunda vez que entrás al álbum ya
-   no tiene gracia, y encima molesta. Se puede saltear tocando. */
-/* Cuánto tarda en caer la copia siguiente. NO es un número de gusto: las
-   copias caen todas en el MISMO lugar de la bandeja, una encima de la otra,
-   y la imagen tarda ~2,4 s en subir desde el papel. Estaba en 680 ms, así
-   que la siguiente tapaba a la anterior cuando iba por la cuarta parte del
-   revelado: de las cinco copias se veía revelarse UNA, la última. Probado
-   en un iPhone de verdad y medido en pruebas/rollo_revelado.js.
-   Si se vuelve a bajar, el efecto sigue existiendo y deja de verse. */
-const PASO_COPIA = 1400;
-function cuartoOscuro(m, fotos, mapa, alApagarse){
+/* ── el show del revelado ──
+   Se ve una vez por teléfono y se puede saltar. ES UN ADORNO: la subida de
+   fotos y el revelado no dependen de él. Cualquier error, o si tarda más de
+   la cuenta, termina en el álbum (ver terminar y el tope de abajo).
+   PASO_COPIA: cada foto tiene que alcanzar a verse entera antes de que llegue
+   la que sigue (pruebas/rollo_revelado.js lo mide). */
+const PASO_COPIA = 1900;
+const ICO_ROLLO=`<svg viewBox="0 0 200 220" aria-hidden="true"><path d="M118 62h70v128h-70z" fill="#0C1A33" stroke="#fff" stroke-width="5"/>
+  <g fill="#F7EFC6">${[72,92,112,132,152,172].map(y=>`<rect x="128" y="${y}" width="9" height="10" rx="2"/><rect x="168" y="${y}" width="9" height="10" rx="2"/>`).join('')}</g>
+  <rect x="50" y="6" width="42" height="26" rx="6" fill="#0C1A33" stroke="#fff" stroke-width="5"/>
+  <rect x="14" y="46" width="114" height="148" fill="#2C5C96" stroke="#fff" stroke-width="5"/><rect x="14" y="92" width="114" height="56" fill="#F7EFC6"/>
+  <rect x="6" y="28" width="130" height="24" rx="8" fill="#A8C8EA" stroke="#fff" stroke-width="5"/><rect x="6" y="188" width="130" height="24" rx="8" fill="#A8C8EA" stroke="#fff" stroke-width="5"/>
+  <circle cx="71" cy="120" r="17" fill="#1F4A8A"/><circle cx="71" cy="120" r="8" fill="#F7EFC6"/></svg>`;
+/* Los sonidos se fabrican acá: ni un archivo que bajar. Solo si tocó, que es
+   cuando el teléfono deja; con el teléfono en silencio no suena nada. */
+function sonidosShow(){
+  let a=null;
+  try{ const A=window.AudioContext||window.webkitAudioContext; a=new A(); if(a.resume) a.resume().catch(()=>{}); }catch(e){}
+  const nota=(f,t,d,v,tipo)=>{ try{ const o=a.createOscillator(), g=a.createGain(), x=a.currentTime+t; o.type=tipo||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(v,x); g.gain.exponentialRampToValueAtTime(.0001,x+d); o.connect(g); g.connect(a.destination); o.start(x); o.stop(x+d); }catch(e){} };
+  const ruido=(t,d,v)=>{ try{ const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate), c=b.getChannelData(0);
+    for(let i=0;i<c.length;i++) c[i]=(Math.random()*2-1)*(1-i/c.length); const s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=v; s.connect(g); g.connect(a.destination); s.start(a.currentTime+t); }catch(e){} };
+  return a?{tic:()=>nota(620,0,.12,.14,'square'),clic:()=>{ ruido(0,.035,.3); ruido(.07,.05,.2); },
+    final:()=>{ ruido(0,.5,.12); [523,659,784,1047,1319].forEach((f,i)=>nota(f,i*.09,.9,.12,'triangle')); },
+    cerrar:()=>{ try{ a.close(); }catch(e){} }}:{tic(){},clic(){},final(){},cerrar(){}};
+}
+function papelitos(cv){
+  const x=cv.getContext('2d'), W=cv.width=innerWidth, H=cv.height=innerHeight, col=['#F7EFC6','#A8C8EA','#FFFFFF','#2C5C96'];
+  const p=Array.from({length:110},(_,i)=>{ const izq=i%2, v=.55+Math.random()*.75; return {x:izq?0:W,y:H*.8,vx:(izq?1:-1)*W*.95*v*Math.random(),vy:-H*1.25*v,
+    g:Math.random()*6,vg:(Math.random()-.5)*14,a:6+Math.random()*8,c:col[i%4]}; });
+  let t0=0,ant=0;
+  const cuadro=t=>{
+    if(!cv.isConnected) return;
+    if(!t0) t0=ant=t; const d=Math.min(.05,(t-ant)/1000); ant=t; x.clearRect(0,0,W,H);
+    for(const q of p){ q.vy+=H*1.35*d; q.vx*=1-.6*d; q.x+=q.vx*d; q.y+=q.vy*d; q.g+=q.vg*d;
+      x.save(); x.translate(q.x,q.y); x.rotate(q.g); x.fillStyle=q.c; x.fillRect(-q.a/2,-q.a/2*Math.cos(q.g),q.a,q.a*1.5*Math.cos(q.g)); x.restore(); }
+    if(t-t0<4500) requestAnimationFrame(cuadro);
+  };
+  requestAnimationFrame(cuadro);
+}
+/* datos: {fotos:[…], pared:[urls], mias, total, invitados} */
+function cuartoOscuro(m, fotos, mapa, alApagarse, datos){
   return new Promise(res=>{
     const c=document.createElement('div');
     c.className='cuarto';
-    c.innerHTML=`
-      <div class="luz"></div><div class="polvillo"></div>
-      <div class="rotulo"><p id="rotuloTope">Revelando</p><b>${esc(m.nombre)}</b></div>
+    c.innerHTML=`<div class="sh-rayos"></div><div class="sh-sombra"></div>
+      <div class="sh-pared"></div>
+      <div class="sh-titulo sh-gordo">${datos.mias?'Tus fotos':'Las fotos'}</div>
       <div class="bandeja" id="bandeja"></div>
-      <div class="tinte"></div>
-      <div class="saltear" id="saltear">Tocá para saltear</div>`;
+      <div class="sh-final"><div class="n sh-gordo">0</div><div class="f sh-gordo">${datos.total===1?'foto':'fotos'}</div>
+        <p>${datos.invitados>1?`de ${esc(datos.invitados)} invitados. Una sola noche.`:esc(m.nombre)}</p></div>
+      <canvas class="sh-papelitos"></canvas>
+      <button class="sh-puerta" id="arrancar"><span class="lis">Tu rollo está listo</span><span class="rollo">${ICO_ROLLO}</span>
+        <span class="nom sh-gordo">${esc(m.nombre)}</span><span class="toca">Revelar las fotos</span></button>
+      <div class="sh-cuenta"><div class="barre"><i></i><i></i></div><div class="cruz"></div><div class="aro"></div><b class="sh-gordo">3</b></div>
+      <div class="sh-flash"></div>
+      <button class="saltear" id="saltear">Saltar</button>`;
     document.body.appendChild(c);
-    const bandeja=c.querySelector('#bandeja');
-    const relojitos=[];
-    let listo=false;
+    const q=s=>c.querySelector(s), relojitos=[];
+    let listo=false, son={tic(){},clic(){},final(){},cerrar(){}};
+    const apagar=()=>{ listo=true; relojitos.forEach(clearTimeout); setTimeout(son.cerrar,1500); };
     const terminar=()=>{
-      if(listo) return; listo=true;
-      relojitos.forEach(clearTimeout);
-      /* Si el cuarto ya no está en la pantalla, el invitado se fue a otro
-         lado mientras revelaba: nos vamos sin dibujar nada. Sin esto, ocho
-         segundos después el álbum le pisaba la pantalla en la que estuviera. */
+      if(listo) return; apagar();
+      /* Si el show ya no está en la pantalla, el invitado se fue a otro lado:
+         nos vamos sin dibujar nada, o el álbum le pisaría esa pantalla. */
       if(!c.isConnected) return res();
-      /* el álbum se dibuja ANTES de que el cuarto se desvanezca: así uno
-         cruza con el otro en vez de pasar por una pantalla en negro */
+      /* el álbum se dibuja ANTES de que esto se desvanezca: cruza uno con otro */
       try{ if(alApagarse) alApagarse(); }catch(e){}
       c.classList.add('saliendo');
-      setTimeout(()=>{ c.remove(); res(); }, 900);
+      setTimeout(()=>{ c.remove(); res(); }, 800);
     };
-    c.onclick=terminar;
     /* para que cerrarCapas() pueda apagarlo sin dejar relojes dando vueltas */
-    c._cortar=()=>{ listo=true; relojitos.forEach(clearTimeout); res(); };
-    const t=(fn,ms)=>relojitos.push(setTimeout(fn,ms));
+    c._cortar=()=>{ apagar(); res(); };
+    q('#saltear').onclick=terminar;
+    const pausa=ms=>new Promise(ok=>relojitos.push(setTimeout(ok,ms)));
+    const otra=(n,k)=>{ n.classList.remove(k); void n.offsetWidth; n.classList.add(k); };
+    const vibra=v=>{ try{ if(navigator.vibrate) navigator.vibrate(v); }catch(e){} };
+    relojitos.push(setTimeout(terminar,40000));          // pase lo que pase, llega al álbum
+    relojitos.push(setTimeout(()=>q('#saltear').classList.add('visible'),1200));
 
-    fotos.forEach((f,i)=>{
-      t(()=>{
-        if(!c.isConnected) return;
-        const cop=document.createElement('div');
-        cop.className='copia';
-        /* cada copia cae un poco torcida, como si la dejaran en la bandeja */
-        cop.style.setProperty('--giro', ((i%2?1:-1)*(1.2+Math.random()*2.4)).toFixed(2)+'deg');
-        cop.innerHTML=`<img src="${esc(mapa[f.ruta]||'')}" alt="">`;
-        bandeja.appendChild(cop);
-        requestAnimationFrame(()=>{
-          cop.classList.add('puesta');
-          /* empieza a subir cuando el papel ya está apoyado, no mientras cae */
-          t(()=>cop.classList.add('revelada'), 320);
-        });
-      }, 520 + i*PASO_COPIA);
-    });
+    /* Las fotos se bajan mientras el rollo late y corre la cuenta: el invitado
+       no espera de más. Solo entran las que llegaron. */
+    const baja=u=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(u); i.onerror=()=>ok(''); i.src=u; });
+    const listas=[], enPared=[];
+    const bajan=Promise.all(fotos.map((f,i)=>baja(mapa[f.ruta]).then(u=>{ if(u) listas[i]=f; })));
+    bajan.then(()=>datos.pared.forEach(u=>baja(u).then(v=>{ if(v) enPared.push(v); })));
 
-    t(()=>c.querySelector('#saltear').classList.add('visible'), 1400);
-    const finCopias = 520 + (fotos.length-1)*PASO_COPIA + 2400;
-    /* se prenden las luces: el rojo se va y aparecen los colores */
-    t(()=>{
-      c.classList.add('luces','destello');
-      try{ if(navigator.vibrate) navigator.vibrate([16,50,26]); }catch(e){}
-      const r=c.querySelector('#rotuloTope');
-      if(r) r.textContent='Se reveló';
-    }, finCopias);
-    t(terminar, finCopias + 1900);
+    (async()=>{
+      /* si no toca, arranca solo: nadie se queda trabado en una tapa */
+      await Promise.race([pausa(9000),new Promise(ok=>{ q('#arrancar').onclick=()=>{ if(!listo) son=sonidosShow(); ok(); }; })]);
+      if(listo) return;
+      q('#arrancar').disabled=true; q('#arrancar').classList.add('fuera'); vibra(30); son.clic();
+      await pausa(260);
+      const cu=q('.sh-cuenta'); cu.classList.add('on');
+      for(const n of [3,2,1]){ cu.querySelector('b').textContent=n; otra(cu,'tic'); son.tic(); vibra(18); await pausa(800); }
+      await Promise.race([bajan,pausa(3500)]);
+      cu.classList.remove('on');
+      const van=listas.filter(Boolean), ban=q('#bandeja');
+      if(van.length) q('.sh-titulo').classList.add('on');
+      const W=innerWidth, H=innerHeight, lejos=Math.min(W*.27,300);
+      const sitios=[[-1,-.27],[1,.25],[1,-.25],[-1,.27],[0,-.3]];
+      let antes=null;
+      for(let i=0;i<van.length;i++){
+        const f=van[i], n=document.createElement('div'), s=sitios[i%5];
+        n.className='copia';
+        for(const [k,v] of Object.entries({'--dx':(i%2?-40:40)+'vw','--g0':(i%2?-38:38)+'deg','--giro':(i%2?2.5:-3)+'deg',
+          '--gx':s[0]*lejos+'px','--gy':s[1]*H+'px','--gg':(s[0]||.6)*9+'deg','--vx':(s[0]||.3)*W*1.3+'px','--vy':s[1]*H*3+'px'})) n.style.setProperty(k,v);
+        n.innerHTML=`<div class="papel"><img src="${esc(mapa[f.ruta])}" alt=""></div><small><span>${esc(datos.mias?m.nombre:(f.nombre||m.nombre))}</span><i>${i+1}/${van.length}</i></small>`;
+        ban.appendChild(n); void n.offsetWidth;
+        if(antes) antes.classList.add('guardada');
+        n.classList.add('puesta'); antes=n;
+        await pausa(300);
+        otra(q('.sh-flash'),'on'); son.clic(); vibra(22); n.classList.add('revelada');
+        await pausa(PASO_COPIA-300);
+      }
+      /* el final: vuelan las tuyas, aparece la noche entera y cuenta sola */
+      q('.sh-titulo').classList.remove('on');
+      ban.querySelectorAll('.copia').forEach(n=>{ n.classList.remove('guardada'); n.classList.add('vuela'); });
+      await pausa(van.length?420:0);
+      otra(q('.sh-flash'),'on'); son.final(); vibra([20,40,20,40,60]);
+      const pa=q('.sh-pared'), cuantas=innerWidth>=700?24:18;
+      const us=enPared.length?enPared:van.map(f=>mapa[f.ruta]);
+      if(us.length) for(let i=0;i<cuantas;i++){ const im=new Image(); im.src=us[i%us.length]; im.alt=''; im.style.transitionDelay=(i*37%cuantas)*28+'ms'; pa.appendChild(im); }
+      void pa.offsetWidth; pa.classList.add('on');
+      q('.sh-final').classList.add('on'); papelitos(q('.sh-papelitos'));
+      const num=q('.sh-final .n'), t0=performance.now(), tot=Number(datos.total)||van.length;
+      if(tot>999) num.style.fontSize='clamp(90px,31vw,260px)';
+      const suma=()=>{ if(!num.isConnected) return; const k=Math.min(1,(performance.now()-t0)/1400); num.textContent=Math.round(tot*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(suma); };
+      suma();
+      await pausa(4200);
+      terminar();
+    })().catch(e=>{ console.warn('show del revelado',e); terminar(); });
   });
 }
 
@@ -3652,8 +3755,8 @@ async function vAlbum(m,guardado){
   app.innerHTML=`
   <div class="cab"><img src="/iconos/logo-blanco.svg" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
     <h1>${esc(m.nombre)}</h1>
-    ${HAY_DEMO?`<button class="hilo-btn" id="verRevelado"
-      style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">Ver cómo se revela</button>`:''}</div>
+    ${enBandeja.length&&!quieteQuieto?`<button class="hilo-btn" id="verRevelado"
+      style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">${HAY_DEMO?'Ver cómo se revela':'Ver el revelado otra vez'}</button>`:''}</div>
   <div class="wrap">
     <p style="text-align:center;color:var(--suave);font-size:13.5px;margin-top:6px">
       ${esc(datos.total_fotos!=null?datos.total_fotos:todas.length)} fotos de ${esc(datos.total_invitados!=null?datos.total_invitados:'?')} invitados esta noche</p>
@@ -3681,22 +3784,17 @@ async function vAlbum(m,guardado){
     forzarRevelado=false;
     guarda.escribir(kVisto,'1');
     try{
-      Object.assign(firmadas, await SB.firmar(enBandeja.map(f=>f.ruta)));
+      /* de fondo, para el final, fotos de toda la noche: solo miniaturas */
+      const paso=Math.max(1,Math.floor(todas.length/18)), deFondo=todas.filter((_,i)=>i%paso===0).slice(0,18);
+      Object.assign(firmadas, await SB.firmar(enBandeja.map(f=>f.ruta).concat(HAY_DEMO?[]:deFondo.map(f=>miniDe(f.ruta)))));
       /* Solo las que de verdad tienen imagen: una copia en blanco cayendo
          en la bandeja del revelado es peor que una copia menos. */
       const bandeja=enBandeja.filter(f=>firmadas[f.ruta]);
       if(!bandeja.length) throw new Error('sin copias');
-      /* Y que lleguen con la foto adentro: si la bajada va lenta, la copia
-         caía en la bandeja vacía y la imagen aparecía de golpe después,
-         justo al revés de lo que tiene que pasar en un revelado. */
-      await Promise.race([
-        Promise.all(bandeja.map(f=>new Promise(ok=>{
-          const im=new Image(); im.onload=ok; im.onerror=ok; im.src=firmadas[f.ruta];
-        }))),
-        new Promise(ok=>setTimeout(ok,4000))   // nadie espera para siempre
-      ]);
       app.innerHTML='';                      // nada atrás que se transparente
-      await cuartoOscuro(m, bandeja, firmadas, pintarAlbum);
+      const total=Number(datos.total_fotos)||todas.length;
+      await cuartoOscuro(m, bandeja, firmadas, pintarAlbum,
+        {mias:!!mias.length, total, invitados:Number(datos.total_invitados)||0, pared:deFondo.map(f=>firmadas[miniDe(f.ruta)]).filter(Boolean)});
     }catch(e){ if(!app.querySelector('.grilla')) pintarAlbum(); }
   } else {
     pintarAlbum();

@@ -64,7 +64,7 @@ async function muro(browser, subida) {
   await p.route('**/storage/v1/object/ce-medios/**', r => {
     est.orden = est.orden || []; est.orden.push('A'); est.subidas.push(r.request().url().split('/ce-medios/')[1]);
     if (est.modo === 'cae') return r.abort('connectionfailed');
-    if (est.modo === '409') return r.fulfill({ status: 409, contentType: 'application/json', body: '{"message":"The resource already exists"}' });
+    if (est.modo === '409') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"statusCode":"409","error":"Duplicate","message":"The resource already exists","code":"KeyAlreadyExists"}' });
     if (est.modo === '400') return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"fiesta cerrada"}' });
     return r.fulfill({ status: 200, contentType: 'application/json', body: '{"Key":"ok"}' });
   });

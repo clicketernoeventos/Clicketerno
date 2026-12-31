@@ -35,10 +35,11 @@ async function red(ctx) {
       return J({ restantes: 24 - r.n }); }
     if (u.includes('/object/sign/ce-rollos') && req.method() === 'POST') return J(b.paths.map((x) => (bd.album.has(x) ? { path: x, signedURL: '/object/sign/ce-rollos/' + x + '?t=1' } : { path: x, error: 'no' })));
     if (u.includes('/object/sign/ce-rollos/')) return route.fulfill({ status: 200, contentType: 'image/jpeg', headers: { 'access-control-allow-origin': '*' }, body: JPG }).catch(() => {});
-    if (u.includes('/object/ce-respaldo/')) { bd.resp.add(u.split('/ce-respaldo/')[1]); return J({ Key: 'ok' }); }
+    if (u.includes('/object/ce-respaldo/')) { const k = u.split('/ce-respaldo/')[1]; if (bd.resp.has(k)) return J({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists', code: 'KeyAlreadyExists' }, 400);   // el de verdad contesta 400 con el 409 adentro
+      bd.resp.add(k); if (bd.castigo && azar() < 0.1) return route.abort('failed').catch(() => {}); return J({ Key: 'ok' }); }
     if (u.includes('/object/ce-rollos/')) { const k = u.split('/ce-rollos/')[1];
       if (!bd.disparos.has(k.replace('-min.jpg', '.jpg'))) return J({ message: 'sin reserva' }, 403);
-      if (bd.album.has(k)) return J({ message: 'The resource already exists' }, 409); bd.album.set(k, 1); return J({ Key: 'ok' }); }
+      if (bd.album.has(k)) return J({ statusCode: '409', error: 'Duplicate', message: 'The resource already exists', code: 'KeyAlreadyExists' }, 400); bd.album.set(k, 1); if (bd.castigo && azar() < 0.1) return route.abort('failed').catch(() => {}); return J({ Key: 'ok' }); }
     if (u.includes('ce_album_de')) { const l = [...bd.disparos.values()]; return J({ revelado: bd.ev.revelado, mias: l.filter((x) => x.token === b.p_token), todas: l.slice(-400), total_fotos: l.length, total_invitados: bd.rollos.size }); }
     if (u.includes('ce_album_pagina')) return J([...bd.disparos.values()].slice(b.p_desde, b.p_desde + b.p_cuanto));
     if (u.includes('ce_camara_stats')) return J({ invitados: bd.rollos.size, fotos: bd.disparos.size, revelado: bd.ev.revelado });

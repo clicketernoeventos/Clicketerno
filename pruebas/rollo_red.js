@@ -62,7 +62,8 @@ function montar(page, cfg) {
       /* Primer intento: el wifi se corta DESPUÉS de que el archivo entró.
          Segundo: la misma ruta ya existe. Es el caso real, no uno feo. */
       if (cfg.subidas === 1) return route.abort('failed');
-      return route.fulfill({ status: 409, contentType: 'application/json',
+      return route.fulfill({ status: 400,   // así contesta el depósito de verdad (medido el 31/12/2026)
+        contentType: 'application/json',
         body: JSON.stringify({ statusCode: '409', error: 'Duplicate',
                                message: 'The resource already exists' }) });
     }

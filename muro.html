@@ -1745,6 +1745,15 @@ const nuevaClave=()=>{
 /* El mensaje solo no alcanza para decidir: hay que saber con qué contestó
    el servidor. 0 = ni contestó (se cortó la red o se agotó el tiempo). */
 const conEstado=(e,estado)=>{ e.estado=estado; return e; };
+/* EL DEPÓSITO CONTESTA 400 Y EL NÚMERO DE VERDAD VA ADENTRO:
+   {"statusCode":"409","error":"Duplicate"}. Medido en producción el
+   31/12/2026. Leyendo solo el 400, "ya la tengo" pasaba por un rechazo: con
+   mala señal se apagaba el respaldo de ese teléfono y la foto que ya estaba
+   arriba se daba por rechazada. */
+const estadoDeposito=x=>{
+  if(x.status!==400) return x.status;
+  try{ return Number(JSON.parse(x.responseText).statusCode)||400; }catch(e){ return 400; }
+};
 /* Se vuelve a intentar lo que puede andar la próxima: un corte, un tiempo
    agotado, un 5xx (el servidor se cayó) o un 429 (pedí demasiado rápido).
    Un 4xx es una negativa y no cambia por insistir. */
@@ -1966,7 +1975,7 @@ const SB = {
       };
       x.onload=()=>{
         if(x.status>=200&&x.status<300) res(`${NUBE.url}/storage/v1/object/public/${bucket}/${ruta}`);
-        else rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), x.status));
+        else rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), estadoDeposito(x)));
       };
       x.onerror=()=>rej(conEstado(new Error('Failed to fetch'), 0));
       x.ontimeout=()=>rej(conEstado(new Error('La subida tardó demasiado'), 0));
@@ -5750,7 +5759,9 @@ async function vAlbum(codigo,abrirEn){
     dl.onclick=async()=>{
       if(dl.disabled) return;
       dl.disabled=true;
-      const total=visuales.length;
+      /* los saludos de voz también: la pantalla dice "todo" y no venían */
+      const voces=items.filter(i=>i.kind==='audio'&&urlSegura(i.data));
+      const bajar=[...visuales,...voces], total=bajar.length;
       /* El archivo se arma entero en la memoria del aparato. En una compu
          no molesta; en un celular, con cientos de fotos, la pestaña se
          cierra sola a mitad de camino. Mejor avisar antes que perderlo. */
@@ -5768,11 +5779,13 @@ async function vAlbum(codigo,abrirEn){
         /* Hay que traerse el contenido real: antes se guardaba la dirección
            del archivo como si fuera el archivo, y el ZIP salía vacío. */
         const archivos=[];
-        for(const [k,i] of visuales.entries()){
+        for(const [k,i] of bajar.entries()){
           try{
             const b=await aBlob(i.data);
             if(b&&b.size) archivos.push({
-              nombre:`${base}-${String(k+1).padStart(3,'0')}.${EXT[b.type]||(i.kind==='foto'?'jpg':'mp4')}`,
+              nombre:i.kind==='audio'
+                ? `saludos de voz/${String(k+1-visuales.length).padStart(3,'0')} ${nombreSeguro(i.autor||'Invitado')}.${EXT[b.type.split(';')[0]]||'webm'}`
+                : `${base}-${String(k+1).padStart(3,'0')}.${EXT[b.type]||(i.kind==='foto'?'jpg':'mp4')}`,
               blob:b});
             else fallados++;
           }catch(err){ fallados++; console.warn('no pude bajar',i.id,err); }

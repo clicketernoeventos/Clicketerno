@@ -25,7 +25,7 @@ const falla = r => { bd.fallos++; const x = azar();
     const k = r.request().url().split('/ce-respaldo/')[1]; if (/\.json$/.test(k)) return J(r, 200, '{}'); bd.respaldo.add(k); return J(r, 200, '{"Key":"ok"}'); });
   await ctx.route('**/storage/v1/object/ce-medios/**', r => { bd.pedidos++; if (azar() < castigo) return falla(r);
     const k = r.request().url().split('/ce-medios/')[1];
-    if (bd.album.has(k)) return J(r, 409, '{"message":"The resource already exists"}'); bd.album.add(k); return J(r, 200, '{"Key":"ok"}'); });
+    if (bd.album.has(k)) return J(r, 400, '{"statusCode":"409","error":"Duplicate","message":"The resource already exists","code":"KeyAlreadyExists"}'); bd.album.add(k); return J(r, 200, '{"Key":"ok"}'); });
   await ctx.route('**/kuqlqgrwsospwjexodqa.supabase.co/rest/v1/**', r => {
     const req = r.request(), u = req.url();
     if (u.includes('ce_eventos')) return J(r, 200, JSON.stringify([{ codigo: COD, nombre: 'Carga', fecha: '2026-12-20', tono: '#D9AE72', moderar: false, cerrado: false, creado: 1 }]));
