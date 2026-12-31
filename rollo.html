@@ -1988,7 +1988,12 @@ function vError(msg){
     <p class="info">Si te parece que es un error, avisale al organizador de la fiesta.</p></div>`;
 }
 
+/* La base contesta {"code":"28000",...,"message":"..."}: a la persona se le
+   muestra solo la frase. */
+const sinJson=t=>String(t==null?'':t).replace(/\{[^{}]*"message"\s*:\s*"((?:[^"\\]|\\.)*)"[^{}]*\}/g,
+  (_,m)=>m.replace(/\\"/g,'"'));
 function avisar(msg){
+  msg=sinJson(msg);
   let n=document.getElementById('aviso-toast');
   if(!n){ n=document.createElement('div'); n.id='aviso-toast';
     /* `pointer-events:none`: el aviso se corre para no TAPAR el botón

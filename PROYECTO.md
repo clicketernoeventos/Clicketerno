@@ -2438,6 +2438,14 @@ Una foto que la base rechaza (por ejemplo, volvió la señal con el rollo ya
 cerrado) queda en el teléfono con el cartel para guardarla; cerrar el rollo
 avisa que conviene hacerlo al otro día.
 
+**El dueño no podía crear fiestas desde el muro (31/12/2026).** El formulario
+le escondía el código de activación, pero el alta viaja con la clave NUEVA del
+evento y no con la maestra, así que la base lo pedía igual. Ahora la página
+genera uno con `ce_crear_codigo` y lo gasta en esa fiesta. Lo mide
+`pruebas/alta_dueno.js`, con el candado de producción puesto.
+**SQL del 30/12 corrido y verificado desde afuera el 31/12**: `camaras.sql`,
+`subida_manual.sql`, `respaldo.sql` y `enero.sql`.
+
 **Falta del lado del dueño**: ver que el proyecto de Supabase no esté pausado,
 pegar `subida_manual.sql`, `respaldo.sql` y `enero.sql` (en ese orden, no hay
 apuro entre la web y el SQL: anda igual antes y después), contratar Pro y
