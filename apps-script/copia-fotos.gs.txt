@@ -2,31 +2,41 @@
    CLICK ETERNO · copia de las fotos en Google Drive
    ═══════════════════════════════════════════════════════════════
 
-   Cada 15 minutos copia a TU Google Drive todo lo que entró al rollo y al
-   muro de las fiestas que pongas abajo. Es una copia aparte, en otra
-   empresa: si Supabase se cae, si el revelado falla o si alguien borra el
-   evento, las fotos siguen en una carpeta tuya y se bajan todas juntas
-   (botón derecho sobre la carpeta → Descargar).
+   Se pega UNA vez y queda para siempre. Cada 15 minutos busca las fiestas
+   del día (y las de los cuatro días anteriores) y copia a TU Google Drive
+   todo lo que entró a cada rollo y a cada muro. Las fiestas nuevas las
+   encuentra solo: no hay que agregar ningún código.
+   Es una copia aparte, en otra empresa: si Supabase se cae, si el revelado
+   falla o si alguien borra el evento, las fotos siguen en una carpeta tuya y
+   se bajan todas juntas (botón derecho sobre la carpeta → Descargar).
    No espera al revelado: las del rollo se copian mientras se sacan. NO
    compartas la carpeta antes de revelar, porque ahí ya se ven.
-   Solo lee: no puede cambiar ni borrar nada del muro ni del rollo.
+
+   Además vigila, y te escribe a tu mail solo cuando hace falta:
+   · la mañana de la fiesta: qué hay hoy y qué quedó sin configurar
+   · en la fiesta, cada 5 minutos: si la nube, el depósito de fotos o la
+     página no contestan; si a varios invitados se les traban las fotos; o si a
+     las 23 todavía no entró ninguna (casi siempre es el QR). El mail trae
+     abajo un texto para copiarle a Claude.
+   · al otro día: cuántas fotos hubo, si están todas copiadas y si falta revelar
+   · a los 83 días: que en una semana vence, con el link de la carpeta
+   Y si una foto no llegó al álbum pero está en el respaldo, la repone sola.
+   Nunca borra ni pisa nada.
 
    ── QUÉ HAY QUE HACER ──
    1. En script.google.com → Proyecto nuevo. Borrá lo que haya y pegá esto.
-   2. Completá las dos líneas de abajo (los códigos y la llave).
+   2. Donde dice PEGAR-LLAVE, poné la llave. Dejá las comillas.
    3. Arriba elegí la función `empezar` y tocá Ejecutar. Aceptá los permisos.
-   4. En tu Drive aparece la carpeta "Click Eterno · copia de fotos".
-      Adentro, el archivo RESUMEN dice cuántas hay y si falta alguna.
-   Para otra fiesta: agregá el código y ejecutá `empezar` de nuevo.
-   Se apaga solo cuatro días después de la última fiesta; `terminar` lo
-   apaga antes.
+   4. En tu Drive, la carpeta "Click Eterno · copia de fotos" tiene una carpeta
+      por fiesta. Adentro, el archivo RESUMEN dice cuántas hay y si falta alguna.
+   Para apagarlo del todo: ejecutar `terminar`.
 
    La LLAVE es la "service_role" de Supabase (Project Settings → API Keys →
    Legacy). Abre todo: va solo acá, en tu cuenta. No la mandes por
    WhatsApp ni por ningún chat, y no compartas este proyecto con nadie. */
 
-var FIESTAS = ['PEGAR-CODIGO'];          // uno o varios: ['QUI-AB12CD', 'BOD-XY34ZW']
 var LLAVE   = 'PEGAR-LLAVE';             // empieza con eyJ
+var FIESTAS = [];                        // vacío = todas, solas. Solo para copiar una vieja: ['QUI-AB12CD']
 
 var NUBE    = 'https://kuqlqgrwsospwjexodqa.supabase.co';
 var CARPETA = 'Click Eterno · copia de fotos';
@@ -37,18 +47,53 @@ var CADA    = 15;                        // minutos
 var TOPE_MS = 4 * 60 * 1000;             // Google corta a los 6 minutos
 var TANDA   = 8;                         // fotos a la vez
 
+var DIAS    = 4;                         // hasta cuándo se sigue mirando cada fiesta
+var POR_DIA = 70 * 60 * 1000;            // de los 90 minutos diarios, lo que gasta copiando: el resto es para poder avisar
+
 function empezar() {
-  if (!FIESTAS.length || FIESTAS.some(function (c) { return !/^[A-Za-z0-9-]{4,48}$/.test(c) || c === 'PEGAR-CODIGO'; }))
-    throw new Error('Falta poner el código de la fiesta en FIESTAS.');
   if (!/^eyJ/.test(LLAVE)) throw new Error('Falta la LLAVE. Tiene que ser la service_role, la que empieza con eyJ.');
+  var son = lasFiestas_();
   FIESTAS.forEach(function (c) { if (!evento_(c)) throw new Error('No existe la fiesta ' + c + ', o la llave no es la service_role.'); });
+  if (!pedir_('/rest/v1/ce_eventos?select=codigo&limit=1').length) throw new Error('No veo ninguna fiesta: fijate que la llave sea la service_role.');
   terminar();
+  PropertiesService.getScriptProperties().deleteAllProperties();     // que mire todo de nuevo
   ScriptApp.newTrigger('copiar').timeBased().everyMinutes(CADA).create();
+  ScriptApp.newTrigger('latido').timeBased().everyMinutes(5).create();
+  console.log(son.length ? 'Listo. Copiando ahora: ' + son.join(', ') : 'Listo. Hoy no hay fiestas: arranca solo cuando haya.');
   copiar();
+  mail_('El vigía quedó prendido', 'Copia solo todas las fiestas, las de hoy y las que crees después. No hay que tocar nada más.\n\n'
+    + (son.length ? 'Mirando ahora: ' + son.join(', ') : 'Hoy no hay fiestas.') + '\n\nDesde acá te aviso la mañana de cada fiesta, si algo falla y cómo salió.');
+}
+/* Las de hoy, las que recién pasaron y las de mañana (por la hora de Google).
+   Las que se crean para más adelante entran solas cuando llega el día. */
+function lasFiestas_() {
+  if (FIESTAS.length) return FIESTAS;
+  return todas_('ce_eventos?select=codigo&fecha=gte.' + dia_(-DIAS) + '&fecha=lte.' + dia_(1) + '&order=fecha.desc,codigo').map(function (e) { return e.codigo; });
+}
+/* Google da 90 minutos por día y revisar entera una fiesta lleva unos
+   segundos: con diez, cada 15 minutos, se los comía sin copiar nada. Así que
+   se pregunta por todas juntas cuántas cosas tienen, y se entra solo a la que
+   cambió. Igual se repasan enteras cada dos horas, y cada 45 minutos la que
+   tenga alguna foto sin llegar. */
+function cambiaron_(cods) {
+  var P = PropertiesService.getScriptProperties(), pedidos = [];
+  cods.forEach(function (c) { ['ce_disparos', 'ce_items'].forEach(function (t) {
+    var h = cab_(); h.Prefer = 'count=exact';
+    pedidos.push({ url: NUBE + '/rest/v1/' + t + '?codigo=eq.' + c + '&select=id&order=ts.desc,id.desc&limit=1', headers: h, muteHttpExceptions: true });
+  }); });
+  var rs = pedidos.length ? UrlFetchApp.fetchAll(pedidos) : [];
+  return cods.map(function (c, i) {
+    var a = rs[2 * i], b = rs[2 * i + 1];
+    var bien = a.getResponseCode() < 300 && b.getResponseCode() < 300;
+    var firma = [a, b].map(function (r) { var h = r.getHeaders(); return (h['Content-Range'] || h['content-range'] || '') + r.getContentText(); }).join('|');
+    var antes = {}; try { antes = JSON.parse(P.getProperty(c) || '{}'); } catch (e) {}
+    var paso = Date.now() - (antes.ts || 0);
+    return { cod: c, firma: firma, va: !bien || antes.firma !== firma || paso > (antes.faltan ? 45 : 120) * 60000 };
+  }).filter(function (x) { return x.va; });
 }
 function terminar() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'copiar' || t.getHandlerFunction() === 'seguir') ScriptApp.deleteTrigger(t);
+    if (['copiar', 'seguir', 'latido'].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t);
   });
 }
 var hayFila = false;
@@ -62,19 +107,33 @@ function encadenar_() {
 function copiar() {
   var llave = LockService.getScriptLock();
   if (!llave.tryLock(1000)) return;                       // la vuelta anterior sigue
-  var fin = Date.now() + TOPE_MS, error = null, quedaAlguna = false;
+  var P = PropertiesService.getScriptProperties(), error = null, empece = Date.now();
+  var pac = Utilities.formatDate(new Date(empece), 'America/Los_Angeles', 'yyyy-MM-dd'), uso = {};   // Google cuenta el día con esa hora
+  try { uso = JSON.parse(P.getProperty('_uso') || '{}'); } catch (e) {}
+  if (uso.dia !== pac) uso = { dia: pac, ms: 0 };
+  var fin = empece + TOPE_MS;
   hayFila = false;
   try {
-    FIESTAS.forEach(function (c) {
-      try { if (copiarFiesta_(c, fin)) quedaAlguna = true; }
-      catch (e) { error = error || e; quedaAlguna = true; }   // que una no frene a la otra
+    var van = uso.ms < POR_DIA ? cambiaron_(lasFiestas_()) : [];
+    van.forEach(function (x, i) {
+      /* el tiempo se reparte: que la fiesta grande no deje a las otras sin copia */
+      var hasta = Date.now() + Math.max(0, fin - Date.now()) / (van.length - i);
+      try {
+        var faltan = copiarFiesta_(x.cod, hasta);
+        if (faltan < 0) P.deleteProperty(x.cod);          // quedó a medias: se sigue en la próxima
+        else P.setProperty(x.cod, JSON.stringify({ firma: x.firma, ts: Date.now(), faltan: faltan }));
+        trabadas_(x.cod);
+      } catch (e) { error = error || e; }                 // que una no frene a la otra
     });
+  } catch (e) { error = error || e; }
+  try {
+    uso.ms += Date.now() - empece; P.setProperty('_uso', JSON.stringify(uso));
+    encadenar_(); vigilar_(error);
   } finally { llave.releaseLock(); }
-  if (!quedaAlguna) terminar(); else encadenar_();
   if (error) throw error;                                 // así Google te avisa por mail
 }
 
-/* Devuelve true mientras haya que seguir mirando esta fiesta. */
+/* Devuelve cuántas faltan llegar, o -1 si se acabó el tiempo y quedó a medias. */
 function copiarFiesta_(cod, fin) {
   var ev = evento_(cod);
   var raiz = carpeta_(DriveApp, CARPETA);
@@ -82,7 +141,7 @@ function copiarFiesta_(cod, fin) {
   var estado = leer_(dir, '_no_borrar.json');
   try { estado = JSON.parse(estado || '{}'); } catch (e) { estado = {}; }
   var hechas = estado.hechas || (estado.hechas = {});
-  if (!ev) return false;                                  // se borró: lo copiado queda
+  if (!ev) return 0;                                  // se borró: lo copiado queda
 
   /* ── qué debería haber ── */
   var lista = [], textos = [], enMuro = {};
@@ -109,9 +168,9 @@ function copiarFiesta_(cod, fin) {
     if (f.ext) lista.push({ k: 'muro/' + id, donde: 'Muro', de: ['ce-respaldo/' + cod + '/' + id + '.' + f.ext], quien: f.autor, ts: f.ts, ext: f.ext, suelta: true });
   });
 
-  /* ── bajar lo que falta ── */
+  /* ── bajar lo que falta (una tanda va siempre: si no, con muchas fiestas a la vez no avanzaría ninguna) ── */
   var faltan = lista.filter(function (x) { return !hechas[x.k]; }), nuevas = 0, vueltas = 0, i = 0, dirs = {};
-  while (i < faltan.length && Date.now() < fin) {
+  while (i < faltan.length && (i === 0 || Date.now() < fin)) {
     /* un video puede pesar 50 MB: de a uno, que la memoria no alcanza */
     var n = 1;
     if (faltan[i].ext === 'jpg') while (n < TANDA && faltan[i + n] && faltan[i + n].ext === 'jpg') n++;
@@ -129,12 +188,14 @@ function copiarFiesta_(cod, fin) {
         var d = dirs[x.donde] || (dirs[x.donde] = carpeta_(dir, x.donde));
         d.createFile(b.setName(hora_(x.ts) + ' - ' + limpio_(x.quien) + ' - ' + x.k.split('/').pop().replace(/\.\w+$/, '').slice(-6) + (x.suelta ? ' - NO ESTA EN EL MURO' : '') + '.' + x.ext));
         hechas[x.k] = 1; nuevas++;
+        if (vuelta === 1) reponer_(x, b);
       });
     });
     if (nuevas && ++vueltas % 4 === 0) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
   }
   if (nuevas) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
-  if (i < faltan.length) hayFila = true;                  // se acabó el tiempo, no las fotos
+  var aMedias = i < faltan.length;
+  if (aMedias) hayFila = true;                  // se acabó el tiempo, no las fotos
 
   /* ── contarlo ── */
   var resumen = ['Rollo', 'Muro'].map(function (d) {
@@ -151,10 +212,135 @@ function copiarFiesta_(cod, fin) {
     escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
   }
   avisarAlPanel_(cod, lista.length - pend.length, lista.length);
-  return !ev.fecha || Date.now() < new Date(ev.fecha + 'T12:00:00-03:00').getTime() + 4 * 86400000;
+  /* las que llevan más de 15 minutos sin llegar a ningún lado, si ya se probó con todas */
+  var viejas = aMedias ? [] : pend.filter(function (x) { return Date.now() - Number(x.ts) > 15 * 60000 && Date.now() - Number(x.ts) < 12 * 3600000; });
+  var gente = viejas.map(function (x) { return x.quien || 'Invitado'; }).filter(function (n, k, a) { return a.indexOf(n) === k; });
+  trabadas = { nombre: ev.nombre, cuantas: viejas.length, gente: gente };
+  return aMedias ? -1 : pend.length;
 }
 
 /* ── lo de abajo no se toca ── */
+/* Estaba en el respaldo y no en el álbum: se la devuelve al álbum, en el
+   lugar que ya tenía reservado. Sin x-upsert: si justo llegó, no la pisa. */
+function reponer_(x, b) {
+  try {
+    UrlFetchApp.fetch(NUBE + '/storage/v1/object/' + x.de[0].split('/').map(encodeURIComponent).join('/'),
+      { method: 'post', contentType: b.getContentType() || 'image/jpeg', headers: cab_(), muteHttpExceptions: true, payload: b.getBytes() });
+  } catch (e) {}
+}
+
+/* ── el vigía ── */
+var ZONA = 'America/Argentina/Buenos_Aires';
+function dia_(n) { return Utilities.formatDate(new Date(Date.now() + n * 86400000), ZONA, 'yyyy-MM-dd'); }
+function hh_() { return Number(Utilities.formatDate(new Date(Date.now()), ZONA, 'H')); }
+function mail_(asunto, texto) { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Click Eterno · ' + asunto, texto); }
+function contar_(tabla, cod) {
+  var h = cab_(); h.Prefer = 'count=exact';
+  var r = UrlFetchApp.fetch(NUBE + '/rest/v1/' + tabla + '?codigo=eq.' + cod + '&select=id&limit=1', { headers: h, muteHttpExceptions: true });
+  var c = r.getHeaders(), m = /\/(\d+)$/.exec(c['Content-Range'] || c['content-range'] || '');
+  if (r.getResponseCode() >= 300 || !m) throw new Error('no pude contar ' + tabla);
+  return Number(m[1]);
+}
+function deFecha_(d) { return todas_('ce_eventos?select=codigo,nombre,fecha,camara,cerrado,moderar,revelado,revela_en&fecha=eq.' + d + '&order=nombre,codigo'); }
+function que_(e) { return e.nombre + ' · ' + (e.camara ? 'Rollo' : 'Muro') + ' (' + e.codigo + ')'; }
+function link_(cod) {
+  var c = carpeta_(DriveApp, CARPETA).searchFolders("title contains '" + cod + "'");
+  return c.hasNext() ? c.next().getUrl() : '';
+}
+/* Fotos que el teléfono reservó y no terminan de subir. Una suelta es alguien
+   que se quedó sin batería; tres personas o más es el wifi del salón. */
+var trabadas = null;
+function trabadas_(cod) {
+  var t = trabadas, P = PropertiesService.getScriptProperties(); trabadas = null;
+  if (!t || t.gente.length < 3 || P.getProperty('_trab_' + cod) === dia_(0)) return;
+  try {
+    mail_('⚠ A varios no les suben las fotos', t.nombre + ' (' + cod + '): ' + t.cuantas + ' fotos de ' + t.gente.length + ' invitados llevan más de 15 minutos sin subir.\n\n'
+      + t.gente.slice(0, 15).map(function (n) { return '· ' + n; }).join('\n')
+      + '\n\nQué hacer: casi siempre es el wifi del salón. Pediles que lo apaguen y usen los datos, y que abran de nuevo la página del rollo o del muro. Las fotos están guardadas en su teléfono y suben solas.'
+      + paraClaude_('Fotos trabadas en ' + cod + ': ' + t.cuantas + ' de ' + t.gente.length + ' invitados.'));
+    P.setProperty('_trab_' + cod, dia_(0));
+  } catch (e) { console.log('vigía: ' + e.message); }
+}
+function paraClaude_(que) { return '\n\n── Para copiarle a Claude ──\nAlerta del vigía, ' + hora_(Date.now()) + '. ' + que + ' Revisalo y decime qué hago.'; }
+
+/* Cada 5 minutos, solo si hay fiesta: que contesten la base, el depósito de
+   fotos y la página. Prueba dos veces antes de asustar a nadie. */
+function roto_() {
+  var mal = [], ver = function (que, hacer) { try { var c = hacer().getResponseCode(); if (c >= 500 || c === 401 || c === 402 || c === 429) mal.push(que + ' (contestó ' + c + ')'); } catch (e) { mal.push(que + ' (no contesta)'); } };
+  ver('la base de datos', function () { return UrlFetchApp.fetch(NUBE + '/rest/v1/ce_eventos?select=codigo&limit=1', { headers: cab_(), muteHttpExceptions: true }); });
+  ver('el depósito de fotos', function () { return UrlFetchApp.fetch(NUBE + '/storage/v1/object/list/ce-rollos', { method: 'post', contentType: 'application/json', payload: '{"prefix":"","limit":1}', headers: cab_(), muteHttpExceptions: true }); });
+  ver('la página', function () { var x = UrlFetchApp.fetch('https://clicketerno.com.ar/rollo', { muteHttpExceptions: true }); return { getResponseCode: function () { return x.getResponseCode() >= 500 ? x.getResponseCode() : 200; } }; });
+  return mal.join(', ');
+}
+function latido() {
+  var P = PropertiesService.getScriptProperties(), hay = P.getProperty('_hay');
+  if (hay !== dia_(0) && !(hay === dia_(-1) && hh_() < 8)) return;
+  var mal = roto_(), avisado = P.getProperty('_alarma');
+  if (mal && !avisado) { Utilities.sleep(20000); mal = roto_(); }
+  if (mal && !avisado) {
+    mail_('⚠ Algo no responde', 'No anda: ' + mal + '.\n\nLas fotos no se pierden: quedan en cada teléfono y suben solas cuando vuelva. Lo importante es que nadie borre los datos del navegador.\n\nTe aviso apenas vuelva. Si en 15 minutos no volvió, pasale el texto de abajo a Claude.'
+      + paraClaude_('No anda: ' + mal + '.'));
+    P.setProperty('_alarma', String(Date.now()));
+  }
+  if (!mal && avisado) {
+    mail_('✓ Ya volvió todo', 'Contesta bien de nuevo (estuvo así unos ' + Math.max(1, Math.round((Date.now() - Number(avisado)) / 60000)) + ' minutos). Lo que quedó en los teléfonos está subiendo solo.');
+    P.deleteProperty('_alarma');
+  }
+}
+/* Cada aviso sale una vez. Lo que falle acá no frena ninguna copia. */
+function vigilar_(error) {
+  var P = PropertiesService.getScriptProperties(), V = {};
+  try { V = JSON.parse(P.getProperty('_vigia') || '{}'); } catch (e) {}
+  var hoy = dia_(0), h = hh_();
+  var una = function (que, clave, hacer) {
+    if (V[que] === clave) return;
+    try { hacer(); V[que] = clave; } catch (e) { console.log('vigía: ' + e.message); }
+  };
+  try {
+    if (!error) {
+      if (h >= 10) una('parte', hoy, function () { parte_(deFecha_(hoy)); });
+      if (P.getProperty('_hay') !== hoy && (h >= 8 || !P.getProperty('_hay')) && deFecha_(hoy).length) P.setProperty('_hay', hoy);
+      if (h >= 23) una('cero', hoy, function () {
+        var nada = deFecha_(hoy).filter(function (e) { return !contar_(e.camara ? 'ce_disparos' : 'ce_items', e.codigo); });
+        if (nada.length) mail_('Todavía no entró ninguna foto', 'Son más de las 23 y acá no hay nada:\n\n' + nada.map(function (e) { return '· ' + que_(e); }).join('\n')
+          + '\n\nEscaneá el QR de una mesa con tu teléfono y mandá una. Si anda, pedile al DJ que lo anuncie.');
+      });
+      if (h >= 12) una('cierre', hoy, function () { cierre_(deFecha_(dia_(-1))); });
+      if (h >= 11) una('vence', hoy, function () {
+        var v = deFecha_(dia_(-83));
+        if (v.length) mail_('En una semana vencen fotos', 'Cumplen 90 días:\n\n' + v.map(function (e) { return '· ' + que_(e) + (link_(e.codigo) ? '\n  ' + link_(e.codigo) : ''); }).join('\n')
+          + '\n\n1. Avisale al cliente que baje todo desde su panel.\n2. El día que venza, borrá la fiesta en clicketerno.com.ar/panel y mandá la carpeta de Drive a la papelera: es lo que promete la página de privacidad.');
+      });
+    }
+  } catch (e) { console.log('vigía: ' + e.message); }
+  P.setProperty('_vigia', JSON.stringify(V));
+}
+function parte_(l) {
+  if (!l.length) return;
+  mail_('Hoy hay ' + (l.length === 1 ? 'fiesta' : 'fiestas') + ': ' + l.map(function (e) { return e.nombre; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', '),
+    l.map(function (e) {
+      var ojo = [];
+      if (e.cerrado) ojo.push('⚠ ESTÁ CERRADO: nadie puede mandar nada. Abrilo en Ajustes.');
+      if (/\d\s*[\/-]\s*\d/.test(e.nombre) || String(e.nombre || '').trim().length < 4) ojo.push('El nombre es "' + e.nombre + '" y es lo que leen los invitados. ¿Es el que va?');
+      if (e.camara && !e.revelado && !e.revela_en) ojo.push('No tiene hora de revelado: alguien tiene que tocar "Revelar las fotos".');
+      if (e.camara && !e.revelado && e.revela_en) ojo.push('Se revela solo: ' + hora_(new Date(e.revela_en).getTime()).slice(0, 16).replace('.', ':') + '.');
+      if (e.camara && e.revelado) ojo.push('⚠ YA ESTÁ REVELADO: los invitados no van a poder sacar fotos.');
+      if (!e.camara && e.moderar) ojo.push('Hay que aprobar cada cosa: si nadie aprueba, la pantalla queda vacía.');
+      return '── ' + que_(e) + '\n' + (ojo.length ? ojo.map(function (o) { return '   · ' + o; }).join('\n') : '   Todo en orden.');
+    }).join('\n\n') + '\n\nLa copia en Drive ya está andando. Todo se maneja en clicketerno.com.ar/panel');
+}
+function cierre_(l) {
+  if (!l.length) return;
+  var P = PropertiesService.getScriptProperties();
+  mail_('Cómo salió anoche', l.map(function (e) {
+    var n = contar_(e.camara ? 'ce_disparos' : 'ce_items', e.codigo), st = {};
+    try { st = JSON.parse(P.getProperty(e.codigo) || '{}'); } catch (x) {}
+    var t = '── ' + que_(e) + '\n   ' + n + (e.camara ? ' fotos' : ' recuerdos') + '\n   ';
+    t += !st.ts ? 'Todavía se están copiando a Drive: sigue solo.' : st.faltan ? 'Copiadas a Drive, menos ' + st.faltan + ' que no terminaron de subir desde algún teléfono.' : '✓ Todo copiado en Drive.';
+    if (e.camara && n && !e.revelado && !(e.revela_en && new Date(e.revela_en).getTime() <= Date.now())) t += '\n   ⚠ FALTA REVELAR: nadie ve las fotos todavía.';
+    var u = n ? link_(e.codigo) : ''; return t + (u ? '\n   ' + u : '');
+  }).join('\n\n') + '\n\nEn el archivo RESUMEN de cada carpeta está el detalle.');
+}
 /* Le cuenta a /panel cuántas hay en Drive (solo dos números y la hora). Si
    no se puede, la copia sigue igual. */
 function avisarAlPanel_(cod, van, son) {
