@@ -234,18 +234,16 @@ const dentro=(c,v)=>!!(c&&c.x>=-1&&c.y>=-1&&c.x2<=v.width+1&&c.y2<=v.height+1);
     else bien('la página tiene el apartado "Ya contrataste"');
     if(hayEntrar){
     const destinos=await p.$$eval('#entrar a[href]',ns=>ns.map(n=>n.getAttribute('href')));
-    if(!destinos.some(h=>/^muro/.test(h))) mal('no lleva al panel del muro: '+destinos.join(', '));
-    else bien('lleva al panel del muro');
-    if(!destinos.some(h=>/^rollo/.test(h))) mal('no lleva al rollo: '+destinos.join(', '));
-    else bien('lleva al rollo');
+    if(destinos.length!==1||destinos[0]!=='/panel') mal('tiene que haber una sola puerta, al panel: '+destinos.join(', '));
+    else bien('una sola puerta, y va al panel');
     /* Un enlace que da 404 es peor que no tenerlo. */
     for(const h of destinos){
-      const u=BASE+'/'+h.split('#')[0];
+      const u=BASE+h.split('#')[0];
       const r=await p.request.get(u);
       if(!r.ok()) mal(`${h} da ${r.status()}`);
       else bien(`${h} abre (${r.status()})`);
     }
-    if(!(await p.locator('#nav .links a[href="#entrar"]').count()))
+    if(!(await p.locator('#nav .links a[href="/panel"]').count()))
       mal('no se llega desde el menú');
     else bien('está en el menú de arriba');
     }
