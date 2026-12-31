@@ -71,7 +71,7 @@ const enteras = () => [...bd.album.keys()].filter((k) => !k.endsWith('-min.jpg')
         await p.waitForTimeout(350); if ((await p.evaluate(() => +(document.querySelector('#cRestan') || {}).textContent)) < antes) break; }
     } }));
   console.log(`  tras la tormenta: anotadas ${bd.disparos.size}, en el rollo ${enteras()}, en el respaldo ${bd.resp.size}, fallos ${bd.fallos}`);
-  bd.castigo = 0;
+  bd.castigo = 0; await dormir(4000);   // que termine de guardarse la última: con la máquina cargada se contaba una de menos
   const nombres = (await Promise.all(tel.map((p) => p.evaluate(() => JSON.parse(localStorage.getItem('qa:sacadas') || '[]'))))).flat();
   TOTAL = nombres.length;
   af(TOTAL >= MINIMO, `se sacaron al menos ${MINIMO}`, TOTAL);

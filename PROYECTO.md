@@ -427,6 +427,16 @@ las del cupo?, ¿puede ver las de otro?
 
 ## Reglas que ya nos costaron caro
 
+- **`ce_items` no se lee por la tabla con la clave.** La política comprueba
+  un bcrypt POR FILA: 307 recuerdos tardaban 3,5 s y Supabase corta a los 3.
+  Pasadas unas 270 fotos, el que organiza veía su muro vacío y el invitado lo
+  veía bien (31/12/2026, en la base real; las bases de mentira no lo
+  mostraban). Va por `ce_items_de`, que comprueba una sola vez. Lo que toque
+  muchas filas con clave (borrar), de a 40.
+- **Probar con el teléfono de ayer.** Las pruebas usaban siempre un teléfono
+  recién estrenado y no vieron que el dueño, al volver otro día, caía en una
+  fiesta como cliente y sin puerta. `pruebas/uso_real.js`: volver, recargar,
+  atrás, dos fiestas, código equivocado, por cada botón y para los tres.
 - **Las horas.** `datetime-local` devuelve la hora de la pared, sin zona.
   Mandarla tal cual a una columna `timestamptz` la corre tres horas: un
   revelado puesto para hoy a la tarde **ya había pasado**, así que el rollo
@@ -2430,6 +2440,41 @@ empresa: `apps-script/copia-fotos.gs.txt` copia cada 5 minutos, sin esperar
 al revelado, saca del respaldo lo que falte en el álbum y deja un RESUMEN con
 cuántas faltan. Usa la llave `service_role`, que vive SOLO en el Apps Script
 del dueño, nunca en el repo ni en un chat. Lo mide `pruebas/copia_drive.js`.
+Medido el 31/12/2026: unas 30 fotos por minuto, y Google da 90 minutos por
+día (unas 2.100 fotos; lo que falte sigue al otro día). Por eso mira cada 15
+minutos y encadena vueltas solo cuando hay fila.
+
+**Ensayo del 31/12/2026 contra la base real, ya con el Pro:** 100 invitados
+entrando a la vez, 300 fotos en el rollo y 100 en el muro al mismo tiempo, en
+16 segundos y sin un error; y seis teléfonos con cámara (sin señal, cerrando
+de golpe, con un tercio de los pedidos caídos, sin permiso de cámara, volviendo
+después del revelado): 18 de 18 fotos, con sus copias. Cambió por eso: una foto
+trabada no frena a las de atrás y se reintenta a los 3, 6, 12 y 24 segundos; el
+revelado le llega en 20 segundos al que tiene la cámara abierta; el código del
+rollo escrito en el muro (y al revés) lleva a donde va; lugar para el doble de
+invitados; la pantalla del salón, si se recarga, vuelve a lo que mostraba.
+
+**La pantalla del salón es para un LED** (31/12/2026, pedido del dueño: "las
+letras siguen apareciendo muy chicas"). Un LED recibe 1280x720 y tiene los
+puntos a milímetros. Regla: ninguna letra por debajo del 3,8% del ALTO; los
+nombres, el doble o más. `ajustar()` arranca enorme y achica hasta que entre
+(hasta 180 letras), y mide otra vez cuando bajó la tipografía. La foto parada
+va entera, con ella misma borrosa atrás y la letra al costado: llenando la
+pantalla cortaba cabezas. El cartel lleva el QR al 76% del alto. Los botones
+se esconden a los 5 segundos sin mover el mouse. Lo mide `pruebas/led.js`.
+
+**La cámara del rollo**: el que cerró el navegador y vuelve ve "¡Volviste! Te
+quedan 22 fotos" (y también a los diez minutos de dejar la pestaña); el título
+de la pestaña lo dice. Un aviso con el navegador CERRADO no se puede sin
+instalar una app: para eso, el locutor o el cartel de la mesa. Filtro
+deslizando el dedo, flash (linterna si el navegador la deja; en la selfie, la
+pantalla en blanco), obturador y la foto velada que vuela al rollo. Nada de eso
+puede frenar una foto: lo mide `pruebas/camara_viva.js`.
+
+**Las copias, a la vista**: cada fiesta de `/panel` dice cuántas hay en el
+respaldo y, si el Apps Script es el nuevo, cuántas en Drive (lo escribe en
+`ce-medios/<código>/_drive.json`; va como `image/svg+xml` porque el depósito no
+acepta otra cosa).
 Si se usa: sumar Google Drive a `privacidad.html` (hoy dice que Google es solo
 para invitaciones) y borrar la carpeta a los 90 días como todo lo demás.
 `pruebas/rollo_fiesta.js` simula la fiesta entera (12 teléfonos, 240 fotos,

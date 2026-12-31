@@ -237,6 +237,7 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
       if (u.includes('/storage/v1/object/ce-rollos/')) {
         est.orden = est.orden || []; est.orden.push('A');
         est.subidas.push(u);
+        if (est.modo === 'una') { est.trabada = est.trabada || u; if (u === est.trabada) return route.abort('failed'); }
         if (est.modo === 'cae') return route.abort('failed');
         if (est.modo === '400') return route.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"cerrado"}' });
         return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
@@ -299,6 +300,17 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     await p.click('#disparo'); await p.waitForTimeout(2500);
     ok(((await cola(p)) || []).length === 0, 'cola vacía');
     ok(!(await chip(p)), 'sin cartelito');
+    await ctx.close();
+  }
+
+  titulo('rollo: UNA foto trabada no frena a las de atrás, y con la señal de vuelta no se espera');
+  {
+    const { ctx, p, est } = await rollo('una');
+    for (let i = 0; i < 3; i++) { await p.click('#disparo'); await p.waitForTimeout(700); }
+    await p.waitForTimeout(14000);
+    ok(((await cola(p)) || []).length === 1, 'quedan guardadas solo la trabada, las otras dos subieron', JSON.stringify(await cola(p)));
+    est.modo = 'ok'; await p.waitForTimeout(16000);
+    ok(((await cola(p)) || []).length === 0, 'y la trabada se reintenta sola, sin esperar los 30 segundos');
     await ctx.close();
   }
 

@@ -98,6 +98,8 @@ input.cod::placeholder{letter-spacing:.08em}
 .qr{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:24px;display:grid;place-items:center;margin-bottom:20px}
 .qr canvas,.qr img{width:min(100%,290px)!important;height:auto!important;image-rendering:pixelated}
 .qr p{font-weight:700;letter-spacing:.08em;margin-top:16px}
+.copias{margin:-4px 0 14px;padding:11px 14px;border-radius:12px;background:#EEF4FB;color:var(--gris);font-size:15px;line-height:1.55}
+.copias b{color:#1E7A4C}.copias b.ojo{color:var(--azul)}
 .cargando{padding:90px 0;text-align:center;color:var(--gris)}
 #aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--tinta);color:#fff;border-radius:16px;padding:14px 20px;width:max-content;max-width:calc(100vw - 40px);transition:.25s;z-index:9;text-align:center}
@@ -239,10 +241,12 @@ const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
 const fila=(i,t,s,href,n)=>`<a class="fila" href="${esc(href)}">${ico(i)}<span><b>${t}</b><small>${s}</small></span>${n?`<i>${n}</i>`:''}</a>`;
 const cab=(volver,texto)=>`<header class="cab">${volver!=null
   ?`<button id="atras">← ${texto||'Volver'}</button>`:'<img src="/iconos/horizontal-azul.svg" alt="Click Eterno">'}
-  ${maestra?'<button id="salir">Salir</button>':'<span></span>'}</header>`;
+  ${maestra?'<button id="salir">Salir</button>':esDueno()?'<button id="soyYo">Entrar como dueño</button>':'<span></span>'}</header>`;
+const esDueno=()=>lee(localStorage,'ce:soydueno')==='1';
 function conCab(volver){
   if($('#atras')) $('#atras').onclick=()=>ir(volver);
   if($('#salir')) $('#salir').onclick=vSalir;
+  if($('#soyYo')) $('#soyYo').onclick=()=>{ history.replaceState(null,'',location.pathname); vEntrar(true); };
 }
 function ocupado(b,t){ const v=b.textContent; b.disabled=true; b.textContent=t; return ()=>{ b.disabled=false; b.textContent=v; }; }
 
@@ -262,7 +266,8 @@ function vEntrar(dueno,error,cod){
   </form>
   <button class="txt" id="cambio">${dueno?'Entrar a una fiesta con su código':'Soy Click Eterno'}</button>
   ${dueno?'':'<p class="ayuda" style="text-align:center;margin-top:20px">¿Sos invitado? Acá no hace falta entrar: escaneá el código QR de tu mesa.</p>'}`;
-  $('#cambio').onclick=()=>{ pone(localStorage,'ce:soydueno',dueno?'':'1'); vEntrar(!dueno); };
+  /* tocarlo no marca nada: solo es del dueño el teléfono donde entró su clave */
+  $('#cambio').onclick=()=>vEntrar(!dueno);
   $('#f').onsubmit=async ev=>{
     ev.preventDefault();
     const clave=$('#cla').value.trim(), escrito=dueno?'':$('#cod').value.trim();
@@ -310,6 +315,10 @@ async function vLink(cods,clave){
   vEntrar(false,err||'Este link ya no sirve. Pedinos uno nuevo por WhatsApp.',lista[0]);
 }
 
+/* la puerta para cambiar de fiesta, o para entrar como dueño */
+const OTRA='<button class="txt" id="otraFiesta">Entrar a otra fiesta</button>';
+const conOtra=()=>{ if($('#otraFiesta')) $('#otraFiesta').onclick=()=>{ history.replaceState(null,'',location.pathname); window.scrollTo(0,0); vEntrar(false); }; };
+
 /* ══════════ la lista ══════════ */
 async function vFiestas(){
   const g=agrupar(await eventos());
@@ -326,8 +335,8 @@ async function vFiestas(){
   app.innerHTML=`${cab()}<h1>${maestra?'Fiestas':'Tus fiestas'}</h1>
     ${maestra?'<button class="btn" id="nueva" style="margin:18px 0 26px">Nueva fiesta</button>':''}
     ${vienen.map(x=>una(x)).join('')||(maestra?'<p class="sub">No hay fiestas próximas. Creá una con el botón de arriba.</p>':'')}
-    ${pasadas.length?`<p class="corte">Ya pasaron</p>${pasadas.map(x=>una(x,1)).join('')}`:''}`;
-  conCab();
+    ${pasadas.length?`<p class="corte">Ya pasaron</p>${pasadas.map(x=>una(x,1)).join('')}`:''}${maestra?'':OTRA}`;
+  conCab(); conOtra();
   if($('#nueva')) $('#nueva').onclick=()=>ir('#nueva');
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>ir('#f/'+b.dataset.f));
 }
@@ -393,7 +402,7 @@ async function crear({nombre,fecha,tipo,gente,prods}){
     guardarClave(codigo,yo.clave);     // ANTES: si se corta la respuesta, la fiesta no queda huérfana
     const fila={codigo,nombre,fecha,tipo:tipo==='Casamiento'?'Boda':tipo==='Otro'?'Corporativo':tipo,tono:'#A8C8EA',vence:deDia(v),
       moderar:false,cerrado:false,creado:Date.now(),acepto:Date.now(),
-      ...(p==='rollo'?{camara:true,cupo_fotos:24,cupo_invitados:Math.min(2000,Math.ceil(gente*1.3)+10),revelado:false}:{})};
+      ...(p==='rollo'?{camara:true,cupo_fotos:24,cupo_invitados:Math.min(2000,gente*2+30),revelado:false}:{})};
     try{ await pedir('ce_eventos',{metodo:'POST',cuerpo:fila,clave:yo.clave,activacion:yo.act[p]}); }
     catch(e){
       /* o ya había llegado y se perdió la respuesta, o falló de verdad */
@@ -415,7 +424,7 @@ async function vFiesta(codigo){
   const paso=faltan(g.fecha), unica=!maestra&&agrupar(await eventos()).length===1;
   const nueva=maestra&&g.evs.some(e=>e.codigo===recien);
   const tarj=e=>{
-    const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p>`;
+    const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p><p class="copias" data-cop="${esc(c)}" hidden></p>`;
     const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
     if(esRollo(e)){
       const r=revelado(e), al=fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
@@ -433,20 +442,39 @@ async function vFiesta(codigo){
       <a class="btn" href="#acceso/${esc(codigo)}">Mandar el acceso</a></section>`:''}
     ${g.evs.map(tarj).join('')}
     ${maestra?`<div class="tarj" style="padding-top:8px"><a class="fila" style="border:0" href="#acceso/${esc(codigo)}">${ico('llave')}<span><b>Acceso del cliente</b><small>El link para que maneje su fiesta</small></span></a>
-      ${g.evs.map(e=>fila('tacho','Borrar '+(g.evs.length>1?(esRollo(e)?'el rollo':'el muro'):'la fiesta'),'Con todas sus fotos',`muro#evento/${e.codigo}/borrar`)).join('')}</div>`:''}`;
-  conCab('#fiestas');
+      ${g.evs.map(e=>fila('tacho','Borrar '+(g.evs.length>1?(esRollo(e)?'el rollo':'el muro'):'la fiesta'),'Con todas sus fotos',`muro#evento/${e.codigo}/borrar`)).join('')}</div>`:OTRA}`;
+  conCab('#fiestas'); conOtra();
   const pone_=(c,t)=>{ const n=$(`[data-est="${CSS.escape(c)}"]`); if(n) n.textContent=t; };
+  for(const e of g.evs) copias(e).then(t=>{ const n=$(`[data-cop="${CSS.escape(e.codigo)}"]`); if(n&&t){ n.innerHTML=t; n.hidden=false; } }).catch(()=>{});
   for(const e of g.evs){
     if(esRollo(e)) rpc('ce_camara_stats',{p_codigo:e.codigo},'',2).then(s=>pone_(e.codigo,s&&s.fotos
         ?`${s.fotos} foto${s.fotos===1?'':'s'} de ${s.invitados} invitado${s.invitados===1?'':'s'}`
         :paso>0?'Todo listo. Las cámaras ya funcionan: probalo.':'Todavía no sacó fotos nadie'))
       .catch(()=>pone_(e.codigo,'No pude traer cuántas fotos hay'));
-    else pedir(`ce_items?codigo=eq.${encodeURIComponent(e.codigo)}&select=id,estado&limit=1000`,{clave:claveDe(e.codigo),veces:2}).then(r=>{
+    else rpc('ce_items_de',{p_codigo:e.codigo,p_desde:0,p_cuanto:1000},claveDe(e.codigo),2).then(r=>{
         const n=(r||[]).length, p=(r||[]).filter(x=>x.estado==='pendiente').length;
         pone_(e.codigo,(e.cerrado?'Cerrado. ':'')+(n?`${n>=1000?'Más de 1000':n} recuerdo${n===1?'':'s'}`:paso>0?'Todo listo. Ya funciona: probalo.':'Todavía no mandó nada nadie'));
         const b=$(`[data-pend="${CSS.escape(e.codigo)}"]`); if(b&&p){ b.textContent=p; b.hidden=false; }
       }).catch(()=>pone_(e.codigo,'No pude traer cuántas cosas hay'));
   }
+}
+
+/* Las copias de cada foto, contadas: el depósito de respaldo (lo escribe el
+   teléfono antes que el álbum) y Google Drive (lo cuenta el programa de
+   apps-script/copia-fotos.gs.txt en _drive.json). Si algo no contesta, ese
+   renglón no se dibuja: nunca un "al día" que no se comprobó. */
+async function copias(e){
+  const [r,d]=await Promise.all([
+    rpc('ce_respaldo_estado',{p_codigo:e.codigo},claveDe(e.codigo),2).catch(()=>null),
+    fetch(`${NUBE.url}/storage/v1/object/public/ce-medios/${encodeURIComponent(e.codigo)}/_drive.json?t=${Date.now()}`).then(x=>x.ok?x.json():null).catch(()=>null)]);
+  const t=[];
+  const n=Number(r&&r.en_respaldo)||0, f=Number(r&&(esRollo(e)?r.faltan_en_el_rollo:r.faltan_en_el_muro))||0;
+  if(n) t.push(f?`<b class="ojo">Respaldo: ${n} copias.</b> ${f} todavía ${f===1?'está':'están'} viajando al álbum`:`<b>✓ Respaldo:</b> ${n} ${n===1?'copia':'copias'}`);
+  if(d&&d.son>0){
+    const min=Math.max(0,Math.round((Date.now()-d.ts)/60000)), hace=min<1?'recién':min<60?`hace ${min} min`:min<2880?`hace ${Math.round(min/60)} h`:'';
+    t.push(d.van>=d.son?`<b>✓ Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}${hace?' · '+hace:''}`:`<b class="ojo">Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}, sigue copiando${hace?' · '+hace:''}`);
+  }
+  return t.join('<br>');
 }
 
 /* ══════════ el QR ══════════ */
@@ -525,6 +553,10 @@ async function pintar(){
   if(v==='entrar') return vLink(decodeURIComponent(a||''),decodeURIComponent(b||''));
   if(v==='dueno'){ if(!maestra) return vEntrar(true); return ir('#fiestas'); }
   if(v==='nueva') return vNueva();
+  /* En el teléfono del dueño quedan guardadas las claves de las fiestas que
+     creó: sin esto, al volver caía en una fiesta como si fuera el cliente y
+     sin ninguna puerta para entrar como dueño. */
+  if(!maestra&&(!v||v==='fiestas')&&lee(localStorage,'ce:soydueno')==='1') return vEntrar(true);
   if(!maestra&&!Object.keys(claves()).length) return vEntrar(lee(localStorage,'ce:soydueno')==='1','',v==='f'?a:'');
   if(!cache) app.innerHTML='<p class="cargando">Cargando…</p>';
   try{
