@@ -197,7 +197,7 @@ const PRODUCTOS=[['#invitaciones','invitaci'],['#muro','muro'],['#rollo','rollo'
        el número: es que no sea un callejón. */
     if(salidas.length < 4) mal(`la pantalla de 404 ofrece sólo ${salidas.length} salida(s)`);
     else bien(`ofrece ${salidas.length} salidas, ninguna es un callejón`);
-    for(const sec of ['/#invitaciones','/#muro','/#rollo','/#entrar'])
+    for(const sec of ['/#invitaciones','/#muro','/#rollo','/panel'])
       salidas.includes(sec) ? bien(`lleva a ${sec}`) : mal(`la pantalla de 404 no lleva a ${sec}`);
     await ctx404.close();
   }

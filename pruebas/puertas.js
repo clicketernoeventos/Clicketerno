@@ -148,7 +148,7 @@ function juzgar(nombre, e, { salidaObligatoria = true, sinClave = false,
     if (malas.length) mal(`${malas.length} direcciones de la portada no existen: ` + malas.join(', '));
     else bien(`las ${[...new Set(internos.map((x) => x.href))].length} direcciones internas responden`);
 
-    /* Las cuatro puertas del que ya contrató tienen que estar a la vista:
+    /* La puerta del que ya contrató tiene que estar a la vista:
        es lo primero que pregunta un cliente cuando paga. */
     const entrar = await p.evaluate(() => {
       const s = document.getElementById('entrar');
@@ -157,9 +157,8 @@ function juzgar(nombre, e, { salidaObligatoria = true, sinClave = false,
     });
     if (!entrar) mal('no existe el apartado #entrar: el que ya pagó no tiene por dónde');
     else {
-      const falta = ['muro', 'rollo'].filter((q) => !entrar.some((h) => h.includes(q)));
-      if (falta.length) mal(`#entrar no ofrece ${falta.join(' ni ')}`);
-      else bien(`#entrar ofrece las puertas de los dos servicios (${entrar.length} enlaces)`);
+      if (entrar.join() !== '/panel') mal(`#entrar tiene que llevar solo a /panel: ${entrar.join(', ')}`);
+      else bien('#entrar lleva directo al panel');
     }
     await ctx.close();
   }
