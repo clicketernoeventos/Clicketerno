@@ -71,6 +71,7 @@ async function entrarComoAdmin(p){
   console.log('\n─── sin la clave del evento ───');
   {
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
     const p=await ctx.newPage();
     await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({status:200,contentType:'application/javascript',
       body:'window.QRCode=function(n){n.innerHTML="";};window.QRCode.CorrectLevel={M:0};'}));
@@ -95,6 +96,7 @@ async function entrarComoAdmin(p){
   console.log('\n─── con la clave del evento (organizador común) ───');
   {
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
     const p=await ctx.newPage();
     await ctx.addInitScript(()=>{ try{
       localStorage.setItem('ce:claves',JSON.stringify({'QUI-7FCE64':'ABC123'}));
@@ -120,6 +122,7 @@ async function entrarComoAdmin(p){
   console.log('\n─── modo administrador ───');
   {
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
     const p=await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({status:200,contentType:'application/javascript',
@@ -175,6 +178,7 @@ async function entrarComoAdmin(p){
   console.log('\n─── la base no permite borrar ───');
   {
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
     const p=await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({status:200,contentType:'application/javascript',

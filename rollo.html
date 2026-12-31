@@ -1966,6 +1966,9 @@ function vPedirCodigo(){
         placeholder="QUI-7FCE64" style="letter-spacing:.14em"></div>
     <button class="oro-btn" id="irEvento">Entrar</button>
   </div>`;
+  manejarCodigo('Entrar');
+}
+function manejarCodigo(texto){
   const campo=app.querySelector('#codigoEv');
   const btn=app.querySelector('#irEvento');
   const entrar=async()=>{
@@ -1974,7 +1977,7 @@ function vPedirCodigo(){
     btn.disabled=true; btn.textContent='Buscando…';
     let cod=null;
     try{ cod=await resolverCodigo(campo.value); }catch(e){}
-    btn.disabled=false; btn.textContent='Entrar';
+    btn.disabled=false; btn.textContent=texto;
     if(!cod) return avisar('No encontré esa fiesta. Fijate el código del cartel.');
     location.search='?e='+encodeURIComponent(cod)+(HAY_DEMO?'&demo=1':'');
   };
@@ -2763,6 +2766,8 @@ async function copiar(texto,aviso){
   }
 }
 const irA=h=>{ location.hash=h; };
+/* volver desde un rollo: al panel único, a la ficha de esa fiesta */
+const alPanel=c=>HAY_DEMO?'':'/panel#f/'+encodeURIComponent(c);
 const cabP=(titulo,volver)=>`
   <header class="cab-p">
     ${volver!==null?`<button class="atras" data-ir="${volver||''}" aria-label="Volver">←</button>`:'<span style="width:24px"></span>'}
@@ -2792,7 +2797,7 @@ function vPedirClave(codigoPrevio){
   const $=x=>app.querySelector(x);
   const entrar=async()=>{
     const cod=$('#codClave').value.trim().toUpperCase();
-    const cl=$('#laClave').value.trim().toUpperCase();
+    let cl=$('#laClave').value.trim();
     if(cod.length<4) return avisar('Escribí el código del evento');
     if(cl.length<4)  return avisar('Escribí la clave');
     const b=$('#entrarClave'); b.disabled=true; b.textContent='Entrando…';
@@ -2800,6 +2805,10 @@ function vPedirClave(codigoPrevio){
       const ev=await eventoPorCodigo(cod,'codigo,tono');
       if(!ev) throw new Error('No encontré ese evento');
       const r=[ev];
+      /* tal cual (la de dueño puede llevar minúsculas) y, si no, en
+         mayúscula, que es como van las de cada fiesta */
+      try{ const q0=await SB.rpc('ce_quien_soy',{p_codigo:cod},cl); if(!(q0&&q0.puede_editar)) cl=cl.toUpperCase(); }
+      catch(e){ cl=cl.toUpperCase(); }
       /* La única forma de saber si la clave sirve es usarla: escribimos algo
          que no cambia nada. Si la clave está mal, la base rechaza. */
       await SB.editar('ce_eventos',`codigo=eq.${encodeURIComponent(cod)}`,{tono:r[0].tono||'#A8C8EA'},cl);
@@ -2828,55 +2837,23 @@ function vPedirClave(codigoPrevio){
   app.querySelectorAll('.campo input').forEach(i=>i.addEventListener('keydown',e=>{ if(e.key==='Enter') entrar(); }));
 }
 
-/* ── la puerta: acá cae el organizador que viene de la web ── */
-async function vInicio(){
-  const codigos=Object.keys(clavesGuardadas());
+/* ── la puerta ──
+   Es del invitado (31/12/2026). El que contrató y el dueño entran por
+   /panel, que es uno solo para el rollo y el muro. */
+function vInicio(){
   app.innerHTML=`
   <div class="portada-r">
     <img class="marca-gr" src="/iconos/logo-blanco.svg" alt="Click Eterno">
-    <p class="espaciado">Rollo eterno</p>
-    <h1>La cámara descartable<em>de tu fiesta</em></h1>
-    <p class="bajada">Cada invitado saca 24 fotos y nadie ve ninguna
-      —ni él— hasta que vos revelás el rollo.</p>
-    <button class="oro-btn" id="crear">Crear el rollo de mi fiesta</button>
-    <p class="ayudita" style="text-align:center">Son 5 preguntas, un minuto.</p>
-    <div id="mios"></div>
-    <button class="link-abajo" id="soyInv">Soy invitado y tengo un código</button>
-    <button class="link-abajo" id="conClave">Ya tengo un rollo: entrar con la clave</button>
+    <h1>Tu cámara descartable<em>de la fiesta</em></h1>
+    <div class="campo" style="margin-top:26px;text-align:left"><label for="codigoEv">Código de la fiesta</label>
+      <input id="codigoEv" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+        placeholder="QUI-7FCE64" style="letter-spacing:.14em;text-align:center"></div>
+    <button class="oro-btn" id="irEvento">Entrar a la fiesta</button>
+    <p class="ayudita" style="text-align:center">Está en la tarjeta de tu mesa. Si escaneás el QR, entrás directo.</p>
+    <button class="hilo-btn" id="organizo" style="margin-top:34px">Organizo una fiesta</button>
   </div>`;
-  app.querySelector('#crear').onclick=()=>irA('nuevo');
-  app.querySelector('#soyInv').onclick=()=>irA('codigo');
-  app.querySelector('#conClave').onclick=()=>irA('clave');
-  if(!codigos.length) return;
-
-  let evs=[];
-  try{
-    /* Uno por uno, cada cual con SU clave. En un pedido va una sola clave en
-       la cabecera y la base mira fila por fila: pidiéndolos todos juntos
-       volvía uno solo. Son los rollos de UN organizador: unos pocos. */
-    const filas=await Promise.all(codigos.map(async c=>{
-      try{
-        const r=await SB.ver('ce_eventos',
-          `codigo=eq.${encodeURIComponent(c)}`
-          +`&select=codigo,nombre,camara,revelado,revela_en,cerrado,creado`, claveDe(c));
-        return (r&&r[0])||null;
-      }catch(e){ return null; }
-    }));
-    evs=filas.filter(Boolean).sort((a,b)=>(b.creado||0)-(a.creado||0));
-  }catch(e){ return; }
-  if(!evs.length) return;
-  const mios=app.querySelector('#mios');
-  if(!mios) return;
-  mios.innerHTML=`<p class="rotulito" style="margin-top:34px">Tus rollos</p>`
-    + evs.map(e=>{
-        const rev=!!e.revelado || (e.revela_en && new Date(e.revela_en)<=new Date());
-        return `<button class="fila-ev" data-cod="${esc(e.codigo)}">
-          <span class="punto ${e.cerrado?'gris':(rev?'oro':'vivo')}"></span>
-          <span class="txt"><b>${esc(e.nombre||e.codigo)}</b>
-            <small>${!e.camara?'Sin rollo':(e.cerrado?'Cerrado':(rev?'Revelado':'Sacando fotos'))}</small></span>
-          <span class="fl">›</span></button>`;
-      }).join('');
-  mios.querySelectorAll('[data-cod]').forEach(b=>b.onclick=()=>irA('ev/'+encodeURIComponent(b.dataset.cod)));
+  manejarCodigo('Entrar a la fiesta');
+  app.querySelector('#organizo').onclick=()=>{ location.href='/panel'; };
 }
 
 /* ── crear: una pregunta por pantalla ── */
@@ -3152,7 +3129,7 @@ async function vRollo(codigo){
   /* Sin la clave guardada no se puede manejar nada: mejor pedirla de una
      que dejar que cada botón falle con un error de la base. */
   if(!claveDe(codigo)) return irA('clave/'+encodeURIComponent(codigo));
-  app.innerHTML=`${cabP('Tu rollo','')}<div class="wrap"><p class="espaciado"
+  app.innerHTML=`${cabP('Tu rollo',alPanel(codigo))}<div class="wrap"><p class="espaciado"
     style="text-align:center;padding:26px 0">Cargando…</p></div>`;
   let m=null;
   try{ m=await eventoConClave(codigo); }catch(e){}
@@ -3165,7 +3142,7 @@ async function vRollo(codigo){
 
   if(!m.camara){
     app.innerHTML=`
-    ${cabP(m.nombre||codigo,'')}
+    ${cabP(m.nombre||codigo,alPanel(codigo))}
     <div class="wrap centrado">
       <p class="instruccion">Este evento todavía no tiene rollo.</p>
       <p class="bajada">Al prenderlo, tus invitados van a poder sacar fotos con la cámara.</p>
@@ -3205,7 +3182,7 @@ async function vRollo(codigo){
   }[momento];
 
   app.innerHTML=`
-  ${cabP(m.nombre||codigo,'')}
+  ${cabP(m.nombre||codigo,alPanel(codigo))}
   <div class="wrap">
     <div style="text-align:center"><span class="estado ${textos.clase}">${textos.pill}</span></div>
     <p class="instruccion">${textos.titulo}</p>
@@ -3933,7 +3910,7 @@ document.addEventListener('load',e=>{
 addEventListener('hashchange',pintar);
 addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-ir]');
-  if(b) location.hash=b.dataset.ir;
+  if(b) b.dataset.ir[0]==='/' ? location.assign(b.dataset.ir) : location.hash=b.dataset.ir;
 });
 if(HAY_DEMO){
   if(!EN_MARCO){

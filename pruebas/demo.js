@@ -138,7 +138,7 @@ async function abrir(ctx) {
     await pg.evaluate(() => { location.hash = '#subir/DEMO-FIESTA'; });
     await pg.waitForTimeout(1200);
     const MIO = 'QUE-NO-SE-TERMINE-MAS';
-    await pg.locator('.chips button').filter({ hasText: /dedicatoria/i }).click();
+    await pg.locator('.chips button').filter({ hasText: /mensaje/i }).click();
     await pg.waitForTimeout(500);
     await pg.locator('#zona textarea, #zona input[type=text]').first().fill(MIO);
     await pg.fill('#autor', 'Jere');

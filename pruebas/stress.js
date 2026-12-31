@@ -313,7 +313,9 @@ async function recorrer(browser, modo) {
       await page.waitForTimeout(400);
       // Sin grabar nada, enviar tiene que quejarse. Si en cambio manda, la
       // foto elegida en la otra solapa se coló sin que el invitado la vea.
-      await page.click('#enviar');
+      // Desde el 31/12/2026 "Enviar" ni aparece sin algo para mandar.
+      if (await page.isVisible('#enviar')) anota(modo, 'subir', 'ofrece enviar un saludo de voz sin grabar');
+      await page.evaluate(() => document.querySelector('#enviar').click());
       await page.waitForTimeout(900);
       const msg = await page.locator('#recado').innerText().catch(() => '');
       const salio = await page.evaluate(() => !document.querySelector('[data-m="voz"]'));

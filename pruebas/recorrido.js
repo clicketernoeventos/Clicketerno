@@ -79,7 +79,7 @@ const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAA
  af(tInv.includes('La foto más fea'),'y ve la consigna que puso el organizador');
  af(!/panel del organizador|zona de peligro|ajustes/i.test(tInv),'y no ve nada del organizador');
 
- await inv.locator('.chips button').filter({hasText:/dedicatoria/i}).click(); await inv.waitForTimeout(400);
+ await inv.locator('.chips button').filter({hasText:/mensaje/i}).click(); await inv.waitForTimeout(400);
  await inv.locator('#zona textarea, #zona input[type=text]').first().fill('Que sean muy felices');
  await inv.fill('#autor','La tía Nélida');
  await inv.click('#enviar'); await inv.waitForTimeout(2200);

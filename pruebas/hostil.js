@@ -13,6 +13,7 @@ const FOTO=c=>'data:image/svg+xml;utf8,'+encodeURIComponent(
 
 async function pagina(browser,{claves=true,sinMemoria=false,viewport={width:390,height:844}}={}){
   const ctx=await browser.newContext({viewport});
+  await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
   const p=await ctx.newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   if(sinMemoria){
@@ -112,14 +113,12 @@ const evento=extra=>Object.assign({codigo:COD,nombre:'Delfina',fecha:'2026-08-21
     let vivo=await p.evaluate(()=>(document.getElementById('app').innerText||'').trim().length>0);
     if(!vivo) mal('la portada queda en blanco sin almacenamiento');
     else bien('la portada abre igual');
-    await p.goto(BASE+'/muro.html#panel',{waitUntil:'domcontentloaded'});
-    await p.waitForTimeout(900);
-    await p.fill('#pin','4321'); await p.click('#entrar'); await p.waitForTimeout(900);
-    const msg=await p.locator('#recado').innerText().catch(()=>'');
-    const entro=await p.evaluate(()=>!!document.querySelector('#crear'));
-    if(entro) bien('deja entrar igual');
-    else if(/privad|guardar/i.test(msg)) bien('avisa por qué no puede: "'+msg.trim()+'"');
-    else mal(`no entra y no explica por qué (dijo: "${msg.trim()}")`);
+    /* el que organiza cae en el panel, que con todo bloqueado igual tiene
+       que abrir (guarda en memoria mientras dure la pestaña) */
+    await p.goto('about:blank'); await p.goto(BASE+'/muro.html#panel',{waitUntil:'domcontentloaded'});
+    await p.waitForTimeout(1500);
+    if(await p.locator('#cod').count() && await p.locator('#cla').count()) bien('el panel abre igual');
+    else mal('sin almacenamiento el panel no abre');
     vivo=await p.evaluate(()=>(document.getElementById('app').innerText||'').trim().length>0);
     if(!vivo) mal('la app queda en blanco al intentar guardar la clave');
     if(errs.length) mal('errores JS: '+errs.slice(0,2).join(' | '));
@@ -135,6 +134,7 @@ const evento=extra=>Object.assign({codigo:COD,nombre:'Delfina',fecha:'2026-08-21
     ['vacío con estado 200',{status:200,contentType:'application/json',body:''}],
   ]){
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
     const p=await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({status:200,contentType:'application/javascript',

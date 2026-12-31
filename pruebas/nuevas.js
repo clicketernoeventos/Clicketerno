@@ -412,29 +412,23 @@ const EVENTO=extra=>Object.assign({codigo:'QUI-7FCE64',nombre:'Delfina',fecha:'2
 
     await p.goto(BASE+'/muro.html#portada',{waitUntil:'domcontentloaded'});
     await p.waitForTimeout(1500);
-    const puertas=await p.$$eval('.puerta',ns=>ns.map(n=>({
-      t:(n.querySelector('b')||{}).textContent||'', ir:n.dataset.ir })));
-    const dice=re=>puertas.find(x=>re.test(x.t));
-    const pContrato=dice(/contrat/i), pInv=dice(/invitado/i);
-    if(!pContrato) mal('la portada no tiene puerta para el que ya contrató');
-    else if(pContrato.ir!=='codigo') mal(`la puerta del que contrató va a "${pContrato.ir}"`);
-    else bien('la portada tiene la puerta del que contrató, y va al código');
-    if(!pInv) mal('la portada no tiene puerta de invitado');
-    else if(pInv.ir===pContrato?.ir) mal('el invitado y el que contrató entran por la misma puerta');
-    else bien('la del invitado es otra');
+    if(await p.locator('#codInv').count()) bien('la portada es del invitado: pide el código de la fiesta');
+    else mal('la portada no tiene por dónde entrar el invitado');
+    if(await p.locator('#organizo').count()) bien('y el que organiza tiene su puerta aparte');
+    else mal('la portada no tiene puerta para el que organiza');
 
     /* Las cinco maneras en que una persona escribe un código. */
     for(const [q,escrito] of [['tal cual','QUI-7FCE64'],['en minúscula','qui-7fce64'],
                               ['sin el guión','qui7fce64'],['solo los seis del final','7fce64'],
                               ['con espacios de más',' Qui 7fce64 ']]){
-      await p.goto(BASE+'/muro.html#invitado',{waitUntil:'domcontentloaded'});
+      await p.goto('about:blank'); await p.goto(BASE+'/muro.html',{waitUntil:'domcontentloaded'});
       await p.waitForTimeout(1100);
       if(!(await p.locator('#codInv').count())){
         mal('la pantalla del invitado no tiene dónde escribir el código');
         break;
       }
       await p.fill('#codInv',escrito);
-      await p.click('#irFiesta');
+      await p.click('#entrarInv');
       await p.waitForTimeout(2500);
       const h=await p.evaluate(()=>location.hash);
       if(h!=='#subir/'+COD) mal(`escrito ${q} ("${escrito}") no entra: quedó en ${h}`);
@@ -449,11 +443,11 @@ const EVENTO=extra=>Object.assign({codigo:'QUI-7FCE64',nombre:'Delfina',fecha:'2
        normalizar nada. */
     fake.db.ce_eventos.push({codigo:'TEST-1',nombre:'Rara',fecha:'2026-10-18',
       tipo:'XV',tono:'#D9AE72',moderar:false,cerrado:false,creado:Date.now()});
-    await p.goto(BASE+'/muro.html#invitado',{waitUntil:'domcontentloaded'});
+    await p.goto('about:blank'); await p.goto(BASE+'/muro.html',{waitUntil:'domcontentloaded'});
     await p.waitForTimeout(1100);
     if(await p.locator('#codInv').count()){
       await p.fill('#codInv','test-1');
-      await p.click('#irFiesta');
+      await p.click('#entrarInv');
       await p.waitForTimeout(2500);
       const h=await p.evaluate(()=>location.hash);
       if(h!=='#subir/TEST-1') mal(`un código con prefijo desconocido se rompe: quedó en ${h}`);
@@ -471,17 +465,17 @@ const EVENTO=extra=>Object.assign({codigo:'QUI-7FCE64',nombre:'Delfina',fecha:'2
     /* Con guarda: si el campo no está, esta prueba tiene que INFORMARLO,
        no morirse. Una suite que revienta a la mitad tapa todo lo que
        venía después. */
-    await p.goto(BASE+'/muro.html#invitado',{waitUntil:'domcontentloaded'});
+    await p.goto('about:blank'); await p.goto(BASE+'/muro.html',{waitUntil:'domcontentloaded'});
     await p.waitForTimeout(1100);
     if(!(await p.locator('#codInv').count()))
       mal('no hay campo de código: no se puede probar el código inexistente');
     else{
       await p.fill('#codInv','zzz999');
-      await p.click('#irFiesta');
+      await p.click('#entrarInv');
       await p.waitForTimeout(3000);
       const quedo=await p.evaluate(()=>location.hash);
       const aviso=await p.evaluate(()=>/no encontr/i.test(document.body.innerText));
-      if(quedo!=='#invitado') mal(`con un código inexistente se fue a ${quedo}`);
+      if(quedo!=='') mal(`con un código inexistente se fue a ${quedo}`);
       else if(!aviso) mal('con un código inexistente no le dice nada');
       else bien('con un código inexistente se lo dice y lo deja donde estaba');
     }

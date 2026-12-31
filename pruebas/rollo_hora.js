@@ -45,7 +45,7 @@ const crearYa=async(pg)=>{
 
 const irAPaso3=async()=>{
   await p.goto('http://127.0.0.1:8890/rollo.html'); await p.waitForTimeout(600);
-  await p.click('#crear'); await p.waitForTimeout(400);
+  await p.evaluate(()=>{ location.hash='nuevo'; }); await p.waitForTimeout(500);
   await p.fill('#dato','Fiesta'); await p.fill('#act','CE-PRUEBA01'); await p.click('#sig'); await p.waitForTimeout(400);
   await p.click('#sig'); await p.waitForTimeout(400);
   await p.click('[data-c="hora"]'); await p.waitForTimeout(300);
