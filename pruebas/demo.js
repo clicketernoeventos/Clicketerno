@@ -354,7 +354,7 @@ async function abrir(ctx) {
       const m = html.match(new RegExp(`id="${s}"[\\s\\S]*?class="globo">([^<]{20,})`));
       afirmar(!!m, `el servicio ${s} dice qué es`, m ? m[1].slice(0, 40) : 'sin globito');
     }
-    afirmar(/id="entrar"/.test(html) && /href="#entrar"/.test(html),
+    afirmar(/href="\/panel"/.test(html) && !/href="#entrar"/.test(html),
       'y el apartado del que ya contrató tiene su lugar en el menú');
   }
 

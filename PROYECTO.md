@@ -2438,6 +2438,20 @@ Una foto que la base rechaza (por ejemplo, volvió la señal con el rollo ya
 cerrado) queda en el teléfono con el cartel para guardarla; cerrar el rollo
 avisa que conviene hacerlo al otro día.
 
+**Recorrido en la base REAL (01/01/2027), con una fiesta de prueba**: 4 cámaras,
+20 fotos, 20 respaldadas, revelado, zip con las 20; muro con foto, mensaje y voz.
+Apareció lo que el simulador no mostraba: **el depósito de Supabase contesta "ya
+existe" con HTTP 400 y el 409 adentro del cuerpo** (`statusCode`). Leyendo solo el
+400, con mala señal se apagaba el respaldo de ese teléfono (109 de 242 copias en la
+simulación corregida) y fotos ya subidas pasaban por rechazadas. Lo resuelve
+`estadoDeposito()` en muro y rollo; las pruebas ya contestan como el de verdad.
+El zip del muro ahora trae los saludos de voz.
+
+**El show del revelado** (pedido del dueño): rollo que late → cuenta de cine → tus
+fotos con flash → total de la noche con papelitos. Es un adorno: se salta, arranca
+solo a los 9 s y ante cualquier error va al álbum (`pruebas/rollo_revelado.js`).
+"Ver el revelado otra vez" en el álbum.
+
 **EL PANEL ÚNICO: `/panel` (`panel.html`, 31/12/2026).** Pedido del dueño: "es
 todo un quilombo", en el rollo él ni aparecía. Una sola entrada para manejar
 muro y rollo; el invitado no pasa por acá.
