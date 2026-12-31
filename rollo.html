@@ -746,6 +746,7 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
 /* el álbum: cuadrados redondeados con el número de foto grande, como los
    días del calendario de la referencia */
 .grilla{gap:8px}
+.mas-fotos{grid-column:1/-1;text-align:center;color:var(--mute);font-size:15px;padding:18px 0;min-height:54px}
 .grilla figure{border-radius:24px}
 .grilla figure::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:linear-gradient(180deg,rgba(7,16,30,.55),transparent 38%)}
@@ -2108,12 +2109,26 @@ function vPedirNombre(m){
     </div>
   </div>`;
   const campo=app.querySelector('#nombreG');
+  /* Cuando el QR aparece en la pantalla entran todos juntos y la base corta en
+     cien cámaras nuevas por minuto: se espera y se vuelve solo, en vez de
+     mostrarle un error al invitado. El token es uno por pantalla: si se perdió
+     la respuesta, el reintento cae en la MISMA cámara y no gasta otra. */
+  const token=nuevoId();
   const ir=async()=>{
     const nombre=campo.value.trim()||'Invitado';
     const b=app.querySelector('#entrar'); b.disabled=true; b.textContent='Preparando…';
     try{
-      const token=nuevoId();
-      const estado=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:nombre});
+      let estado;
+      for(let vez=1;;vez++){
+        try{ estado=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:nombre}); break; }
+        catch(e){
+          const llena=e.estado===429||/muchas c[áa]maras juntas/i.test(e.message||'');
+          if(!b.isConnected) return;
+          if(vez>=(llena?12:4)||!(llena||seVuelveAIntentar(e))) throw e;
+          b.textContent=llena?'Hay mucha gente entrando, ya te toca…':'Buscando señal…';
+          await esperarRed(llena?4000+Math.random()*4000:900*vez);
+        }
+      }
       guardarRollo(m.codigo,{token,nombre:estado.nombre});
       rutear(m,{token,nombre:estado.nombre},estado);
     }catch(e){
@@ -3310,11 +3325,14 @@ async function vRollo(codigo){
    Se arma el zip en el teléfono: se bajan las fotos de a una y se van
    metiendo en el archivo. No hay servidor que lo haga por nosotros, así
    que hay que avisar cuánto falta o parece colgado. */
+/* 2.400 fotos son un giga: en un solo archivo se cae hasta una computadora.
+   Se corta en partes de este peso, cada una con su toque. */
+let TOPE_ZIP=matchMedia('(pointer:coarse)').matches?1e8:2.5e8;
 async function bajarTodas(m, boton){
   /* El zip se pide acá, que es el único lugar del rollo que lo usa. */
   try{ await cargarLib('lib/jszip.min.js'); }catch(e){}
   if(!window.JSZip) return avisar('No pude cargar el armador de archivos. Probá desde una computadora.');
-  const original=boton.textContent;
+  const original=(boton._zip&&boton._zip.original)||boton.textContent, desde0=boton._zip?boton._zip.desde:0;
   const paso=t=>{ boton.textContent=t; };
   boton.disabled=true;
   try{
@@ -3322,8 +3340,8 @@ async function bajarTodas(m, boton){
     /* ce_album_de corta en 400: es lo que se puede dibujar en una pantalla.
        Acá hay que traerlas TODAS, de a tandas, o el casamiento de 1450
        fotos se bajaba con 400 y decía "listo". */
-    const fotos=[];
-    for(let desde=0; ; desde+=500){
+    const fotos=boton._zip?boton._zip.fotos:[];
+    for(let desde=0; !boton._zip; desde+=500){
       paso(`Buscando las fotos… ${fotos.length||''}`);
       const tanda=await SB.rpc('ce_album_pagina',
         {p_codigo:m.codigo, p_desde:desde, p_cuanto:500}, claveDe(m.codigo));
@@ -3333,60 +3351,66 @@ async function bajarTodas(m, boton){
       if(fotos.length>20000) break;          // freno de mano, por las dudas
     }
     if(!fotos.length){ boton.disabled=false; paso(original); return avisar('Todavía no hay fotos'); }
+    const ancho=Math.max(3,String(fotos.length).length);
 
-    /* Un casamiento de cien invitados son miles de fotos, y el zip se arma
-       entero en la memoria del teléfono. Antes de que se le muera a la
-       mitad, le decimos que lo haga desde una computadora. */
-    if(fotos.length>250 && !confirm(
-        `Son ${fotos.length} fotos. Armar el archivo acá puede colgar el teléfono: `
-        +`desde una computadora sale mucho mejor.\n\n¿Querés intentarlo igual?`)){
+    if(!desde0 && fotos.length>250 && TOPE_ZIP<2e8 && !confirm(
+        `Son ${fotos.length} fotos. Desde una computadora es más cómodo; acá se baja en varias partes.\n\n¿Seguimos?`)){
       boton.disabled=false; paso(original); return;
     }
 
     const zip=new JSZip();
-    let listas=0, fallaron=0;
-    /* Las direcciones firmadas duran una hora. Con muchas fotos y mala
-       señal, las últimas se vencían antes de que les llegara el turno: se
-       firman de a cien, recién cuando toca bajarlas. */
-    let mapa={};
-    for(let i=0;i<fotos.length;i++){
-      const f=fotos[i];
-      if(i%100===0){
-        paso(`Preparando ${i+1} de ${fotos.length}…`);
-        mapa=await SB.firmar(fotos.slice(i,i+100).map(x=>x.ruta));
-      }
-      paso(`Bajando ${listas+1} de ${fotos.length}…`);
+    let listas=0, fallaron=0, peso=0, i=desde0, mapa={};
+    const una=async(f,nro)=>{
       try{
         /* Sin URL firmada, fetch(undefined) baja ESTA PÁGINA y la mete en
            el zip como si fuera una foto. Mejor contarla como fallada. */
         if(!mapa[f.ruta]) throw new Error('sin archivo');
-        let r;
+        let b, tipo;
         for(let vez=1;;vez++){
-          try{ r=await fetch(mapa[f.ruta]); if(!r.ok) throw new Error('HTTP '+r.status); break; }
+          try{ const r=await fetch(mapa[f.ruta]); if(!r.ok) throw new Error('HTTP '+r.status);
+            tipo=r.headers.get('content-type')||''; b=await r.blob(); break; }
           catch(e){ if(vez>=6) throw e; await esperarRed(500*vez); }
         }
-        const tipo=(r.headers.get('content-type')||'');
         if(tipo && !/^image\//i.test(tipo)) throw new Error('no es una foto');
         const quien=(f.nombre||'invitado').replace(/[^\wáéíóúñÁÉÍÓÚÑ .-]/g,'').trim().slice(0,24)||'invitado';
-        zip.file(`${String(listas+1).padStart(3,'0')} - ${quien}.jpg`, await r.blob());
-        listas++;
+        zip.file(`${String(nro).padStart(ancho,'0')} - ${quien}.jpg`, b);
+        listas++; peso+=b.size;
       }catch(e){ fallaron++; }
+      paso(`Bajando ${desde0+listas+fallaron} de ${fotos.length}…`);
+    };
+    /* De a seis a la vez: de a una, 2.400 fotos eran diez minutos. Las
+       direcciones se firman de a cien, recién cuando toca bajarlas. */
+    let firmadasHasta=i;
+    while(i<fotos.length && peso<TOPE_ZIP){
+      if(i>=firmadasHasta){ mapa=await SB.firmar(fotos.slice(i,i+96).map(x=>x.ruta)); firmadasHasta=i+96; }
+      const van=fotos.slice(i,i+6);
+      await Promise.all(van.map((f,k)=>una(f,i+k+1)));
+      i+=van.length;
     }
     if(!listas) throw new Error('no se pudo bajar ninguna');
 
     paso('Armando el archivo…');
     const blob=await zip.generateAsync({type:'blob'});
-    const u=URL.createObjectURL(blob);
+    const u=URL.createObjectURL(blob), sigue=i<fotos.length, parte=(boton._zip&&boton._zip.parte)||1;
     const a=document.createElement('a');
-    a.href=u; a.download=`${(m.nombre||'rollo').replace(/[^\w\s-]/g,'').trim().slice(0,40)||'rollo'}.zip`;
+    a.href=u; a.download=`${(m.nombre||'rollo').replace(/[^\w\s-]/g,'').trim().slice(0,40)||'rollo'}${sigue||parte>1?` - parte ${parte}`:''}.zip`;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(u),8000);
+    setTimeout(()=>URL.revokeObjectURL(u),60000);
+    const mal=(boton._zip&&boton._zip.mal||0)+fallaron;
+    if(sigue){
+      boton._zip={fotos,desde:i,parte:parte+1,mal,original};
+      boton.disabled=false; paso(`Bajar la parte ${parte+1} · faltan ${fotos.length-i} fotos`);
+      avisar(`Parte ${parte} lista. Tocá de nuevo para la que sigue`);
+      return;
+    }
+    boton._zip=null;
     /* "Listo" a secas solo si están TODAS. Si faltó alguna hay que decirlo:
        el organizador guarda el zip y no vuelve a mirar hasta dentro de un
        año, cuando ya no se puede arreglar. */
-    avisar(fallaron?`Bajé ${listas} de ${fotos.length} · ${fallaron} no se pudieron`:`Listo · ${listas} fotos`);
+    avisar(mal?`Bajé ${fotos.length-mal} de ${fotos.length} · ${mal} no se pudieron`:`Listo · ${fotos.length} fotos`);
   }catch(e){
     avisar('No se pudo: '+(e.message||e));
+    if(boton._zip){ boton.disabled=false; paso(`Reintentar la parte ${boton._zip.parte}`); return; }
   }
   boton.disabled=false; paso(original);
 }
@@ -3739,9 +3763,7 @@ async function vAlbum(m,guardado){
   if(!datos||datos.revelado===false) return vGuardado(m,guardado&&guardado.token?guardado:null);
   const mias=Array.isArray(datos.mias)?datos.mias:[];
   const todas=Array.isArray(datos.todas)?datos.todas:[];
-  /* El álbum trae hasta 400 fotos: más que eso no entra en una pantalla de
-     teléfono. Si la fiesta tuvo más, se dice, porque si no el invitado
-     cuenta las que ve, le da distinto del número de arriba y no entiende. */
+  /* ce_album_de trae las 400 últimas; el resto se pide al ir bajando. */
   const hayMas = datos.total_fotos!=null && datos.total_fotos>todas.length;
 
   /* Las URLs firmadas se guardan acá para no pedirlas dos veces: las mismas
@@ -3760,8 +3782,6 @@ async function vAlbum(m,guardado){
   <div class="wrap">
     <p style="text-align:center;color:var(--suave);font-size:13.5px;margin-top:6px">
       ${esc(datos.total_fotos!=null?datos.total_fotos:todas.length)} fotos de ${esc(datos.total_invitados!=null?datos.total_invitados:'?')} invitados esta noche</p>
-    ${hayMas?`<p style="text-align:center;color:var(--mute);font-size:12.5px;margin:-4px 0 4px">
-      En el álbum completo se ven las ${esc(todas.length)} últimas.</p>`:''}
     <div class="tabs" role="tablist">
       <button data-t="mias" aria-pressed="true">Tus fotos</button>
       <button data-t="todas" aria-pressed="false">Álbum completo</button>
@@ -3813,7 +3833,7 @@ async function vAlbum(m,guardado){
   if(!gMias||!gTodas) return;
 
   /* ── el visor: la grilla sola no alcanza, la gracia es mirar la foto ── */
-  function abrirVisor(fotos, mapa, desde){
+  function abrirVisor(fotos, mapa, desde, pedirMas, cuantas){
     let i=desde;
     const cap=document.createElement('div');
     cap.className='visorf';
@@ -3836,11 +3856,13 @@ async function vAlbum(m,guardado){
     const pintar=()=>{
       const f=fotos[i];
       img.src=mapa[f.ruta]||'';
-      pie.innerHTML=`${f.nombre?`<b>${esc(f.nombre)}</b>`:''}${i+1} / ${fotos.length}`;
+      pie.innerHTML=`${f.nombre?`<b>${esc(f.nombre)}</b>`:''}${i+1} / ${cuantas?cuantas():fotos.length}`;
       cap.querySelector('.izq').style.visibility=i>0?'visible':'hidden';
       cap.querySelector('.der').style.visibility=i<fotos.length-1?'visible':'hidden';
     };
-    const mover=d=>{ const n=i+d; if(n>=0&&n<fotos.length){ i=n; pintar(); } };
+    const mover=d=>{ const n=i+d; if(n>=0&&n<fotos.length){ i=n; pintar(); }
+      /* cerca del final se pide la tanda que sigue, así las flechas no se frenan */
+      if(pedirMas&&i>=fotos.length-6) pedirMas().then(()=>{ if(cap.isConnected) pintar(); }); };
     const cerrar=()=>{ cap.remove(); document.removeEventListener('keydown',teclas); };
     const teclas=e=>{
       /* si el visor se cerró por un cambio de pantalla, nos vamos con él */
@@ -3883,33 +3905,72 @@ async function vAlbum(m,guardado){
     pintar();
   }
 
-  const pintarGrilla=async(el,todasLasFotos)=>{
-    if(!todasLasFotos.length){ el.innerHTML=`<p style="grid-column:1/-1;text-align:center;color:var(--mute);padding:30px 0">Todavía no hay fotos acá.</p>`; return; }
-    const faltan=todasLasFotos.map(f=>f.ruta).filter(r=>!firmadas[r]);
-    try{ Object.assign(firmadas, await SB.firmar(HAY_DEMO?faltan:faltan.concat(faltan.map(miniDe)))); }
-    catch(e){ el.innerHTML=`<p style="grid-column:1/-1;text-align:center;color:var(--mute);padding:30px 0">No pude traer las fotos. Recargá la página.</p>`; return; }
-    const mapa=firmadas;
-    /* Las que no volvieron firmadas no se dibujan: un cuadro roto en el
-       álbum parece una foto perdida. Y el visor tiene que recorrer esta
-       misma lista, o las flechas caen en el vacío. */
-    const fotos=todasLasFotos.filter(f=>mapa[f.ruta]);
-    if(!fotos.length){ el.innerHTML=`<p style="grid-column:1/-1;text-align:center;color:var(--mute);padding:30px 0">No pude traer las fotos. Recargá la página.</p>`; return; }
-    el.innerHTML=fotos.map((f,i)=>`
+  /* ── la grilla, de a 50 ──
+     Cien invitados con 24 fotos son 2.400: ni entran en una pantalla de un
+     saque, ni conviene pedirle a la base 800 direcciones firmadas por persona
+     la noche del revelado, con todos entrando juntos. Se firman y se dibujan
+     las que se van viendo, y al bajar siguen apareciendo hasta la última. */
+  const PAGINA=50;
+  const pintarGrilla=(el,lista,traerMas,total)=>{
+    const fotos=[]; let sig=0, ocupada=null, fin=false, sinArchivo=0;
+    el.innerHTML='<div class="mas-fotos" role="status"></div>';
+    const pie=el.firstElementChild;
+    const ojo=typeof IntersectionObserver==='function'
+      ? new IntersectionObserver(v=>{ if(v.some(x=>x.isIntersecting)) seguir(); },{rootMargin:'900px 0px'}) : null;
+    const tanda=async()=>{
+      if(sig>=lista.length&&traerMas){
+        const ya=new Set(lista.map(f=>f.id)), nuevas=await traerMas(lista.length);
+        if(nuevas===null) pie.dataset.tope='1';
+        lista.push(...(nuevas||[]).filter(f=>!ya.has(f.id)));
+      }
+      const van=lista.slice(sig,sig+PAGINA);
+      if(!van.length){ fin=true; return; }
+      const faltan=van.map(f=>f.ruta).filter(r=>!firmadas[r]||!firmadas[miniDe(r)]);
+      Object.assign(firmadas, await SB.firmar(HAY_DEMO?faltan.filter(r=>!firmadas[r]):faltan.concat(faltan.map(miniDe))));
+      sig+=van.length;
+      /* Las que no volvieron firmadas no se dibujan: un cuadro roto en el
+         álbum parece una foto perdida. Y el visor recorre esta misma lista,
+         o las flechas caen en el vacío. */
+      const buenas=van.filter(f=>firmadas[f.ruta]), desde=fotos.length;
+      sinArchivo+=van.length-buenas.length;
+      fotos.push(...buenas);
+      pie.insertAdjacentHTML('beforebegin', buenas.map((f,i)=>`
       <figure class="${f.mia?'mia':''}" data-ruta="${esc(f.ruta)}">
-        <img src="${esc(mapa[miniDe(f.ruta)]||mapa[f.ruta]||'')}" alt="" loading="lazy" data-entera="${esc(mapa[f.ruta]||'')}">
-        <span class="nro" aria-hidden="true"><small>Foto</small>${String(i+1).padStart(2,'0')}</span>
+        <img src="${esc(firmadas[miniDe(f.ruta)]||firmadas[f.ruta]||'')}" alt="" loading="lazy" data-entera="${esc(firmadas[f.ruta]||'')}">
+        <span class="nro" aria-hidden="true"><small>Foto</small>${String(desde+i+1).padStart(2,'0')}</span>
         ${f.nombre?`<figcaption>${esc(f.nombre)}</figcaption>`:''}
-      </figure>`).join('');
-    [...el.querySelectorAll('figure')].forEach((fig,i)=>{
-      fig.onclick=()=>abrirVisor(fotos,mapa,i);
-      const im=fig.querySelector('img');
-      im.onerror=()=>{ if(im.src!==im.dataset.entera){ im.onerror=null; im.src=im.dataset.entera; } };
-    });
-    requestAnimationFrame(()=>{
-      [...el.querySelectorAll('figure')].forEach((fig,i)=>{
-        setTimeout(()=>fig.classList.add('rev'), 90*Math.min(i,14));
+      </figure>`).join(''));
+      [...el.querySelectorAll('figure')].slice(desde).forEach((fig,i)=>{
+        fig.onclick=()=>abrirVisor(fotos,firmadas,desde+i,seguir,()=>Math.max(fotos.length,(total||lista.length)-sinArchivo));
+        const im=fig.querySelector('img');
+        im.onerror=()=>{ if(im.src!==im.dataset.entera){ im.onerror=null; im.src=im.dataset.entera; } };
+        setTimeout(()=>fig.classList.add('rev'), 60*Math.min(i,14));
       });
-    });
+      if(sig>=lista.length&&!(traerMas&&lista.length<total)) fin=true;
+    };
+    const seguir=()=>{
+      if(fin||!el.isConnected) return Promise.resolve();
+      if(ocupada) return ocupada;
+      pie.textContent='Trayendo fotos…';
+      if(ojo) ojo.disconnect();
+      return ocupada=tanda().then(()=>{
+        pie.textContent=!fin?'':!fotos.length?(lista.length?'No pude traer las fotos. Recargá la página.':'Todavía no hay fotos acá.')
+          :pie.dataset.tope?`Estas son las ${fotos.length} últimas.`:'';
+      },e=>{
+        /* un corte a mitad de camino no deja el álbum trunco y callado */
+        console.warn('álbum',e); if(e&&/PGRST202/.test(e.message||'')) fin=true;
+        pie.innerHTML='<button class="hilo-btn" style="width:auto;padding:12px 22px">Se cortó la señal. Seguir trayendo</button>';
+        pie.firstElementChild.onclick=()=>seguir();
+        return 'corte';
+      }).then(x=>{ ocupada=null; if(!fin&&x!=='corte'){ if(ojo) ojo.observe(pie); else seguir(); } });
+    };
+    return seguir();
+  };
+  /* Las que pasan de las 400 que manda ce_album_de (sql/album.sql). null = la
+     base todavía no tiene esa función: se dice que son las últimas y listo. */
+  const masDelAlbum=async desde=>{
+    try{ return await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:Math.max(0,desde-10),p_cuanto:400})||[]; }
+    catch(e){ if(e.estado===404||/PGRST202|does not exist|could not find/i.test(e.message||'')) return null; throw e; }
   };
 
   let todasCargadas=false;
@@ -3917,7 +3978,8 @@ async function vAlbum(m,guardado){
     app.querySelectorAll('.tabs [data-t]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     const esMias=b.dataset.t==='mias';
     gMias.hidden=!esMias; gTodas.hidden=esMias;
-    if(!esMias&&!todasCargadas){ todasCargadas=true; await pintarGrilla(gTodas, todas); }
+    if(!esMias&&!todasCargadas){ todasCargadas=true;
+      await pintarGrilla(gTodas, todas, hayMas?masDelAlbum:null, Number(datos.total_fotos)||todas.length); }
   });
   /* después de enganchar las pestañas: con la red lenta, "Álbum completo" no
      hacía nada hasta que terminaban de bajar las propias */
