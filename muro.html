@@ -460,6 +460,13 @@ body .envivo.sin-red{opacity:.55;animation:none!important}
   box-shadow:0 16px 40px -14px rgba(0,0,0,.9)}
 /* en la versión clara el fondo es azul pleno y la letra oscura no se leía */
 body.claro .recado{color:#fff}
+.chips.tres{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 22px;padding:0;overflow:visible}
+.chips.tres button{justify-content:center;padding-left:6px;padding-right:6px}
+.accion-abajo.nada{display:none}
+.chips.tres+#zona{padding-top:6px}
+#zona .sacar-ya+.sacar-ya{margin-top:16px}
+.portada #codInv{border-radius:0}
+.idea-inv{margin:22px 0 26px;text-align:center;line-height:1.55;color:var(--suave)}
 .recado.on{opacity:1;transform:translate(-50%,0)}
 .recado.con-accion{pointer-events:auto}
 .recado-accion{margin-left:16px;font:inherit;font-weight:600;font-size:13px;letter-spacing:.1em;
@@ -3181,51 +3188,44 @@ const enlaceAlbumDe=c=>`https://clicketerno.com.ar/muro#album/${c}`;
 /* ══════════ vistas ══════════ */
 const app=document.getElementById('app');
 
+/* LA PORTADA ES DEL INVITADO (31/12/2026). Eran cinco puertas y el que
+   llegaba tenía que adivinar cuál era la suya. El que contrató y el dueño
+   entran por /panel, que es uno solo para el muro y el rollo. */
 async function vPortada(){
   parar(); tono();
-  const evs=await eventos();
   app.innerHTML=`
   <div class="portada">
     <img class="logo-full sube" src="${LOGO_FULL}" alt="Click Eterno">
-    <p class="lema sube" style="animation-delay:.15s">El muro en vivo de tu fiesta.<br>Tus invitados sacan la foto y aparece en la pantalla del salón.</p>
-    <div class="filete sube" style="animation-delay:.25s">${ESTRELLA}</div>
-    <!-- ── cuatro puertas, y cada una dice para quién es ──
-         El que compró y el invitado entraban por la misma: "Soy invitado"
-         mostraba la lista de eventos guardados EN ESE CELULAR, que para un
-         invitado de verdad está vacía ("Creá uno desde el panel del
-         organizador", que no es lo suyo). Y el que contrató no tenía
-         puerta: había que saberse la dirección #codigo.
-         Ahora son distintas, y lo que las separa es lo importante: el que
-         contrató entra con código Y CLAVE porque administra; el invitado
-         entra solo con el código, sin clave y sin cuenta. -->
-    <div class="puertas sube" style="animation-delay:.35s">
-      <button class="puerta" data-ir="codigo"><span class="ico-p">${IC.organizador}</span>
-        <span style="flex:1"><b>Ya contraté mi evento</b><span>Entrar con el código y la clave</span></span><span class="fl">→</span></button>
-      <button class="puerta" data-ir="panel"><span class="ico-p">${IC.pantalla}</span>
-        <span style="flex:1"><b>Panel del organizador</b><span>Crear eventos y ver los míos</span></span><span class="fl">→</span></button>
-      <button class="puerta" data-ir="invitado"><span class="ico-p">${IC.foto}</span>
-        <span style="flex:1"><b>Soy invitado</b><span>Subir fotos sin clave ni cuenta</span></span><span class="fl">→</span></button>
-      <button class="puerta" data-ir="proyector"><span class="ico-p">${IC.pantalla}</span>
-        <span style="flex:1"><b>Pantalla del salón</b><span>Proyección en vivo</span></span><span class="fl">→</span></button>
-      <button class="puerta" data-ir="panel/dueno"><span class="ico-p">${IC.organizador}</span>
-        <span style="flex:1"><b>Soy el dueño</b><span>Entrar con la clave maestra: crear eventos y ver todo</span></span><span class="fl">→</span></button>
-    </div>
-    ${evs.length?'':`<button class="hilo-btn sube" style="animation-delay:.5s;margin-top:34px" id="demo">Ver una fiesta de ejemplo</button>`}
-    ${HAY_NUBE?'':`<p class="sube" style="animation-delay:.6s;margin-top:26px;font-size:12px;line-height:1.8;
-      color:var(--mute);border:1px dashed var(--hilo);padding:14px 16px">
-      <b style="color:var(--oro);font-weight:400">Modo demostración.</b> Todavía no está conectada la base de datos,
-      así que cada celular ve solo sus propias fotos. Sirve para probar, no para un evento real.</p>`}
-    <p class="pie-nota sube" id="marcaVer" style="animation-delay:.5s;opacity:.28;font-size:10px;letter-spacing:.24em">v12</p>
-    <p class="pie-nota sube" style="animation-delay:.55s">${evs.length? evs.length+' evento'+(evs.length>1?'s':'')+' guardado'+(evs.length>1?'s':'') : 'Se guarda compartido: abrilo en otro celular y vas a ver lo mismo.'}</p>
+    <p class="lema sube" style="animation-delay:.1s">Tus fotos, en la pantalla de la fiesta.</p>
+    <div class="campo sube" style="animation-delay:.2s;margin-top:34px;text-align:left">
+      <label for="codInv">Código de la fiesta</label>
+      <input id="codInv" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false"
+        placeholder="QUI-7FCE64" style="text-align:center;font-size:20px;letter-spacing:.2em;padding:15px 0"></div>
+    <button class="oro-btn sube" id="entrarInv" style="animation-delay:.25s">Entrar a la fiesta</button>
+    <p class="pie-nota sube" style="animation-delay:.3s">Está en el cartel de tu mesa. Si escaneás el QR, entrás directo.</p>
+    <button class="hilo-btn sube" id="organizo" style="animation-delay:.35s;margin-top:38px">Organizo una fiesta</button>
+    <button class="sube" id="demo" style="animation-delay:.4s;min-height:48px;margin-top:14px;padding:0 12px;color:var(--mute);text-decoration:underline;text-underline-offset:4px">Ver una fiesta de ejemplo</button>
+    ${HAY_NUBE?'':`<p class="pie-nota"><b>Modo demostración.</b> Todavía no está conectada la base de datos: cada celular ve solo sus propias fotos.</p>`}
+    <p class="pie-nota" id="marcaVer" style="opacity:.28;font-size:10px;letter-spacing:.24em">v13</p>
   </div>`;
-  app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
-  /* Antes esto sembraba la fiesta de ejemplo EN LA BASE DE VERDAD: quedaba
-     un evento inventado conviviendo con los de los clientes. Ahora manda al
-     modo demostración, que no toca la nube ni por asomo. */
-  const d=app.querySelector('#demo'); if(d) d.onclick=()=>{ location.search='?demo=1'; };
+  const campo=app.querySelector('#codInv'), btn=app.querySelector('#entrarInv');
+  const entrar=async()=>{
+    if(btn.disabled) return;
+    if(normalizarCodigo(campo.value).length<6) return recado('Escribí el código completo');
+    btn.disabled=true; btn.textContent='Buscando…';
+    let cod=null, falla=null;
+    try{ cod=await resolverCodigo(campo.value); }catch(e){ falla=e; }
+    btn.disabled=false; btn.textContent='Entrar a la fiesta';
+    if(!cod) return recado(falla||metaSinSenal?'No hay señal. Probá de nuevo.':'No encontré esa fiesta. Fijate el código del cartel.');
+    ir('subir/'+encodeURIComponent(cod));
+  };
+  btn.onclick=entrar;
+  campo.onkeydown=e=>{ if(e.key==='Enter') entrar(); };
+  app.querySelector('#organizo').onclick=()=>{ location.href='/panel'; };
+  /* la fiesta de ejemplo no toca la base (ver modo demostración) */
+  app.querySelector('#demo').onclick=()=>{ location.search='?demo=1'; };
   /* diagnóstico escondido: tres toques en el número de versión */
-  const mv=app.querySelector('#marcaVer');
-  if(mv){ let t=0; mv.onclick=()=>{ if(++t>=3) ir('diagnostico'); }; }
+  let t=0; app.querySelector('#marcaVer').onclick=()=>{ if(++t>=3) ir('diagnostico'); };
 }
 
 const dataABlob=async d=>{ try{ return await (await fetch(d)).blob(); }catch(e){ return null; } };
@@ -4227,7 +4227,8 @@ async function vEvento(codigo, abrirEn){
     ${solapa('pAjustes',IC.ajustes,'Ajustes')}
   </nav>`;
 
-  app.querySelector('.atras').onclick=()=>ir(HAY_DEMO?'portada':'panel');
+  app.querySelector('.atras').onclick=()=>HAY_DEMO?ir('portada')
+    :guarda.leerSesion('ce:panelviejo')==='1'||!HAY_NUBE?ir('panel'):location.assign('/panel#f/'+encodeURIComponent(codigo));
   app.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
   app.querySelectorAll('.estrella').forEach(e=>{ if(!e.innerHTML) e.innerHTML=ESTRELLA; });
   animarCifras();
@@ -4850,10 +4851,9 @@ async function vSubir(codigo){
     <button class="volver">Salir</button>
   </header>
   <div class="wrap-inv">
-    <div class="consigna"><div class="et">${ESTRELLA} Consigna de la noche ${ESTRELLA}</div><p>${esc(consigna)}</p></div>
-    <div class="chips" role="group" aria-label="Qué querés mandar">
-      <button data-m="captura" aria-pressed="true">${IC.foto}Foto o video</button>
-      <button data-m="texto" aria-pressed="false">${IC.texto}Dedicatoria</button>
+    <div class="chips tres" role="group" aria-label="Qué querés mandar">
+      <button data-m="captura" aria-pressed="true">${IC.foto}Foto</button>
+      <button data-m="texto" aria-pressed="false">${IC.texto}Mensaje</button>
       <button data-m="voz" aria-pressed="false">${IC.voz}Voz</button>
     </div>
     <div id="zona"></div>
@@ -4895,20 +4895,24 @@ async function vSubir(codigo){
   app.querySelector('.cab-inv .volver').onclick=()=>ir('invitado');
   const zona=app.querySelector('#zona');
 
+  /* "Enviar" aparece cuando hay qué enviar: antes tapaba el nombre y
+     competía con sacar la foto. */
+  const hayAlgo=()=>app.querySelector('.accion-abajo').classList.toggle('nada',modo!=='texto'&&!medio);
   function pintarZona(){
+    hayAlgo();
     if(modo==='captura'){
       zona.innerHTML = medio?`
         <div class="previa">${medio.kind==='video'?`<video src="${medio.previa}" controls playsinline></video>`:`<img src="${medio.previa}" alt="">`}
           <button class="x" aria-label="Quitar">✕</button></div>
         ${medio.pesado?`<p class="aviso-peso">Pesa ${Math.round(medio.blob.size/1048576)} MB. Con poca señal puede tardar un rato: no cierres la pantalla.</p>`:''}
         <div class="campo"><label for="pie">Epígrafe</label><input id="pie" type="text" placeholder="Opcional" maxlength="90"></div>`
-      :`<label class="lente" for="file"><span class="aro">${ESTRELLA}</span>
-          <b>Elegí una foto o un video</b><span>Se proyecta apenas la mandes</span>
-          <input id="file" type="file" accept="image/*,video/*" hidden></label>
-        <!-- En muchos Android "elegir archivo" abre solo la galería: el que
+      :`<!-- En muchos Android "elegir archivo" abre solo la galería: el que
              quería sacar la foto en el momento no encontraba la cámara. -->
-        <label class="hilo-btn sacar-ya" for="fileCam">Sacar una foto ahora
-          <input id="fileCam" type="file" accept="image/*" capture="environment" hidden></label>`;
+        <label class="oro-btn sacar-ya" for="fileCam">Sacar una foto
+          <input id="fileCam" type="file" accept="image/*" capture="environment" hidden></label>
+        <label class="hilo-btn sacar-ya" for="file">Elegir foto o video del teléfono
+          <input id="file" type="file" accept="image/*,video/*" hidden></label>
+        <p class="idea-inv"><b>Una idea:</b> ${esc(consigna)}</p>`;
       zona.querySelectorAll('#file,#fileCam').forEach(f=>f.onchange=async e=>{
         const a=e.target.files[0]; if(!a) return;
         recado('Preparando…');
@@ -4988,6 +4992,7 @@ async function vSubir(codigo){
         const tipo=(mr&&mr.mimeType)||(trozos[0]&&trozos[0].type)||'audio/webm';
         const blob=new Blob(trozos,{type:tipo.split(';')[0]});
         medio={kind:'audio', blob, previa:URL.createObjectURL(blob)};
+        hayAlgo();
         btn.textContent='Grabar de nuevo';
         zona.querySelector('#repro').innerHTML=`<audio src="${medio.previa}" controls style="width:100%"></audio>`;
       };
@@ -6153,11 +6158,19 @@ function pintar(ruta){
        es lo que hay que vender. Subir algo y el álbum se llegan desde ahí. */
     if(HAY_DEMO && ['panel','evento','cartel','tarjetas','diagnostico','invitado','proyector','limpieza','central','codigo','portada',''].includes(v))
       return ir('pantalla/DEMO-FIESTA');
+    /* Las entradas viejas llevan al panel único. Las pantallas siguen acá
+       solo mientras alguna prueba las use (`ce:panelviejo`): cuando se
+       pasen a panel.html, se borran. */
+    if(HAY_NUBE && ['panel','codigo','central','limpieza','invitado'].includes(v) && guarda.leerSesion('ce:panelviejo')!=='1'){
+      if(v==='invitado') return ir('portada');
+      return location.replace('/panel'+(arg==='dueno'||v==='central'||v==='limpieza'?'#dueno':''));
+    }
     if(v==='panel') p=vAcceso(arg);
     else if(v==='codigo') p=vPorCodigo();
     else if(v==='central'||v==='limpieza') p=vLimpieza();
     else if(v==='diagnostico') p=vDiagnostico();
-    else if(v==='evento') p=vEvento(arg);
+    else if(v==='evento'&&extra==='borrar') p=vEvento(arg,'pAjustes').then(()=>{ const z=app.querySelector('#zonaBorrar'); if(z) z.closest('.tarjeta').scrollIntoView({block:'center'}); });
+    else if(v==='evento') p=vEvento(arg,['pCompartir','pModerar','pAjustes'].includes(extra)?extra:undefined);
     else if(v==='invitado') p=vInvitado();
     else if(v==='proyector') p=vElegir('pantalla','Pantalla');
     else if(v==='subir') p=vSubir(arg);

@@ -87,7 +87,7 @@ const enTela = (p) => p.evaluate(() => { const c = [...document.querySelectorAll
         if (/"kind":"audio"/.test(b)) { conAudio++; return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: '28000', message: 'Tipo de recuerdo desconocido' }) }); }
         return r.fallback();
       });
-      await p.waitForSelector('#enviar');
+      await p.waitForSelector('#enviar', { state: 'attached' });
       titulo('el invitado');
       af(!!(await p.$('#fileCam')) && !!(await p.$('#file')), 'puede sacar la foto ahí o elegirla');
       const voz = p.locator('.chips button,.tabs button').filter({ hasText: /voz|audio/i }).first();

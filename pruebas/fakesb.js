@@ -302,6 +302,8 @@ function crearFake(modo = 'ok', cerrada = true) {
     archivos: archivosFalsos,
     get subidas() { return subidas; },
     instalar: async (page) => {
+      /* las pantallas viejas del panel del muro: ver el enrutador de muro.html */
+      await page.addInitScript(() => { try { sessionStorage.setItem('ce:panelviejo', '1'); } catch (e) {} });
       await page.route('**/rest/v1/**', (r) => manejar(r, r.request()));
       await page.route('**/storage/v1/**', (r) => manejar(r, r.request()));
     },

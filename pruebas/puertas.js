@@ -43,7 +43,7 @@ const mirar = (p) => p.evaluate(() => {
   /* "Salida" es cualquier cosa visible que lleve a otro lado: el volver
      de cada cabecera, un enlace con hash, o un botón con data-ir. */
   const salidas = [...document.querySelectorAll(
-    '.volver,.vuelve,.atras,.link-abajo,.volver-flota,[data-ir],a[href^="#"],a[href^="/"]')]
+    '#organizo,.volver,.vuelve,.atras,.link-abajo,.volver-flota,[data-ir],a[href^="#"],a[href^="/"]')]
     .filter(vis).length;
   return {
     largo: texto.length,
@@ -54,7 +54,7 @@ const mirar = (p) => p.evaluate(() => {
        campo para escribir, o un botón que no sea el de volver. Una puerta
        donde lo único que se puede tocar es "Salir" es un callejón. */
     avanzar: [...document.querySelectorAll('input:not([type=hidden]),textarea,select,button,[data-cod]')]
-      .filter((n) => vis(n) && !n.matches('.volver,.vuelve,.atras,.volver-flota')).length,
+      .filter((n) => vis(n) && !n.matches('#organizo,.volver,.vuelve,.atras,.volver-flota')).length,
     hash: location.hash,
   };
 });

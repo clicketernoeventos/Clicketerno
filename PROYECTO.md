@@ -2438,6 +2438,25 @@ Una foto que la base rechaza (por ejemplo, volvió la señal con el rollo ya
 cerrado) queda en el teléfono con el cartel para guardarla; cerrar el rollo
 avisa que conviene hacerlo al otro día.
 
+**EL PANEL ÚNICO: `/panel` (`panel.html`, 31/12/2026).** Pedido del dueño: "es
+todo un quilombo", en el rollo él ni aparecía. Una sola entrada para manejar
+muro y rollo; el invitado no pasa por acá.
+- **Dueño**: clave maestra (sessionStorage, nunca al disco) → lista de fiestas,
+  "Nueva fiesta" (nombre, fecha, tipo, rollo/muro/los dos, invitados), y la
+  ficha con QR, revelar, pantalla, aprobar, ajustes, acceso del cliente, borrar.
+  El código de activación se genera y se gasta solo.
+- **Cliente**: link `/panel#entrar/COD+COD/CLAVE` por WhatsApp (se borra de la
+  dirección al entrar) o código y clave. Ve su fiesta y nada más. Un acceso
+  perdido se rehace desde la ficha (`ce_cambiar_clave`); el viejo deja de andar.
+- "Los dos" son DOS eventos con mismo nombre, fecha y clave: la ficha los junta
+  (`agrupar`). Con `camara` es rollo; sin `camara`, muro.
+- Un código de activación vendido suelto se escribe en "Código de la fiesta",
+  sin clave, y abre el alta.
+- Las portadas de `/muro` y `/rollo` son solo del invitado. `muro#panel`,
+  `#central`, `#codigo` llevan a `/panel`; sus pantallas viejas quedan en
+  `muro.html` solo para las pruebas (`ce:panelviejo`). **Pendiente**: pasar esas
+  pruebas al panel y borrar ese código. Lo mide `pruebas/panel_unico.js`.
+
 **El dueño no podía crear fiestas desde el muro (31/12/2026).** El formulario
 le escondía el código de activación, pero el alta viaja con la clave NUEVA del
 evento y no con la maestra, así que la base lo pedía igual. Ahora la página

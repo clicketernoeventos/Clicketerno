@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>Panel · Click Eterno</title>
+<meta name="theme-color" content="#F5F8FC">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Tu fiesta · Click Eterno">
+<meta property="og:description" content="Entrá para manejar tu fiesta.">
+<meta property="og:image" content="https://clicketerno.com.ar/og.jpg">
+<link rel="icon" href="/iconos/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/iconos/apple-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<!--
+  EL PANEL ÚNICO (31/12/2026). Antes el muro y el rollo tenían cada uno su
+  entrada, su alta y su lista, y el dueño ni siquiera existía en el rollo.
+  Acá entran los dos que manejan: el dueño (con la clave maestra) y quien
+  contrató (con el link que se le manda, o código y clave). El invitado no
+  pasa por acá: entra con el QR.
+
+  Un evento es de UN producto: con `camara` es un rollo, sin `camara` es un
+  muro. "Los dos" son dos eventos con el mismo nombre, fecha y clave, y acá
+  se muestran juntos (ver agrupar).
+
+  La clave maestra vive en sessionStorage y nunca va al disco. Las claves de
+  cada fiesta comparten `ce:claves` con muro.html y rollo.html.
+-->
+<style>
+:root{--papel:#F5F8FC;--blanco:#fff;--tinta:#0C1A33;--azul:#1F4A8A;--cel:#A8C8EA;--cel-claro:#E3ECF6;
+  --ambar:#F7EFC6;--gris:#4A5B78;--linea:#D3DEEC;--mal:#A3232F;
+  --titulos:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;--texto-f:'Hanken Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--papel);color:var(--tinta);font:400 17px/1.5 var(--texto-f);min-height:100svh;
+  -webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--cel);outline-offset:3px}
+#app{max-width:560px;margin:0 auto;padding:0 20px calc(48px + env(safe-area-inset-bottom))}
+.cab{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding-top:env(safe-area-inset-top)}
+.cab img{height:22px;display:block}
+.cab button{min-height:48px;padding:0 4px;font-weight:500;color:var(--azul)}
+h1{font:800 clamp(36px,10.5vw,50px)/.92 var(--titulos);font-stretch:78%;text-transform:uppercase;letter-spacing:-.01em;
+  overflow-wrap:anywhere;margin:14px 0 10px}
+h2{font:800 25px/1 var(--titulos);font-stretch:80%;text-transform:uppercase;margin:0}
+.sub{color:var(--gris);margin-bottom:26px}
+.campo{margin-bottom:22px}
+.campo>label,.rot{display:block;font-weight:700;margin-bottom:8px}
+.campo small,.ayuda{display:block;color:var(--gris);font-size:15px;margin-top:7px}
+input[type=text],input[type=password],input[type=date],input[type=number]{width:100%;min-height:56px;padding:0 16px;
+  background:var(--blanco);border:1.5px solid #8296B4;border-radius:14px;font-size:18px;appearance:none;-webkit-appearance:none}
+input:focus{outline:3px solid var(--cel);border-color:var(--azul)}
+input::placeholder{color:#5A6B88}
+input.cod{text-transform:uppercase;letter-spacing:.08em}
+input.cod::placeholder{letter-spacing:.08em}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 22px;
+  border-radius:999px;background:var(--azul);color:#fff;font-weight:700;font-size:18px;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.6}
+.btn.dos{background:var(--blanco);color:var(--tinta);border:2px solid var(--tinta)}
+.btn.rojo{background:var(--mal)}
+.btn+.btn{margin-top:12px}
+.txt{display:block;width:100%;min-height:48px;margin-top:12px;text-align:center;color:var(--azul);font-weight:500;
+  text-decoration:underline;text-underline-offset:4px}
+.error{background:#FBE9EA;color:var(--mal);border-radius:14px;padding:14px 16px;margin-bottom:18px;font-weight:500}
+.tarj{background:var(--blanco);border:1px solid var(--linea);border-radius:22px;padding:22px 20px 8px;margin-bottom:18px}
+.tarj .estado{color:var(--gris);margin:6px 0 12px}
+.fila{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:12px 0;border-top:1px solid var(--linea);
+  text-decoration:none;color:inherit}
+.fila svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--azul);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fila span{flex:1;min-width:0}
+.fila b{display:block;font-weight:700;line-height:1.3}
+.fila small{display:block;color:var(--gris);font-size:15px;line-height:1.35}
+.fila::after{content:'';width:9px;height:9px;border:solid var(--gris);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:4px}
+.fila i{font-style:normal;font-weight:700;background:var(--ambar);border-radius:99px;padding:3px 11px}
+.fiesta{display:block;width:100%;background:var(--blanco);border:1px solid var(--linea);border-radius:22px;padding:20px;margin-bottom:12px}
+.fiesta b{display:block;font:800 25px/1 var(--titulos);font-stretch:80%;text-transform:uppercase;overflow-wrap:anywhere}
+.fiesta span{display:block;color:var(--gris);margin-top:7px}
+.fiesta.vieja{background:none}
+.corte{font-weight:700;color:var(--gris);margin:30px 0 12px}
+.acceso{background:var(--azul);color:#fff;border-radius:22px;padding:22px 20px;margin-bottom:18px}
+.acceso p{margin:8px 0 18px;color:#E3ECF6}
+.acceso .btn{background:#fff;color:var(--azul)}
+.acceso .btn.dos{background:none;color:#fff;border-color:#fff}
+.ops{display:grid;gap:10px}
+.ops button{min-height:56px;padding:12px 18px;background:var(--blanco);border:1.5px solid #8296B4;border-radius:14px}
+.ops button b{display:block}.ops button small{display:block;color:var(--gris);font-size:15px;line-height:1.35}
+.ops button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.ops button[aria-pressed=true] small{color:#E3ECF6}
+.ops.cuatro{grid-template-columns:1fr 1fr}.ops.cuatro button{text-align:center;padding:12px 8px}
+.tilde{display:flex;gap:14px;align-items:flex-start;margin:0 0 24px}
+.tilde input{width:28px;height:28px;flex:none;accent-color:var(--azul)}
+.tilde a{color:var(--azul)}
+.qr{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:24px;display:grid;place-items:center;margin-bottom:20px}
+.qr canvas,.qr img{width:min(100%,290px)!important;height:auto!important;image-rendering:pixelated}
+.qr p{font-weight:700;letter-spacing:.08em;margin-top:16px}
+.cargando{padding:90px 0;text-align:center;color:var(--gris)}
+#aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--tinta);color:#fff;border-radius:16px;padding:14px 20px;width:max-content;max-width:calc(100vw - 40px);transition:.25s;z-index:9;text-align:center}
+#aviso.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><p class="cargando">Cargando…</p></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const NUBE={url:'https://kuqlqgrwsospwjexodqa.supabase.co',clave:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1cWxxZ3J3c29zcHdqZXhvZHFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1NjMyMjAsImV4cCI6MjEwNDEzOTIyMH0.DyV3K6fcHcsD9wbNzkYn2vIwWSN9e2LWt_HyuSaUE9g'};
+const DIAS_QUE_VIVE=90;                       // igual que en muro.html y rollo.html
+const PREFIJO={XV:'QUI',Casamiento:'BOD','Cumpleaños':'CUM',Otro:'COR'};
+const PREFIJOS=['QUI','BOD','CUM','COR','EVE'];
+const app=document.getElementById('app');
+const $=s=>app.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ── lo que se guarda en este aparato (modo privado puede no dejar) ── */
+const mem={};
+const lee=(d,k)=>{ try{ return d.getItem(k)||mem[k]||''; }catch(e){ return mem[k]||''; } };
+const pone=(d,k,v)=>{ mem[k]=v; try{ v?d.setItem(k,v):d.removeItem(k); }catch(e){} };
+let maestra=lee(sessionStorage,'ce:maestra');
+const claves=()=>{ try{ return JSON.parse(lee(localStorage,'ce:claves')||'{}')||{}; }catch(e){ return {}; } };
+const guardarClave=(c,k)=>{ const t=claves(); t[c]=k; pone(localStorage,'ce:claves',JSON.stringify(t)); };
+const claveDe=c=>maestra||claves()[c]||'';
+
+/* ── la base ── */
+async function pedir(ruta,{metodo='GET',cuerpo,clave,activacion,veces=1}={}){
+  const h={apikey:NUBE.clave,Authorization:'Bearer '+NUBE.clave,'Content-Type':'application/json'};
+  if(metodo!=='GET'&&!ruta.includes('/rpc/')) h.Prefer='return=minimal';
+  if(clave) h['x-clave']=clave;
+  if(activacion) h['x-activacion']=activacion;
+  for(let i=1;;i++){
+    let r,t;
+    const c=new AbortController(), reloj=setTimeout(()=>c.abort(),20000);
+    try{ r=await fetch(NUBE.url+'/rest/v1/'+ruta,{method:metodo,headers:h,signal:c.signal,
+           body:cuerpo===undefined?undefined:JSON.stringify(cuerpo)}); t=await r.text(); }
+    catch(e){ r=null; }
+    clearTimeout(reloj);
+    if(r&&r.ok){ try{ return t?JSON.parse(t):null; }catch(e){ return null; } }
+    if(i<veces&&(!r||r.status>=500)){ await new Promise(s=>setTimeout(s,900*i)); continue; }
+    let d={}; try{ d=JSON.parse(t)||{}; }catch(e){}
+    const e=new Error(r?(d.message||'La base contestó '+r.status):'sin señal');
+    e.codigo=d.code||''; e.estado=r?r.status:0; throw e;
+  }
+}
+const rpc=(fn,cuerpo,clave,veces=1)=>pedir('rpc/'+fn,{metodo:'POST',cuerpo:cuerpo||{},clave,veces});
+const quienSoy=(codigo,clave)=>rpc('ce_quien_soy',{p_codigo:codigo||null},clave,3);
+function enCastellano(e){
+  const t=String(e&&e.message||e);
+  if(e&&e.estado===0) return 'No hay señal. Fijate la conexión y probá otra vez.';
+  if(/ya se us[óo]/i.test(t)) return 'Ese código de activación ya se usó.';
+  if(/No encontr[ée] ese c[óo]digo/i.test(t)) return 'Ese código de activación no existe. Fijate que esté bien escrito.';
+  if(e&&(e.codigo==='28000'||e.codigo==='42501'||e.estado===401||e.estado===403)) return 'La clave no está entrando. Salí y volvé a entrar.';
+  if(e&&e.estado>=500) return 'El servidor no contestó. Esperá un minuto y probá otra vez.';
+  return 'No se pudo: '+t.slice(0,140);
+}
+
+/* ── ayudas ── */
+let reloj;
+function aviso(t){ const n=document.getElementById('aviso'); n.textContent=t; n.classList.add('on');
+  clearTimeout(reloj); reloj=setTimeout(()=>n.classList.remove('on'),3200); }
+function sorteo(n){ const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', v=new Uint32Array(n); crypto.getRandomValues(v);
+  return [...v].map(x=>abc[x%32]).join(''); }
+/* las fechas son días de Rosario, sin pasar por UTC */
+const aDia=f=>{ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(f||''); return m?new Date(+m[1],m[2]-1,+m[3]):null; };
+const deDia=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const faltan=f=>{ const d=aDia(f); if(!d) return null; const h=new Date(); h.setHours(0,0,0,0); return Math.round((d-h)/864e5); };
+const linda=f=>{ const d=aDia(f); return d?d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}):'Sin fecha'; };
+const cuando=f=>{ const n=faltan(f); return n===null?'':n===0?'es hoy':n===1?'es mañana':n>1?`faltan ${n} días`:n===-1?'fue ayer':`fue hace ${-n} días`; };
+async function copiar(t,ok){ try{ await navigator.clipboard.writeText(t); aviso(ok); }catch(e){ prompt('Copialo desde acá:',t); } }
+const wsp=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const ir=h=>{ if(location.hash===h||(h===''&&!location.hash)) return pintar(); location.hash=h; };
+const esRollo=e=>!!e.camara;
+const revelado=e=>!!e.revelado||!!(e.revela_en&&new Date(e.revela_en)<=new Date());
+const linkInvitado=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#subir/')+e.codigo;
+const linkAlbum=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#album/')+e.codigo;
+
+function normalizar(v){
+  const s=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').replace(/^-+|-+$/g,'');
+  if(s.includes('-')) return s;
+  for(const p of PREFIJOS) if(s.length>p.length&&s.startsWith(p)) return p+'-'+s.slice(p.length);
+  return s;
+}
+async function existe(v){
+  const s=normalizar(v); if(s.length<4) return '';
+  for(const c of s.includes('-')?[s]:PREFIJOS.map(p=>p+'-'+s))
+    if(await rpc('ce_evento_publico',{p_codigo:c},'',3)) return c;
+  return '';
+}
+
+/* ── las fiestas ── */
+const CAMPOS='codigo,nombre,fecha,tipo,vence,creado,camara,cerrado,revelado,revela_en,moderar';
+let cache=null;
+async function eventos(){
+  if(cache) return cache;
+  let t=[];
+  if(maestra){
+    for(let d=0;;d+=500){
+      const r=await pedir(`ce_eventos?select=${CAMPOS}&order=creado.desc.nullslast,codigo.asc&offset=${d}&limit=500`,{clave:maestra,veces:3})||[];
+      t=t.concat(r); if(r.length<500) break;
+    }
+  }else{
+    /* cada una con su clave: la base mira fila por fila */
+    const c=claves();
+    t=(await Promise.all(Object.keys(c).map(k=>pedir(`ce_eventos?codigo=eq.${encodeURIComponent(k)}&select=${CAMPOS}`,{clave:c[k],veces:3})
+      .then(r=>(r||[])[0])))).filter(Boolean);
+  }
+  return cache=t;
+}
+/* El rollo y el muro de la misma fiesta van juntos: mismo nombre y fecha.
+   Dos rollos con el mismo nombre NO se juntan: serían dos fiestas. */
+function agrupar(evs){
+  const g=[];
+  for(const e of evs){
+    const k=(e.nombre||'').trim().toLowerCase()+'|'+(e.fecha||'');
+    const y=g.find(x=>x.k===k&&!x.evs.some(o=>esRollo(o)===esRollo(e)));
+    if(y) y.evs.push(e); else g.push({k,nombre:e.nombre||e.codigo,fecha:e.fecha,evs:[e]});
+  }
+  g.forEach(x=>x.evs.sort((a,b)=>esRollo(b)-esRollo(a)));
+  return g;
+}
+const fiestaDe=async c=>agrupar(await eventos()).find(g=>g.evs.some(e=>e.codigo===c));
+
+/* ── dibujos ── */
+const ICO={
+  qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+  foto:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  tele:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
+  ok:'<path d="M4 12.5l5 5L20 6.5"/>',
+  album:'<path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5"/>',
+  aj:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  llave:'<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3"/>',
+  tacho:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'};
+const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
+const fila=(i,t,s,href,n)=>`<a class="fila" href="${esc(href)}">${ico(i)}<span><b>${t}</b><small>${s}</small></span>${n?`<i>${n}</i>`:''}</a>`;
+const cab=(volver,texto)=>`<header class="cab">${volver!=null
+  ?`<button id="atras">← ${texto||'Volver'}</button>`:'<img src="/iconos/horizontal-azul.svg" alt="Click Eterno">'}
+  ${maestra?'<button id="salir">Salir</button>':'<span></span>'}</header>`;
+function conCab(volver){
+  if($('#atras')) $('#atras').onclick=()=>ir(volver);
+  if($('#salir')) $('#salir').onclick=vSalir;
+}
+function ocupado(b,t){ const v=b.textContent; b.disabled=true; b.textContent=t; return ()=>{ b.disabled=false; b.textContent=v; }; }
+
+/* ══════════ entrar ══════════ */
+function vEntrar(dueno,error,cod){
+  app.innerHTML=`<header class="cab"><img src="/iconos/horizontal-azul.svg" alt="Click Eterno"></header>
+  <form id="f">
+    <h1>${dueno?'Hola de nuevo':'Entrá a tu fiesta'}</h1>
+    <p class="sub">${dueno?'Entrá con tu clave de dueño.':'Con los datos que te mandamos por WhatsApp.'}</p>
+    ${error?`<p class="error" role="alert">${esc(error)}</p>`:''}
+    ${dueno?'<input type="text" name="username" autocomplete="username" value="clicketerno" hidden>'
+      :`<div class="campo"><label for="cod">Código de la fiesta</label>
+        <input class="cod" id="cod" type="text" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="QUI-7FCE64" value="${esc(cod||'')}"></div>`}
+    <div class="campo"><label for="cla">Clave</label>
+      <input id="cla" type="password" name="password" autocomplete="current-password"></div>
+    <button class="btn" id="entrar">Entrar</button>
+  </form>
+  <button class="txt" id="cambio">${dueno?'Entrar a una fiesta con su código':'Soy Click Eterno'}</button>
+  ${dueno?'':'<p class="ayuda" style="text-align:center;margin-top:20px">¿Sos invitado? Acá no hace falta entrar: escaneá el código QR de tu mesa.</p>'}`;
+  $('#cambio').onclick=()=>{ pone(localStorage,'ce:soydueno',dueno?'':'1'); vEntrar(!dueno); };
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault();
+    const clave=$('#cla').value.trim(), escrito=dueno?'':$('#cod').value.trim();
+    /* un código de activación ya vendido: arma su fiesta sin clave */
+    if(/^CE-?[A-Z0-9]{6,}$/i.test(escrito)&&!clave){ activar=escrito.toUpperCase().replace(/^CE-?/,'CE-'); return ir('#nueva'); }
+    if(!dueno&&!escrito) return vEntrar(dueno,'Falta el código de la fiesta.');
+    if(!clave) return vEntrar(dueno,'Falta la clave.',escrito);
+    const listo=ocupado($('#entrar'),'Entrando…');
+    try{
+      const codigo=dueno?'':await existe(escrito);
+      if(!dueno&&!codigo) return vEntrar(dueno,'No encontré esa fiesta. Fijate el código.',escrito);
+      /* tal cual y, si no, en mayúscula: las claves de fiesta van en mayúscula
+         y el teclado del teléfono las escribe como quiere */
+      for(const k of [...new Set([clave,clave.toUpperCase()])]){
+        const q=await quienSoy(codigo,k)||{};
+        if(q.es_maestra){ entrarDueno(k); return ir(codigo?'#f/'+codigo:'#fiestas'); }
+        if(q.puede_editar){ guardarClave(codigo,k); cache=null; return ir('#f/'+codigo); }
+      }
+      vEntrar(dueno,'Esa clave no es. Fijate y probá otra vez.',escrito);
+    }catch(e){ listo(); vEntrar(dueno,enCastellano(e),escrito); }
+  };
+}
+function entrarDueno(k){
+  maestra=k; cache=null;
+  pone(sessionStorage,'ce:maestra',k); pone(sessionStorage,'ce:admin','1'); pone(localStorage,'ce:soydueno','1');
+}
+function vSalir(){
+  /* Solo el dueño tiene de dónde salir. Al que contrató no se le ofrece: la
+     clave de su fiesta queda en su teléfono, que es lo que le ahorra
+     volver a buscar el mensaje. */
+  maestra=''; cache=null; activar=''; pone(sessionStorage,'ce:maestra',''); pone(sessionStorage,'ce:admin','');
+  history.replaceState(null,'',location.pathname);
+  vEntrar(true);
+}
+/* el link que recibe el cliente: #entrar/COD+COD/CLAVE */
+async function vLink(cods,clave){
+  history.replaceState(null,'',location.pathname);   // la clave no queda a la vista ni en el historial
+  app.innerHTML='<p class="cargando">Entrando a tu fiesta…</p>';
+  const lista=(cods||'').split('+').map(normalizar).filter(Boolean); let va='', err='';
+  try{
+    for(const c of lista){ const q=await quienSoy(c,clave)||{};
+      if(q.puede_editar&&!q.es_maestra){ guardarClave(c,clave); va=va||c; } }
+  }catch(e){ err=enCastellano(e); }
+  if(va){ if(maestra) aviso('Entraste como dueño: así lo ves vos'); cache=null; return ir('#f/'+va); }
+  vEntrar(false,err||'Este link ya no sirve. Pedinos uno nuevo por WhatsApp.',lista[0]);
+}
+
+/* ══════════ la lista ══════════ */
+async function vFiestas(){
+  const g=agrupar(await eventos());
+  if(!maestra){
+    if(!g.length) return vEntrar(lee(localStorage,'ce:soydueno')==='1');
+    if(g.length===1) return ir('#f/'+g[0].evs[0].codigo);
+  }
+  const f=x=>faltan(x.fecha);
+  const vienen=g.filter(x=>f(x)===null||f(x)>=-1).sort((a,b)=>(f(a)??1e6)-(f(b)??1e6));
+  const pasadas=g.filter(x=>f(x)!==null&&f(x)<-1).sort((a,b)=>f(b)-f(a));
+  const una=(x,v)=>`<button class="fiesta${v?' vieja':''}" data-f="${esc(x.evs[0].codigo)}"><b>${esc(x.nombre)}</b>
+    <span>${esc(linda(x.fecha))}${x.fecha?' · '+cuando(x.fecha):''}</span>
+    <span>${x.evs.map(e=>esRollo(e)?'Rollo eterno':'Muro en vivo').join(' y ')}</span></button>`;
+  app.innerHTML=`${cab()}<h1>${maestra?'Fiestas':'Tus fiestas'}</h1>
+    ${maestra?'<button class="btn" id="nueva" style="margin:18px 0 26px">Nueva fiesta</button>':''}
+    ${vienen.map(x=>una(x)).join('')||(maestra?'<p class="sub">No hay fiestas próximas. Creá una con el botón de arriba.</p>':'')}
+    ${pasadas.length?`<p class="corte">Ya pasaron</p>${pasadas.map(x=>una(x,1)).join('')}`:''}`;
+  conCab();
+  if($('#nueva')) $('#nueva').onclick=()=>ir('#nueva');
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>ir('#f/'+b.dataset.f));
+}
+
+/* ══════════ crear ══════════ */
+let activar='';        // código de activación del que lo compró suelto
+let enCurso=null;      // lo que se está creando: el reintento no lo duplica
+function vNueva(){
+  if(!maestra&&!activar) return vEntrar(false);
+  let prod=activar?'rollo':'', tipo='XV';
+  app.innerHTML=`${cab('','Fiestas')}<h1>Nueva fiesta</h1>
+  <form id="f" style="margin-top:22px">
+    <div class="campo"><label for="nom">¿Cómo se llama?</label>
+      <input id="nom" type="text" maxlength="34" autocomplete="off" placeholder="Los 15 de Delfina">
+      <small>Así la ven los invitados.</small></div>
+    <div class="campo"><label for="fec">¿Qué día es?</label><input id="fec" type="date"></div>
+    <div class="campo"><span class="rot">¿Qué se festeja?</span><div class="ops cuatro" id="tipos">
+      ${Object.keys(PREFIJO).map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===tipo}"><b>${t==='XV'?'15 años':t}</b></button>`).join('')}</div></div>
+    <div class="campo"><span class="rot">¿Qué lleva?</span><div class="ops" id="prods">
+      <button type="button" data-p="rollo" aria-pressed="${prod==='rollo'}"><b>Rollo eterno</b><small>Cada invitado saca 24 fotos y se revelan todas juntas</small></button>
+      <button type="button" data-p="muro" aria-pressed="false"><b>Muro en vivo</b><small>Las fotos aparecen en la pantalla del salón</small></button>
+      ${activar?'':'<button type="button" data-p="los dos" aria-pressed="false"><b>Los dos</b><small>Cada uno con su código QR</small></button>'}</div></div>
+    <div class="campo" id="cGente" ${prod?'':'hidden'}><label for="gen">¿Cuántos invitados van?</label>
+      <input id="gen" type="number" inputmode="numeric" min="1" max="1500" placeholder="100">
+      <small>Reservamos algunas cámaras de más, por si alguien cambia de teléfono.</small></div>
+    <label class="tilde"><input type="checkbox" id="ace"><span>Quien organiza les avisa a los invitados que va a haber fotos y tiene el permiso de quienes aparecen, incluidos los padres de los menores. <a href="/terminos" target="_blank" rel="noopener">Términos</a></span></label>
+    <p class="error" id="err" role="alert" hidden></p>
+    <button class="btn" id="crear">Crear la fiesta</button>
+  </form>`;
+  conCab(''); 
+  const falta=(t,n)=>{ const e=$('#err'); e.textContent=t; e.hidden=false; if(n) n.focus(); e.scrollIntoView({block:'nearest'}); };
+  const elegir=(caja,at,fn)=>$(caja).querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $(caja).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); fn(b.dataset[at]); });
+  elegir('#tipos','t',v=>tipo=v);
+  elegir('#prods','p',v=>{ prod=v; $('#cGente').hidden=v==='muro'; });
+  $('#f').onsubmit=async ev=>{
+    ev.preventDefault(); $('#err').hidden=true;
+    const nombre=$('#nom').value.trim(), fecha=$('#fec').value, gente=Math.round(+$('#gen').value);
+    if(!nombre) return falta('Falta el nombre de la fiesta.',$('#nom'));
+    if(!aDia(fecha)) return falta('Falta la fecha.',$('#fec'));
+    if(faltan(fecha)<0) return falta('Esa fecha ya pasó. Fijate el día y el año.',$('#fec'));
+    if(!prod) return falta('Elegí qué lleva: rollo, muro o los dos.');
+    if(prod!=='muro'&&!(gente>=1&&gente<=1500)) return falta('Poné cuántos invitados van.',$('#gen'));
+    if(!$('#ace').checked) return falta('Falta marcar el aviso sobre las fotos.',$('#ace'));
+    const listo=ocupado($('#crear'),'Creando…');
+    try{
+      const c=await crear({nombre,fecha,tipo,gente,prods:prod==='los dos'?['rollo','muro']:[prod]});
+      cache=null; recien=c; activar=''; ir('#f/'+c);
+    }catch(e){ console.error('crear fiesta',e); listo(); falta(enCastellano(e)); }
+  };
+}
+async function crear({nombre,fecha,tipo,gente,prods}){
+  const firma=[nombre,fecha,tipo,gente,prods].join('|');
+  if(!enCurso||enCurso.firma!==firma) enCurso={firma,clave:sorteo(6),hechos:{},cod:{},act:{}};
+  const yo=enCurso, v=aDia(fecha); v.setDate(v.getDate()+DIAS_QUE_VIVE);
+  for(const p of prods){
+    if(yo.hechos[p]) continue;
+    if(!yo.cod[p]){ let c,i=0; do{ c=PREFIJO[tipo]+'-'+sorteo(6); }while(++i<5&&await rpc('ce_evento_publico',{p_codigo:c},'',3)); yo.cod[p]=c; }
+    const codigo=yo.cod[p];
+    /* La base pide un código de activación por evento. El dueño no tiene por
+       qué enterarse: se genera con su clave y se gasta acá mismo. */
+    if(!yo.act[p]) yo.act[p]=maestra?(await rpc('ce_crear_codigo',{p_nota:nombre},maestra)||{}).codigo:activar;
+    guardarClave(codigo,yo.clave);     // ANTES: si se corta la respuesta, la fiesta no queda huérfana
+    const fila={codigo,nombre,fecha,tipo:tipo==='Casamiento'?'Boda':tipo==='Otro'?'Corporativo':tipo,tono:'#A8C8EA',vence:deDia(v),
+      moderar:false,cerrado:false,creado:Date.now(),acepto:Date.now(),
+      ...(p==='rollo'?{camara:true,cupo_fotos:24,cupo_invitados:Math.min(2000,Math.ceil(gente*1.3)+10),revelado:false}:{})};
+    try{ await pedir('ce_eventos',{metodo:'POST',cuerpo:fila,clave:yo.clave,activacion:yo.act[p]}); }
+    catch(e){
+      /* o ya había llegado y se perdió la respuesta, o falló de verdad */
+      let q={}; try{ q=await rpc('ce_quien_soy',{p_codigo:codigo},yo.clave)||{}; }catch(_){}
+      if(!q.puede_editar) throw e;
+    }
+    yo.hechos[p]=1;
+  }
+  enCurso=null; return yo.cod[prods[0]];
+}
+
+/* ══════════ una fiesta ══════════ */
+let recien='';
+const mensajeCliente=(g,k)=>`¡Ya está lista la fiesta! 🎉\n\nDesde este link la manejás vos: los códigos para los invitados, las fotos y el álbum. Guardalo y no lo reenvíes a los invitados:\nhttps://clicketerno.com.ar/panel#entrar/${g.evs.map(e=>e.codigo).join('+')}/${k}\n\n${g.nombre}\n${linda(g.fecha)}\n\nSi te lo pide:\nCódigo: ${g.evs[0].codigo}\nClave: ${k}`;
+const claveCliente=g=>{ const c=claves(), k=c[g.evs[0].codigo]; return k&&k!==maestra&&g.evs.every(e=>c[e.codigo]===k)?k:''; };
+async function vFiesta(codigo){
+  const g=await fiestaDe(codigo);
+  if(!g){ if(!maestra) return vEntrar(false,'Para ver esa fiesta hacen falta su código y su clave.',codigo); aviso('No encontré esa fiesta'); return ir('#fiestas'); }
+  const paso=faltan(g.fecha), unica=!maestra&&agrupar(await eventos()).length===1;
+  const nueva=maestra&&g.evs.some(e=>e.codigo===recien);
+  const tarj=e=>{
+    const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p>`;
+    const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
+    if(esRollo(e)){
+      const r=revelado(e), al=fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
+      return t+(r?al:'')+(r?'':qr)+(r?'':fila('foto','Revelar las fotos',e.revela_en?'Se revelan solas el '+new Date(e.revela_en).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Cuando termine la fiesta. Hasta ahí no las ve nadie','#revelar/'+c))
+        +fila('aj','Ajustes','Fotos por invitado, hora del revelado, copias de seguridad','rollo#ajustes/'+c)+'</div>';
+    }
+    return t+(e.cerrado?'':qr+fila('tele','Pantalla del salón','Abrila en la computadora conectada al proyector','muro#pantalla/'+c))
+      +fila('ok',e.moderar?'Aprobar lo que mandan':'Revisar lo que mandan',e.moderar?'Nada sale en pantalla sin tu visto bueno':'Sale solo en pantalla; acá sacás lo que no quieras','muro#evento/'+c+'/pModerar').replace('</a>',`<i data-pend="${esc(c)}" hidden></i></a>`)
+      +fila('album','Ver y bajar el álbum','Todo lo que mandaron','muro#album/'+c)
+      +fila('aj','Ajustes','Aprobar antes de mostrar, consignas, cerrar el muro','muro#evento/'+c+'/pAjustes')+'</div>';
+  };
+  app.innerHTML=`${unica?cab():cab('','Fiestas')}
+    <h1>${esc(g.nombre)}</h1><p class="sub">${esc(linda(g.fecha))}${g.fecha?' · '+cuando(g.fecha):''}</p>
+    ${nueva?`<section class="acceso"><h2>Lista. Falta avisarle</h2><p>Mandale el acceso a quien contrató, para que maneje su fiesta desde el teléfono.</p>
+      <a class="btn" href="#acceso/${esc(codigo)}">Mandar el acceso</a></section>`:''}
+    ${g.evs.map(tarj).join('')}
+    ${maestra?`<div class="tarj" style="padding-top:8px"><a class="fila" style="border:0" href="#acceso/${esc(codigo)}">${ico('llave')}<span><b>Acceso del cliente</b><small>El link para que maneje su fiesta</small></span></a>
+      ${g.evs.map(e=>fila('tacho','Borrar '+(g.evs.length>1?(esRollo(e)?'el rollo':'el muro'):'la fiesta'),'Con todas sus fotos',`muro#evento/${e.codigo}/borrar`)).join('')}</div>`:''}`;
+  conCab('#fiestas');
+  const pone_=(c,t)=>{ const n=$(`[data-est="${CSS.escape(c)}"]`); if(n) n.textContent=t; };
+  for(const e of g.evs){
+    if(esRollo(e)) rpc('ce_camara_stats',{p_codigo:e.codigo},'',2).then(s=>pone_(e.codigo,s&&s.fotos
+        ?`${s.fotos} foto${s.fotos===1?'':'s'} de ${s.invitados} invitado${s.invitados===1?'':'s'}`
+        :paso>0?'Todo listo. Las cámaras ya funcionan: probalo.':'Todavía no sacó fotos nadie'))
+      .catch(()=>pone_(e.codigo,'No pude traer cuántas fotos hay'));
+    else pedir(`ce_items?codigo=eq.${encodeURIComponent(e.codigo)}&select=id,estado&limit=1000`,{clave:claveDe(e.codigo),veces:2}).then(r=>{
+        const n=(r||[]).length, p=(r||[]).filter(x=>x.estado==='pendiente').length;
+        pone_(e.codigo,(e.cerrado?'Cerrado. ':'')+(n?`${n>=1000?'Más de 1000':n} recuerdo${n===1?'':'s'}`:paso>0?'Todo listo. Ya funciona: probalo.':'Todavía no mandó nada nadie'));
+        const b=$(`[data-pend="${CSS.escape(e.codigo)}"]`); if(b&&p){ b.textContent=p; b.hidden=false; }
+      }).catch(()=>pone_(e.codigo,'No pude traer cuántas cosas hay'));
+  }
+}
+
+/* ══════════ el QR ══════════ */
+let libQR;
+async function vQR(codigo){
+  const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo); if(!e) return ir('#fiestas');
+  const url=linkInvitado(e);
+  const texto=esRollo(e)
+    ?`¡Tenés una cámara descartable en la fiesta! 📷 Entrá acá, poné tu nombre y sacá tus fotos. Nadie las ve hasta que se revelen todas juntas.\n\n${url}\n\n${g.nombre} · ${linda(g.fecha)}`
+    :`¡Tus fotos salen en la pantalla de la fiesta! 📸 Entrá acá, sacá una y mandala.\n\n${url}\n\n${g.nombre} · ${linda(g.fecha)}`;
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>QR del ${esRollo(e)?'rollo':'muro'}</h1>
+    <p class="sub">Lo escanean con la cámara del teléfono y ya están adentro. No instalan nada.</p>
+    <div class="qr"><div id="qr"></div><p>${esc(codigo)}</p></div>
+    <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(texto))}">Mandar por WhatsApp</a>
+    <a class="btn dos" href="${esRollo(e)?'rollo':'muro'}#tarjetas/${esc(codigo)}">Imprimir para las mesas</a>
+    <button class="txt" id="cop">Copiar el link</button>`;
+  conCab('#f/'+codigo);
+  $('#cop').onclick=()=>copiar(url,'Link copiado');
+  try{
+    await (libQR=libQR||new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/lib/qrcode.min.js'; s.onload=ok; s.onerror=()=>{ libQR=null; no(new Error('qr')); }; document.head.appendChild(s); }));
+    const n=$('#qr'); if(n&&!n.firstChild) new QRCode(n,{text:url,width:580,height:580,colorDark:'#0C1A33',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  }catch(x){ const n=$('#qr'); if(n) n.textContent='No pude dibujar el QR. Usá los botones de abajo.'; }
+}
+
+/* ══════════ revelar ══════════ */
+async function vRevelar(codigo){
+  const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo); if(!e||!esRollo(e)) return ir('#fiestas');
+  const ya=revelado(e);
+  app.innerHTML=ya?`${cab('#f/'+codigo)}<h1>¡Reveladas!</h1>
+    <p class="sub">Pasales este link: cada invitado ve sus fotos y las de todos.</p>
+    <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(`¡Se revelaron las fotos de la fiesta! 🎞️ Entrá y mirá las tuyas y las de todos:\n\n${linkAlbum(e)}\n\n${g.nombre}`))}">Avisar por WhatsApp</a>
+    <a class="btn dos" href="rollo#ev/${esc(codigo)}">Ver y bajar las fotos</a>`
+  :`${cab('#f/'+codigo)}<h1>¿Revelamos las fotos?</h1>
+    <p class="sub">Todos los invitados van a poder ver todas las fotos. Una vez reveladas, no se vuelve atrás.</p>
+    <p class="error" id="err" role="alert" hidden></p>
+    <button class="btn" id="si">Sí, revelar ahora</button><button class="btn dos" id="no">Todavía no</button>`;
+  conCab('#f/'+codigo);
+  if(ya) return;
+  $('#no').onclick=()=>ir('#f/'+codigo);
+  $('#si').onclick=async()=>{
+    const listo=ocupado($('#si'),'Revelando…');
+    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:true},clave:claveDe(codigo),veces:3});
+      cache=null; await vRevelar(codigo); }
+    catch(x){ listo(); const n=$('#err'); if(n){ n.textContent=enCastellano(x); n.hidden=false; } }
+  };
+}
+
+/* ══════════ el acceso del cliente ══════════ */
+async function vAcceso(codigo){
+  const g=await fiestaDe(codigo); if(!g||!maestra) return ir('#fiestas');
+  const k=claveCliente(g);
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>Acceso del cliente</h1>
+  ${k?`<p class="sub">Con este link entra directo a su fiesta y ve solo la suya.</p>
+    <a class="btn" target="_blank" rel="noopener" id="mandar" href="${esc(wsp(mensajeCliente(g,k)))}">Mandar por WhatsApp</a>
+    <button class="btn dos" id="cop">Copiar el mensaje</button>
+    <div class="tarj" style="margin-top:22px;padding-bottom:20px"><p>Código: <b>${esc(g.evs[0].codigo)}</b></p><p>Clave: <b id="laClave">${esc(k)}</b></p></div>
+    <button class="txt" id="otra">Se perdió o lo tiene otra persona: hacer uno nuevo</button>`
+  :`<p class="sub">El acceso de esta fiesta se hizo en otro teléfono, y por seguridad no se puede volver a leer. Podés hacer uno nuevo: el anterior deja de andar.</p>
+    <button class="btn" id="otra">Hacer un acceso nuevo</button>`}`;
+  conCab('#f/'+codigo);
+  if(k){ $('#cop').onclick=()=>copiar(mensajeCliente(g,k),'Mensaje copiado'); $('#mandar').onclick=()=>{ recien=''; }; }
+  $('#otra').onclick=async()=>{
+    if(k&&!confirm('El acceso que ya mandaste va a dejar de andar. ¿Hacemos uno nuevo?')) return;
+    const listo=ocupado($('#otra'),'Un segundo…'), n=sorteo(6);
+    try{ for(const e of g.evs){ await rpc('ce_cambiar_clave',{p_codigo:e.codigo,p_nueva:n},maestra); guardarClave(e.codigo,n); }
+      aviso('Acceso nuevo listo'); await vAcceso(codigo); }
+    catch(x){ listo(); aviso(enCastellano(x)); }
+  };
+}
+
+/* ══════════ el camino ══════════ */
+let turno=0;
+async function pintar(){
+  const [v,a,b]=location.hash.replace(/^#/,'').split('/'), yo=++turno;
+  window.scrollTo(0,0);
+  if(v==='entrar') return vLink(decodeURIComponent(a||''),decodeURIComponent(b||''));
+  if(v==='dueno'){ if(!maestra) return vEntrar(true); return ir('#fiestas'); }
+  if(v==='nueva') return vNueva();
+  if(!maestra&&!Object.keys(claves()).length) return vEntrar(lee(localStorage,'ce:soydueno')==='1','',v==='f'?a:'');
+  if(!cache) app.innerHTML='<p class="cargando">Cargando…</p>';
+  try{
+    await eventos(); if(yo!==turno) return;
+    const cod=decodeURIComponent(a||'');
+    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='acceso'?vAcceso(cod):vFiestas());
+  }catch(e){
+    console.error('panel',e); if(yo!==turno) return;
+    app.innerHTML=`${cab()}<h1>No cargó</h1><p class="sub">${esc(enCastellano(e))}</p><button class="btn" id="otra">Probar otra vez</button>`;
+    conCab(''); $('#otra').onclick=()=>{ cache=null; pintar(); };
+  }
+}
+addEventListener('hashchange',pintar);
+/* al volver del muro o del rollo, lo que cambió allá se ve acá */
+addEventListener('pageshow',e=>{ if(e.persisted){ cache=null; maestra=lee(sessionStorage,'ce:maestra'); pintar(); } });
+pintar();
+</script>
+</body>
+</html>

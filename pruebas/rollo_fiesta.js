@@ -50,6 +50,12 @@ const enteras = () => [...bd.album.keys()].filter((k) => !k.endsWith('-min.jpg')
   const br = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const tel = [];
   for (let i = 0; i < TEL; i++) { const ctx = await br.newContext({ viewport: { width: 390, height: 700 }, permissions: ['camera'] }); await red(ctx);
+    /* Cada foto sacada se anota por su NOMBRE al entrar a la cola. El contador
+       de la pantalla no sirve para contar: tras recargar puede contar dos
+       veces la que estaba viajando. */
+    await ctx.addInitScript(() => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (v, ...a) {
+      if (v && v.ruta && v.token) { const s = new Set(JSON.parse(localStorage.getItem('qa:sacadas') || '[]')); s.add(v.ruta); localStorage.setItem('qa:sacadas', JSON.stringify([...s])); }
+      return put.call(this, v, ...a); }; });
     await ctx.addInitScript((n) => { localStorage.setItem('ce:revelado:QUI-FIESTA1', '1');   // el cuarto oscuro lo mide rollo_revelado
       if (!localStorage.getItem('ce:rollo:QUI-FIESTA1')) localStorage.setItem('ce:rollo:QUI-FIESTA1', JSON.stringify({ token: 'telefono-' + n, nombre: 'Tel ' + n })); }, i);
     const p = await ctx.newPage(); p.on('pageerror', (e) => af(false, 'sin errores JS', e.message)); tel.push(p); }
@@ -65,13 +71,15 @@ const enteras = () => [...bd.album.keys()].filter((k) => !k.endsWith('-min.jpg')
     } }));
   console.log(`  tras la tormenta: anotadas ${bd.disparos.size}, en el rollo ${enteras()}, en el respaldo ${bd.resp.size}, fallos ${bd.fallos}`);
   bd.castigo = 0;
-  TOTAL = (await Promise.all(tel.map((p) => p.evaluate(() => 24 - document.querySelector('#cRestan').textContent)))).reduce((a, b) => a + b, 0);
+  const nombres = (await Promise.all(tel.map((p) => p.evaluate(() => JSON.parse(localStorage.getItem('qa:sacadas') || '[]'))))).flat();
+  TOTAL = nombres.length;
   af(TOTAL >= MINIMO, `se sacaron al menos ${MINIMO}`, TOTAL);
   const pend = () => Promise.all(tel.map((p) => p.evaluate(() => new Promise((ok) => { const q = indexedDB.open('ce-cola', 1); q.onsuccess = () => { const g = q.result.transaction('pend').objectStore('pend').getAll(); g.onsuccess = () => ok(g.result.length); }; q.onerror = () => ok(-1); })))).then((l) => l.reduce((a, b) => a + b, 0));
   for (let k = 0; k < 8 && ((await pend()) > 0); k++) { await Promise.all(tel.map((p) => p.evaluate(() => window.dispatchEvent(new Event('online'))))); await dormir(4000); }
   af(bd.fallos > 100, 'el wifi estuvo malo de verdad', bd.fallos);
   af(bd.disparos.size === TOTAL, `la base anotó ${TOTAL}, ni una de más`, bd.disparos.size);
   af(enteras() === TOTAL, `las ${TOTAL} están en el rollo`, enteras());
+  const perdidas = nombres.filter((n) => !bd.album.has(n) || !bd.resp.has(n)); af(!perdidas.length, 'una por una: no falta ninguna de las sacadas', perdidas.join());
   af(bd.resp.size === TOTAL, `y las ${TOTAL} en el respaldo`, bd.resp.size);
   af((await pend()) === 0, 'no quedó ninguna en los teléfonos', await pend());
   /* una que volvió la señal con el rollo ya cerrado */

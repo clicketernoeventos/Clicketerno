@@ -36,9 +36,9 @@ const ver=async(n,sel)=>{ await p.waitForTimeout(700); await p.screenshot({path:
 
 await p.goto('http://127.0.0.1:8890/rollo.html');
 console.log('PUERTA  →', await ver('0-puerta','.portada-r h1'));
-console.log('         botón:', (await p.textContent('#crear')).trim(), '·', (await p.textContent('.ayudita')).trim());
+console.log('         botón:', (await p.textContent('#organizo')).trim());
 
-await p.click('#crear');
+await p.evaluate(()=>{ location.hash='nuevo'; }); await p.waitForSelector('#dato');
 console.log('PASO 1  →', await ver('1','h2'));
 await p.fill('#dato','Los 15 de Delfina'); await p.fill('#act','CE-PRUEBA01'); await p.click('#sig');
 console.log('PASO 2  →', await ver('2','h2'));
@@ -70,8 +70,6 @@ await p.click('#ajustes'); await p.waitForTimeout(900);
 console.log('AJUSTES →', (await p.textContent('.cab-p .tit')).trim());
 await p.click('[data-ir^="ev/"]'); await p.waitForTimeout(900);
 console.log('vuelve al rollo:', (await p.textContent('.instruccion')).trim());
-await p.goto('http://127.0.0.1:8890/rollo.html'); await p.waitForTimeout(1200);
-console.log('LA PUERTA ahora lista:', (await p.textContent('.fila-ev')).replace(/\s+/g,' ').trim());
 
 /* llevarse todas las fotos: el zip se arma en el navegador */
 await p.goto('http://127.0.0.1:8890/rollo.html#ev/'+creado.codigo);

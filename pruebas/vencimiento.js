@@ -125,6 +125,7 @@ function fake({niega=[],relleno=0}={}){
 
 async function abrir(browser,{admin=false,claves=null}={}){
   const ctx=await browser.newContext({viewport:{width:390,height:844}});
+  await ctx.addInitScript(()=>{ try{ sessionStorage.setItem('ce:panelviejo','1'); }catch(e){} });   // las pantallas viejas del panel del muro
   await ctx.addInitScript(([admin,claves,maestra])=>{
     try{
       if(claves) localStorage.setItem('ce:claves',JSON.stringify(claves));

@@ -7,7 +7,7 @@ const fallas=[]; const mal=m=>{fallas.push(m);console.log('  ✗ '+m);};
 const bien=m=>console.log('  ✓ '+m);
 
 /* Lo que ya usa la app. Una carpeta con uno de estos nombres la tapa. */
-const RESERVADOS=['captain','captain-src','muro','rollo','app','sql','pruebas','invitaciones',
+const RESERVADOS=['captain','captain-src','muro','rollo','panel','app','sql','pruebas','invitaciones',
                   'logo','marca','og','index','_redirects','_headers',
                   /* las fotos de la fiesta de ejemplo: una carpeta
                      "demo" las tapa y las dos demostraciones quedan con
