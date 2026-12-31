@@ -458,6 +458,8 @@ body .envivo.sin-red{opacity:.55;animation:none!important}
   border:0;padding:15px 26px;font-size:14px;font-weight:500;letter-spacing:.04em;opacity:0;
   transition:.35s var(--e);pointer-events:none;max-width:92vw;text-align:center;
   box-shadow:0 16px 40px -14px rgba(0,0,0,.9)}
+/* en la versión clara el fondo es azul pleno y la letra oscura no se leía */
+body.claro .recado{color:#fff}
 .recado.on{opacity:1;transform:translate(-50%,0)}
 .recado.con-accion{pointer-events:auto}
 .recado-accion{margin-left:16px;font:inherit;font-weight:600;font-size:13px;letter-spacing:.1em;
@@ -2443,8 +2445,13 @@ async function guardarMeta(m){
 }
 
 /* traduce el error técnico a algo que se entienda */
+/* La base contesta {"code":"28000",...,"message":"..."}: a la persona se le
+   muestra solo la frase. */
+const sinJson=t=>String(t==null?'':t).replace(/\{[^{}]*"message"\s*:\s*"((?:[^"\\]|\\.)*)"[^{}]*\}/g,
+  (_,m)=>m.replace(/\\"/g,'"'));
 function motivo(e){
-  const t=(e&&e.message)||'';
+  const t=sinJson((e&&e.message)||'');
+  const crudo=(e&&e.message)||'';
   if(/Failed to fetch|NetworkError|tard[óo] demasiado/i.test(t)) return 'sin conexión con la base';
   /* Lo que contesta la puerta del muro, dicho para el invitado. Va antes del
      28000 genérico, que lo convertía en "falta la clave del evento". */
@@ -2453,16 +2460,16 @@ function motivo(e){
   if(/muchas juntas/i.test(t)) return 'están llegando muchas juntas, probá en un minuto';
   if(/exceeded the maximum|too large|413/i.test(t)) return 'el archivo es demasiado pesado';
   if(/mime type/i.test(t)) return 'ese tipo de archivo no se puede mandar';
-  if(/relation .* does not exist|PGRST205|42P01/i.test(t)) return 'faltan las tablas (correr el SQL)';
+  if(/relation .* does not exist|PGRST205|42P01/i.test(crudo)) return 'faltan las tablas (correr el SQL)';
   /* Los del código de activación van ANTES del 28000 genérico: la base
      los manda con ese mismo código y ahí abajo se convertirían en "falta
      la clave del evento", que es mentira y manda al cliente a buscar otra
      cosa. El texto lo escribe la base, así que se reusa tal cual. */
-  if(/c[óo]digo de activaci[óo]n/i.test(t)) return t.replace(/^.*?:\s*/,'').slice(0,110);
-  if(/Falta la clave del evento|28000/i.test(t)) return 'falta la clave del evento';
-  if(/row-level security|42501|PGRST301/i.test(t)) return 'la clave de este evento no es la correcta';
-  if(/duplicate key|23505/i.test(t)) return 'ese código ya existe';
-  if(/'lanza' column|column .*lanza|PGRST204/i.test(t))
+  if(/c[óo]digo de activaci[óo]n/i.test(t)) return t.slice(0,110);
+  if(/Falta la clave del evento|28000/i.test(crudo)) return 'falta la clave del evento';
+  if(/row-level security|42501|PGRST301/i.test(crudo)) return 'la clave de este evento no es la correcta';
+  if(/duplicate key|23505/i.test(crudo)) return 'ese código ya existe';
+  if(/'lanza' column|column .*lanza|PGRST204/i.test(crudo))
     return 'falta la columna "lanza" en la base (correr el SQL de programación)';
   if(/JWT|apikey|401|Invalid/i.test(t)) return 'clave de la base inválida';
   return t.slice(0,110) || 'error desconocido';
@@ -2940,6 +2947,7 @@ async function esMaestra(texto){
   }
 }
 let esAdmin=guarda.leerSesion('ce:admin')==='1';
+let codigoDelDueno='';     // si el alta se corta, el reintento usa el mismo
 
 const PIN_KEY='ce:pin';
 let pinOK=guarda.leerSesion('ce:pinOK')==='1';
@@ -3518,19 +3526,36 @@ async function vPanel(){
     btn.disabled=true; btn.textContent='Creando…';
     const claveEv=nuevaClave();
     const campoAct=app.querySelector('#act');
-    const activacion=campoAct?campoAct.value.trim().toUpperCase():'';
+    let activacion=campoAct?campoAct.value.trim().toUpperCase():'';
     if(campoAct && !activacion){
       btn.disabled=false; btn.textContent='Crear evento';
       enfocar(campoAct);
       return recado('Falta el código de activación');
     }
     try{
+      /* El dueño no tiene campo de código, pero la base lo pide igual: el
+         evento se crea con SU clave nueva en la cabecera, no con la maestra,
+         así que nunca se enteraba de que era el dueño y contestaba "hace
+         falta un código de activación". Se genera uno acá, con la maestra, y
+         se gasta en este mismo evento. */
+      if(esAdmin && HAY_NUBE && !activacion){
+        if(!codigoDelDueno){
+          try{ codigoDelDueno=((await SB.rpc('ce_crear_codigo',{p_nota:nombre},claveMaestra))||{}).codigo||''; }
+          catch(e){
+            if(/PGRST202|does not exist|Could not find/i.test((e&&e.message)||'')) codigoDelDueno='';   // base sin candado
+            else if(/Sin permiso|28000/i.test((e&&e.message)||'')) throw new Error('volvé a entrar con tu clave de dueño');
+            else throw e;
+          }
+        }
+        activacion=codigoDelDueno;
+      }
       let codigo=nuevoCodigo(tipo);
       for(let i=0;i<5&&!(await codigoLibre(codigo));i++) codigo=nuevoCodigo(tipo);
       await guardarMeta({codigo,nombre,fecha:fEv,tipo,tono:color,vence:venceDe(fEv),
         moderar:false,cerrado:false,portada:null,creado:Date.now(),
         acepto:Date.now(),claveNueva:claveEv,activacion});
       if(!HAY_NUBE) await local.set(kIndex(codigo),[]);
+      codigoDelDueno='';
       guardarClaveDe(codigo,claveEv);
       btn.textContent='✓ Evento creado';
       window.scrollTo({top:0,behavior:'smooth'});
