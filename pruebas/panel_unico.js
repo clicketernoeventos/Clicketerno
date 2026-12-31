@@ -61,7 +61,7 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   af(base.ev.length === 2 && base.ev.filter((e) => e.camara).length === 1, 'crea rollo y muro sin pedir código, aun con un corte', JSON.stringify(base.ev.map((e) => e.codigo)));
   const R = base.ev.find((e) => e.camara), M = base.ev.find((e) => !e.camara);
   af(base.claves[R.codigo] === base.claves[M.codigo] && base.claves[R.codigo] !== MAE, 'los dos con la misma clave, que no es la del dueño');
-  af(R.cupo_invitados === 140 && R.fecha === dia(2) && R.vence > R.fecha && M.tipo === 'XV', 'con lugar de sobra para cien, y la fecha bien', JSON.stringify(R));
+  af(R.cupo_invitados === 230 && R.fecha === dia(2) && R.vence > R.fecha && M.tipo === 'XV', 'con lugar de sobra para cien, y la fecha bien', JSON.stringify(R));
   await p.waitForTimeout(400); const t = await txt(p); af(/FALTAN 2 DÍAS/i.test(t) && /MURO EN VIVO/i.test(t) && /ROLLO ETERNO/i.test(t), 'los muestra juntos, como una fiesta'); await mirar(p, 'ficha del dueño');
   await p.click('.acceso a'); await hasta(p, '#cop'); await mirar(p, 'acceso');
   const men = decodeURIComponent((await p.getAttribute('#mandar', 'href')).split('text=')[1]); const link = men.match(/https:\S+/)[0]; af(link.includes('#entrar/') && !men.includes(MAE), 'el mensaje al cliente lleva su link, sin la clave del dueño');
@@ -88,6 +88,9 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   const vieja = base.claves[R.codigo]; p.on('dialog', (x) => x.accept());
   await p.goto(B + '/panel.html#acceso/' + R.codigo); await hasta(p, '#otra'); await p.click('#otra'); await p.waitForTimeout(900);
   af(base.claves[R.codigo] !== vieja && base.claves[M.codigo] === base.claves[R.codigo], 'un acceso perdido se rehace, en los dos');
+  /* el dueño vuelve otro día: tiene guardadas las claves de sus fiestas, pero no la de dueño */
+  const o = await p.context().newPage(); await servir(o); await o.goto(B + '/panel.html'); await o.waitForSelector('#cla, .tarj'); af(!(await o.$('.tarj')) && !(await o.$('#cod')), 'el dueño que vuelve ve su entrada, no la fiesta como cliente');
+  await o.fill('#cla', MAE); await o.click('#entrar'); await hasta(o, '#nueva'); af(true, 'y con su clave llega a la lista con "Nueva fiesta"'); await o.close();
   const e = await telefono(br); await e.goto(B + '/panel.html#entrar/' + R.codigo + '/' + vieja); await hasta(e, '.error'); af(/ya no sirve/.test(await txt(e)), 'el link viejo lo explica');
   base.caida = true; await p.goto(B + '/panel.html?x#fiestas'); await hasta(p, '#otra'); af(/No hay señal/.test(await txt(p)), 'sin señal lo dice y deja reintentar'); base.caida = false; await p.click('#otra'); await hasta(p, '.fiesta'); af(true, 'y al volver la señal, carga');
 

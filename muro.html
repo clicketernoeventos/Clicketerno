@@ -325,7 +325,7 @@ body .envivo.sin-red{opacity:.55;animation:none!important}
 .pulso{width:6px;height:6px;border-radius:50%;background:var(--oro);box-shadow:0 0 10px var(--oro);animation:late 2s infinite}
 @keyframes late{50%{opacity:.25}}
 .cuenta{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:25px}
-.cuenta small{font-family:Jost;font-size:9.5px;letter-spacing:.28em;color:var(--mute);margin-left:10px;text-transform:uppercase}
+.cuenta small{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:9.5px;letter-spacing:.28em;color:var(--mute);margin-left:10px;text-transform:uppercase}
 .qr-sala{background:#fff;padding:6px;line-height:0}
 .qr-sala img,.qr-sala canvas{width:56px;height:56px;display:block}
 .botones-sala{position:fixed;top:18px;right:18px;z-index:60;display:flex;gap:8px;flex-wrap:wrap;
@@ -2033,7 +2033,7 @@ async function subirArchivo(blob, base, alAvanzar, esReintento){
    los dos (igual que normalizarCodigo). */
 const COLA=(()=>{
   const BD='ce-cola', ALM='pend', memoria=new Map();
-  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false;
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false, cortes=0, pronto=null;
   const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
   const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
   /* si IndexedDB no está (modo privado de algunos navegadores) queda la
@@ -2094,7 +2094,7 @@ const COLA=(()=>{
       if(!config) return;
       if(corriendo){ otraVuelta=true; return; }   // llegó algo mientras mandaba: da otra vuelta al terminar
       corriendo=true; subiendoAhora=true; otraVuelta=false; refrescar();
-      let cortado=false;
+      let cortado=false, seguidas=0;
       try{
         for(const r of await api.todos()){
           if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
@@ -2103,7 +2103,7 @@ const COLA=(()=>{
             /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
                se queda anotado para completar el respaldo en silencio */
             if(res==='parcial'){ await api.marcar(r.id,{falta:'respaldo'}); continue; }
-            await api.quitar(r.id);
+            await api.quitar(r.id); seguidas=0;
           }
           catch(e){
             if(e&&e.rechazo){
@@ -2115,11 +2115,21 @@ const COLA=(()=>{
               const primera=!r.intentos;
               await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
               if(primera&&config.alCortar){ try{ config.alCortar(r); }catch(_){} }
-              cortado=true; break;
+              cortado=true;
+              /* Una sola que falla puede ser ELLA (un archivo que el teléfono ya
+                 no deja leer) y no la señal: se prueba con la que sigue, o una
+                 foto trabada frena a todas las de atrás. Dos seguidas es corte. */
+              if(++seguidas>=2) break;
+              continue;
             }
           }
         }
       }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+      /* Con señal floja no se espera la vuelta de los 30 segundos: a los 3, 6,
+         12 y 24, con un poco de azar para que no insistan todos juntos. */
+      clearTimeout(pronto);
+      if(!cortado) cortes=0;
+      else if(navigator.onLine!==false&&cortes<4) pronto=setTimeout(()=>api.drenar(),3000*2**cortes++*(.8+Math.random()*.4));
       if(otraVuelta&&!cortado) return api.drenar();
     },
     /* bajar al teléfono lo que no se pudo subir: la última salida */
@@ -2148,7 +2158,7 @@ const COLA=(()=>{
       config=c;
       const tic=()=>api.drenar();
       setTimeout(tic,1500);
-      addEventListener('online',tic);
+      addEventListener('online',()=>{ cortes=0; tic(); });
       addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
       clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
       refrescar();
@@ -2504,13 +2514,15 @@ async function itemsDe(c, campos, desde, cuanto){
      pueden salir en distinto orden en cada tanda, y con offset de por medio
      eso es una fila repetida y otra que no aparece nunca. La función de la
      base ya ordena por (ts, id); acá faltaba. */
-  if(puedoEditar(c))
-    return await SB.ver('ce_items',
-      `codigo=eq.${encodeURIComponent(c)}&select=${campos}&order=ts.asc,id.asc`
-      +`&offset=${desde}&limit=${cuanto}`, claveDe(c));
+  /* Con la clave TAMBIÉN por la función. Leyendo la tabla, la base comprueba
+     la clave una vez por recuerdo: medido el 31/12/2026, 307 tardaban 3,5
+     segundos y Supabase corta a los 3, así que pasadas unas 270 fotos el que
+     organiza veía su muro VACÍO y el invitado lo veía bien. La función la
+     comprueba una sola vez: 0,4 segundos. */
+  const clave=puedoEditar(c)?claveDe(c):undefined;
   if(hayFuncionesNuevas!==false){
     try{
-      const v=await SB.rpc('ce_items_de',{p_codigo:c, p_desde:desde, p_cuanto:cuanto});
+      const v=await SB.rpc('ce_items_de',{p_codigo:c, p_desde:desde, p_cuanto:cuanto},clave);
       if(Array.isArray(v)){ hayFuncionesNuevas=true; return v; }
       hayFuncionesNuevas=false;
     }catch(e){
@@ -2520,7 +2532,7 @@ async function itemsDe(c, campos, desde, cuanto){
   }
   return await SB.ver('ce_items',
     `codigo=eq.${encodeURIComponent(c)}&select=${campos}&order=ts.asc,id.asc`
-    +`&offset=${desde}&limit=${cuanto}`);
+    +`&offset=${desde}&limit=${cuanto}`, clave);
 }
 /* El saludo de voz se llama "audio" en la app y "voz" en la base. */
 const comoSaludo=v=>{ if(v&&v.kind==='voz') v.kind='audio'; return v; };
@@ -2733,6 +2745,11 @@ async function borrarEvento(codigo,avisar){
   /* Las filas primero: la base solo deja borrar archivos de eventos que ya
      no existen, así nadie puede vaciarle el depósito a una fiesta en curso. */
   paso('Borrando los recuerdos…');
+  /* de a tandas: borrar mil de un saque pasa los 3 segundos que da la base
+     (comprueba la clave en cada una) y la fiesta no se podía borrar nunca */
+  const suyos=(await indiceFirme(codigo)).map(i=>i.id);
+  for(let i=0;i<suyos.length;i+=40)
+    await SB.borrar('ce_items',`id=in.(${suyos.slice(i,i+40).map(x=>encodeURIComponent('"'+x+'"')).join(',')})`,clave);
   await SB.borrar('ce_items',`codigo=eq.${encodeURIComponent(codigo)}`,clave);
   paso('Borrando el evento…');
   await SB.borrar('ce_eventos',`codigo=eq.${encodeURIComponent(codigo)}`,clave);
@@ -3224,6 +3241,14 @@ async function vPortada(){
     btn.disabled=true; btn.textContent='Buscando…';
     let cod=null, falla=null;
     try{ cod=await resolverCodigo(campo.value); }catch(e){ falla=e; }
+    /* Una fiesta con los dos tiene dos códigos y en la mesa se confunden: el del
+       rollo escrito acá mandaba fotos a un muro que nadie mira. Si ese evento ya
+       tiene cosas en el muro es de los que usan un código para todo: se queda. */
+    try{
+      const m=cod&&await meta(cod);
+      if(m&&m.camara&&!((await SB.rpc('ce_items_de',{p_codigo:cod,p_desde:0,p_cuanto:1}))||[]).length)
+        return location.assign('/rollo?e='+encodeURIComponent(cod));
+    }catch(e){ console.warn('muro',e); }
     btn.disabled=false; btn.textContent='Entrar a la fiesta';
     if(!cod) return recado(falla||metaSinSenal?'No hay señal. Probá de nuevo.':'No encontré esa fiesta. Fijate el código del cartel.');
     ir('subir/'+encodeURIComponent(cod));
@@ -4281,8 +4306,13 @@ async function vEvento(codigo, abrirEn){
           +`&select=id&order=ts.asc&limit=200`, claveDe(codigo)) || [];
       }catch(e){ return; }
       const firma = pend2.map(i=>i.id).join(',');
-      if(ultimaCola === null){ ultimaCola = firma; return; }
-      if(firma === ultimaCola) return;
+      if(ultimaCola === null){
+        ultimaCola = firma;
+        /* lo que llegó entre que se dibujó y esta primera vuelta: anotarlo sin
+           mostrarlo lo dejaba escondido hasta que cayera otro más */
+        const dibujadas=new Set(pend.map(i=>i.id));
+        if(!pend2.some(i=>!dibujadas.has(i.id))) return;
+      }else if(firma === ultimaCola) return;
       ultimaCola = firma;
       const globo = app.querySelector('#globoPend');
       const enModerar = (app.querySelector('[data-sol="pModerar"]')||{}).getAttribute
@@ -5246,8 +5276,12 @@ async function vPantalla(codigo){
   const tablero=app.querySelector('#salaTablero');
   const MODOS=['cartel','tablero','muro'];
   let modo='cartel';
+  /* si la computadora se reinicia o se recarga en plena fiesta, vuelve a lo que
+     estaba mostrando y no al cartel del QR */
+  const kModo='ce:sala:'+codigo;
   const verModo=cual=>{
     modo=MODOS.includes(cual)?cual:'cartel';
+    if(!HAY_DEMO&&!EN_MARCO&&!soyInvitado) guarda.escribir(kModo,modo+'|'+Date.now());
     cartel.hidden=modo!=='cartel';
     tablero.hidden=modo!=='tablero';
     app.querySelector('#tela').hidden=modo!=='muro';
@@ -5505,7 +5539,10 @@ async function vPantalla(codigo){
   async function colaNueva(cuantosLlevamos){
     if(!HAY_NUBE) return null;
     try{
-      if(puedoEditar(codigo))
+      /* sin la clave a propósito: así trae solo lo aprobado, que es lo que se
+         cuenta para saber desde dónde pedir (y la tabla, con clave, es lenta:
+         ver itemsDe) */
+      if(puedoEditar(codigo)&&hayFuncionesNuevas===false)
         return await SB.ver('ce_items',
           `codigo=eq.${encodeURIComponent(codigo)}&estado=eq.aprobado`
           +`&select=id,kind,autor,texto,url,ts,estado&order=ts.asc,id.asc`
@@ -5622,7 +5659,9 @@ async function vPantalla(codigo){
      contador y el QR chiquito, todo junto. Un QR a pantalla completa
      adentro de una notebook dibujada no dice nada de lo que hace el
      producto — y encima no se puede escanear desde ahí. */
-  verModo(EN_MARCO?'tablero':(HAY_DEMO||soyInvitado?'muro':'cartel'));
+  /* vale 12 horas: al día siguiente arranca en el cartel, como siempre */
+  const [antes,cuandoFue]=(guarda.leer(kModo)||'').split('|');
+  verModo(EN_MARCO?'tablero':(HAY_DEMO||soyInvitado?'muro':Date.now()-cuandoFue<432e5?antes:'cartel'));
   /* Mirar si hay algo nuevo y pasar de foto son dos cosas: con la red lenta
      la consulta puede tardar veinte segundos y la proyección no la espera. */
   let mirando=false;
@@ -5673,7 +5712,11 @@ async function vAlbum(codigo,abrirEn){
       </div>
     </div>`;
   await cargarTodo(codigo);        // una sola llamada en vez de una por foto
-  const idx=(await indice(codigo)).filter(i=>i.estado==='aprobado').reverse();
+  /* "no lo pude leer" no es "no hay fotos": con el álbum lleno, un corte
+     decía "Todavía no hay fotos" */
+  let idx;
+  try{ idx=(await indiceFirme(codigo)).filter(i=>i.estado==='aprobado').reverse(); }
+  catch(e){ console.error('álbum',e); return vSinSenal(()=>vAlbum(codigo,abrirEn)); }
   const items=[];
   for(const i of idx){const it=await item(codigo,i.id); if(it) items.push(it);}
   const n=k=>items.filter(i=>i.kind===k).length;

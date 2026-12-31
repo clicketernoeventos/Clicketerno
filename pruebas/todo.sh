@@ -21,7 +21,7 @@ cd "$(dirname "$0")/.."
 RAIZ="$(pwd)"
 QUE="${1:-todo}"
 
-MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones noche copia_drive alta_dueno panel_unico)
+MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones noche copia_drive alta_dueno panel_unico uso_real)
 # Mide lo que baja un invitado en las DOS apps, así que necesita los dos
 # puertos levantados. Por eso tiene bloque propio y no vive en ninguna lista.
 AMBAS=(arranque)

@@ -1499,7 +1499,7 @@ if(HAY_DEMO){
    los dos (igual que normalizarCodigo). */
 const COLA=(()=>{
   const BD='ce-cola', ALM='pend', memoria=new Map();
-  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false;
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false, cortes=0, pronto=null;
   const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
   const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
   /* si IndexedDB no está (modo privado de algunos navegadores) queda la
@@ -1560,7 +1560,7 @@ const COLA=(()=>{
       if(!config) return;
       if(corriendo){ otraVuelta=true; return; }   // llegó algo mientras mandaba: da otra vuelta al terminar
       corriendo=true; subiendoAhora=true; otraVuelta=false; refrescar();
-      let cortado=false;
+      let cortado=false, seguidas=0;
       try{
         for(const r of await api.todos()){
           if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
@@ -1569,7 +1569,7 @@ const COLA=(()=>{
             /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
                se queda anotado para completar el respaldo en silencio */
             if(res==='parcial'){ await api.marcar(r.id,{falta:'respaldo'}); continue; }
-            await api.quitar(r.id);
+            await api.quitar(r.id); seguidas=0;
           }
           catch(e){
             if(e&&e.rechazo){
@@ -1581,11 +1581,21 @@ const COLA=(()=>{
               const primera=!r.intentos;
               await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
               if(primera&&config.alCortar){ try{ config.alCortar(r); }catch(_){} }
-              cortado=true; break;
+              cortado=true;
+              /* Una sola que falla puede ser ELLA (un archivo que el teléfono ya
+                 no deja leer) y no la señal: se prueba con la que sigue, o una
+                 foto trabada frena a todas las de atrás. Dos seguidas es corte. */
+              if(++seguidas>=2) break;
+              continue;
             }
           }
         }
       }finally{ corriendo=false; subiendoAhora=false; refrescar(); }
+      /* Con señal floja no se espera la vuelta de los 30 segundos: a los 3, 6,
+         12 y 24, con un poco de azar para que no insistan todos juntos. */
+      clearTimeout(pronto);
+      if(!cortado) cortes=0;
+      else if(navigator.onLine!==false&&cortes<4) pronto=setTimeout(()=>api.drenar(),3000*2**cortes++*(.8+Math.random()*.4));
       if(otraVuelta&&!cortado) return api.drenar();
     },
     /* bajar al teléfono lo que no se pudo subir: la última salida */
@@ -1614,7 +1624,7 @@ const COLA=(()=>{
       config=c;
       const tic=()=>api.drenar();
       setTimeout(tic,1500);
-      addEventListener('online',tic);
+      addEventListener('online',()=>{ cortes=0; tic(); });
       addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
       clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
       refrescar();
@@ -2030,7 +2040,8 @@ function manejarCodigo(texto){
 function vError(msg){
   app.innerHTML=`<div class="centro"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p><h1 class="ital" style="font-size:26px;margin-top:12px">${esc(msg)}</h1>
-    <p class="info">Si te parece que es un error, avisale al organizador de la fiesta.</p></div>`;
+    <p class="info">Fijate el código en la tarjeta de tu mesa, o avisale al organizador de la fiesta.</p>
+    <button class="hilo-btn" data-ir="/rollo" style="margin-top:20px">Escribir el código</button></div>`;
 }
 
 /* La base contesta {"code":"28000",...,"message":"..."}: a la persona se le
@@ -2133,7 +2144,7 @@ function vPedirNombre(m){
       rutear(m,{token,nombre:estado.nombre},estado);
     }catch(e){
       b.disabled=false; b.textContent='Agarrar mi cámara';
-      avisar('No pude conectar: '+(e.message||e));
+      avisar(/repartidas/.test(e.message||'')?'No quedan cámaras libres. Avisale a quien organiza: en Ajustes puede liberar lugar.':'No pude conectar: '+(e.message||e));
     }
   };
   app.querySelector('#entrar').onclick=ir;
@@ -2510,7 +2521,7 @@ async function vCamara(m,guardado,estado){
   /* ¿el teléfono nos dejó prender la cámara? Si no, el botón grande abre la
      cámara nativa: antes quedaba ahí sin hacer nada y el invitado no sabía
      que tenía que tocar el renglón chiquito de abajo. */
-  let sinCamara=false;
+  let sinCamara=false, avisoSinCamara=false;
 
   async function prender(){
     detenerCamara();
@@ -2538,7 +2549,10 @@ async function vCamara(m,guardado,estado){
       sinCamara=true;
       altNativa.hidden=false; btnGirar.hidden=true;
       btnDisparo.setAttribute('aria-label','Usar la cámara del teléfono');
-      avisar('No pude prender la cámara acá. Tocá el botón grande y usá la del teléfono.');
+      /* una vez: volver de la cámara del teléfono pasa por acá en cada foto, y
+         el cartel tapaba el "Salió" */
+      if(!avisoSinCamara) avisar('No pude prender la cámara acá. Tocá el botón grande y usá la del teléfono.');
+      avisoSinCamara=true;
     }
   }
   /* ¿seguimos en la pantalla de la cámara? (si no, no reabrir nada) */
@@ -2749,10 +2763,16 @@ async function vCamara(m,guardado,estado){
   if(!HAY_DEMO) cadaTanto(async()=>{
     if(document.hidden||disparando||!btnDisparo.isConnected) return;
     try{
+      const antes=restantes, quieta=!(await sinReservar(token));
       const e=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:guardado.nombre});
-      if(e&&(e.revelado||e.cerrado)&&btnDisparo.isConnected&&!disparando){ detenerCamara(); olvidarVigilia(); rutear(m,guardado,e); }
+      if(e&&(e.revelado||e.cerrado)&&btnDisparo.isConnected&&!disparando){ detenerCamara(); olvidarVigilia(); return rutear(m,guardado,e); }
+      /* Al volver con mala señal, una foto anotada cuya respuesta se perdió se
+         contaba dos veces: sin nada en camino, manda la base. */
+      const deVerdad=Math.max(0,cupoDe(e||{})-(Number(e&&e.disparos)||0));
+      if(e&&quieta&&!disparando&&restantes===antes&&deVerdad>0&&deVerdad!==restantes&&btnDisparo.isConnected&&!(await sinReservar(token))&&restantes===antes){
+        restantes=deVerdad; pintarContador(); }
     }catch(_){}
-  },45000);
+  },20000);
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -3442,7 +3462,7 @@ async function vAjustes(codigo){
     <button class="hilo-btn" id="guardarHora">Guardar la hora</button>
     ${revelado?`<button class="hilo-btn" id="ocultar">Volver a ocultar las fotos</button>
       <p class="ayudita" style="margin:8px 0 0">Se ocultan para el que entre de ahora en adelante. El que
-        ya tenía el álbum abierto puede seguir viéndolas hasta una hora: las
+        ya tenía el álbum abierto puede seguir viéndolas unas horas: las
         direcciones de las fotos se firman por ese rato y no se pueden anular
         antes.</p>`:''}
 
@@ -4005,7 +4025,8 @@ async function arranqueInvitado(){
   }catch(e){ return vSinSenal(null,null); }      // sigue probando solo
   if(!m) return vError('No encontré ese evento.');
   tono(m.tono);
-  if(!m.camara) return vError('Esta fiesta todavía no tiene la cámara activada.');
+  /* es el código del muro de la fiesta: lo llevamos ahí, no a un cartel sin salida */
+  if(!m.camara) return location.replace('/muro#subir/'+encodeURIComponent(m.codigo||codigo));
   const guardado=leerRollo(codigo);
   if(!guardado) return vPedirNombre(m);
   await consultarEstado(m,guardado);

@@ -42,7 +42,7 @@ const ctx = vm.createContext({ console, JSON, Date, DriveApp: drive,
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Utilities: { formatDate: (d) => d.toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '.') },
   ScriptApp: { getProjectTriggers: () => disparadores.slice(), deleteTrigger: (t) => { disparadores = disparadores.filter((x) => x !== t); },
-    newTrigger: (f) => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => disparadores.push({ getHandlerFunction: () => f }) }) }) }) } });
+    newTrigger: (f) => ({ timeBased: () => ({ after: () => ({ create: () => disparadores.push({ getHandlerFunction: () => f }) }), everyMinutes: () => ({ create: () => disparadores.push({ getHandlerFunction: () => f }) }) }) }) } });
 const correr = (js) => vm.runInContext(js, ctx);
 correr(fuente);
 let e1 = ''; try { correr('empezar()'); } catch (e) { e1 = e.message; } es(/código/.test(e1), 'sin completar, lo dice y no arranca', e1);
@@ -63,5 +63,13 @@ nube.caida = true; let e2 = ''; try { correr('copiar()'); } catch (e) { e2 = e.m
 es(/sin red/.test(e2) && disparadores.length === 1, 'si se cae la red avisa y sigue probando');
 nube.ev[0].nombre = 'Otro nombre'; correr('copiar()'); es(drive.sub[0].sub.length === 1, 'cambiar el título no abre otra carpeta');
 nube.ev[0].fecha = '2020-01-01'; correr('copiar()'); es(disparadores.length === 0, 'días después de la fiesta se apaga sola');
+/* muchas fotos y poco tiempo: encadena vueltas hasta terminar, sin juntar disparadores */
+nube.ev.push({ codigo: 'QUI-DRIVE2', nombre: 'Larga', fecha: hoy }); for (let i = 0; i < 60; i++) { const ruta = `QUI-DRIVE2/t0/z${i}.jpg`; nube.disparos.push({ id: 'z' + i, ruta, token: 't0', ts: 2e12 + i }); nube.arch.set('ce-rollos/' + ruta, 'x'); }
+nube.disparos.splice(0, 1240);
+let reloj = 0; ctx.Date = class extends Date { static now() { return reloj += 1000; } }; correr("TOPE_MS=3500; FIESTAS=['QUI-DRIVE2']; empezar()");
+const g = () => (drive.sub[0].sub.find((x) => /DRIVE2/.test(x.nombre)).sub.find((x) => x.nombre === 'Rollo') || { arch: [] }).arch.length, de = (n) => disparadores.filter((t) => t.getHandlerFunction() === n).length;
+es(g() > 0 && g() < 60 && de('seguir') === 1, 'si no le alcanza el tiempo, encadena otra vuelta al minuto', `${g()} ${de('seguir')}`);
+let v = 0; while (de('seguir') && v++ < 30) correr('seguir()');
+es(g() === 60 && v > 1 && de('seguir') === 0 && de('copiar') === 1, 'hasta copiarlas todas, y ahí vuelve a mirar cada tanto', `${g()} en ${v}, ${disparadores.length} disparadores`);
 es(enJuego <= 8, 'nunca más de ocho a la vez');
 console.log(fallas ? `\nFALLARON ${fallas}` : '\n✓ Sin fallas'); process.exit(fallas ? 1 : 0);

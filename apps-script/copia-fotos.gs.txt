@@ -2,7 +2,7 @@
    CLICK ETERNO · copia de las fotos en Google Drive
    ═══════════════════════════════════════════════════════════════
 
-   Cada 5 minutos copia a TU Google Drive todo lo que entró al rollo y al
+   Cada 15 minutos copia a TU Google Drive todo lo que entró al rollo y al
    muro de las fiestas que pongas abajo. Es una copia aparte, en otra
    empresa: si Supabase se cae, si el revelado falla o si alguien borra el
    evento, las fotos siguen en una carpeta tuya y se bajan todas juntas
@@ -30,7 +30,10 @@ var LLAVE   = 'PEGAR-LLAVE';             // empieza con eyJ
 
 var NUBE    = 'https://kuqlqgrwsospwjexodqa.supabase.co';
 var CARPETA = 'Click Eterno · copia de fotos';
-var CADA    = 5;                         // minutos
+/* Google da 90 minutos de trabajo por día y copia unas 30 fotos por minuto.
+   Mirar cada 5 si hay algo nuevo se comía casi la mitad: se mira cada 15, y
+   cuando hay fila se encadena una vuelta atrás de la otra (`seguir`). */
+var CADA    = 15;                        // minutos
 var TOPE_MS = 4 * 60 * 1000;             // Google corta a los 6 minutos
 var TANDA   = 8;                         // fotos a la vez
 
@@ -45,21 +48,29 @@ function empezar() {
 }
 function terminar() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'copiar') ScriptApp.deleteTrigger(t);
+    if (t.getHandlerFunction() === 'copiar' || t.getHandlerFunction() === 'seguir') ScriptApp.deleteTrigger(t);
   });
+}
+var hayFila = false;
+/* la vuelta que sigue, al minuto: Google no borra solas las que ya usó */
+function seguir() { copiar(); }
+function encadenar_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'seguir') ScriptApp.deleteTrigger(t); });
+  if (hayFila) ScriptApp.newTrigger('seguir').timeBased().after(60 * 1000).create();
 }
 
 function copiar() {
   var llave = LockService.getScriptLock();
   if (!llave.tryLock(1000)) return;                       // la vuelta anterior sigue
   var fin = Date.now() + TOPE_MS, error = null, quedaAlguna = false;
+  hayFila = false;
   try {
     FIESTAS.forEach(function (c) {
       try { if (copiarFiesta_(c, fin)) quedaAlguna = true; }
       catch (e) { error = error || e; quedaAlguna = true; }   // que una no frene a la otra
     });
   } finally { llave.releaseLock(); }
-  if (!quedaAlguna) terminar();
+  if (!quedaAlguna) terminar(); else encadenar_();
   if (error) throw error;                                 // así Google te avisa por mail
 }
 
@@ -99,8 +110,8 @@ function copiarFiesta_(cod, fin) {
   });
 
   /* ── bajar lo que falta ── */
-  var faltan = lista.filter(function (x) { return !hechas[x.k]; }), nuevas = 0, dirs = {};
-  for (var i = 0; i < faltan.length && Date.now() < fin;) {
+  var faltan = lista.filter(function (x) { return !hechas[x.k]; }), nuevas = 0, vueltas = 0, i = 0, dirs = {};
+  while (i < faltan.length && Date.now() < fin) {
     /* un video puede pesar 50 MB: de a uno, que la memoria no alcanza */
     var n = 1;
     if (faltan[i].ext === 'jpg') while (n < TANDA && faltan[i + n] && faltan[i + n].ext === 'jpg') n++;
@@ -120,8 +131,10 @@ function copiarFiesta_(cod, fin) {
         hechas[x.k] = 1; nuevas++;
       });
     });
-    if (nuevas) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
+    if (nuevas && ++vueltas % 4 === 0) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
   }
+  if (nuevas) escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
+  if (i < faltan.length) hayFila = true;                  // se acabó el tiempo, no las fotos
 
   /* ── contarlo ── */
   var resumen = ['Rollo', 'Muro'].map(function (d) {
