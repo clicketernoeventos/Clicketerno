@@ -471,8 +471,10 @@ async function copias(e){
   const n=Number(r&&r.en_respaldo)||0, f=Number(r&&(esRollo(e)?r.faltan_en_el_rollo:r.faltan_en_el_muro))||0;
   if(n) t.push(f?`<b class="ojo">Respaldo: ${n} copias.</b> ${f} todavía ${f===1?'está':'están'} viajando al álbum`:`<b>✓ Respaldo:</b> ${n} ${n===1?'copia':'copias'}`);
   if(d&&d.son>0){
-    const min=Math.max(0,Math.round((Date.now()-d.ts)/60000)), hace=min<1?'recién':min<60?`hace ${min} min`:min<2880?`hace ${Math.round(min/60)} h`:'';
-    t.push(d.van>=d.son?`<b>✓ Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}${hace?' · '+hace:''}`:`<b class="ojo">Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}, sigue copiando${hace?' · '+hace:''}`);
+    /* el programa entra solo a la que cambió, así que un aviso viejo con todo
+       copiado está bien; con cosas nuevas sin copiar hace rato, no */
+    const van=Number(d.van), son=Math.max(Number(d.son),n), min=Math.max(0,Math.round((Date.now()-d.ts)/60000));
+    t.push(van>=son?`<b>✓ Google Drive:</b> ${van} ${van===1?'copia':'copias'}`:`<b class="ojo">Google Drive:</b> ${van} de ${son}${min<=40?', sigue copiando':` · la última, hace ${min<120?min+' min':Math.round(min/60)+' h'}`}`);
   }
   return t.join('<br>');
 }

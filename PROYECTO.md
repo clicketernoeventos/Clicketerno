@@ -2436,7 +2436,7 @@ backup").** El revelado NO sube nada: las fotos suben mientras se sacan y
 revelar solo las muestra. Cada una vive en: (1) el teléfono, hasta que las
 otras dos confirman; (2) el rollo o el muro; (3) `ce-respaldo`, mismo
 Supabase (necesita `respaldo.sql`); (4) **Google Drive del dueño**, otra
-empresa: `apps-script/copia-fotos.gs.txt` copia cada 5 minutos, sin esperar
+empresa: `apps-script/copia-fotos.gs.txt` copia cada 15 minutos, sin esperar
 al revelado, saca del respaldo lo que falte en el álbum y deja un RESUMEN con
 cuántas faltan. Usa la llave `service_role`, que vive SOLO en el Apps Script
 del dueño, nunca en el repo ni en un chat. Lo mide `pruebas/copia_drive.js`.
@@ -2475,8 +2475,20 @@ puede frenar una foto: lo mide `pruebas/camara_viva.js`.
 respaldo y, si el Apps Script es el nuevo, cuántas en Drive (lo escribe en
 `ce-medios/<código>/_drive.json`; va como `image/svg+xml` porque el depósito no
 acepta otra cosa).
-Si se usa: sumar Google Drive a `privacidad.html` (hoy dice que Google es solo
-para invitaciones) y borrar la carpeta a los 90 días como todo lo demás.
+
+**La copia se pega una sola vez, y vigila** (31/12/2026, pedido del dueño: "si
+en una noche tengo 5 eventos tengo que hacer 5 veces lo mismo" y "un sistema de
+alerta"). Con `FIESTAS` vacío busca solo las fiestas del día y las de los cuatro
+anteriores; pregunta por todas cuántas cosas tienen y entra solo a la que
+cambió. Si una foto está en el respaldo y no en el álbum, la repone. Escribe al
+mail del dueño: la mañana de la fiesta (qué quedó sin configurar), durante
+(cada 5 minutos mira la base, el depósito y la página; fotos trabadas de tres
+invitados o más; las 23 sin ninguna foto), al otro día (cómo salió, falta
+revelar) y a los 83 días (vence). Los de falla traen un texto "Para copiarle a
+Claude". De los 90 minutos diarios de Google gasta 70 copiando y guarda 20 para
+avisar. Cinco fiestas grandes juntas terminan de copiarse al otro día; mientras
+tanto están en el álbum y en `ce-respaldo`. La carpeta de Drive NO se borra
+sola: la borra el dueño a los 90 días (se lo recuerda el mail).
 `pruebas/rollo_fiesta.js` simula la fiesta entera (12 teléfonos, 240 fotos,
 35% de los pedidos fallando, revelado y zip).
 Una foto que la base rechaza (por ejemplo, volvió la señal con el rollo ya
