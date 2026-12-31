@@ -325,7 +325,7 @@ prueba— vuelve a valer la regla entera.
 
     sql/claves.sql → sql/rollo.sql → sql/blindaje.sql → sql/blindaje2.sql
     → sql/rafaga.sql → sql/camaras.sql → sql/activacion.sql
-    → sql/subida_manual.sql → sql/respaldo.sql → sql/enero.sql
+    → sql/subida_manual.sql → sql/respaldo.sql → sql/enero.sql → sql/album.sql
 
 `blindaje.sql` va **después de los dos primeros**: reemplaza políticas y
 funciones que ellos crean. `blindaje2.sql` va **al final**: cierra el muro
@@ -2452,6 +2452,24 @@ fotos con flash → total de la noche con papelitos. Es un adorno: se salta, arr
 solo a los 9 s y ante cualquier error va al álbum (`pruebas/rollo_revelado.js`).
 "Ver el revelado otra vez" en el álbum.
 
+**Rendimiento medido contra la base REAL, todavía en el plan gratis (01/01/2027)**:
+90 invitados entrando en 8 s, 180 fotos en 13 s (cada una con su copia y su
+miniatura, 1,9 s de punta a punta, 3,3 la peor) y los 90 abriendo el álbum a la
+vez (2,1 s): **cero errores**. Muro: 100 fotos y 50 mensajes en 9,5 s, cero errores.
+El show del revelado va a 59 cuadros por segundo con el procesador frenado seis veces.
+Cuenta de espacio: 100 invitados por 24 fotos son 2.400, cerca de 1 GB en el rollo y
+otro tanto en el respaldo. **El plan gratis (1 GB) no alcanza para una fiesta llena.**
+
+**El álbum entero** (`sql/album.sql`, función `ce_album_mas`): el invitado veía solo
+las 400 últimas; ahora se piden y se firman de a 50 al ir bajando. Sin el SQL corrido
+sigue mostrando 400 y lo dice. **Las descargas** del rollo y del muro bajan de a seis
+y salen en partes (250 MB en compu, 100 MB en teléfono). **Entrar**: si la base dice
+"muchas cámaras juntas" (100 por minuto) espera sola, con el mismo token. Todo eso lo
+mide `pruebas/rollo_album.js`; el SQL, `sql/album_probar.sql`.
+
+**Si se usa la copia en Drive**: `privacidad.html` promete que se borra a los 90 días,
+igual que la fiesta. Nadie la borra solo: la borra el dueño.
+
 **EL PANEL ÚNICO: `/panel` (`panel.html`, 31/12/2026).** Pedido del dueño: "es
 todo un quilombo", en el rollo él ni aparecía. Una sola entrada para manejar
 muro y rollo; el invitado no pasa por acá.
@@ -2477,7 +2495,7 @@ evento y no con la maestra, así que la base lo pedía igual. Ahora la página
 genera uno con `ce_crear_codigo` y lo gasta en esa fiesta. Lo mide
 `pruebas/alta_dueno.js`, con el candado de producción puesto.
 **SQL del 30/12 corrido y verificado desde afuera el 31/12**: `camaras.sql`,
-`subida_manual.sql`, `respaldo.sql` y `enero.sql`.
+`subida_manual.sql`, `respaldo.sql`, `enero.sql` y `album.sql`.
 
 **Falta del lado del dueño**: ver que el proyecto de Supabase no esté pausado,
 pegar `subida_manual.sql`, `respaldo.sql` y `enero.sql` (en ese orden, no hay

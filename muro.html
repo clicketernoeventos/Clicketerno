@@ -5762,36 +5762,43 @@ async function vAlbum(codigo,abrirEn){
       /* los saludos de voz también: la pantalla dice "todo" y no venían */
       const voces=items.filter(i=>i.kind==='audio'&&urlSegura(i.data));
       const bajar=[...visuales,...voces], total=bajar.length;
-      /* El archivo se arma entero en la memoria del aparato. En una compu
-         no molesta; en un celular, con cientos de fotos, la pestaña se
-         cierra sola a mitad de camino. Mejor avisar antes que perderlo. */
-      const pesaMucho=total>150;
-      if(pesaMucho && !/compu|escritorio/i.test('') &&
-         !confirm(`Son ${total} archivos. Armarlos en un solo ZIP puede ser demasiado `+
-                  `para un celular: si podés, hacelo desde una computadora.\n\n¿Seguimos igual?`)){
-        dl.disabled=false;
-        return;
-      }
-      let hechos=0, fallados=0;
+      /* El archivo se arma en la memoria del aparato: mil fotos con videos en
+         un solo ZIP tiran abajo la pestaña. Se corta en partes por peso, cada
+         una con su toque, y se bajan seis cosas a la vez. */
+      const TOPE=window.TOPE_ZIP||(matchMedia('(pointer:coarse)').matches?1e8:2.5e8);
+      const z=dl._zip||{desde:0,parte:1,mal:0}; dl._zip=null;
+      let hechos=z.desde, fallados=0, peso=0, k0=z.desde;
       const paso=()=>{ dl.textContent=`Bajando ${hechos}/${total}…`; };
       paso();
       try{
         /* Hay que traerse el contenido real: antes se guardaba la dirección
            del archivo como si fuera el archivo, y el ZIP salía vacío. */
         const archivos=[];
-        for(const [k,i] of bajar.entries()){
+        const uno=async(i,k)=>{
           try{
-            const b=await aBlob(i.data);
-            if(b&&b.size) archivos.push({
+            let b;
+            for(let vez=1;;vez++){
+              try{ b=await aBlob(i.data); if(b&&b.size) break; throw new Error('vacío'); }
+              catch(e){ if(vez>=4) throw e; await esperarRed(500*vez); }
+            }
+            peso+=b.size;
+            archivos.push({k,
               nombre:i.kind==='audio'
                 ? `saludos de voz/${String(k+1-visuales.length).padStart(3,'0')} ${nombreSeguro(i.autor||'Invitado')}.${EXT[b.type.split(';')[0]]||'webm'}`
                 : `${base}-${String(k+1).padStart(3,'0')}.${EXT[b.type]||(i.kind==='foto'?'jpg':'mp4')}`,
               blob:b});
-            else fallados++;
           }catch(err){ fallados++; console.warn('no pude bajar',i.id,err); }
           hechos++; paso();
+        };
+        /* los videos de a uno, que pesan hasta 50 MB */
+        while(k0<total && peso<TOPE){
+          let n=1; if(bajar[k0].kind!=='video') while(n<6&&bajar[k0+n]&&bajar[k0+n].kind!=='video') n++;
+          await Promise.all(bajar.slice(k0,k0+n).map((i,j)=>uno(i,k0+j)));
+          k0+=n;
         }
-        if(!archivos.length) throw new Error('no se pudo bajar ningún archivo');
+        archivos.sort((a,b)=>a.k-b.k);
+        if(total&&!archivos.length) throw new Error('no se pudo bajar ningún archivo');
+        const sigue=k0<total, mal=z.mal+fallados;
 
         const dedis=items.filter(i=>i.kind==='mensaje');
         const texto=dedis.length?`${m.nombre} · ${bonito(m.fecha)}\n\n`+
@@ -5804,8 +5811,11 @@ async function vAlbum(codigo,abrirEn){
           const zip=new JSZip();
           archivos.forEach(a=>zip.file(a.nombre,a.blob));
           if(texto) zip.file('dedicatorias.txt',texto);
-          bajarBlob(await zip.generateAsync({type:'blob'}),`${base} - Click Eterno.zip`);
-          recado(`Listo · ${archivos.length} archivos`+(fallados?` (${fallados} no se pudieron bajar)`:''));
+          bajarBlob(await zip.generateAsync({type:'blob'}),`${base} - Click Eterno${sigue||z.parte>1?` - parte ${z.parte}`:''}.zip`);
+          if(sigue){
+            dl._zip={desde:k0,parte:z.parte+1,mal};
+            recado(`Parte ${z.parte} lista. Tocá de nuevo para la que sigue`);
+          }else recado(`Listo · ${total-mal} archivos`+(mal?` (${mal} no se pudieron bajar)`:''));
         }else{
           /* Sin la librería (CDN caído): de a uno, pero como blob propio,
              así el navegador descarga en vez de irse de la página. */
@@ -5816,8 +5826,10 @@ async function vAlbum(codigo,abrirEn){
       }catch(e){
         console.error('descargar album',e);
         recado('No pude preparar la descarga: '+motivo(e));
+        if(z.parte>1) dl._zip=z;
       }
-      dl.disabled=false; dl.textContent='Descargar todo';
+      dl.disabled=false;
+      dl.textContent=dl._zip?`Bajar la parte ${dl._zip.parte} · faltan ${total-dl._zip.desde}`:'Descargar todo';
     };
     app.querySelector('#pdf').onclick=()=>{
       document.body.classList.add('imp-album');

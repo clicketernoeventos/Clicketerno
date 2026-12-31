@@ -98,7 +98,9 @@ const enteras = () => [...bd.album.keys()].filter((k) => !k.endsWith('-min.jpg')
   const vio = await Promise.all(tel.map(async (p) => {
     if (!(await hasta(() => p.$('[data-t="todas"]').catch(() => null), 60000))) return -1;
     await p.evaluate(() => { document.querySelectorAll('.cuarto').forEach((c) => c.remove()); document.querySelector('[data-t="todas"]').click(); });
-    await hasta(() => p.evaluate(() => document.querySelectorAll('#grillaTodas figure').length > 0).catch(() => 0), 30000);
+    /* baja como una persona, y si se cortó toca "Seguir trayendo" */
+    await hasta(() => p.evaluate((n) => { scrollTo(0, document.body.scrollHeight); const b = document.querySelector('#grillaTodas .mas-fotos button'); if (b) b.click();
+      return document.querySelectorAll('#grillaTodas figure').length >= n; }, TOTAL).catch(() => 0), 60000);
     return p.evaluate(() => document.querySelectorAll('#grillaTodas figure').length); }));
   af(vio.every((n) => n === TOTAL), `los doce ven las ${TOTAL} fotos aunque la red tropiece`, vio.join());
   const [dl] = await Promise.all([org.waitForEvent('download', { timeout: 60000 }).catch(() => null), org.click('#bajarTodas')]);

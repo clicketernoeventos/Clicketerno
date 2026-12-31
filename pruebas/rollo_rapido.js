@@ -65,11 +65,12 @@ const sacar = async (p, n) => { for (let i = 0; i < n; i++) { await p.waitForSel
       await p.waitForSelector('#disparo'); await p.waitForTimeout(1500);
       cfg.lento = 1200;                                     // wifi de salón
       const t = Date.now(); await sacar(p, 4); const tardo = Date.now() - t;
-      const q = await quedan(p);
+      /* armar la foto es trabajo del teléfono: se espera eso y NO la subida, que tarda más de un segundo por paso */
+      await p.waitForSelector('#disparo:not([disabled])'); const q = await quedan(p), arribaYa = base.arriba.size;
       const llegan = await hasta(() => base.arriba.size === 4, 40000);
       titulo('cuatro seguidas con la red lenta');
       af(tardo < 6000, 'sacar cuatro no espera a que suban', tardo + ' ms');
-      af(q === CUPO - 4, 'el contador baja en el momento', q);
+      af(q === CUPO - 4 && arribaYa < 4, 'el contador baja en el momento, sin esperar la subida', `${q}, arriba ${arribaYa}`);
       af(llegan, 'y las cuatro terminan arriba', base.arriba.size);
       af(base.rutas.size === 4, 'la base anotó exactamente cuatro', base.rutas.size);
       af(base.orden.slice(0, 3).join() === 'reserva,respaldo,rollo', 'en orden: lugar, respaldo, rollo', base.orden.slice(0, 3).join());
