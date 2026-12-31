@@ -140,8 +140,9 @@ function base(){
  af(bd.ev.revelado===true,'revela el rollo');
 
  console.log('\n═══ EL INVITADO VE SUS FOTOS ═══');
- await inv.reload({waitUntil:'domcontentloaded'}); await inv.waitForTimeout(3000);
- for(let i=0;i<3;i++){ await inv.mouse.click(195,420).catch(()=>{}); await inv.waitForTimeout(1200); }
+ await inv.reload({waitUntil:'domcontentloaded'}); /* como una persona: toca el rollo, mira el show entero y cae en el álbum */
+  await inv.locator('#arrancar .toca').click({timeout:15000});
+  af(await inv.waitForFunction(()=>!document.querySelector('.cuarto')&&document.querySelectorAll('#grillaMias figure').length>0,null,{timeout:30000}).then(()=>true,()=>false),'toca el rollo, ve el show y llega solo al álbum');
  await inv.waitForTimeout(2500);
  const tInv=await T(inv);
  af(/3 fotos/.test(tInv),'el álbum le dice cuántas hay',tInv);
