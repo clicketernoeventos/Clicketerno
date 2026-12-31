@@ -2237,7 +2237,7 @@ let vistaViva=false;
    vuelve a entrar derecho a la cámara, que es lo que quiere. Lo mira
    rutear(), porque el sondeo de estado lo devolvía solo a la cámara cada
    quince segundos. */
-let pausado=false, vieneDePausa=false, alIrse=null;
+let pausado=false, vieneDePausa=false;
 /* El cuarto oscuro se ve UNA vez por rollo. Esto lo pide de nuevo a mano,
    que es lo que usa el botón "Ver cómo se revela" de la demostración. */
 let forzarRevelado=false;
@@ -2437,7 +2437,6 @@ function detenerCamara(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); s
    la nueva. */
 let alVolverActual=null;
 function olvidarVigilia(){
-  if(alIrse){ document.removeEventListener('visibilitychange',alIrse); alIrse=null; }
   if(!alVolverActual) return;
   document.removeEventListener('visibilitychange',alVolverActual);
   removeEventListener('pageshow',alVolverActual);
@@ -2668,8 +2667,12 @@ async function vCamara(m,guardado,estado){
     return !!(t && t.readyState==='live' && !t.muted) && video.videoWidth>0;
   };
   /* Al volver a la pestaña: si quedó congelada, reabrirla. */
+  let meFui=0;
   const alVolver=async()=>{
-    if(document.hidden||!vivaLaVista()) return;
+    if(document.hidden){ meFui=Date.now(); return; }
+    if(!vivaLaVista()) return;
+    if(meFui&&Date.now()-meFui>6e5) teQuedan();
+    meFui=0;
     try{ await video.play(); }catch(_){}
     if(!camaraViva()) prender();
   };
@@ -2923,9 +2926,6 @@ async function vCamara(m,guardado,estado){
     lente.appendChild(d); setTimeout(chau,4200);
   }
   if(!vieneDePausa) teQuedan(); vieneDePausa=false;
-  let meFui=0;
-  alIrse=()=>{ if(document.hidden) meFui=Date.now(); else if(meFui&&Date.now()-meFui>6e5&&btnDisparo.isConnected){ meFui=0; teQuedan(); } };
-  document.addEventListener('visibilitychange',alIrse);
   /* Con la cámara abierta nadie preguntaba nada: el rollo se revelaba o se
      cerraba y el invitado seguía apuntando sin enterarse. Solo se mueve por
      esas dos cosas; lo demás no le toca la pantalla. */
