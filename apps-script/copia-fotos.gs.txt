@@ -150,10 +150,20 @@ function copiarFiesta_(cod, fin) {
     estado.resumen = resumen; estado.textos = textos.length;
     escribir_(dir, '_no_borrar.json', JSON.stringify(estado));
   }
+  avisarAlPanel_(cod, lista.length - pend.length, lista.length);
   return !ev.fecha || Date.now() < new Date(ev.fecha + 'T12:00:00-03:00').getTime() + 4 * 86400000;
 }
 
 /* ── lo de abajo no se toca ── */
+/* Le cuenta a /panel cuántas hay en Drive (solo dos números y la hora). Si
+   no se puede, la copia sigue igual. */
+function avisarAlPanel_(cod, van, son) {
+  try {
+    var h = cab_(); h['x-upsert'] = 'true'; h['cache-control'] = 'max-age=0';
+    UrlFetchApp.fetch(NUBE + '/storage/v1/object/ce-medios/' + cod + '/_drive.json', { method: 'post', contentType: 'image/svg+xml',   // el depósito solo acepta imagen, video o audio
+      headers: h, muteHttpExceptions: true, payload: JSON.stringify({ van: van, son: son, ts: Date.now() }) });
+  } catch (e) {}
+}
 function cab_() { return { apikey: LLAVE, Authorization: 'Bearer ' + LLAVE }; }
 function pedido_(ruta) {
   return { url: NUBE + '/storage/v1/object/authenticated/' + ruta.split('/').map(encodeURIComponent).join('/'), headers: cab_(), muteHttpExceptions: true };

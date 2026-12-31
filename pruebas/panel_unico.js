@@ -9,6 +9,7 @@ const falso = crearFake('ok');
 const dia = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 async function servir(p) {
   await falso.instalar(p); await p.addInitScript(() => sessionStorage.removeItem('ce:panelviejo'));
+  await p.route('**/_drive.json*', (r) => r.fulfill(base.fotos ? { contentType: 'image/svg+xml', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ van: 200, son: 212, ts: Date.now() - 4 * 60000 }) } : { status: 400, body: '{}' }));
   await p.route('**/rest/v1/**', async (r) => {
     const q = r.request(), u = decodeURIComponent(q.url()), k = q.headers()['x-clave'] || '', J = (s, b) => r.fulfill({ status: s, contentType: 'application/json', body: b === undefined ? '' : JSON.stringify(b) });
     if (base.caida) return r.abort('failed');
@@ -19,7 +20,9 @@ async function servir(p) {
     if (u.includes('/rpc/ce_crear_codigo')) { if (k !== MAE) return no('Sin permiso'); const n = 'CE-GEN' + (++base.dados); base.libres.add(n); return J(200, { codigo: n }); }
     if (u.includes('/rpc/ce_cambiar_clave')) { if (!puede(c.p_codigo)) return no('Clave incorrecta'); base.claves[c.p_codigo] = c.p_nueva; return J(200, null); }
     if (u.includes('/rpc/ce_camara_stats')) return J(200, { fotos: base.fotos, invitados: base.fotos ? 7 : 0, revelado: false });
-    if (u.includes('/rest/v1/ce_items?')) return J(200, base.items);
+    if (u.includes('/rpc/ce_items_de')) return J(200, base.items.slice(c.p_desde, c.p_desde + c.p_cuanto));
+    if (u.includes('/rpc/ce_respaldo_estado')) return puede(c.p_codigo) && base.fotos ? J(200, { en_respaldo: 212, faltan_en_el_muro: 0, faltan_en_el_rollo: 3 }) : no('clave');
+    if (u.includes('/rest/v1/ce_items?')) return J(500, { code: '57014', message: 'por la tabla y con clave la base corta' });
     if (u.includes('/rest/v1/ce_eventos')) {
       if (q.method() === 'POST') {
         if (!base.libres.delete(q.headers()['x-activacion'])) return no('Para crear el evento hace falta un código de activación');
@@ -75,7 +78,7 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   af(!/Borrar|Acceso del cliente|Fiestas/.test(await txt(c)), 've su fiesta y nada del dueño'); await mirar(c, 'ficha del cliente');
   await c.reload(); await hasta(c, '.tarj'); af(true, 'la próxima vez entra solo');
   base.fotos = 212; base.items = [{ id: 'a', estado: 'pendiente' }, { id: 'b', estado: 'aprobado' }];
-  await c.reload(); await hasta(c, '.fila i:not([hidden])'); af(/212 fotos de 7 invitados/.test(await txt(c)), 've cuántas fotos van y qué falta aprobar'); 
+  await c.reload(); await hasta(c, '.fila i:not([hidden])'); af(/212 fotos de 7 invitados/.test(await txt(c)), 've cuántas fotos van y qué falta aprobar'); await c.waitForTimeout(400); af(/212 copias\. 3 todavía están viajando/.test(await txt(c)) && /Google Drive: 200 de 212, sigue copiando · hace 4 min/.test(await txt(c)), 've las copias de seguridad, contadas y sin decir "al día" si falta', (await txt(c)).slice(0, 400)); 
   await c.click(`a[href="#revelar/${R.codigo}"]`); await hasta(c, '#si'); af(!R.revelado, 'revelar pregunta antes'); await mirar(c, 'revelar');
   await c.click('#si'); await c.waitForFunction(() => /Avisar por WhatsApp/.test(document.body.innerText)); af(base.ev.find((e) => e.camara).revelado === true, 'y revela'); await mirar(c, 'reveladas');
   await c.goto(B + '/rollo.html#ev/' + R.codigo); await hasta(c, '.atras'); await c.click('.atras'); await c.waitForURL('**/panel#f/**'); await hasta(c, '.tarj'); af(true, 'del rollo vuelve a la ficha');

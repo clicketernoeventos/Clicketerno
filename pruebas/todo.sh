@@ -21,11 +21,11 @@ cd "$(dirname "$0")/.."
 RAIZ="$(pwd)"
 QUE="${1:-todo}"
 
-MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones noche copia_drive alta_dueno panel_unico uso_real)
+MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina guia barrido ads extras nuevas borrar xss hostil diagnostico demo seguridad vencimiento movil contraste dispositivos legales tarjetas miniaturas interfaz red puertas recorrido invitaciones listado panel rsvp canciones noche copia_drive alta_dueno panel_unico uso_real led)
 # Mide lo que baja un invitado en las DOS apps, así que necesita los dos
 # puertos levantados. Por eso tiene bloque propio y no vive en ninguna lista.
 AMBAS=(arranque)
-ROLLO=(rollo_navegador rollo_red rollo_rapido rollo_fiesta rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido rollo_album)
+ROLLO=(rollo_navegador rollo_red rollo_rapido rollo_fiesta rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido rollo_album camara_viva)
 
 azul(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
 falla(){ printf '\033[31m%s\033[0m\n' "$*"; }

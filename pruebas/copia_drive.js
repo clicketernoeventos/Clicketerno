@@ -27,6 +27,7 @@ function atender(url, op) {
   if (u.pathname.endsWith('/ce_rollos')) return corta(nube.rollos);
   if (u.pathname.endsWith('/ce_disparos')) return corta(nube.disparos);
   if (u.pathname.endsWith('/ce_items')) return corta(nube.items);
+  if (u.pathname.endsWith('/_drive.json')) { nube.aviso = JSON.parse(op.payload); if (nube.avisoRoto) throw new Error('x'); return resp(200, '{}'); }
   if (u.pathname.includes('/list/ce-respaldo')) { const b = JSON.parse(op.payload), p = 'ce-respaldo/' + b.prefix;
     return resp(200, JSON.stringify([...new Set([...nube.arch.keys()].filter((k) => k.startsWith(p)).map((k) => k.slice(p.length).split('/')[0]))].sort().map((name) => ({ name })).slice(b.offset, b.offset + 1000))); }
   const k = decodeURIComponent(u.pathname.split('/authenticated/')[1]);
@@ -52,6 +53,7 @@ es(sub('Rollo').arch.length === 1239, 'copia las 1240 menos la que nunca llegó,
 es(sub('Rollo').arch.some((x) => /foto7|foto7/.test(x.n) || /foto7\.jpg$/.test(x.n)), 'la que falta en el álbum la saca del respaldo');
 es(/Rollo: 1239 copiadas de 1240 {2}← {2}FALTAN 1/.test(txt('RESUMEN.txt')), 'el resumen dice cuántas y cuál falta', txt('RESUMEN.txt').slice(0, 120));
 es(sub('Muro').arch.some((x) => /mp4$/.test(x.n)) && sub('Muro').arch.some((x) => /NO ESTA EN EL MURO/.test(x.n)), 'del muro, el video y la que se perdió en el camino', sub('Muro').arch.map((x) => x.n).join());
+es(nube.aviso && nube.aviso.van === 1241 && nube.aviso.son === 1242, 'y al panel le cuenta cuántas van', JSON.stringify(nube.aviso)); nube.avisoRoto = true;
 es(/Felices 15/.test(txt('Mensajes del muro.txt')), 'y los mensajes escritos');
 es(sub('Rollo').arch.every((x) => !x.n.includes('/')), 'un nombre raro no rompe el archivo');
 es(disparadores.length === 1, 'queda andando sola');

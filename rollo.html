@@ -538,6 +538,82 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
   border:1px dashed var(--hilo2);border-radius:6px;color:var(--oro);font-size:12.5px;cursor:pointer;
   background:rgba(0,0,0,.5)}
 
+/* de noche, con el brazo estirado y alguna copa: estos renglones estaban en
+   11px a media tinta */
+.camara .pie-camara{min-height:63px;font-size:15.5px;font-weight:500;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.camara .rollo-cuenta{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:none;color:rgba(255,255,255,.9)}
+.camara .rollo-cuenta b{font-size:44px;font-weight:800;display:inline-block}
+.camara .filtro-op span{font-size:12.5px;font-weight:500;color:rgba(255,255,255,.85)}
+.camara .filtro-op[aria-pressed=true] span{font-weight:700}
+.camara .filtro-chip span{font-size:15px;font-weight:600}
+.camara .filtro-chip em{font-size:12.5px;letter-spacing:.02em;text-transform:none;color:rgba(255,255,255,.75)}
+.camara .nombre-ev{font-size:13px;letter-spacing:.12em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* ── la cámara con vida (31/12/2026) ──
+   Pedido del dueño: "más animación, que se vea bien profesional". Cada cosa
+   pasa una vez y contesta a un toque; nada se mueve solo mientras se apunta. */
+.camara .visor{position:absolute;left:22px;right:22px;top:calc(166px + env(safe-area-inset-top));bottom:300px;pointer-events:none;opacity:.55;transition:opacity .3s,transform .35s var(--e)}
+.camara .visor i{position:absolute;width:24px;height:24px;border:2px solid #fff}
+.camara .visor i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:8px}
+.camara .visor i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:8px}
+.camara .visor i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:8px}
+.camara .visor i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:8px}
+.camara.sacando .visor{transform:scale(.93);opacity:1}
+/* el obturador: dos hojas que se cierran y se abren */
+.camara .hoja{position:absolute;left:0;right:0;height:51%;background:#05070c;pointer-events:none;z-index:2;transform:translateY(-101%)}
+.camara .hoja.b{bottom:0;transform:translateY(101%)}
+.camara .hoja.a{top:0}
+.camara .hoja.va{animation:hojaA .34s cubic-bezier(.5,0,.3,1)}
+.camara .hoja.b.va{animation-name:hojaB}
+@keyframes hojaA{0%,100%{transform:translateY(-101%)}42%,56%{transform:none}}
+@keyframes hojaB{0%,100%{transform:translateY(101%)}42%,56%{transform:none}}
+/* el negativo que se guarda en el rollo. Va velado a propósito: la foto no la
+   ve nadie hasta el revelado, tampoco quien la sacó */
+.negativo{position:fixed;z-index:8;pointer-events:none;border-radius:8px;border:3px solid #fff;overflow:hidden;background:#13284A;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.8)}
+.negativo canvas{width:100%;height:100%;display:block;filter:blur(9px) saturate(.5) brightness(.75);transform:scale(1.2)}
+.cuadros i.recien{animation:cuadroSe .6s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes cuadroSe{0%{transform:none;background:#fff}35%{transform:scale(2.1);background:#fff;box-shadow:0 0 16px #fff}100%{transform:none}}
+.rollo-cuenta b.baja{animation:numBaja .42s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes numBaja{0%{transform:translateY(-70%) scale(1.25);opacity:0}100%{transform:none;opacity:1}}
+/* el nombre del filtro, grande, cuando se cambia */
+.camara .filtro-cartel{position:absolute;left:0;right:0;top:42%;z-index:3;text-align:center;pointer-events:none;opacity:0;
+  font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;font-weight:800;font-stretch:78%;text-transform:uppercase;
+  font-size:clamp(38px,12vw,60px);line-height:1;color:#fff;text-shadow:0 3px 24px rgba(0,0,0,.65)}
+.camara .filtro-cartel.va{animation:cartelF 1.15s cubic-bezier(.2,.8,.2,1)}
+@keyframes cartelF{0%{opacity:0;transform:translateX(calc(var(--lado,1)*70px))}18%,66%{opacity:1;transform:none}100%{opacity:0;transform:translateX(calc(var(--lado,1)*-24px))}}
+.camara .barrido-f{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%)}
+.camara .barrido-f.va{animation:barridoF .5s ease-out}
+@keyframes barridoF{0%{opacity:1;transform:translateX(calc(var(--lado,1)*100%))}100%{opacity:1;transform:translateX(calc(var(--lado,1)*-100%))}}
+.camara video.gira{animation:giraCam .5s ease-out}
+@keyframes giraCam{0%{opacity:0}100%{opacity:1}}
+.girar svg{transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.girar.va svg{transform:rotate(180deg)}
+.girar.luz[aria-pressed=true]{background:var(--ambar,#F7EFC6)}
+.girar.luz[aria-pressed=true] svg{stroke:#0C1A33;fill:#0C1A33}
+.camara .luz-cara{position:absolute;inset:0;background:#fff7ea;opacity:0;pointer-events:none;z-index:1}
+.camara .luz-cara.on{opacity:1}
+.filtro-op{transition:transform .25s var(--e)}
+.filtro-op:active{transform:scale(.92)}
+.tira-filtros:not([hidden]) .filtro-op{animation:asomaF .45s var(--e) both;animation-delay:calc(var(--n,0)*35ms)}
+@keyframes asomaF{from{opacity:0;transform:translateY(22px) scale(.85)}to{opacity:1;transform:none}}
+.disparar::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid #fff;opacity:0}
+.camara.sacando .disparar::after{animation:ondaD .5s ease-out}
+@keyframes ondaD{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
+/* el que vuelve: cuántas le quedan, antes que nada */
+.te-quedan{position:absolute;left:24px;right:24px;top:36%;z-index:9;margin:0 auto;max-width:330px;padding:24px 22px 20px;border-radius:22px;text-align:center;
+  background:#F7EFC6;color:#0C1A33;box-shadow:0 30px 70px -20px rgba(0,0,0,.85);animation:vuelveIn .6s cubic-bezier(.2,.9,.3,1.25) both}
+.te-quedan small{display:block;font-size:16px;font-weight:600}
+.te-quedan b{display:block;font-family:'Bricolage Grotesque','Hanken Grotesk',system-ui,sans-serif;font-weight:800;font-stretch:78%;font-size:104px;line-height:.9;color:#1F4A8A;margin:6px 0 2px}
+.te-quedan strong{display:block;font-size:20px;font-weight:800}
+.te-quedan p{font-size:15px;line-height:1.45;margin-top:8px}
+.te-quedan.chau{animation:vuelveOut .4s ease-in both}
+@keyframes vuelveIn{0%{opacity:0;transform:translateY(50px) scale(.8) rotate(-4deg)}100%{opacity:1;transform:rotate(-1.5deg)}}
+@keyframes vuelveOut{to{opacity:0;transform:translateY(-160px) scale(.5)}}
+@media (prefers-reduced-motion:reduce){
+  .camara .hoja.va,.camara .barrido-f.va,.camara video.gira,.cuadros i.recien,.rollo-cuenta b.baja,.tira-filtros .filtro-op,.camara.sacando .disparar::after{animation:none!important}
+  .te-quedan,.te-quedan.chau{animation-duration:.01s}
+}
+
 /* ── espera / revelado ── */
 .rollo-icono{width:100%;max-width:150px;margin:0 auto}
 .cuenta-rev{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:clamp(30px,9vw,42px);margin:18px 0 4px;color:var(--oro)}
@@ -2161,7 +2237,7 @@ let vistaViva=false;
    vuelve a entrar derecho a la cámara, que es lo que quiere. Lo mira
    rutear(), porque el sondeo de estado lo devolvía solo a la cámara cada
    quince segundos. */
-let pausado=false;
+let pausado=false, vieneDePausa=false, alIrse=null;
 /* El cuarto oscuro se ve UNA vez por rollo. Esto lo pide de nuevo a mano,
    que es lo que usa el botón "Ver cómo se revela" de la demostración. */
 let forzarRevelado=false;
@@ -2192,7 +2268,9 @@ function vSinSenal(m,guardado){
   cadaTanto(()=>otraVez(),8000);
 }
 
+const TITULO=document.title;
 function rutear(m,guardado,estado){
+  document.title=TITULO;                       // la cámara y la pausa ponen "Te quedan 22 fotos"
   if(!estado) return vSinSenal(m,guardado);
   if(estado.revelado) return vAlbum(m,guardado);
   if(estado.cerrado)  return vCerrado(m,guardado);
@@ -2246,14 +2324,15 @@ function vPausa(m,guardado,estado){
   if(app.querySelector('#pausa')) return;
   detenerPoll(); vistaViva=true;
   const quedan=Math.max(0,cupoDe(estado)-(Number(estado.disparos)||0));
+  if(!HAY_DEMO&&quedan) document.title=`${quedan===1?'Te queda 1 foto':`Te quedan ${quedan} fotos`} · ${m.nombre}`;
   app.innerHTML=`
   <div class="centro" id="pausa">
     ${ESTRELLA}
     <p class="espaciado" style="margin-top:16px">Tu rollo te espera</p>
     <h1 class="gran">Te ${quedan===1?'queda':'quedan'} <em>${quedan}</em> ${quedan===1?'foto':'fotos'}</h1>
     ${rolloGrilla(cupoDe(estado),cupoDe(estado)-quedan)}
-    <p class="info">Las que sacaste ya están guardadas. Volvé cuando quieras:
-      el rollo sigue abierto hasta que lo cierre el organizador.</p>
+    <p class="info">Las que sacaste ya están guardadas. Podés cerrar el navegador y volver cuando
+      quieras, toda la noche: escaneá otra vez el código de la mesa y seguís donde estabas.</p>
     <button class="oro-btn" id="seguir" style="max-width:280px;margin:26px auto 0">Seguir sacando fotos</button>
     <button class="hilo-btn" id="termine" style="max-width:280px;margin:14px auto 0">Ya terminé, no saco más</button>
     <p class="info" style="font-size:12px;margin-top:10px">Las que no uses quedan sin gastar, y se puede cambiar de idea.</p>
@@ -2267,7 +2346,7 @@ function vPausa(m,guardado,estado){
     consultarEstado(m,guardado);
   };
   app.querySelector('#seguir').onclick=()=>{
-    pausado=false;
+    pausado=false; vieneDePausa=true;                  // acá ya leyó cuántas le quedan
     /* Se vuelve a preguntar en vez de confiar en lo que teníamos: si el
        organizador cerró el rollo o lo reveló mientras el invitado estaba
        acá, tiene que ir a donde corresponde y no a la cámara. */
@@ -2358,6 +2437,7 @@ function detenerCamara(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); s
    la nueva. */
 let alVolverActual=null;
 function olvidarVigilia(){
+  if(alIrse){ document.removeEventListener('visibilitychange',alIrse); alIrse=null; }
   if(!alVolverActual) return;
   document.removeEventListener('visibilitychange',alVolverActual);
   removeEventListener('pageshow',alVolverActual);
@@ -2373,14 +2453,22 @@ async function vCamara(m,guardado,estado){
       <video id="video" autoplay playsinline muted></video>
       <div class="grano-visor" id="granoVisor"></div>
       <div class="vineta-v" id="vinetaV"></div><div class="sello-v" id="selloV"></div>
-      <div class="flash" id="flash"></div>
       <div class="velo-arr"></div><div class="velo-aba"></div>
+      <div class="visor" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="barrido-f" id="barridoF"></div>
+      <div class="hoja a"></div><div class="hoja b"></div>
+      <div class="flash" id="flash"></div>
+      <div class="luz-cara" id="luzCara"></div>
+      <p class="filtro-cartel" id="filtroCartel" aria-hidden="true"></p>
     </div>
     <div class="cam-arriba">
       <button class="salir-cam" id="salirCam" aria-label="Guardar el rollo para después">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <span class="nombre-ev">${esc(m.nombre)}</span>
+      <button class="girar luz" id="luz" aria-label="Flash" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" stroke-linejoin="round"/></svg>
+      </button>
       <button class="girar" id="girar" aria-label="Girar cámara" hidden>
         <svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 13.9-4M20 15a8 8 0 0 1-13.9 4"/><path d="M18 3v5h-5M6 21v-5h5"/></svg>
       </button>
@@ -2409,7 +2497,7 @@ async function vCamara(m,guardado,estado){
       <div class="filtros-caja" id="filtrosCaja">
         <div class="tira-filtros" id="filtros" role="group" aria-label="Filtro"></div>
         <button class="filtro-chip" id="filtroChip" hidden aria-expanded="false">
-          <i class="pto"></i><span id="filtroNombre"></span><em>cambiar</em></button>
+          <i class="pto"></i><span id="filtroNombre"></span><em>deslizá para cambiar</em></button>
       </div>
       <div class="fila-disparo">
         <button class="disparar" id="disparo" aria-label="Sacar foto"></button>
@@ -2430,8 +2518,8 @@ async function vCamara(m,guardado,estado){
     if(f) filtroActual=f;
   }catch(e){}
   const filtrosEl=app.querySelector('#filtros');
-  filtrosEl.innerHTML=FILTROS.map(f=>`
-    <button class="filtro-op" data-f="${f.id}" aria-pressed="${f.id===filtroActual.id}">
+  filtrosEl.innerHTML=FILTROS.map((f,n)=>`
+    <button class="filtro-op" style="--n:${n}" data-f="${f.id}" aria-pressed="${f.id===filtroActual.id}">
       <canvas width="112" height="112"></canvas><span>${esc(f.corto||f.nombre)}</span></button>`).join('');
 
   /* Cada filtro se muestra aplicado a lo que la cámara está viendo AHORA,
@@ -2492,16 +2580,31 @@ async function vCamara(m,guardado,estado){
     pintarChip();
   }
   if(chip) chip.onclick=()=>mostrarFiltros(true);
-  filtrosEl.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
-    filtroActual=FILTROS.find(f=>f.id===b.dataset.f);
-    filtrosEl.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const reanimar=(n,c='va')=>{ if(!n) return; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
+  function ponerFiltro(id,lado){
+    filtroActual=FILTROS.find(f=>f.id===id)||filtroActual;
+    filtrosEl.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===filtroActual.id)));
     if(video) video.style.filter=filtroActual.css;
     pintarGranoVisor();
+    const cartel=app.querySelector('#filtroCartel'), barre=app.querySelector('#barridoF');
+    if(cartel){ cartel.textContent=filtroActual.nombre; [cartel,barre].forEach(n=>{ if(n){ n.style.setProperty('--lado',lado||1); reanimar(n); } }); }
     /* Se recuerda en el aparato: el que vuelve a entrar a la cámara no
        tiene que volver a elegir. */
     try{ localStorage.setItem('ce:filtro', filtroActual.id); }catch(e){}
     mostrarFiltros(false);
-  });
+  }
+  filtrosEl.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>ponerFiltro(b.dataset.f));
+  /* deslizar el dedo sobre la imagen cambia el filtro, como en las historias.
+     Solo si fue claramente de costado: apoyar el dedo no cambia nada. */
+  const lente=app.querySelector('.camara');
+  let dedo=null;
+  lente.addEventListener('touchstart',e=>{ dedo=e.touches.length===1&&!e.target.closest('button,label,.tira-filtros')?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
+  lente.addEventListener('touchend',e=>{
+    if(!dedo||disparando) return; const t=e.changedTouches[0], dx=t.clientX-dedo.x, dy=t.clientY-dedo.y; dedo=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8) return;
+    const i=FILTROS.findIndex(f=>f.id===filtroActual.id), n=FILTROS.length;
+    ponerFiltro(FILTROS[(i+(dx<0?1:n-1))%n].id,dx<0?1:-1);
+  },{passive:true});
   pintarGranoVisor();
   pintarChip();
 
@@ -2521,7 +2624,7 @@ async function vCamara(m,guardado,estado){
   /* ¿el teléfono nos dejó prender la cámara? Si no, el botón grande abre la
      cámara nativa: antes quedaba ahí sin hacer nada y el invitado no sabía
      que tenía que tocar el renglón chiquito de abajo. */
-  let sinCamara=false, avisoSinCamara=false;
+  let sinCamara=false, avisoSinCamara=false, alPrender=null;
 
   async function prender(){
     detenerCamara();
@@ -2536,6 +2639,7 @@ async function vCamara(m,guardado,estado){
       try{ await video.play(); }catch(_){}
       sinCamara=false;
       btnGirar.hidden=false; altNativa.hidden=true;
+      if(typeof alPrender==='function') alPrender();
       btnDisparo.setAttribute('aria-label','Sacar foto');
       /* iOS corta la cámara solo (al bloquear el teléfono, al atender un
          llamado, al cambiar de app). Cuando eso pasa la volvemos a prender
@@ -2572,10 +2676,31 @@ async function vCamara(m,guardado,estado){
   alVolverActual=alVolver;
   document.addEventListener('visibilitychange',alVolver);
   addEventListener('pageshow',alVolver);
-  btnGirar.onclick=()=>{ usarTrasera=!usarTrasera; prender(); };
+  btnGirar.onclick=()=>{ usarTrasera=!usarTrasera; btnGirar.classList.toggle('va'); prender().then(()=>reanimar(video,'gira')); };
+  /* ── el flash ──
+     Un salón a oscuras es el peor enemigo de estas fotos. Atrás prende la
+     linterna del teléfono si el navegador la deja manejar (si no, el botón no
+     se dibuja); en la selfie, la pantalla entera se pone blanca un instante.
+     Pase lo que pase, la foto sale: el flash nunca la frena. */
+  const btnLuz=app.querySelector('#luz'), luzCara=app.querySelector('#luzCara');
+  let conLuz=false; try{ conLuz=localStorage.getItem('ce:flash')==='1'; }catch(e){}
+  const pistaV=()=>stream&&stream.getVideoTracks()[0];
+  const hayLinterna=()=>{ try{ const c=pistaV().getCapabilities(); return !!(c&&c.torch); }catch(e){ return false; } };
+  const pintarLuz=()=>{ btnLuz.hidden=sinCamara||!stream||(usarTrasera&&!hayLinterna()); btnLuz.setAttribute('aria-pressed',String(conLuz)); };
+  btnLuz.onclick=()=>{ conLuz=!conLuz; try{ localStorage.setItem('ce:flash',conLuz?'1':'0'); }catch(e){} pintarLuz();
+    const c=app.querySelector('#filtroCartel'); if(c){ c.textContent=conLuz?'Flash: sí':'Flash: no'; reanimar(c); } };
+  const espera=ms=>new Promise(s=>setTimeout(s,ms));
+  const linterna=si=>Promise.race([Promise.resolve().then(()=>pistaV().applyConstraints({advanced:[{torch:si}]})).catch(()=>{}),espera(700)]);
+  async function prenderLuz(){
+    if(!conLuz||btnLuz.hidden) return ()=>{};
+    if(!usarTrasera){ luzCara.classList.add('on'); await espera(320); return ()=>luzCara.classList.remove('on'); }
+    await linterna(true); await espera(380);              // que la cámara mida la luz nueva
+    return ()=>{ linterna(false); };
+  }
   await prender();
+  alPrender=pintarLuz; pintarLuz();
   pintarMuestras();
-  relojMuestras=setInterval(()=>{ if(!document.hidden && camaraViva()) pintarMuestras(); }, 1500);
+  relojMuestras=setInterval(()=>{ if(!document.hidden && camaraViva()) pintarMuestras(); }, 900);
   relojes.push(relojMuestras);
 
   /* Una foto totalmente negra es la marca de la cámara congelada de iOS.
@@ -2630,10 +2755,13 @@ async function vCamara(m,guardado,estado){
   }
   let avisoReciente=null;
   function pintarContador(reciente){
-    const c=app.querySelector('#cRestan'); if(c) c.textContent=restantes;
+    const c=app.querySelector('#cRestan'); if(c){ c.textContent=restantes; if(reciente) reanimar(c,'baja'); }
+    /* en la lista de pestañas del teléfono, que se acuerde solo */
+    if(!HAY_DEMO&&restantes>0) document.title=`${restantes===1?'Te queda 1 foto':`Te quedan ${restantes} fotos`} · ${m.nombre}`;
     if(cuadros && !cuadros.hidden){
       const gastadas=cupoTotal-restantes;
       cuadros.querySelectorAll('i').forEach((n,i)=>n.classList.toggle('gastado', i<gastadas));
+      if(reciente&&gastadas>0) reanimar(cuadros.children[gastadas-1],'recien');
     }
     if(tiraRollo){
       tiraRollo.classList.toggle('poquitas', restantes>0 && restantes<=3);
@@ -2698,6 +2826,22 @@ async function vCamara(m,guardado,estado){
     }
   };
 
+  /* la foto, velada, se va volando al cuadradito que se apaga */
+  function volarAlRollo(canvas){
+    try{
+      if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate) return;
+      const va=cuadros&&!cuadros.hidden?cuadros.children[cupoTotal-restantes]:app.querySelector('#cRestan'); if(!va) return;
+      const d=document.createElement('div'); d.className='negativo';
+      const c=document.createElement('canvas'); c.width=60; c.height=Math.round(60*canvas.height/canvas.width);
+      c.getContext('2d').drawImage(canvas,0,0,c.width,c.height); d.appendChild(c);
+      const w=Math.min(innerWidth*.46,220), h=w*c.height/c.width, x=(innerWidth-w)/2, y=innerHeight*.42-h/2, q=va.getBoundingClientRect();
+      d.style.cssText=`width:${w}px;height:${h}px;left:${x}px;top:${y}px`; lente.appendChild(d);
+      const dx=q.left+q.width/2-(x+w/2), dy=q.top+q.height/2-(y+h/2);
+      d.animate([{transform:'scale(1.25)',opacity:0},{transform:'rotate(-4deg)',opacity:1,offset:.28},{transform:'rotate(3deg)',opacity:1,offset:.5},
+        {transform:`translate(${dx}px,${dy}px) scale(.06) rotate(14deg)`,opacity:.9}],{duration:900,delay:130,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).onfinish=()=>d.remove();
+      setTimeout(()=>d.remove(),1600);
+    }catch(e){}
+  }
   let negraAntes=false;
   btnDisparo.onclick=async()=>{
     if(disparando) return;
@@ -2713,16 +2857,23 @@ async function vCamara(m,guardado,estado){
     }
     negraAntes=false;
     disparando=true; btnDisparo.disabled=true;
+    reanimar(lente,'sacando');
+    let apagar=()=>{};
     try{
+      apagar=await prenderLuz();
       const canvas=document.createElement('canvas');
       medidas(canvas,video.videoWidth,video.videoHeight);
       const ctx=canvas.getContext('2d');
       if(!usarTrasera){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
       ctx.drawImage(video,0,0,canvas.width,canvas.height);
       ctx.setTransform(1,0,0,1,0,0);
+      apagar(); apagar=()=>{};
+      app.querySelectorAll('.camara .hoja').forEach(h=>reanimar(h));
       aplicarFiltroDe(ctx,canvas.width,canvas.height,filtroActual);
+      volarAlRollo(canvas);
       await subirDisparo(canvas);
     }catch(e){ avisar('No se pudo tomar la foto: '+(e.message||e)); }
+    apagar(); setTimeout(()=>lente.classList.remove('sacando'),350);
     disparando=false; btnDisparo.disabled=false;
   };
 
@@ -2757,10 +2908,28 @@ async function vCamara(m,guardado,estado){
      invitado veía la pantalla en blanco justo en el momento en que más
      falta hace que le digan qué hacer. */
   pintarContador();
+  /* ── el que vuelve ──
+     Sacó dos, cerró el navegador y volvió en el brindis: lo primero que ve es
+     cuántas le quedan. También si dejó la pestaña y volvió a los diez minutos.
+     Se va solo o con un toque, y no frena el disparador. */
+  function teQuedan(){
+    if(HAY_DEMO||restantes<=0||restantes>=cupoTotal||app.querySelector('.te-quedan')) return;
+    const d=document.createElement('div'); d.className='te-quedan'; d.setAttribute('role','status');
+    const nom=String(guardado.nombre||'').trim().split(/\s+/)[0];
+    d.innerHTML=`<small>¡Volviste${nom?', '+esc(nom):''}! ${restantes===1?'Te queda':'Te quedan'}</small><b>${restantes}</b><strong>${restantes===1?'foto':'fotos'}</strong>
+      <p>${restantes===1?'La última: elegí bien el momento.':'Tenés toda la noche: guardá algunas para el brindis y la pista.'}</p>`;
+    const chau=()=>{ if(d.classList.contains('chau')) return; d.classList.add('chau'); setTimeout(()=>d.remove(),420); };
+    d.onclick=chau; btnDisparo.addEventListener('click',chau,{once:true});
+    lente.appendChild(d); setTimeout(chau,4200);
+  }
+  if(!vieneDePausa) teQuedan(); vieneDePausa=false;
+  let meFui=0;
+  alIrse=()=>{ if(document.hidden) meFui=Date.now(); else if(meFui&&Date.now()-meFui>6e5&&btnDisparo.isConnected){ meFui=0; teQuedan(); } };
+  document.addEventListener('visibilitychange',alIrse);
   /* Con la cámara abierta nadie preguntaba nada: el rollo se revelaba o se
      cerraba y el invitado seguía apuntando sin enterarse. Solo se mueve por
      esas dos cosas; lo demás no le toca la pantalla. */
-  if(!HAY_DEMO) cadaTanto(async()=>{
+  const alDia=async()=>{
     if(document.hidden||disparando||!btnDisparo.isConnected) return;
     try{
       const antes=restantes, quieta=!(await sinReservar(token));
@@ -2770,9 +2939,12 @@ async function vCamara(m,guardado,estado){
          contaba dos veces: sin nada en camino, manda la base. */
       const deVerdad=Math.max(0,cupoDe(e||{})-(Number(e&&e.disparos)||0));
       if(e&&quieta&&!disparando&&restantes===antes&&deVerdad>0&&deVerdad!==restantes&&btnDisparo.isConnected&&!(await sinReservar(token))&&restantes===antes){
-        restantes=deVerdad; pintarContador(); }
+        restantes=deVerdad; pintarContador(); const n=app.querySelector('.te-quedan b'); if(n) n.textContent=restantes; }
     }catch(_){}
-  },20000);
+  };
+  /* recién vuelto se mira enseguida: si cerró justo mientras salía una foto,
+     esa cuenta doble hasta que se sabe que ya estaba anotada */
+  if(!HAY_DEMO){ setTimeout(alDia,1500); setTimeout(alDia,5000); cadaTanto(alDia,20000); }
 }
 
 /* ══════════════════════════════════════════════════════════

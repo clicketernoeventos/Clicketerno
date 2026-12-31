@@ -2453,6 +2453,28 @@ trabada no frena a las de atrás y se reintenta a los 3, 6, 12 y 24 segundos; el
 revelado le llega en 20 segundos al que tiene la cámara abierta; el código del
 rollo escrito en el muro (y al revés) lleva a donde va; lugar para el doble de
 invitados; la pantalla del salón, si se recarga, vuelve a lo que mostraba.
+
+**La pantalla del salón es para un LED** (31/12/2026, pedido del dueño: "las
+letras siguen apareciendo muy chicas"). Un LED recibe 1280x720 y tiene los
+puntos a milímetros. Regla: ninguna letra por debajo del 3,8% del ALTO; los
+nombres, el doble o más. `ajustar()` arranca enorme y achica hasta que entre
+(hasta 180 letras), y mide otra vez cuando bajó la tipografía. La foto parada
+va entera, con ella misma borrosa atrás y la letra al costado: llenando la
+pantalla cortaba cabezas. El cartel lleva el QR al 76% del alto. Los botones
+se esconden a los 5 segundos sin mover el mouse. Lo mide `pruebas/led.js`.
+
+**La cámara del rollo**: el que cerró el navegador y vuelve ve "¡Volviste! Te
+quedan 22 fotos" (y también a los diez minutos de dejar la pestaña); el título
+de la pestaña lo dice. Un aviso con el navegador CERRADO no se puede sin
+instalar una app: para eso, el locutor o el cartel de la mesa. Filtro
+deslizando el dedo, flash (linterna si el navegador la deja; en la selfie, la
+pantalla en blanco), obturador y la foto velada que vuela al rollo. Nada de eso
+puede frenar una foto: lo mide `pruebas/camara_viva.js`.
+
+**Las copias, a la vista**: cada fiesta de `/panel` dice cuántas hay en el
+respaldo y, si el Apps Script es el nuevo, cuántas en Drive (lo escribe en
+`ce-medios/<código>/_drive.json`; va como `image/svg+xml` porque el depósito no
+acepta otra cosa).
 Si se usa: sumar Google Drive a `privacidad.html` (hoy dice que Google es solo
 para invitaciones) y borrar la carpeta a los 90 días como todo lo demás.
 `pruebas/rollo_fiesta.js` simula la fiesta entera (12 teléfonos, 240 fotos,

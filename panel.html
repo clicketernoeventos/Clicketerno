@@ -98,6 +98,8 @@ input.cod::placeholder{letter-spacing:.08em}
 .qr{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:24px;display:grid;place-items:center;margin-bottom:20px}
 .qr canvas,.qr img{width:min(100%,290px)!important;height:auto!important;image-rendering:pixelated}
 .qr p{font-weight:700;letter-spacing:.08em;margin-top:16px}
+.copias{margin:-4px 0 14px;padding:11px 14px;border-radius:12px;background:#EEF4FB;color:var(--gris);font-size:15px;line-height:1.55}
+.copias b{color:#1E7A4C}.copias b.ojo{color:var(--azul)}
 .cargando{padding:90px 0;text-align:center;color:var(--gris)}
 #aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--tinta);color:#fff;border-radius:16px;padding:14px 20px;width:max-content;max-width:calc(100vw - 40px);transition:.25s;z-index:9;text-align:center}
@@ -422,7 +424,7 @@ async function vFiesta(codigo){
   const paso=faltan(g.fecha), unica=!maestra&&agrupar(await eventos()).length===1;
   const nueva=maestra&&g.evs.some(e=>e.codigo===recien);
   const tarj=e=>{
-    const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p>`;
+    const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p><p class="copias" data-cop="${esc(c)}" hidden></p>`;
     const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
     if(esRollo(e)){
       const r=revelado(e), al=fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
@@ -443,6 +445,7 @@ async function vFiesta(codigo){
       ${g.evs.map(e=>fila('tacho','Borrar '+(g.evs.length>1?(esRollo(e)?'el rollo':'el muro'):'la fiesta'),'Con todas sus fotos',`muro#evento/${e.codigo}/borrar`)).join('')}</div>`:OTRA}`;
   conCab('#fiestas'); conOtra();
   const pone_=(c,t)=>{ const n=$(`[data-est="${CSS.escape(c)}"]`); if(n) n.textContent=t; };
+  for(const e of g.evs) copias(e).then(t=>{ const n=$(`[data-cop="${CSS.escape(e.codigo)}"]`); if(n&&t){ n.innerHTML=t; n.hidden=false; } }).catch(()=>{});
   for(const e of g.evs){
     if(esRollo(e)) rpc('ce_camara_stats',{p_codigo:e.codigo},'',2).then(s=>pone_(e.codigo,s&&s.fotos
         ?`${s.fotos} foto${s.fotos===1?'':'s'} de ${s.invitados} invitado${s.invitados===1?'':'s'}`
@@ -454,6 +457,24 @@ async function vFiesta(codigo){
         const b=$(`[data-pend="${CSS.escape(e.codigo)}"]`); if(b&&p){ b.textContent=p; b.hidden=false; }
       }).catch(()=>pone_(e.codigo,'No pude traer cuántas cosas hay'));
   }
+}
+
+/* Las copias de cada foto, contadas: el depósito de respaldo (lo escribe el
+   teléfono antes que el álbum) y Google Drive (lo cuenta el programa de
+   apps-script/copia-fotos.gs.txt en _drive.json). Si algo no contesta, ese
+   renglón no se dibuja: nunca un "al día" que no se comprobó. */
+async function copias(e){
+  const [r,d]=await Promise.all([
+    rpc('ce_respaldo_estado',{p_codigo:e.codigo},claveDe(e.codigo),2).catch(()=>null),
+    fetch(`${NUBE.url}/storage/v1/object/public/ce-medios/${encodeURIComponent(e.codigo)}/_drive.json?t=${Date.now()}`).then(x=>x.ok?x.json():null).catch(()=>null)]);
+  const t=[];
+  const n=Number(r&&r.en_respaldo)||0, f=Number(r&&(esRollo(e)?r.faltan_en_el_rollo:r.faltan_en_el_muro))||0;
+  if(n) t.push(f?`<b class="ojo">Respaldo: ${n} copias.</b> ${f} todavía ${f===1?'está':'están'} viajando al álbum`:`<b>✓ Respaldo:</b> ${n} ${n===1?'copia':'copias'}`);
+  if(d&&d.son>0){
+    const min=Math.max(0,Math.round((Date.now()-d.ts)/60000)), hace=min<1?'recién':min<60?`hace ${min} min`:min<2880?`hace ${Math.round(min/60)} h`:'';
+    t.push(d.van>=d.son?`<b>✓ Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}${hace?' · '+hace:''}`:`<b class="ojo">Google Drive:</b> ${Number(d.van)} de ${Number(d.son)}, sigue copiando${hace?' · '+hace:''}`);
+  }
+  return t.join('<br>');
 }
 
 /* ══════════ el QR ══════════ */
