@@ -2454,6 +2454,34 @@ revelado le llega en 20 segundos al que tiene la cámara abierta; el código del
 rollo escrito en el muro (y al revés) lleva a donde va; lugar para el doble de
 invitados; la pantalla del salón, si se recarga, vuelve a lo que mostraba.
 
+**Que nadie tenga que intervenir** (31/12/2026, pedido del dueño: "lo único que
+tenga que hacer es crear el evento, enviar el código e imprimir los QR").
+- El rollo nace con hora de revelado (al otro día a las 12, Rosario) y la cumple
+  la base. `/panel` se la pone a los que quedaron sin hora; vaciarla en Ajustes
+  la devuelve a esa. Drive y el vigía son respaldo: nada de la fiesta depende.
+- Un nombre con forma de fecha ("XV 2/01") se pregunta antes de crear.
+- **Si contesta una página en vez de la nube, es un corte** (`esPagina`): un 200
+  ajeno contaba como "subida" y la foto se soltaba. Lo encontró `mono.js`.
+- La foto rechazada (fiesta cerrada por error) se vuelve a ofrecer sola cada 5
+  minutos, hasta cuatro días. Un respaldo negado se apaga 5 minutos, no la noche.
+- Con señal y cuatro intentos fallidos, el cartel dice "probá sin el wifi".
+- **Una foto guardada en la cola no se borra por cambiar de solapa**: en el muro,
+  tocar "Mensaje" después de una falla la perdía. Un mensaje reenviado conserva
+  su id (no entra dos veces). Si a los 9 segundos no salió, deja seguir y manda
+  por atrás.
+- **Lo que no subió se dice siempre** (pedido fijo, 31/12/2026): "Todavía no se
+  subió" en grande, cartel ámbar "sin subir" con *Reintentar ahora* en la
+  pantalla de mandar, etiqueta que se toca en la cámara, y "✓ ya subieron"
+  cuando terminan. Nunca "ya está" si no está (`mono_muro.js`, `cola.js`).
+- El que ya entró no necesita señal: si la nube no contesta en 5 segundos, la
+  cámara (y el muro) abren con lo que el teléfono recordaba.
+- **Todas las fotos iguales** (`pareja`, misma función en las dos apps): 1600 px,
+  JPEG, 420 KB como mucho; la cámara siempre en 4:3. Los videos van como vienen,
+  hasta 50 MB. Lo mide `pruebas/parejas.js`.
+- `pruebas/mono.js` y `mono_muro.js`: seis teléfonos haciendo cualquier cosa con
+  la red rota de siete maneras; no puede faltar ni sobrar nada. Otra tirada:
+  `SEMILLA=7 node pruebas/mono.js`.
+
 **La pantalla del salón es para un LED** (31/12/2026, pedido del dueño: "las
 letras siguen apareciendo muy chicas"). Un LED recibe 1280x720 y tiene los
 puntos a milímetros. Regla: ninguna letra por debajo del 3,8% del ALTO; los

@@ -142,6 +142,7 @@ async function pedir(ruta,{metodo='GET',cuerpo,clave,activacion,veces=1}={}){
            body:cuerpo===undefined?undefined:JSON.stringify(cuerpo)}); t=await r.text(); }
     catch(e){ r=null; }
     clearTimeout(reloj);
+    if(/^\s*</.test(t||'')) r=null;      // contestó el wifi del salón, no la nube
     if(r&&r.ok){ try{ return t?JSON.parse(t):null; }catch(e){ return null; } }
     if(i<veces&&(!r||r.status>=500)){ await new Promise(s=>setTimeout(s,900*i)); continue; }
     let d={}; try{ d=JSON.parse(t)||{}; }catch(e){}
@@ -178,6 +179,10 @@ const wsp=t=>'https://wa.me/?text='+encodeURIComponent(t);
 const ir=h=>{ if(location.hash===h||(h===''&&!location.hash)) return pintar(); location.hash=h; };
 const esRollo=e=>!!e.camara;
 const revelado=e=>!!e.revelado||!!(e.revela_en&&new Date(e.revela_en)<=new Date());
+/* Todo rollo nace con hora: al otro día al mediodía, hora de Rosario. Antes
+   quedaba "a mano" y si nadie se acordaba, nadie veía las fotos. La cumple la
+   base sola: no depende de este panel ni de ningún otro programa. */
+const horaDeRevelar=f=>{ const d=aDia(f); if(!d) return null; d.setDate(d.getDate()+1); return new Date(deDia(d)+'T12:00:00-03:00').toISOString(); };
 const linkInvitado=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#subir/')+e.codigo;
 const linkAlbum=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#album/')+e.codigo;
 
@@ -346,7 +351,7 @@ let activar='';        // código de activación del que lo compró suelto
 let enCurso=null;      // lo que se está creando: el reintento no lo duplica
 function vNueva(){
   if(!maestra&&!activar) return vEntrar(false);
-  let prod=activar?'rollo':'', tipo='XV';
+  let prod=activar?'rollo':'', tipo='XV', visto='';
   app.innerHTML=`${cab('','Fiestas')}<h1>Nueva fiesta</h1>
   <form id="f" style="margin-top:22px">
     <div class="campo"><label for="nom">¿Cómo se llama?</label>
@@ -376,6 +381,9 @@ function vNueva(){
     ev.preventDefault(); $('#err').hidden=true;
     const nombre=$('#nom').value.trim(), fecha=$('#fec').value, gente=Math.round(+$('#gen').value);
     if(!nombre) return falta('Falta el nombre de la fiesta.',$('#nom'));
+    /* "XV 2/01" es cómo lo anota uno, no lo que tiene que leer el invitado.
+       Se pregunta una vez; si insiste, es así. */
+    if(visto!==nombre&&/\d\s*[\/-]\s*\d/.test(nombre)){ visto=nombre; return falta(`Los invitados van a leer "${nombre}" al entrar y en la pantalla. Poné el nombre de quien festeja, como "Los 15 de Delfina". Si lo querés así, tocá Crear de nuevo.`,$('#nom')); }
     if(!aDia(fecha)) return falta('Falta la fecha.',$('#fec'));
     if(faltan(fecha)<0) return falta('Esa fecha ya pasó. Fijate el día y el año.',$('#fec'));
     if(!prod) return falta('Elegí qué lleva: rollo, muro o los dos.');
@@ -402,7 +410,7 @@ async function crear({nombre,fecha,tipo,gente,prods}){
     guardarClave(codigo,yo.clave);     // ANTES: si se corta la respuesta, la fiesta no queda huérfana
     const fila={codigo,nombre,fecha,tipo:tipo==='Casamiento'?'Boda':tipo==='Otro'?'Corporativo':tipo,tono:'#A8C8EA',vence:deDia(v),
       moderar:false,cerrado:false,creado:Date.now(),acepto:Date.now(),
-      ...(p==='rollo'?{camara:true,cupo_fotos:24,cupo_invitados:Math.min(2000,gente*2+30),revelado:false}:{})};
+      ...(p==='rollo'?{camara:true,revela_en:horaDeRevelar(fecha),cupo_fotos:24,cupo_invitados:Math.min(2000,gente*2+30),revelado:false}:{})};
     try{ await pedir('ce_eventos',{metodo:'POST',cuerpo:fila,clave:yo.clave,activacion:yo.act[p]}); }
     catch(e){
       /* o ya había llegado y se perdió la respuesta, o falló de verdad */
@@ -421,6 +429,11 @@ const claveCliente=g=>{ const c=claves(), k=c[g.evs[0].codigo]; return k&&k!==ma
 async function vFiesta(codigo){
   const g=await fiestaDe(codigo);
   if(!g){ if(!maestra) return vEntrar(false,'Para ver esa fiesta hacen falta su código y su clave.',codigo); aviso('No encontré esa fiesta'); return ir('#fiestas'); }
+  /* a las que se crearon sin hora se la pone (si todavía no pasó) */
+  await Promise.all(g.evs.map(async e=>{
+    const h=horaDeRevelar(g.fecha); if(!esRollo(e)||e.revelado||e.revela_en||e.cerrado||!h||new Date(h)<=new Date()) return;
+    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(e.codigo)}&revela_en=is.null`,{metodo:'PATCH',cuerpo:{revela_en:h},clave:claveDe(e.codigo),veces:2}); e.revela_en=h; }catch(x){ console.warn('hora de revelado',x); }
+  }));
   const paso=faltan(g.fecha), unica=!maestra&&agrupar(await eventos()).length===1;
   const nueva=maestra&&g.evs.some(e=>e.codigo===recien);
   const tarj=e=>{

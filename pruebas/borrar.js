@@ -49,6 +49,8 @@ function fake({niegaBorrado=false}={}){
         return r.fulfill({status:204,body:''});
       }
       let out=db[tabla].slice();
+      /* los recuerdos se piden por función: el código viaja en el cuerpo */
+      if(u.includes('/rpc/ce_items')){ const c=(JSON.parse(req.postData()||'{}')).p_codigo; out=out.filter(f=>f.codigo===c); }
       if(cod) out=out.filter(f=>f.codigo===decodeURIComponent(cod));
       const id=(u.match(/id=eq\.([^&]+)/)||[])[1];
       if(id) out=db[tabla].filter(f=>String(f.id)===decodeURIComponent(id));

@@ -101,6 +101,9 @@ const enTela = (p) => p.evaluate(() => { const c = [...document.querySelectorAll
       await p.waitForSelector('#autor');
       af((await p.inputValue('#autor')) === 'Tía Marta', 'no tiene que escribir el nombre de nuevo');
       red.corta = true; await p.goto('about:blank'); await p.goto(B + '/muro.html#subir/' + COD);
+      af(await hasta(async () => !!(await p.$('#enviar')), 15000), 'el que ya había entrado no necesita señal para seguir mandando');
+      await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ce:fiesta:')).forEach((k) => localStorage.removeItem(k)));      // ahora, uno que escanea por primera vez
+      await p.goto('about:blank'); await p.goto(B + '/muro.html#subir/' + COD);
       const dice = await hasta(async () => !!(await p.$('#sinSenal')), 45000);
       red.corta = false; const entra = await hasta(async () => !!(await p.$('#enviar')), 20000);
       af(dice && entra, 'sin señal al escanear: lo dice y entra solo cuando vuelve', dice + ' ' + entra);
