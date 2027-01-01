@@ -2482,6 +2482,9 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
   invitado): 5G y 4G buena, 2 a 3 s; wifi que se corta y sigue por 4G, 5 s; 4G
   de salón lleno, 11 s; muy cargada, 24 s (el invitado queda libre a los 9).
   Una página NO puede elegir entre wifi y datos: eso lo decide el teléfono.
+- `sql/listado.sql` corrido y comprobado en la base real (01/01/2027).
+  `sql/listado_rollo.sql` (lo mismo para los rollos ya revelados): entregado,
+  falta que lo pegue el dueño y comprobarlo con "Prueba".
 - `pruebas/situaciones.js`: teléfonos raros (sin permiso de cámara, abierto
   adentro de otra app, sin lugar, sin guardado, fecha mal, 48 MP, archivo roto).
 - **`sql/listado.sql`**: el depósito del muro le contestaba la lista de fiestas a
