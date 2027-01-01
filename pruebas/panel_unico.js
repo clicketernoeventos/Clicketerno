@@ -59,17 +59,20 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   await p.click('#nueva'); await hasta(p, '#crear'); await p.click('#crear');
   af(/Falta el nombre/.test(await txt(p)), 'si falta algo, dice qué'); await mirar(p, 'nueva fiesta');
   await llenar(p, { nom: 'Los 15 de Prueba', fec: dia(-1), prod: 'los dos', gen: '100' }); af(/ya pasó/.test(await txt(p)), 'no deja una fecha pasada');
+  await llenar(p, { nom: 'XV 2/01', fec: dia(2), prod: 'los dos', gen: '100' }); af(/van a leer "XV 2\/01"/.test(await txt(p)) && !base.ev.length, 'un nombre que es una fecha lo pregunta antes de crear');
   base.cortar = 1;                                   // se crea, pero la respuesta no llega
   await llenar(p, { nom: 'Los 15 de Prueba', fec: dia(2), prod: 'los dos', gen: '100' }); await hasta(p, '.acceso');
   af(base.ev.length === 2 && base.ev.filter((e) => e.camara).length === 1, 'crea rollo y muro sin pedir código, aun con un corte', JSON.stringify(base.ev.map((e) => e.codigo)));
   const R = base.ev.find((e) => e.camara), M = base.ev.find((e) => !e.camara);
   af(base.claves[R.codigo] === base.claves[M.codigo] && base.claves[R.codigo] !== MAE, 'los dos con la misma clave, que no es la del dueño');
   af(R.cupo_invitados === 230 && R.fecha === dia(2) && R.vence > R.fecha && M.tipo === 'XV', 'con lugar de sobra para cien, y la fecha bien', JSON.stringify(R));
+  af(R.revela_en === new Date(dia(3) + 'T12:00:00-03:00').toISOString(), 'el rollo nace con hora: se revela solo al otro día a las 12', R.revela_en);
   await p.waitForTimeout(400); const t = await txt(p); af(/FALTAN 2 DÍAS/i.test(t) && /MURO EN VIVO/i.test(t) && /ROLLO ETERNO/i.test(t), 'los muestra juntos, como una fiesta'); await mirar(p, 'ficha del dueño');
   await p.click('.acceso a'); await hasta(p, '#cop'); await mirar(p, 'acceso');
   const men = decodeURIComponent((await p.getAttribute('#mandar', 'href')).split('text=')[1]); const link = men.match(/https:\S+/)[0]; af(link.includes('#entrar/') && !men.includes(MAE), 'el mensaje al cliente lleva su link, sin la clave del dueño');
   await p.goto(B + '/panel.html#qr/' + R.codigo); await hasta(p, '#qr img[src]'); await mirar(p, 'QR');
   af(decodeURIComponent(await p.getAttribute('a.btn', 'href')).includes('https://clicketerno.com.ar/rollo?e=' + R.codigo), 'el QR del rollo abre el rollo');
+  R.revela_en = null; await p.goto(B + '/panel.html#f/' + R.codigo); await p.reload(); await hasta(p, '.tarj'); await p.waitForTimeout(400); af(!!R.revela_en && /Se revelan solas el/.test(await txt(p)), 'y a uno viejo sin hora se la pone al abrirlo', R.revela_en);
   await p.goto(B + '/panel.html#fiestas'); await hasta(p, '.fiesta'); af((await p.$$('.fiesta')).length === 1, 'en la lista es una sola fiesta'); await mirar(p, 'lista');
 
   console.log('\nQUIEN CONTRATÓ');

@@ -1250,6 +1250,10 @@ const cortarA=ms=>{
   return {signal:c.signal, listo(){ clearTimeout(t); }};
 };
 
+/* La nube nunca contesta una página. Si llega una, es otro el que contestó en
+   el medio (el wifi del salón pidiendo registrarse, un filtro de red): es un
+   corte. Sin esto un 200 ajeno contaba como "subida" y la foto se soltaba. */
+const esPagina=t=>/^\s*</.test(t||'');
 const SB = {
   cab(extra, clave, activacion){
     const c=Object.assign({apikey:NUBE.clave, Authorization:'Bearer '+NUBE.clave,'Content-Type':'application/json'}, extra||{});
@@ -1267,6 +1271,7 @@ const SB = {
     try{ r = await fetch(NUBE.url+ruta, {...opciones, signal:corte.signal}); txt = await r.text(); }
     catch(e){ throw conEstado(new Error('Failed to fetch'), 0); }
     finally{ corte.listo(); }
+    if(esPagina(txt)) throw conEstado(new Error('Failed to fetch'), 0);
     if(!r.ok){ let m=txt; try{ m=JSON.parse(txt).message||txt; }catch(e){}
       throw conEstado(new Error(m||('HTTP '+r.status)), r.status); }
     if(!txt) return null;
@@ -1346,7 +1351,7 @@ const SB = {
       x.setRequestHeader('Authorization','Bearer '+NUBE.clave);
       x.setRequestHeader('Content-Type', blob.type||'image/jpeg');
       x.timeout=60000;
-      x.onload=()=> (x.status>=200&&x.status<300) ? res(true)
+      x.onload=()=> esPagina(x.responseText) ? rej(conEstado(new Error('Failed to fetch'), 0)) : (x.status>=200&&x.status<300) ? res(true)
         : rej(conEstado(new Error(x.responseText||('HTTP '+x.status)), estadoDeposito(x)));
       x.onerror=()=>rej(conEstado(new Error('Failed to fetch'), 0));
       x.ontimeout=()=>rej(conEstado(new Error('La subida tardó demasiado'), 0));
@@ -1575,7 +1580,7 @@ if(HAY_DEMO){
    los dos (igual que normalizarCodigo). */
 const COLA=(()=>{
   const BD='ce-cola', ALM='pend', memoria=new Map();
-  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false, cortes=0, pronto=null;
+  let abierta=null, corriendo=false, config=null, reloj=null, chip=null, subiendoAhora=false, otraVuelta=false, cortes=0, pronto=null, vivas=0, debia=false;
   const enCurso=new Set();   // los que el invitado está mandando AHORA: la cola no los toca
   const hay=()=>{ try{ return typeof indexedDB!=='undefined' && !!indexedDB; }catch(e){ return false; } };
   /* si IndexedDB no está (modo privado de algunos navegadores) queda la
@@ -1605,6 +1610,10 @@ const COLA=(()=>{
       }catch(e){ ok(null); }
     });
   });
+  /* La que la fiesta no aceptó se vuelve a ofrecer sola: casi siempre es que
+     alguien cerró antes de tiempo y después reabrió. Cada cinco minutos la
+     primera hora, después cada media hora, hasta cuatro días. */
+  const otraChance=r=>Date.now()-(r.negada||0)>((r.veces||0)<12?3e5:18e5)&&Date.now()-(r.creado||0)<3456e5;
   const api={
     async poner(reg){
       reg.creado=reg.creado||Date.now();
@@ -1639,7 +1648,8 @@ const COLA=(()=>{
       let cortado=false, seguidas=0;
       try{
         for(const r of await api.todos()){
-          if(r.estado==='rechazada'||enCurso.has(r.id)) continue;
+          if((r.estado==='rechazada'&&!otraChance(r))||enCurso.has(r.id)) continue;
+          const revive=r.estado==='rechazada'; if(revive&&config.alRevivir) config.alRevivir(r);
           try{
             const res=await config.subir(r);
             /* 'parcial': ya está en el álbum pero falta la copia de respaldo;
@@ -1650,10 +1660,11 @@ const COLA=(()=>{
           catch(e){
             if(e&&e.rechazo){
               let quitar=false;
-              if(config.alRechazar){ try{ quitar=(await config.alRechazar(r,e))==='quitar'; }catch(_){} }
+              if(config.alRechazar){ try{ e.otraVez=revive; quitar=(await config.alRechazar(r,e))==='quitar'; }catch(_){} }
               if(quitar) await api.quitar(r.id);
-              else await api.marcar(r.id,{estado:'rechazada',motivo:String((e&&e.message)||'').slice(0,160)});
+              else await api.marcar(r.id,{estado:'rechazada',negada:Date.now(),veces:(r.veces||0)+1,motivo:String((e&&e.message)||'').slice(0,160)});
             }else{
+              if(revive) await api.marcar(r.id,{negada:Date.now()});
               const primera=!r.intentos;
               await api.marcar(r.id,{intentos:(r.intentos||0)+1,ultimo:Date.now()});
               if(primera&&config.alCortar){ try{ config.alCortar(r); }catch(_){} }
@@ -1702,7 +1713,8 @@ const COLA=(()=>{
       setTimeout(tic,1500);
       addEventListener('online',()=>{ cortes=0; tic(); });
       addEventListener('visibilitychange',()=>{ if(!document.hidden) tic(); });   // en window: sube desde document
-      clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada')) tic(); },30000);
+      setInterval(()=>{ if(vivas||debia) refrescar(); },4000);
+      clearInterval(reloj); reloj=setInterval(async()=>{ if((await api.todos()).some(r=>r.estado!=='rechazada'||otraChance(r))) tic(); },30000);
       refrescar();
     },
     /* el cartelito: aparece solo cuando hay algo sin subir */
@@ -1718,7 +1730,15 @@ const COLA=(()=>{
          pantalla de enviar (muro) no va, y en la cámara (rollo) es solo una
          etiqueta que no recibe toques (medido el 14/12/2026: tapaba el
          botón "Enviar" y no se podía tocar) */
-      const modo=(config.modo&&config.modo())||'normal';
+      let modo=(config.modo&&config.modo())||'normal';
+      /* En la pantalla de mandar va adentro de la página, arriba de todo y sin
+         tapar nada: que nadie se vaya creyendo que subió (31/12/2026). Ahí
+         cuenta también la que se está mandando, si ya tarda. */
+      const hueco=document.getElementById('sinSubir');
+      if(hueco){ modo='linea'; lista.forEach(r=>{ if(r.estado!=='rechazada'&&r.falta!=='respaldo'&&!pend.includes(r)&&Date.now()-(r.creado||0)>(hueco.dataset.ya?0:9000)) pend.push(r); }); }
+      vivas=lista.length;
+      if(pend.length) debia=true;
+      else if(debia&&!lista.some(r=>r.estado!=='rechazada'&&r.falta!=='respaldo')){ debia=false; if(!mal.length&&config.alTerminar) try{ config.alTerminar(); }catch(_){} }
       if((!pend.length&&!mal.length)||modo==='oculto'){ if(chip){ chip.remove(); chip=null; } return; }
       if(!chip){
         if(!document.getElementById('colaEstilo')){
@@ -1734,24 +1754,33 @@ const COLA=(()=>{
             background:transparent;color:#F7EFC6;font:600 13px 'Hanken Grotesk',system-ui,sans-serif;padding:0 14px;cursor:pointer}
             .cola-chip button.p{background:#F7EFC6;color:#0B2A52;border-color:#F7EFC6}
             .cola-chip button:disabled{opacity:.55}
-            .cola-chip.mini{bottom:auto;top:calc(196px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:12px;pointer-events:none;animation:none}
+            .cola-chip.mini{bottom:auto;top:calc(196px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;min-height:44px;display:flex;align-items:center;background:#F7EFC6;color:#0C1A33;cursor:pointer;animation:none}
+            .cola-chip.linea{position:static;max-width:none;margin:0 0 18px;background:#F7EFC6;color:#0C1A33;border:0;box-shadow:none;text-align:left}
+            .cola-chip.linea .fila{border:0;padding:0;margin:0}.cola-chip.linea b{color:#0C1A33;font-size:17px}.cola-chip.linea p{color:#0C1A33;font-size:15px}
+            .cola-chip.linea button{border-color:#0C1A33;color:#0C1A33}.cola-chip.linea button.p{background:#1F4A8A;border-color:#1F4A8A;color:#fff}
             @keyframes colaEntra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
             @media (prefers-reduced-motion:reduce){.cola-chip{animation:none}}`;
           document.head.appendChild(e);
         }
         chip=document.createElement('div'); chip.className='cola-chip'+(''); chip.setAttribute('role','status');
-        document.body.appendChild(chip);
       }
-      chip.classList.toggle('mini',modo==='mini');
+      const donde=hueco||document.body; if(chip.parentNode!==donde) donde.appendChild(chip);
+      chip.classList.toggle('mini',modo==='mini'); chip.classList.toggle('linea',modo==='linea');
       const una=config.cosa, varias=config.cosas;
+      /* con señal y varios intentos fallidos, casi siempre es un wifi que no
+         tiene internet: es lo único que la página no puede arreglar sola */
+      const wifi=navigator.onLine!==false&&pend.some(r=>(r.intentos||0)>=4);
       if(modo==='mini'){
-        chip.innerHTML=`${pend.length+mal.length} ${pend.length+mal.length===1?una:varias} sin subir · se manda${pend.length+mal.length===1?'':'n'} sola${pend.length+mal.length===1?'':'s'}`;
+        const n=pend.length+mal.length;
+        chip.textContent=`⚠ ${n} ${n===1?una:varias} sin subir · ${subiendoAhora?'subiendo…':wifi?'probá sin el wifi':'tocá para reintentar'}`;
+        chip.onclick=()=>api.drenar();
         return;
       }
+      chip.onclick=null;
       let titulo, texto;
       if(pend.length){
-        titulo=`${pend.length} ${pend.length===1?una:varias} sin subir`;
-        texto=subiendoAhora?'Subiendo…':'Está guardada en tu teléfono y se manda sola apenas haya señal.';
+        titulo=`⚠ ${pend.length} ${pend.length===1?una:varias} sin subir`;
+        texto=subiendoAhora?'Subiendo…':wifi?'Quedó en tu teléfono. Parece que este wifi no tiene internet: apagalo y sube con tus datos.':'Quedó en tu teléfono y seguimos intentando. No cierres esta página hasta que te diga que subió.';
         if(mal.length) texto+=` Además ${mal.length} no se pudo${mal.length===1?'':'ieron'} subir.`;
       }else{
         titulo=`${mal.length} ${mal.length===1?una:varias} no se pudo subir`;
@@ -1781,19 +1810,35 @@ const COLA=(()=>{
    respaldo no está disponible: la web va antes que el SQL y una negativa
    —4xx— no cambia por insistir); false = fue un corte, se completa solo.
    Nunca tira: el respaldo no frena al rollo. */
-const RESPALDO={apagado:false};
+/* Una negativa lo apaga cinco minutos, no toda la noche. */
+const RESPALDO={apagado:0};
 async function respaldarFoto(ruta,blob){
-  if(RESPALDO.apagado) return true;
+  if(Date.now()-RESPALDO.apagado<3e5) return true;
   try{ await SB.respaldo(ruta,blob); return true; }
   catch(e){
     const n=e&&typeof e.estado==='number'?e.estado:null;
-    if(n!==null && n>=400 && n<500 && n!==408 && n!==429){ RESPALDO.apagado=true; return true; }
+    if(n!==null && n>=400 && n<500 && n!==408 && n!==429){ RESPALDO.apagado=Date.now(); return true; }
     return false;
   }
 }
 const devolverCupo=async r=>{
   try{ await SB.rpc('ce_devolver_foto',{p_codigo:r.codigo,p_token:r.token,p_ruta:r.ruta}); }catch(_){}
 };
+/* ── todas iguales, venga del teléfono que venga ──
+   Un iPhone manda 3 MB en HEIC, un Samsung 8 y un Motorola 2: acá salen todas
+   de 1600 px en JPEG y de 420 KB como mucho, así tardan lo mismo y se ven con
+   la misma calidad. Si pesa de más (pista llena, mucho grano) se baja de a
+   un escalón. */
+const PESO_FOTO=420*1024;
+async function pareja(canvas){
+  let b=null;
+  for(const q of [.82,.74,.66,.58,.5,.42]){
+    const n=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));
+    if(!n) break;
+    b=n; if(b.size<=PESO_FOTO) break;
+  }
+  return b;
+}
 /* Lo que se achica cada foto: 1600 px del lado más largo. */
 const medidas=(c,w,h)=>{ const e=Math.min(1,1600/Math.max(w,h)); c.width=Math.round(w*e); c.height=Math.round(h*e); };
 /* La base solo conoce algunos ids de filtro. El filtro se aplica en el
@@ -1841,6 +1886,7 @@ async function subirMini(ruta,blob){
 let avisoDeCola=null;
 const COLA_ROLLO_CONFIG={
   cosa:'foto', cosas:'fotos',
+  alTerminar:()=>avisar('✓ Listo: ya subieron las fotos que faltaban.'),
   modo:()=>document.querySelector('#disparo')?'mini':'normal',
   async subir(r){
     if(r.falta==='respaldo'){
@@ -1878,12 +1924,13 @@ const COLA_ROLLO_CONFIG={
     if(!r.reservar){
       try{ await SB.rpc('ce_devolver_foto',{p_codigo:r.codigo,p_token:r.token,p_ruta:r.ruta}); devuelta=true; }catch(_){}
     }
-    if(avisoDeCola){ try{ avisoDeCola.devuelta(r,e,devuelta); }catch(_){} }
+    if(avisoDeCola&&!e.otraVez){ try{ avisoDeCola.devuelta(r,e,devuelta); }catch(_){} }
     /* La foto NUNCA se tira: queda en el teléfono y el cartel deja guardarla.
        Alguien que sacó sin señal y volvió cuando el rollo ya estaba cerrado
        la perdía para siempre. */
     return '';
   },
+  alRevivir(r){ r.reservar=true; },     // su lugar ya se devolvió: lo pide de nuevo
   alCortar(r){ if(avisoDeCola) avisoDeCola.cortada(r); },
   alDescartar:r=>r.reservar?null:devolverCupo(r)
 };
@@ -2241,13 +2288,37 @@ let pausado=false, vieneDePausa=false;
 /* El cuarto oscuro se ve UNA vez por rollo. Esto lo pide de nuevo a mano,
    que es lo que usa el botón "Ver cómo se revela" de la demostración. */
 let forzarRevelado=false;
+/* ── el que ya entró no necesita señal para seguir sacando ──
+   Cerró el navegador, volvió en el peor momento del wifi y veía "No pude
+   conectar". Se guarda cómo estaba SU rollo: si la base no contesta enseguida
+   se abre la cámara con eso, y alDia() corrige la cuenta cuando vuelve. */
+const K_REC=c=>'ce:fiesta-rollo:'+c;
+function recordar(m,token,e){
+  if(HAY_DEMO) return;
+  try{
+    if(!e||e.revelado||e.cerrado) return localStorage.removeItem(K_REC(m.codigo));
+    localStorage.setItem(K_REC(m.codigo),JSON.stringify({m,token,e,ts:Date.now()}));
+  }catch(_){}
+}
+function recordada(c,guardado){
+  try{ const r=JSON.parse(localStorage.getItem(K_REC(c))||'null');
+    return r&&guardado&&r.token===guardado.token&&Date.now()-r.ts<2*864e5?r:null; }catch(_){ return null; }
+}
+const PACIENCIA=()=>navigator.onLine===false?300:5000;
 async function consultarEstado(m,guardado){
+  let usada=false;
+  const deMemoria=()=>{ if(usada||vistaViva) return usada; const r=recordada(m.codigo,guardado); if(!r) return false; usada=true; rutear(m,guardado,r.e); return true; };
+  const reloj=vistaViva?0:setTimeout(deMemoria,PACIENCIA());
   try{
     const enCamino=await sinReservar(guardado.token);
     const estado=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:guardado.token,p_nombre:guardado.nombre});
+    clearTimeout(reloj);
     if(estado&&enCamino) estado.disparos=(Number(estado.disparos)||0)+enCamino;
+    if(usada&&estado&&!estado.revelado&&!estado.cerrado) return;     // ya está sacando: no se le redibuja la cámara
+    recordar(m,guardado.token,estado);
     rutear(m,guardado,estado);
   }catch(e){
+    clearTimeout(reloj); if(deMemoria()) return;
     /* Con algo ya dibujado seguimos como estábamos y probamos en el
        próximo tic. Sin nada dibujado, se lo decimos. */
     if(!vistaViva && !app.querySelector('#sinSenal')) vSinSenal(m,guardado);
@@ -2758,6 +2829,7 @@ async function vCamara(m,guardado,estado){
   }
   let avisoReciente=null;
   function pintarContador(reciente){
+    recordar(m,token,{...estado,disparos:cupoTotal-restantes});
     const c=app.querySelector('#cRestan'); if(c){ c.textContent=restantes; if(reciente) reanimar(c,'baja'); }
     /* en la lista de pestañas del teléfono, que se acuerde solo */
     if(!HAY_DEMO&&restantes>0) document.title=`${restantes===1?'Te queda 1 foto':`Te quedan ${restantes} fotos`} · ${m.nombre}`;
@@ -2786,9 +2858,7 @@ async function vCamara(m,guardado,estado){
      guarda en el teléfono, se descuenta en el momento y la cola la manda
      sola —reserva, respaldo, rollo— mientras el invitado sigue. */
   async function subirDisparo(canvas){
-    let blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',.82));
-    /* con mucho grano el archivo se va de peso: una segunda pasada */
-    if(blob&&blob.size>700*1024) blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',.68))||blob;
+    const blob=await pareja(canvas);
     if(!blob) throw new Error('No se pudo preparar la foto');
     const ruta=`${m.codigo}/${token}/${nuevoId()}.jpg`;
     if(HAY_DEMO){
@@ -2865,10 +2935,16 @@ async function vCamara(m,guardado,estado){
     try{
       apagar=await prenderLuz();
       const canvas=document.createElement('canvas');
-      medidas(canvas,video.videoWidth,video.videoHeight);
+      /* Un teléfono da la cámara en 4:3 y otro en 16:9: se recorta el sobrante
+         para que en el álbum sean todas de la misma forma. Lo que queda afuera
+         está fuera de las esquinas del visor. */
+      let vw=video.videoWidth, vh=video.videoHeight;
+      if(vw>vh) vw=Math.min(vw,Math.round(vh*4/3)); else vh=Math.min(vh,Math.round(vw*4/3));
+      const vx=(video.videoWidth-vw)/2, vy=(video.videoHeight-vh)/2;
+      medidas(canvas,vw,vh);
       const ctx=canvas.getContext('2d');
       if(!usarTrasera){ ctx.translate(canvas.width,0); ctx.scale(-1,1); }
-      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      ctx.drawImage(video,vx,vy,vw,vh,0,0,canvas.width,canvas.height);
       ctx.setTransform(1,0,0,1,0,0);
       apagar(); apagar=()=>{};
       app.querySelectorAll('.camara .hoja').forEach(h=>reanimar(h));
@@ -3629,7 +3705,8 @@ async function vAjustes(codigo){
     <button class="hilo-btn" id="guardarCupo">Guardar</button>
 
     <p class="rotulito">Revelado automático</p>
-    <p class="ayudita" style="margin:0 0 12px">Dejalo vacío si preferís revelarlo vos a mano.</p>
+    <p class="ayudita" style="margin:0 0 12px">Las fotos se muestran solas a esta hora. Si lo dejás vacío, al otro día de la fiesta a las 12.
+      También podés revelarlo antes, a mano, cuando quieras.</p>
     <input id="revela" type="datetime-local" value="${esc(aLocal(m.revela_en))}">
     <button class="hilo-btn" id="guardarHora">Guardar la hora</button>
     ${revelado?`<button class="hilo-btn" id="ocultar">Volver a ocultar las fotos</button>
@@ -3702,7 +3779,10 @@ async function vAjustes(codigo){
   $('#guardarHora').onclick=()=>{
     const v=$('#revela').value;
     if(v && yaPaso(v)) return avisar('Esa hora ya pasó. Si querés revelarlo ya, usá "Revelar el rollo".');
-    guardar({revela_en:aUTC(v)}, v?'Listo · se revela solo':'Lo revelás vos a mano');
+    /* nunca queda sin hora: si nadie se acordaba, nadie veía las fotos */
+    let h=aUTC(v);
+    if(!v&&m.fecha){ const d=new Date(m.fecha+'T12:00:00-03:00'); d.setDate(d.getDate()+1); if(d>new Date()) h=d.toISOString(); }
+    guardar({revela_en:h}, h?'Listo · se revela solo':'Lo revelás vos a mano');
   };
   const bO=$('#ocultar'); if(bO) bO.onclick=()=>guardar({revelado:false,revela_en:null},'Oculto de nuevo');
   const bC=$('#copiarClave'); if(bC) bC.onclick=()=>copiar(clave,'Clave copiada');
@@ -3739,11 +3819,9 @@ async function vAjustes(codigo){
         try{ img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im);
               im.onerror=()=>rej(new Error('no pude abrir esa foto')); im.src=dir; }); }
         finally{ URL.revokeObjectURL(dir); }
-        const ancho=Math.min(img.naturalWidth,1600);
-        const c=document.createElement('canvas');
-        c.width=ancho; c.height=Math.round(ancho*img.naturalHeight/img.naturalWidth);
+        const c=document.createElement('canvas'); medidas(c,img.naturalWidth,img.naturalHeight);
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.86));
+        const blob=await pareja(c);
         if(!blob) throw new Error('no pude preparar la foto');
         const token='manual-'+codigo, ruta=`${codigo}/${token}/${nuevoId()}.jpg`;
         await SB.rpc('ce_reservar_manual',{p_codigo:codigo,p_ruta:ruta},clave);
@@ -4192,9 +4270,14 @@ const cerrarCapas=()=>document.querySelectorAll('.visorf,.cuarto').forEach(c=>{
    (del QR) y el organizador entra por #panel. */
 async function arranqueInvitado(){
   let m;
+  const yo=leerRollo(codigo), rec=HAY_DEMO?null:recordada(codigo,yo);
   try{
-    m=await eventoPorCodigo(codigo,'codigo,nombre,tono,camara,cerrado,portada,cupo_fotos,fecha');
-  }catch(e){ return vSinSenal(null,null); }      // sigue probando solo
+    const pido=eventoPorCodigo(codigo,'codigo,nombre,tono,camara,cerrado,portada,cupo_fotos,fecha'); pido.catch(()=>{});
+    m=await (rec?Promise.race([pido,new Promise((_,no)=>setTimeout(()=>no(new Error('tarda')),PACIENCIA()))]):pido);
+  }catch(e){
+    if(rec){ tono(rec.m.tono); return rutear(rec.m,yo,rec.e); }
+    return vSinSenal(null,null);                 // sigue probando solo
+  }
   if(!m) return vError('No encontré ese evento.');
   tono(m.tono);
   /* es el código del muro de la fiesta: lo llevamos ahí, no a un cartel sin salida */

@@ -267,8 +267,8 @@ const chip = p => p.evaluate(() => { const c = document.querySelector('.cola-chi
     ok(c && /1 foto sin subir/.test(c), 'el aviso dice "1 foto sin subir"', 'aviso: ' + c);
     await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3000);
     ok((await cola(p) || []).length === 1, 'y recargar no la pierde');
-    const mini = await p.evaluate(() => { const c = document.querySelector('.cola-chip'); return c ? { t: c.innerText, pe: getComputedStyle(c).pointerEvents } : null; });
-    ok(mini && mini.pe === 'none', 'en la cámara el aviso es una etiqueta que NO recibe toques (no tapa el disparador)', JSON.stringify(mini));
+    const mini = await p.evaluate(() => { const c = document.querySelector('.cola-chip'); if (!c) return null; const r = c.getBoundingClientRect(), cruza = (q) => [...document.querySelectorAll(q)].some((n) => { const z = n.getBoundingClientRect(); return n.offsetParent && !(z.right <= r.left || z.left >= r.right || z.bottom <= r.top || z.top >= r.bottom); }); return { t: c.innerText, alto: r.height, tapa: cruza('.camara button, .camara label') }; });
+    ok(mini && !mini.tapa && mini.alto >= 44 && /reintentar|subiendo/i.test(mini.t), 'en la cámara el aviso se lee, se toca para reintentar y no tapa ningún botón', JSON.stringify(mini));
 
     est.modo = 'ok';
     const antes = est.tomar;
