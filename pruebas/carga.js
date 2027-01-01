@@ -48,7 +48,9 @@ const falla = r => { bd.fallos++; const x = azar();
     if (t % 6 === 5) await Promise.all(ps.map(p => p.evaluate(() => window.dispatchEvent(new Event('online'))).catch(() => {}))); }
   const fin = { r: bd.respaldo.size, a: bd.album.size, b: bd.filas.size };
   console.log(`  al final: respaldo ${fin.r}/${N}, álbum ${fin.a}/${N}, base ${fin.b}/${N}`);
-  const pend = (await Promise.all(ps.map(p => p.evaluate(() => new Promise(res => { const q = indexedDB.open('ce-cola', 1); q.onsuccess = () => { const g = q.result.transaction('pend').objectStore('pend').getAll(); g.onsuccess = () => res(g.result.length); g.onerror = () => res(-1); }; q.onerror = () => res(-1); })).catch(() => -1)))).reduce((a, b) => a + Math.max(b, 0), 0);
+  /* el teléfono suelta su copia un momento DESPUÉS de que llegó todo: se le da hasta 30 s */
+  const contar = async () => (await Promise.all(ps.map(p => p.evaluate(() => new Promise(res => { const q = indexedDB.open('ce-cola', 1); q.onsuccess = () => { const g = q.result.transaction('pend').objectStore('pend').getAll(); g.onsuccess = () => res(g.result.length); g.onerror = () => res(-1); }; q.onerror = () => res(-1); })).catch(() => -1)))).reduce((a, b) => a + Math.max(b, 0), 0);
+  let pend = await contar(); for (let t = 0; t < 20 && pend; t++) { await new Promise(r => setTimeout(r, 1500)); pend = await contar(); }
   console.log(`  quedaron sin subir en los teléfonos: ${pend}`);
   await browser.close();
   const bien = fin.r === N && fin.a === N && fin.b === N && pend === 0 && bd.fallos > 10;
