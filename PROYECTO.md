@@ -2478,6 +2478,15 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
 - **Todas las fotos iguales** (`pareja`, misma función en las dos apps): 1600 px,
   JPEG, 420 KB como mucho; la cámara siempre en 4:3. Los videos van como vienen,
   hasta 50 MB. Lo mide `pruebas/parejas.js`.
+- **Con datos del celular** (medido el 01/01/2027 contra la base real, foto de
+  invitado): 5G y 4G buena, 2 a 3 s; wifi que se corta y sigue por 4G, 5 s; 4G
+  de salón lleno, 11 s; muy cargada, 24 s (el invitado queda libre a los 9).
+  Una página NO puede elegir entre wifi y datos: eso lo decide el teléfono.
+- `pruebas/situaciones.js`: teléfonos raros (sin permiso de cámara, abierto
+  adentro de otra app, sin lugar, sin guardado, fecha mal, 48 MP, archivo roto).
+- **`sql/listado.sql`**: el depósito del muro le contestaba la lista de fiestas a
+  cualquiera. Va después de `blindaje.sql`. Por eso `borrarEvento` vuelve a
+  listar con la fiesta ya borrada.
 - `pruebas/mono.js` y `mono_muro.js`: seis teléfonos haciendo cualquier cosa con
   la red rota de siete maneras; no puede faltar ni sobrar nada. Otra tirada:
   `SEMILLA=7 node pruebas/mono.js`.

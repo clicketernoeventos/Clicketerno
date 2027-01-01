@@ -2896,6 +2896,11 @@ async function borrarEvento(codigo,avisar){
   await SB.borrar('ce_items',`codigo=eq.${encodeURIComponent(codigo)}`,clave);
   paso('Borrando el evento…');
   await SB.borrar('ce_eventos',`codigo=eq.${encodeURIComponent(codigo)}`,clave);
+  /* con la fiesta en pie el depósito no le muestra la lista a nadie
+     (sql/listado.sql); borrada, sí: se pide de nuevo para no dejar sueltos */
+  try{ const ya=new Set(rutas);
+    for(const x of (await SB.listarArchivos(codigo+'/'))||[]) if(x&&x.name&&!ya.has(codigo+'/'+x.name)) rutas.push(codigo+'/'+x.name);
+  }catch(e){ console.warn('no pude volver a listar',e); }
   if(rutas.length){
     paso(`Borrando ${rutas.length} archivo${rutas.length>1?'s':''}…`);
     try{ await SB.borrarArchivos(rutas,clave); }
@@ -3261,6 +3266,13 @@ async function comprimirBlob(file,max=1600,q=0){
     console.warn('no pude comprimir, subo el original',e);
     return file;
   }finally{ URL.revokeObjectURL(url); }
+}
+/* ¿es de verdad una foto que se ve en cualquier pantalla? Por cómo empieza el
+   archivo: el nombre y el tipo mienten (un HEIC renombrado a .jpg). */
+async function pareceFoto(f){
+  try{ const b=new Uint8Array(await new Response(f.slice(0,12)).arrayBuffer()), t=String.fromCharCode(...b);
+    return (b[0]===0xFF&&b[1]===0xD8)||t.startsWith('\x89PNG')||t.startsWith('GIF8')||(t.startsWith('RIFF')&&t.slice(8)==='WEBP');
+  }catch(e){ return /^image\/(jpeg|png|webp|gif)$/i.test(f.type||''); }
 }
 /* ── miniaturas ──
    El álbum baja las fotos ENTERAS para mostrarlas del tamaño de una uña:
@@ -5132,7 +5144,7 @@ async function vSubir(codigo){
         const blob=esVideo? a : await comprimirBlob(a);
         /* un formato que este teléfono no sabe abrir (HEIC en Android) no lo
            abre tampoco la pantalla del salón: mejor decirlo acá */
-        if(!esVideo && blob===a && !/^image\/(jpeg|png|webp|gif)$/i.test(a.type)){
+        if(!esVideo && blob===a && !(await pareceFoto(a))){
           e.target.value='';
           return recado('No puedo abrir esa foto. Probá con otra o sacala ahora.');
         }
