@@ -61,7 +61,8 @@ async function partes(p, sel, tope) {
     (async () => { const { p, x } = await abrir({}, '/rollo.html?e=' + COD, inv); await p.click('[data-t="todas"]'); await p.waitForSelector('#grillaTodas figure'); await p.waitForTimeout(400);
       af(x.firmas.reduce((a, b) => a + b, 0) <= 300, 'al abrir firma solo lo que se ve', x.firmas.join('+'));
       await bajar(p, 200); x.cortar = true; await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); const b = p.locator('#grillaTodas .mas-fotos button');
-      af(await b.waitFor({ timeout: 30000 }).then(() => 1, () => 0), 'si se corta en el medio, lo dice'); x.cortar = false; await b.click();
+      let dijo = 0; for (let k = 0; k < 60 && !dijo; k++) { await p.waitForTimeout(500); dijo = await b.count(); if (!dijo) await p.evaluate(() => { scrollTo(0, 0); scrollTo(0, document.body.scrollHeight); }); }      // la tanda que ya venía puede llegar antes del corte
+      af(dijo, 'si se corta en el medio, lo dice'); x.cortar = false; await b.click();
       const n = await bajar(p, N), r = await rutas(p); af(n === N && new Set(r).size === N, `bajando se llega a las ${N}`, `${n}, distintas ${new Set(r).size}`); af(r.join() === todas.map((f) => f.ruta).join(), 'en orden y sin saltear');
       await p.locator('#grillaTodas figure').last().click(); af((await p.innerText('#pieF')).includes(`${N} / ${N}`), 'el visor sabe cuál es la última', await p.innerText('#pieF')); })(),
     (async () => { const { p } = await abrir({ vieja: 1 }, '/rollo.html?e=' + COD, inv); await p.click('[data-t="todas"]'); await p.waitForSelector('#grillaTodas figure'); const n = await bajar(p, 400); await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(500);
