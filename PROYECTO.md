@@ -2485,6 +2485,15 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
 - `sql/listado.sql` corrido y comprobado en la base real (01/01/2027).
   `sql/listado_rollo.sql` (lo mismo para los rollos ya revelados): entregado,
   falta que lo pegue el dueño y comprobarlo con "Prueba".
+- **Cómo se enteran del revelado** (02/01/2027): no se pide mail ni teléfono.
+  (1) "Que mi teléfono me avise": evento de calendario a esa hora con el link
+  (iPhone, .ics con alarma; Android, Google Calendar, que avisa según cómo lo
+  tenga cada uno); (2) "Guardarme el link por WhatsApp"; (3) con la página
+  abierta aparece solo, y al volver a la pestaña se pregunta en el acto; (4) en
+  `/panel`, ya revelado, "Avisar que ya están las fotos" para el grupo. Quien
+  entra al link ya revelado desde otro teléfono va derecho al álbum. Una
+  notificación con la página cerrada no se puede sin instalar una app.
+  Lo mide `pruebas/aviso_revelado.js`.
 - `pruebas/situaciones.js`: teléfonos raros (sin permiso de cámara, abierto
   adentro de otra app, sin lugar, sin guardado, fecha mal, 48 MP, archivo roto).
 - **`sql/listado.sql`**: el depósito del muro le contestaba la lista de fiestas a

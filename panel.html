@@ -238,6 +238,7 @@ const ICO={
   foto:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   tele:'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>',
   ok:'<path d="M4 12.5l5 5L20 6.5"/>',
+  ws:'<path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M8.5 12h7M8.5 9h5"/>',
   album:'<path d="M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5"/>',
   aj:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   llave:'<circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l3 3"/>',
@@ -425,6 +426,7 @@ async function crear({nombre,fecha,tipo,gente,prods}){
 /* ══════════ una fiesta ══════════ */
 let recien='';
 const mensajeCliente=(g,k)=>`¡Ya está lista la fiesta! 🎉\n\nDesde este link la manejás vos: los códigos para los invitados, las fotos y el álbum. Guardalo y no lo reenvíes a los invitados:\nhttps://clicketerno.com.ar/panel#entrar/${g.evs.map(e=>e.codigo).join('+')}/${k}\n\n${g.nombre}\n${linda(g.fecha)}\n\nSi te lo pide:\nCódigo: ${g.evs[0].codigo}\nClave: ${k}`;
+const mensajeRevelado=(g,e)=>`¡Se revelaron las fotos de la fiesta! 🎞️ Entrá desde el teléfono con el que sacaste y mirá las tuyas y las de todos:\n\n${linkAlbum(e)}\n\n${g.nombre}`;
 const claveCliente=g=>{ const c=claves(), k=c[g.evs[0].codigo]; return k&&k!==maestra&&g.evs.every(e=>c[e.codigo]===k)?k:''; };
 async function vFiesta(codigo){
   const g=await fiestaDe(codigo);
@@ -440,7 +442,7 @@ async function vFiesta(codigo){
     const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p><p class="copias" data-cop="${esc(c)}" hidden></p>`;
     const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
     if(esRollo(e)){
-      const r=revelado(e), al=fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
+      const r=revelado(e), al=fila('ws','Avisar que ya están las fotos','Mandá el link por WhatsApp al grupo de la fiesta','#revelar/'+c)+fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
       return t+(r?al:'')+(r?'':qr)+(r?'':fila('foto','Revelar las fotos',e.revela_en?'Se revelan solas el '+new Date(e.revela_en).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Cuando termine la fiesta. Hasta ahí no las ve nadie','#revelar/'+c))
         +fila('aj','Ajustes','Fotos por invitado, hora del revelado, copias de seguridad','rollo#ajustes/'+c)+'</div>';
     }
@@ -520,7 +522,7 @@ async function vRevelar(codigo){
   const ya=revelado(e);
   app.innerHTML=ya?`${cab('#f/'+codigo)}<h1>¡Reveladas!</h1>
     <p class="sub">Pasales este link: cada invitado ve sus fotos y las de todos.</p>
-    <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(`¡Se revelaron las fotos de la fiesta! 🎞️ Entrá y mirá las tuyas y las de todos:\n\n${linkAlbum(e)}\n\n${g.nombre}`))}">Avisar por WhatsApp</a>
+    <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(mensajeRevelado(g,e)))}">Avisar por WhatsApp</a>
     <a class="btn dos" href="rollo#ev/${esc(codigo)}">Ver y bajar las fotos</a>`
   :`${cab('#f/'+codigo)}<h1>¿Revelamos las fotos?</h1>
     <p class="sub">Todos los invitados van a poder ver todas las fotos. Una vez reveladas, no se vuelve atrás.</p>
