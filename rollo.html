@@ -4356,9 +4356,11 @@ async function vAlbum(m,guardado,estado){
   if(vivo){
     const b=app.querySelector('#seguirSacando');
     if(b) b.onclick=()=>{ pausado=false; vieneDePausa=true; if(guardado.terminado){ guardado.terminado=false; guardarRollo(m.codigo,guardado); } detenerPoll(); consultarEstado(m,guardado); };
-    /* ¿entró alguna nueva? Se pregunta por UNA foto, no por el álbum entero, y
-       no se le mueve la pantalla al que está mirando: se le ofrece. */
-    const ultima=todas[0]&&todas[0].id, cab=app.querySelector('.cab');
+    /* ¿entró alguna nueva? Se pregunta por las OCHO últimas, no por el álbum, y
+       no se le mueve la pantalla al que está mirando: se le ofrece. La base
+       anota la foto ANTES de que termine de subir: cuenta como nueva recién
+       cuando se puede abrir, y la que todavía no había llegado se vuelve a mirar. */
+    const vistas=new Set(todas.map(f=>f.id)), cab=app.querySelector('.cab');
     const mirar=async()=>{
       if(document.hidden||!cab.isConnected) return;
       try{
@@ -4366,8 +4368,10 @@ async function vAlbum(m,guardado,estado){
         if(!enVivo(estado)) return arranqueInvitado();
         if(!guardado.mira){ const e=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:guardado.nombre}); if(!cab.isConnected) return;
           if(e&&!enVivo(e)&&!document.querySelector('.visorf')) return rutear(m,guardado,e); }
-        const n=await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:0,p_cuanto:1});
-        if(!n||!n[0]||n[0].id===ultima||!cab.isConnected||app.querySelector('#hayNuevas')) return;
+        const n=await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:0,p_cuanto:8});
+        const van=(n||[]).filter(f=>!vistas.has(f.id)||(todasCargadas&&!firmadas[f.ruta])).map(f=>f.ruta);
+        if(!van.length||app.querySelector('#hayNuevas')) return;
+        const ya=await SB.firmar(van); if(!van.some(x=>ya[x])||!cab.isConnected||app.querySelector('#hayNuevas')) return;
         const x=document.createElement('button'); x.id='hayNuevas'; x.className='hay-nuevas'; x.textContent='Hay fotos nuevas · Ver';
         x.onclick=()=>{ scrollTo(0,0); verTodas=true; vAlbum(m,guardado,estado); }; app.appendChild(x);
       }catch(_){}
