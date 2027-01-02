@@ -554,7 +554,7 @@ async function vLinkFotos(codigo){
   const texto=`Acá quedan todas las fotos de la fiesta 💛 Guardá este mensaje.\n\n${g.evs.map(de).join('\n\n')}\n\n${v?`Se pueden ver y bajar hasta el ${linda(v)}.\n\n`:''}${g.nombre}`;
   const secreto=g.evs.some(e=>esRollo(e)&&!revelado(e));
   app.innerHTML=`${cab('#f/'+codigo)}<h1>El link de las fotos</h1>
-    <p class="sub">Lo abre cualquiera, sin clave y sin instalar nada. Sirve para mirar y bajar; no borra ni cambia nada.</p>
+    <p class="sub">Lo abre cualquiera que lo tenga, sin instalar nada. Sirve para mirar y bajar: no se puede borrar ni cambiar nada.</p>
     ${secreto?'<p class="sub">Las del rollo todavía no se revelaron: hasta ese momento, el link lo dice.</p>':''}
     <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(texto))}">Mandar por WhatsApp</a>
     <button class="btn dos" id="cop">Copiar el mensaje</button>
