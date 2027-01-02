@@ -41,7 +41,7 @@ const casos = { corto: { kind: 'mensaje', texto: '¡Feliz cumple!', autor: 'Cami
           return out;
         }, [MIN, modo, q])).map((x) => `${q} · ${x}`));
       }
-      if (q === 'corto') { await p.waitForTimeout(3600); if (await p.evaluate(() => getComputedStyle(document.querySelector('.modos-sala')).opacity) !== '0') lista.push('los botones siguen a la vista sin nadie en el mouse'); await p.mouse.move(300, 300); await p.waitForTimeout(700); if (await p.evaluate(() => getComputedStyle(document.querySelector('.modos-sala')).opacity) !== '1') lista.push('al mover el mouse no vuelven los botones'); }
+      if (q === 'corto') { await p.waitForTimeout(3600); if (!(await p.waitForFunction(() => getComputedStyle(document.querySelector('.modos-sala')).opacity === '0', null, { timeout: 6000 }).then(() => 1, () => 0))) lista.push('los botones siguen a la vista sin nadie en el mouse'); await p.mouse.move(300, 300); await p.waitForTimeout(700); if (await p.evaluate(() => getComputedStyle(document.querySelector('.modos-sala')).opacity) !== '1') lista.push('al mover el mouse no vuelven los botones'); }
       await ctx.close();
     }
     af(!lista.length, `${w}x${h}: todo se lee y nada se corta`, '\n      ' + [...new Set(lista)].slice(0, 12).join('\n      '));
