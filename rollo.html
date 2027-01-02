@@ -600,6 +600,9 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
 .camara.sacando .disparar::after{animation:ondaD .5s ease-out}
 @keyframes ondaD{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
 /* el que vuelve: cuántas le quedan, antes que nada */
+.ver-album{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 15px;border-radius:999px;background:#F7EFC6;color:#0C1A33;font-weight:700;font-size:14px;border:0;flex:none}
+.ver-album svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.hay-nuevas{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;min-height:50px;padding:0 24px;border:0;border-radius:999px;background:#F7EFC6;color:#0C1A33;font-weight:700;font-size:16px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .te-quedan{position:absolute;left:24px;right:24px;top:36%;z-index:9;margin:0 auto;max-width:330px;padding:24px 22px 20px;border-radius:22px;text-align:center;
   background:#F7EFC6;color:#0C1A33;box-shadow:0 30px 70px -20px rgba(0,0,0,.85);animation:vuelveIn .6s cubic-bezier(.2,.9,.3,1.25) both}
 .te-quedan small{display:block;font-size:16px;font-weight:600}
@@ -2112,7 +2115,7 @@ async function vTarjetas(codigo){
       <p class="ped-t">Sacá tus fotos<br>de la fiesta</p>
       <div class="qr-t"></div>
       <p class="ins-t">Escaneá con la cámara · Sin instalar nada<br>
-        Nadie las ve hasta el revelado</p>
+        ${enVivo(m)?'Aparecen en el momento en el álbum':'Nadie las ve hasta el revelado'}</p>
       <div class="cod-t">${esc(codigo)}</div>
     </div>`;
 
@@ -2240,7 +2243,7 @@ function vPedirNombre(m){
     <div class="abajo">
       <div class="promesa">
         <b>Es una cámara descartable: tenés <em>${cupo} fotos</em>, nada más.</b>
-        <span>No es para llenar el rollo. Nadie ve ninguna —ni vos— hasta que se revele.</span>
+        <span>${enVivo(m)?'Cada foto aparece en el momento en el álbum de la fiesta: la ven todos los invitados.':'No es para llenar el rollo. Nadie ve ninguna —ni vos— hasta que se revele.'}</span>
       </div>
       <div class="campo"><label for="nombreG">Tu nombre</label>
         <input id="nombreG" type="text" maxlength="26" placeholder="Como querés que aparezca"></div>
@@ -2251,8 +2254,8 @@ function vPedirNombre(m){
       <details class="aviso-datos" id="avisoDatos">
         <summary>Qué pasa con tus fotos y tu nombre</summary>
         <div class="cuerpo">
-          <p>Tus fotos quedan en el álbum de <b>esta</b> fiesta, y se ven recién cuando
-          el organizador revela el rollo. Tu nombre va al pie de las tuyas. No las
+          <p>Tus fotos quedan en el álbum de <b>esta</b> fiesta${enVivo(m)?', y las ven en el momento los invitados y quien tenga el link':`, y se ven recién cuando
+          el organizador revela el rollo`}. Tu nombre va al pie de las tuyas. No las
           usamos para nada más: no las publicamos, no las vendemos y no hay publicidad.</p>
           <p>Se borran solas a los <b>90 días</b> de la fecha de la fiesta. Sacar fotos es
           <b>voluntario</b>: si no sacás ninguna, no pasa nada.</p>
@@ -2313,6 +2316,14 @@ let pausado=false, vieneDePausa=false;
 /* El cuarto oscuro se ve UNA vez por rollo. Esto lo pide de nuevo a mano,
    que es lo que usa el botón "Ver cómo se revela" de la demostración. */
 let forzarRevelado=false;
+/* ── EL ÁLBUM EN VIVO ──
+   "Que se vean a medida que las sacan": el rollo está revelado PERO su hora
+   de revelado todavía no llegó. Hasta esa hora la cámara sigue y el álbum está
+   abierto; después queda solo el álbum. No necesita ninguna columna nueva.
+   Por eso "Revelar ahora" tiene que borrar la hora: si la deja, es en vivo. */
+const enVivo=e=>!!(e&&e.revelado&&!e.cerrado&&e.revela_en&&new Date(e.revela_en)>new Date());
+/* ?ver=1: el link para mirar sin sacar (la familia, el que no fue) */
+const SOLO_VER=/(?:^|[?&])ver=1(?:&|$)/.test(location.search);
 /* ── el que ya entró no necesita señal para seguir sacando ──
    Cerró el navegador, volvió en el peor momento del wifi y veía "No pude
    conectar". Se guarda cómo estaba SU rollo: si la base no contesta enseguida
@@ -2321,7 +2332,7 @@ const K_REC=c=>'ce:fiesta-rollo:'+c;
 function recordar(m,token,e){
   if(HAY_DEMO) return;
   try{
-    if(!e||e.revelado||e.cerrado) return localStorage.removeItem(K_REC(m.codigo));
+    if(!e||(e.revelado&&!enVivo(e))||e.cerrado) return localStorage.removeItem(K_REC(m.codigo));
     localStorage.setItem(K_REC(m.codigo),JSON.stringify({m,token,e,ts:Date.now()}));
   }catch(_){}
 }
@@ -2339,7 +2350,7 @@ async function consultarEstado(m,guardado){
     const estado=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:guardado.token,p_nombre:guardado.nombre});
     clearTimeout(reloj);
     if(estado&&enCamino) estado.disparos=(Number(estado.disparos)||0)+enCamino;
-    if(usada&&estado&&!estado.revelado&&!estado.cerrado) return;     // ya está sacando: no se le redibuja la cámara
+    if(usada&&estado&&(!estado.revelado||(enVivo(estado)&&!app.querySelector('.grilla')))&&!estado.cerrado) return;     // ya está sacando: no se le redibuja la cámara
     recordar(m,guardado.token,estado);
     rutear(m,guardado,estado);
   }catch(e){
@@ -2368,13 +2379,15 @@ const TITULO=document.title;
 function rutear(m,guardado,estado){
   document.title=TITULO;                       // la cámara y la pausa ponen "Te quedan 22 fotos"
   if(!estado) return vSinSenal(m,guardado);
-  if(estado.revelado) return vAlbum(m,guardado);
+  const vivo=enVivo(estado);
+  if(estado.revelado&&!vivo) return vAlbum(m,guardado);
   if(estado.cerrado)  return vCerrado(m,guardado,estado);
   /* Si cupo viniera vacío, "0 >= null" da verdadero en JavaScript y al
      invitado le aparecía "ya sacaste tus  fotos" sin haber sacado ninguna:
      la cámara no se abría nunca. */
   const cupo=cupoDe(estado), hechos=Number(estado.disparos)||0;
   const est={...estado, cupo, disparos:hechos};
+  if(vivo&&(hechos>=cupo||guardado.terminado)) return vAlbum(m,guardado,est);
   if(hechos>=cupo) return vEsperando(m,guardado,est);
   /* "Ya terminé": el invitado dio su rollo por cerrado sin gastar las que
      le sobran. Va DESPUÉS de revelado y cerrado —esos dos mandan siempre—
@@ -2420,7 +2433,7 @@ const linkDelRollo=m=>'https://clicketerno.com.ar/rollo?e='+encodeURIComponent(m
 const horaLinda=iso=>{ try{ return new Date(iso).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).replace(/,? (\d\d:\d\d)/,' a las $1'); }catch(e){ return ''; } };
 function avisameHTML(m,estado){
   if(HAY_DEMO) return '';
-  const h=estado&&estado.revela_en, falta=h&&new Date(h)>new Date();
+  const h=estado&&estado.revela_en, falta=h&&!enVivo(estado)&&new Date(h)>new Date();
   const wa='https://wa.me/?text='+encodeURIComponent(`🎞️ Las fotos de ${m.nombre}${falta?' se revelan el '+horaLinda(h):''}. Se ven acá, desde este mismo teléfono:\n\n${linkDelRollo(m)}`);
   return `<div class="avisame">${falta?`<p>Se revelan el <b>${esc(horaLinda(h))}</b></p>
     <button class="oro-btn" id="agendar">Que mi teléfono me avise</button>`:''}
@@ -2448,7 +2461,7 @@ function vPausa(m,guardado,estado){
   /* El sondeo la vuelve a llamar cada quince segundos. Redibujar acá sería
      pisarle la pantalla al invitado sin que nada haya cambiado: lo que
      cambia —el cierre y el revelado— ya lo atajó rutear() más arriba. */
-  if(app.querySelector('#pausa')) return;
+  { const ya=app.querySelector('#pausa'); if(ya&&!!app.querySelector('#verAlbum')===enVivo(estado)) return; }
   detenerPoll(); vistaViva=true;
   const quedan=Math.max(0,cupoDe(estado)-(Number(estado.disparos)||0));
   if(!HAY_DEMO&&quedan) document.title=`${quedan===1?'Te queda 1 foto':`Te quedan ${quedan} fotos`} · ${m.nombre}`;
@@ -2461,6 +2474,7 @@ function vPausa(m,guardado,estado){
     <p class="info">Las que sacaste ya están guardadas. Podés cerrar el navegador y volver cuando
       quieras, toda la noche: escaneá otra vez el código de la mesa y seguís donde estabas.</p>
     <button class="oro-btn" id="seguir" style="max-width:280px;margin:26px auto 0">Seguir sacando fotos</button>
+    ${enVivo(estado)?'<button class="hilo-btn" id="verAlbum" style="max-width:280px;margin:14px auto 0">Ver las fotos de la fiesta</button>':''}
     <button class="hilo-btn" id="termine" style="max-width:280px;margin:14px auto 0">Ya terminé, no saco más</button>
     <p class="info" style="font-size:12px;margin-top:10px">Las que no uses quedan sin gastar, y se puede cambiar de idea.</p>
     ${avisameHTML(m,estado)}
@@ -2470,6 +2484,7 @@ function vPausa(m,guardado,estado){
      base a propósito —es de esta persona, no de la fiesta— y se puede
      deshacer desde la pantalla siguiente. */
   avisameListo(m,estado); alMirar=()=>consultarEstado(m,guardado);
+  const bAl=app.querySelector('#verAlbum'); if(bAl) bAl.onclick=()=>{ pausado=false; vAlbum(m,guardado,estado); };
   app.querySelector('#termine').onclick=()=>{
     guardado.terminado=true; guardarRollo(m.codigo,guardado);
     consultarEstado(m,guardado);
@@ -2494,6 +2509,16 @@ function vCerrado(m,guardado,estado){
   /* Sin esto el invitado se quedaba acá para siempre: el revelado llegaba
      y él seguía mirando el cartel de cerrado. */
   if(guardado){ cadaTanto(()=>consultarEstado(m,guardado),15000); alMirar=()=>consultarEstado(m,guardado); }
+}
+
+/* el link de las fotos, abierto antes de que haya algo para mostrar */
+function vTodavia(m){
+  detenerPoll(); vistaViva=true;
+  app.innerHTML=`<div class="centro"><p class="espaciado">${esc(m.nombre)}</p>
+    <h1 class="ital" style="font-size:28px;margin-top:12px">Acá van a estar las fotos</h1>
+    <p class="info">${m.revela_en?`Se revelan el <b>${esc(horaLinda(m.revela_en))}</b>. Guardá este link: si dejás la página abierta, aparecen solas.`:'Todavía no se revelaron. Guardá este link: aparecen acá mismo.'}</p></div>`;
+  const otra=async()=>{ if(document.hidden) return; try{ const n=await eventoPorCodigo(codigo,'codigo,nombre,tono,camara,cerrado,portada,cupo_fotos,fecha'); if(n&&(n.revelado||(n.revela_en&&new Date(n.revela_en)<=new Date()))) arranqueInvitado(); }catch(_){} };
+  cadaTanto(otra,20000); alMirar=otra;
 }
 
 /* el organizador puede volver a ocultar las fotos desde Ajustes */
@@ -2577,7 +2602,7 @@ function olvidarVigilia(){
 
 async function vCamara(m,guardado,estado){
   detenerPoll(); olvidarVigilia(); vistaViva=true;
-  const {token}=guardado;
+  const {token}=guardado, vivo=enVivo(estado);
   app.innerHTML=`
   <div class="camara">
     <div class="lente">
@@ -2597,6 +2622,7 @@ async function vCamara(m,guardado,estado){
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <span class="nombre-ev">${esc(m.nombre)}</span>
+      ${vivo?`<button class="ver-album" id="verAlbum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l4-4 4 4 3-3 5 5"/></svg>Fotos</button>`:''}
       <button class="girar luz" id="luz" aria-label="Flash" aria-pressed="false" hidden>
         <svg viewBox="0 0 24 24"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" stroke-linejoin="round"/></svg>
       </button>
@@ -2750,6 +2776,8 @@ async function vCamara(m,guardado,estado){
     detenerCamara(); olvidarVigilia();
     vPausa(m,guardado,{...estado, disparos:cupoDe(estado)-restantes});
   };
+  { const bAl=app.querySelector('#verAlbum'); if(bAl) bAl.onclick=()=>{ if(disparando) return;
+      detenerCamara(); olvidarVigilia(); vAlbum(m,guardado,{...estado,cupo:cupoDe(estado),disparos:cupoDe(estado)-restantes}); }; }
   const altNativa=app.querySelector('#altNativa');
   let restantes=cupoDe(estado)-(Number(estado.disparos)||0);
   /* ¿el teléfono nos dejó prender la cámara? Si no, el botón grande abre la
@@ -2877,7 +2905,7 @@ async function vCamara(m,guardado,estado){
        foto que más importa —la última— tapa justo el aviso, y el aviso
        recién aparece tres segundos después, cuando ya disparó otra vez. */
     if(reciente){
-      if(restantes<=0)  return 'Esa fue la última. Ahora a esperar el revelado.';
+      if(restantes<=0)  return vivo?'Esa fue la última. Ya están todas en el álbum.':'Esa fue la última. Ahora a esperar el revelado.';
       if(restantes===1) return 'Salió. Te queda 1: la última.';
       if(restantes<=3)  return `Salió. Te quedan ${restantes}, guardalas para lo mejor.`;
       return `Salió. Te quedan ${restantes}.`;
@@ -2885,8 +2913,8 @@ async function vCamara(m,guardado,estado){
     if(restantes<=0)        return 'Rollo completo.';
     if(restantes===1)       return 'Última foto. Elegí bien.';
     if(restantes<=3)        return `Te quedan ${restantes}. Guardalas para lo mejor.`;
-    if(restantes===cupoTotal) return 'Sacá la primera. Nadie la ve hasta el revelado, ni vos.';
-    return 'Una vez que sale, sale: sin repetir y sin verla todavía.';
+    if(restantes===cupoTotal) return vivo?'Sacá la primera: aparece en el álbum de la fiesta.':'Sacá la primera. Nadie la ve hasta el revelado, ni vos.';
+    return vivo?'Cada foto va al álbum de la fiesta: la ven todos.':'Una vez que sale, sale: sin repetir y sin verla todavía.';
   }
   let avisoReciente=null;
   function pintarContador(reciente){
@@ -3071,7 +3099,7 @@ async function vCamara(m,guardado,estado){
     try{
       const antes=restantes, quieta=!(await sinReservar(token));
       const e=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:guardado.nombre});
-      if(e&&(e.revelado||e.cerrado)&&btnDisparo.isConnected&&!disparando){ detenerCamara(); olvidarVigilia(); return rutear(m,guardado,e); }
+      if(e&&((e.revelado&&!enVivo(e))||e.cerrado||enVivo(e)!==vivo)&&btnDisparo.isConnected&&!disparando){ detenerCamara(); olvidarVigilia(); return rutear(m,guardado,e); }
       /* Al volver con mala señal, una foto anotada cuya respuesta se perdió se
          contaba dos veces: sin nada en camino, manda la base. */
       const deVerdad=Math.max(0,cupoDe(e||{})-(Number(e&&e.disparos)||0));
@@ -3523,7 +3551,7 @@ async function vRollo(codigo){
      mira si le gustó cómo quedó. */
   tono(m.tono);
   const revelado=!!m.revelado || (m.revela_en && new Date(m.revela_en)<=new Date());
-  const enlace=enlaceDelRollo(codigo,revelado);
+  const vivoOrg=enVivo(m), enlace=enlaceDelRollo(codigo,revelado&&!vivoOrg);
 
   if(!m.camara){
     app.innerHTML=`
@@ -3544,8 +3572,14 @@ async function vRollo(codigo){
   }
 
   /* qué le decimos que haga, según el momento */
-  const momento = m.cerrado ? 'cerrado' : (revelado ? 'revelado' : 'abierto');
+  const momento = m.cerrado ? 'cerrado' : (vivoOrg ? 'vivo' : revelado ? 'revelado' : 'abierto');
   const textos={
+    vivo:{
+      pill:'Álbum en vivo', clase:'vivo',
+      titulo:'Mostrá este código en la fiesta',
+      bajada:'Lo escanean, sacan fotos y las van viendo todos en el momento.',
+      pie:''
+    },
     abierto:{
       pill:'Sacando fotos', clase:'vivo',
       titulo:'Mostrá este código en la fiesta',
@@ -3575,7 +3609,7 @@ async function vRollo(codigo){
 
     <div class="qr-caja"><div class="qr" id="qr"></div></div>
 
-    <button class="oro-btn" id="compartir">${revelado?'Compartir el álbum':'Compartir el código'}</button>
+    <button class="oro-btn" id="compartir">${revelado&&!vivoOrg?'Compartir el álbum':'Compartir el código'}</button>
     <button class="link-abajo" id="copiarLink">o copiar el link</button>
     <button class="link-abajo" data-ir="tarjetas/${codigo}">o imprimir las tarjetas para las mesas</button>
 
@@ -3630,7 +3664,7 @@ async function vRollo(codigo){
      guardado): el álbum se abre en el mismo sitio donde estamos. */
   const bA=$('#verAlbum');
   if(bA) bA.onclick=()=>{ if(HAY_DEMO) return vAlbum(m,{token:'demo',nombre:'Vos'});
-                          location.href=enlace; };
+                          location.href=vivoOrg?enlace+'&ver=1':enlace; };
   const bT=$('#bajarTodas'); if(bT) bT.onclick=()=>bajarTodas(m,bT);
 
   SB.rpc('ce_camara_stats',{p_codigo:codigo}).then(st=>{
@@ -3644,7 +3678,7 @@ async function vRollo(codigo){
   if(bR) bR.onclick=async()=>{
     bR.disabled=true; bR.textContent='Revelando…';
     try{
-      await SB.editar('ce_eventos',`codigo=eq.${encodeURIComponent(codigo)}`,{revelado:true},claveDe(codigo));
+      await SB.editar('ce_eventos',`codigo=eq.${encodeURIComponent(codigo)}`,{revelado:true,revela_en:null},claveDe(codigo));
       vRollo(codigo);
     }catch(e){ bR.disabled=false; bR.textContent='Revelar el rollo'; avisar('No se pudo: '+(e.message||e)); }
   };
@@ -4080,11 +4114,13 @@ function cuartoOscuro(m, fotos, mapa, alApagarse, datos){
   });
 }
 
-/* ── el álbum, una vez revelado ── */
-async function vAlbum(m,guardado){
+/* ── el álbum, una vez revelado (o en vivo: ahí llega también el estado) ── */
+let verTodas=true;
+async function vAlbum(m,guardado,estado){
+  const vivo=enVivo(estado), quedan=vivo&&guardado&&!guardado.mira?Math.max(0,cupoDe(estado)-(Number(estado.disparos)||0)):0;
   const token=(guardado&&guardado.token)||guardado;
   detenerPoll(); olvidarVigilia(); detenerCamara();
-  app.innerHTML=`<div class="centro">${ESTRELLA}<p class="espaciado" style="margin-top:16px">Se reveló el rollo</p>
+  app.innerHTML=`<div class="centro">${ESTRELLA}<p class="espaciado" style="margin-top:16px">${vivo?'El álbum, en vivo':'Se reveló el rollo'}</p>
     <h1 class="ital" style="font-size:clamp(26px,7vw,32px);margin-top:8px">${esc(m.nombre)}</h1></div>`;
   let datos;
   try{ datos=await SB.rpc('ce_album_de',{p_codigo:m.codigo,p_token:token}); }
@@ -4093,7 +4129,7 @@ async function vAlbum(m,guardado){
   /* El organizador puede volver a ocultarlo justo entre que preguntamos el
      estado y que pedimos el álbum. */
   if(!datos||datos.revelado===false) return vGuardado(m,guardado&&guardado.token&&!guardado.mira?guardado:null);
-  if(!HAY_DEMO){ document.title='¡Ya están las fotos! · '+m.nombre; try{ if(!guarda.leer(`ce:revelado:${m.codigo}`)&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([120,80,240]); }catch(_){} }
+  if(vivo) document.title='Las fotos, en vivo · '+m.nombre; else if(!HAY_DEMO){ document.title='¡Ya están las fotos! · '+m.nombre; try{ if(!guarda.leer(`ce:revelado:${m.codigo}`)&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([120,80,240]); }catch(_){} }
   const mias=Array.isArray(datos.mias)?datos.mias:[];
   const todas=Array.isArray(datos.todas)?datos.todas:[];
   /* ce_album_de trae las 400 últimas; el resto se pide al ir bajando. */
@@ -4108,13 +4144,14 @@ async function vAlbum(m,guardado){
   const pintarAlbum=()=>{
   vistaViva=true;
   app.innerHTML=`
-  <div class="cab"><img src="/iconos/logo-blanco.svg" alt="Click Eterno"><p class="espaciado">Se reveló el rollo</p>
+  <div class="cab"><img src="/iconos/logo-blanco.svg" alt="Click Eterno"><p class="espaciado">${vivo?'El álbum, en vivo':'Se reveló el rollo'}</p>
     <h1>${esc(m.nombre)}</h1>
-    ${enBandeja.length&&!quieteQuieto?`<button class="hilo-btn" id="verRevelado"
+    ${enBandeja.length&&!quieteQuieto&&!vivo?`<button class="hilo-btn" id="verRevelado"
       style="width:auto;margin:14px auto 0;padding:11px 20px;font-size:11px">${HAY_DEMO?'Ver cómo se revela':'Ver el revelado otra vez'}</button>`:''}</div>
   <div class="wrap">
     <p style="text-align:center;color:var(--suave);font-size:13.5px;margin-top:6px">
-      ${esc(datos.total_fotos!=null?datos.total_fotos:todas.length)} fotos de ${esc(datos.total_invitados!=null?datos.total_invitados:'?')} invitados esta noche</p>
+      ${(n=>esc(n)+(Number(n)===1?' foto':' fotos'))(datos.total_fotos!=null?datos.total_fotos:todas.length)} de ${(n=>esc(n)+(Number(n)===1?' invitado':' invitados'))(datos.total_invitados!=null?datos.total_invitados:'?')}${vivo?' hasta ahora':' esta noche'}</p>
+    ${quedan?`<button class="oro-btn" id="seguirSacando" style="display:block;max-width:300px;margin:16px auto 4px">Seguir sacando · te ${quedan===1?'queda':'quedan'} ${quedan}</button>`:''}
     <div class="tabs" role="tablist">
       <button data-t="mias" aria-pressed="true">Tus fotos</button>
       <button data-t="todas" aria-pressed="false">Álbum completo</button>
@@ -4132,7 +4169,7 @@ async function vAlbum(m,guardado){
      lo que se vende, y el revelado queda a un toque de distancia con su
      propio botón. En un rollo de verdad no cambia nada: ahí el cuarto
      oscuro es el momento y se ve una vez, la primera. */
-  if(enBandeja.length && !quieteQuieto
+  if(enBandeja.length && !quieteQuieto && !vivo
      && (forzarRevelado || (!guarda.leer(kVisto) && !HAY_DEMO))){
     forzarRevelado=false;
     guarda.escribir(kVisto,'1');
@@ -4314,6 +4351,29 @@ async function vAlbum(m,guardado){
     if(!esMias&&!todasCargadas){ todasCargadas=true;
       await pintarGrilla(gTodas, todas, hayMas?masDelAlbum:null, Number(datos.total_fotos)||todas.length); }
   });
+  if(vivo){
+    const b=app.querySelector('#seguirSacando');
+    if(b) b.onclick=()=>{ pausado=false; vieneDePausa=true; if(guardado.terminado){ guardado.terminado=false; guardarRollo(m.codigo,guardado); } detenerPoll(); consultarEstado(m,guardado); };
+    /* ¿entró alguna nueva? Se pregunta por UNA foto, no por el álbum entero, y
+       no se le mueve la pantalla al que está mirando: se le ofrece. */
+    const ultima=todas[0]&&todas[0].id, cab=app.querySelector('.cab');
+    const mirar=async()=>{
+      if(document.hidden||!cab.isConnected) return;
+      try{
+        /* si lo cerraron, lo ocultaron o pasó la hora, a donde corresponda */
+        if(!enVivo(estado)) return arranqueInvitado();
+        if(!guardado.mira){ const e=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:guardado.nombre}); if(!cab.isConnected) return;
+          if(e&&!enVivo(e)&&!document.querySelector('.visorf')) return rutear(m,guardado,e); }
+        const n=await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:0,p_cuanto:1});
+        if(!n||!n[0]||n[0].id===ultima||!cab.isConnected||app.querySelector('#hayNuevas')) return;
+        const x=document.createElement('button'); x.id='hayNuevas'; x.className='hay-nuevas'; x.textContent='Hay fotos nuevas · Ver';
+        x.onclick=()=>{ scrollTo(0,0); verTodas=true; vAlbum(m,guardado,estado); }; app.appendChild(x);
+      }catch(_){}
+    };
+    cadaTanto(mirar,20000); alMirar=mirar;
+    /* en vivo lo que se viene a ver es la fiesta, no lo propio */
+    if(!guardado.mira&&(verTodas||!mias.length)){ verTodas=false; app.querySelector('.tabs [data-t="todas"]').click(); }
+  }
   /* el que no sacó desde este teléfono no tiene "Tus fotos" */
   if(guardado&&guardado.mira&&!mias.length){ app.querySelector('.tabs').hidden=true; app.querySelector('.tabs').style.display='none'; app.querySelector('.tabs [data-t="todas"]').click(); }
   /* después de enganchar las pestañas: con la red lenta, "Álbum completo" no
@@ -4348,9 +4408,13 @@ async function arranqueInvitado(){
   /* es el código del muro de la fiesta: lo llevamos ahí, no a un cartel sin salida */
   if(!m.camara) return location.replace('/muro#subir/'+encodeURIComponent(m.codigo||codigo));
   const guardado=leerRollo(codigo);
+  if(SOLO_VER){
+    if(m.revelado||(m.revela_en&&new Date(m.revela_en)<=new Date())) return vAlbum(m,guardado||{token:'mira-'+nuevoId(),nombre:'',mira:true},enVivo(m)?{...m,disparos:cupoDe(m)}:null);
+    return vTodavia(m);
+  }
   /* llegó por el link cuando ya se reveló (otro teléfono, o no estuvo en la
      fiesta): no hay cámara que agarrar, va derecho al álbum */
-  if(!guardado&&!HAY_DEMO&&(m.revelado||(m.revela_en&&new Date(m.revela_en)<=new Date()))) return vAlbum(m,{token:'mira-'+nuevoId(),nombre:'',mira:true});
+  if(!guardado&&!HAY_DEMO&&!enVivo(m)&&(m.revelado||(m.revela_en&&new Date(m.revela_en)<=new Date()))) return vAlbum(m,{token:'mira-'+nuevoId(),nombre:'',mira:true});
   if(!guardado) return vPedirNombre(m);
   await consultarEstado(m,guardado);
 }
