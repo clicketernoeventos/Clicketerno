@@ -100,6 +100,13 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   const e = await telefono(br); await e.goto(B + '/panel.html#entrar/' + R.codigo + '/' + vieja); await hasta(e, '.error'); af(/ya no sirve/.test(await txt(e)), 'el link viejo lo explica');
   base.caida = true; await p.goto(B + '/panel.html?x#fiestas'); await hasta(p, '#otra'); af(/No hay señal/.test(await txt(p)), 'sin señal lo dice y deja reintentar'); base.caida = false; await p.click('#otra'); await hasta(p, '.fiesta'); af(true, 'y al volver la señal, carga');
 
+  console.log('\nEL NOMBRE, UNA VEZ PARA LOS DOS');
+  { const par = [R.codigo, M.codigo], de = () => base.ev.filter((x) => par.includes(x.codigo)).map((x) => x.nombre); for (const x of par) { const v = base.ev.find((y) => y.codigo === x); v.nombre = 'XV 2'; v.fecha = dia(1); base.claves[x] = 'NOM777'; }
+    const n = await telefono(br); await n.goto(`${B}/panel.html#entrar/${par.join('+')}/NOM777`); await hasta(n, 'a[href^="#nombre/"]'); await n.click('a[href^="#nombre/"]'); await hasta(n, '#nom'); await mirar(n, 'nombre');
+    let corta = true; await n.route('**/rest/v1/ce_eventos*', (r) => corta && r.request().method() === 'PATCH' && r.request().url().includes(M.codigo) && /Delfina/.test(r.request().postData()) ? r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"no"}' }) : r.fallback());
+    await n.fill('#nom', 'Los 15 de Delfina'); await n.click('#si'); await hasta(n, '#err:not([hidden])'); af(de().every((x) => x === 'XV 2'), 'si falla en uno, no queda a medias', de().join());
+    corta = false; await n.click('#si'); await hasta(n, '.tarj'); af(de().every((x) => x === 'Los 15 de Delfina') && (await n.$$('.tarj h2')).length >= 2, 'cambia en el rollo y en el muro, y siguen juntos', de().join()); await mirar(n, 'fiesta con nombre nuevo'); await n.close(); }
+
   console.log('\nEL INVITADO');
   const i = await telefono(br); await i.goto(B + '/rollo.html'); await hasta(i, '#irEvento'); af(!(await i.$('#crear')), 'la portada del rollo es para el invitado'); await mirar(i, 'portada rollo');
   await i.goto(B + '/muro.html'); await hasta(i, '#codInv'); af(!/due[ñn]o|Panel del/.test(await txt(i)), 'la del muro también'); await i.waitForTimeout(900); await mirar(i, 'portada muro');

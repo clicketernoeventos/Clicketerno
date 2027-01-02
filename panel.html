@@ -464,6 +464,7 @@ async function vFiesta(codigo){
     <h1>${esc(g.nombre)}</h1><p class="sub">${esc(linda(g.fecha))}${g.fecha?' · '+cuando(g.fecha):''}</p>
     ${nueva?`<section class="acceso"><h2>Lista. Falta avisarle</h2><p>Mandale el acceso a quien contrató, para que maneje su fiesta desde el teléfono.</p>
       <a class="btn" href="#acceso/${esc(codigo)}">Mandar el acceso</a></section>`:''}
+    <p class="sub" style="margin:-8px 0 10px"><a style="display:inline-block;padding:13px 0;color:inherit" href="#nombre/${esc(codigo)}">Cambiar el nombre</a></p>
     ${g.evs.map(tarj).join('')}
     ${maestra?`<div class="tarj" style="padding-top:8px"><a class="fila" style="border:0" href="#acceso/${esc(codigo)}">${ico('llave')}<span><b>Acceso del cliente</b><small>El link para que maneje su fiesta</small></span></a>
       ${g.evs.map(e=>fila('tacho','Borrar '+(g.evs.length>1?(esRollo(e)?'el rollo':'el muro'):'la fiesta'),'Con todas sus fotos',`muro#evento/${e.codigo}/borrar`)).join('')}</div>`:OTRA}`;
@@ -523,6 +524,29 @@ async function vQR(codigo){
     await (libQR=libQR||new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/lib/qrcode.min.js'; s.onload=ok; s.onerror=()=>{ libQR=null; no(new Error('qr')); }; document.head.appendChild(s); }));
     const n=$('#qr'); if(n&&!n.firstChild) new QRCode(n,{text:url,width:580,height:580,colorDark:'#0C1A33',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   }catch(x){ const n=$('#qr'); if(n) n.textContent='No pude dibujar el QR. Usá los botones de abajo.'; }
+}
+
+/* ══════════ el nombre ══════════
+   Va en el rollo y en el muro a la vez: si queda distinto en uno, el panel los
+   muestra como dos fiestas separadas (ver agrupar). */
+async function vNombre(codigo){
+  const g=await fiestaDe(codigo); if(!g) return ir('#fiestas');
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>El nombre de la fiesta</h1>
+    <p class="sub">Es lo que ven los invitados${g.evs.length>1?', en el rollo y en el muro':''}. Los QR y los links siguen siendo los mismos.</p>
+    <form id="fn" novalidate><div class="campo"><label for="nom">Nombre</label><input id="nom" type="text" maxlength="34" autocomplete="off" placeholder="Los 15 de Delfina" value="${esc(g.nombre)}"></div>
+    <p class="error" id="err" role="alert" hidden></p><button class="btn" id="si">Guardar</button></form>`;
+  conCab('#f/'+codigo);
+  $('#fn').onsubmit=async x=>{
+    x.preventDefault(); const n=$('#nom').value.trim().replace(/\s+/g,' '), err=t=>{ const e=$('#err'); if(e){ e.textContent=t; e.hidden=false; } };
+    if(!n) return err('Falta el nombre de la fiesta.');
+    const listo=ocupado($('#si'),'Guardando…');
+    try{ for(const e of g.evs){ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(e.codigo)}`,{metodo:'PATCH',cuerpo:{nombre:n},clave:claveDe(e.codigo),veces:3}); }
+      cache=null; aviso('Nombre guardado'); ir('#f/'+codigo); }
+    catch(y){ listo();
+      /* mitad y mitad no: todos vuelven al de antes */
+      for(const e of g.evs) await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(e.codigo)}`,{metodo:'PATCH',cuerpo:{nombre:e.nombre},clave:claveDe(e.codigo),veces:3}).catch(()=>{});
+      cache=null; err(enCastellano(y)); }
+  };
 }
 
 /* ══════════ que se vean a medida que las sacan ══════════ */
@@ -626,7 +650,7 @@ async function pintar(){
   try{
     await eventos(); if(yo!==turno) return;
     const cod=decodeURIComponent(a||'');
-    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='envivo'?vEnVivo(cod):v==='link'?vLinkFotos(cod):v==='acceso'?vAcceso(cod):vFiestas());
+    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='envivo'?vEnVivo(cod):v==='link'?vLinkFotos(cod):v==='nombre'?vNombre(cod):v==='acceso'?vAcceso(cod):vFiestas());
   }catch(e){
     console.error('panel',e); if(yo!==turno) return;
     app.innerHTML=`${cab()}<h1>No cargó</h1><p class="sub">${esc(enCastellano(e))}</p><button class="btn" id="otra">Probar otra vez</button>`;
