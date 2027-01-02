@@ -616,6 +616,7 @@ input[type=date]:focus,input[type=datetime-local]:focus{outline:none;border-colo
 
 /* ── espera / revelado ── */
 .rollo-icono{width:100%;max-width:150px;margin:0 auto}
+.avisame{max-width:300px;margin:24px auto 0;display:grid;gap:12px}.avisame p{color:#fff;font-size:16px;line-height:1.4}.avisame p b{display:block;font-size:19px}.avisame .hilo-btn{display:block;text-align:center;text-decoration:none}
 .cuenta-rev{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:clamp(30px,9vw,42px);margin:18px 0 4px;color:var(--oro)}
 
 /* ── EL SHOW DEL REVELADO (02/01/2027, pedido del dueño: "más dopamínico, un
@@ -2195,7 +2196,11 @@ function avisar(msg){
 }
 
 let relojes=[];
-const detenerPoll=()=>{ relojes.forEach(clearInterval); relojes=[]; };
+const detenerPoll=()=>{ relojes.forEach(clearInterval); relojes=[]; alMirar=null; };
+/* Con la pestaña atrás los relojes casi no corren: al volver a mirarla se
+   pregunta en el acto, y si ya se reveló arranca el show sin esperar. */
+let alMirar=null;
+addEventListener('visibilitychange',()=>{ if(!document.hidden&&alMirar) alMirar(); });   // en window: sube desde document
 const cadaTanto=(fn,ms)=>{ relojes.push(setInterval(fn,ms)); };
 
 /* ── paso 1: nombre ── */
@@ -2344,7 +2349,7 @@ function rutear(m,guardado,estado){
   document.title=TITULO;                       // la cámara y la pausa ponen "Te quedan 22 fotos"
   if(!estado) return vSinSenal(m,guardado);
   if(estado.revelado) return vAlbum(m,guardado);
-  if(estado.cerrado)  return vCerrado(m,guardado);
+  if(estado.cerrado)  return vCerrado(m,guardado,estado);
   /* Si cupo viniera vacío, "0 >= null" da verdadero en JavaScript y al
      invitado le aparecía "ya sacaste tus  fotos" sin haber sacado ninguna:
      la cámara no se abría nunca. */
@@ -2387,6 +2392,37 @@ function rolloGrilla(cupo,hechos){
   }
   return `<div class="rollo-grilla" aria-hidden="true" style="--cols:${cols}">${h}</div>`;
 }
+/* ── que se entere de que ya están, sin pedirle ni mail ni teléfono ──
+   Un aviso con la página CERRADA no se puede mandar sin instalar una app. Lo
+   que sí: que su propio teléfono se lo recuerde (calendario, con el link), o
+   que se mande el link a sí mismo por WhatsApp. No se guarda ningún dato. */
+const linkDelRollo=m=>'https://clicketerno.com.ar/rollo?e='+encodeURIComponent(m.codigo);
+const horaLinda=iso=>{ try{ return new Date(iso).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).replace(/,? (\d\d:\d\d)/,' a las $1'); }catch(e){ return ''; } };
+function avisameHTML(m,estado){
+  if(HAY_DEMO) return '';
+  const h=estado&&estado.revela_en, falta=h&&new Date(h)>new Date();
+  const wa='https://wa.me/?text='+encodeURIComponent(`🎞️ Las fotos de ${m.nombre}${falta?' se revelan el '+horaLinda(h):''}. Se ven acá, desde este mismo teléfono:\n\n${linkDelRollo(m)}`);
+  return `<div class="avisame">${falta?`<p>Se revelan el <b>${esc(horaLinda(h))}</b></p>
+    <button class="oro-btn" id="agendar">Que mi teléfono me avise</button>`:''}
+    <a class="hilo-btn" id="guardarLink" target="_blank" rel="noopener" href="${esc(wa)}">Guardarme el link por WhatsApp</a></div>`;
+}
+function avisameListo(m,estado){
+  const b=app.querySelector('#agendar'); if(!b) return;
+  b.onclick=()=>{
+    const z=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''), ini=new Date(estado.revela_en), fin=new Date(+ini+30*60000);
+    const titulo=`🎞️ ¡Ya están las fotos de ${m.nombre}!`, link=linkDelRollo(m);
+    if(/Android/i.test(navigator.userAgent)){
+      window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(titulo)+`&dates=${z(ini)}/${z(fin)}&details=`+encodeURIComponent('Entrá a verlas: '+link),'_blank','noopener'); return;
+    }
+    const t=x=>String(x).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,' ');
+    const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Click Eterno//Rollo//ES','BEGIN:VEVENT',`UID:${m.codigo}@clicketerno.com.ar`,`DTSTAMP:${z(new Date())}`,
+      `DTSTART:${z(ini)}`,`DTEND:${z(fin)}`,`SUMMARY:${t(titulo)}`,`DESCRIPTION:${t('Entrá a verlas: '+link)}`,`URL:${link}`,
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${t(titulo)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='fotos-de-la-fiesta.ics';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  };
+}
+
 function vPausa(m,guardado,estado){
   detenerCamara(); olvidarVigilia();
   /* El sondeo la vuelve a llamar cada quince segundos. Redibujar acá sería
@@ -2407,11 +2443,13 @@ function vPausa(m,guardado,estado){
     <button class="oro-btn" id="seguir" style="max-width:280px;margin:26px auto 0">Seguir sacando fotos</button>
     <button class="hilo-btn" id="termine" style="max-width:280px;margin:14px auto 0">Ya terminé, no saco más</button>
     <p class="info" style="font-size:12px;margin-top:10px">Las que no uses quedan sin gastar, y se puede cambiar de idea.</p>
+    ${avisameHTML(m,estado)}
   </div>`;
   /* "Ya terminé" no borra nada ni gasta nada: marca ESTE rollo, en este
      teléfono, como cerrado por su dueño. Vive en el aparato y no en la
      base a propósito —es de esta persona, no de la fiesta— y se puede
      deshacer desde la pantalla siguiente. */
+  avisameListo(m,estado); alMirar=()=>consultarEstado(m,guardado);
   app.querySelector('#termine').onclick=()=>{
     guardado.terminado=true; guardarRollo(m.codigo,guardado);
     consultarEstado(m,guardado);
@@ -2426,15 +2464,16 @@ function vPausa(m,guardado,estado){
   if(guardado) cadaTanto(()=>consultarEstado(m,guardado),15000);
 }
 
-function vCerrado(m,guardado){
+function vCerrado(m,guardado,estado){
   detenerPoll(); vistaViva=true;
   app.innerHTML=`<div class="centro"><img src="/iconos/logo-blanco.svg" style="width:110px;margin:0 auto 22px;opacity:.7" alt="">
     <p class="espaciado">Cámara descartable</p>
     <h1 class="ital" style="font-size:26px;margin-top:12px">La cámara ya cerró</h1>
-    <p class="info">Cuando el organizador revele el rollo, va a aparecer acá mismo.</p></div>`;
+    <p class="info">Cuando se revele el rollo, va a aparecer acá mismo.</p>${avisameHTML(m,estado)}</div>`;
+  avisameListo(m,estado);
   /* Sin esto el invitado se quedaba acá para siempre: el revelado llegaba
      y él seguía mirando el cartel de cerrado. */
-  if(guardado) cadaTanto(()=>consultarEstado(m,guardado),15000);
+  if(guardado){ cadaTanto(()=>consultarEstado(m,guardado),15000); alMirar=()=>consultarEstado(m,guardado); }
 }
 
 /* el organizador puede volver a ocultar las fotos desde Ajustes */
@@ -2464,12 +2503,14 @@ function vEsperando(m,guardado,estado){
       ? (hechos?`Sacaste <em>${hechos}</em> ${hechos===1?'foto':'fotos'}`:'No sacaste ninguna foto')
       : `Ya sacaste tus <em>${esc(estado.cupo)}</em> fotos`}</h1>
     ${rolloGrilla(estado.cupo,hechos)}
-    <p class="info">${estado.revela_en?'Se revela solo cuando llegue la hora.':'El organizador todavía no reveló el rollo.'}</p>
+    <p class="info">${estado.revela_en?'Si dejás esta página abierta, aparecen solas acá.':'El organizador todavía no reveló el rollo.'}</p>
     ${estado.revela_en?`<div class="cuenta-rev" id="cuenta"></div>`:''}
+    ${avisameHTML(m,estado)}
     <div class="filete" style="max-width:220px;margin:26px auto 0">${ESTRELLA}</div>
     ${cierroAntes?`<button class="hilo-btn" id="seguirSacando" style="max-width:280px;margin:22px auto 0">
       Me arrepentí: seguir sacando (${sobran} ${sobran===1?'foto':'fotos'})</button>`:''}
   </div>`;
+  avisameListo(m,estado); alMirar=()=>consultarEstado(m,guardado);
   const volver=app.querySelector('#seguirSacando');
   if(volver) volver.onclick=()=>{
     guardado.terminado=false; guardarRollo(m.codigo,guardado);
@@ -4027,10 +4068,12 @@ async function vAlbum(m,guardado){
     <h1 class="ital" style="font-size:clamp(26px,7vw,32px);margin-top:8px">${esc(m.nombre)}</h1></div>`;
   let datos;
   try{ datos=await SB.rpc('ce_album_de',{p_codigo:m.codigo,p_token:token}); }
-  catch(e){ return vSinSenal(m,{token,nombre:(guardado&&guardado.nombre)||''}); }
+  catch(e){ if(guardado&&guardado.mira) return vSinSenal(null,null);
+    return vSinSenal(m,{token,nombre:(guardado&&guardado.nombre)||''}); }
   /* El organizador puede volver a ocultarlo justo entre que preguntamos el
      estado y que pedimos el álbum. */
-  if(!datos||datos.revelado===false) return vGuardado(m,guardado&&guardado.token?guardado:null);
+  if(!datos||datos.revelado===false) return vGuardado(m,guardado&&guardado.token&&!guardado.mira?guardado:null);
+  if(!HAY_DEMO){ document.title='¡Ya están las fotos! · '+m.nombre; try{ if(!guarda.leer(`ce:revelado:${m.codigo}`)&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([120,80,240]); }catch(_){} }
   const mias=Array.isArray(datos.mias)?datos.mias:[];
   const todas=Array.isArray(datos.todas)?datos.todas:[];
   /* ce_album_de trae las 400 últimas; el resto se pide al ir bajando. */
@@ -4251,6 +4294,8 @@ async function vAlbum(m,guardado){
     if(!esMias&&!todasCargadas){ todasCargadas=true;
       await pintarGrilla(gTodas, todas, hayMas?masDelAlbum:null, Number(datos.total_fotos)||todas.length); }
   });
+  /* el que no sacó desde este teléfono no tiene "Tus fotos" */
+  if(guardado&&guardado.mira&&!mias.length){ app.querySelector('.tabs').hidden=true; app.querySelector('.tabs').style.display='none'; app.querySelector('.tabs [data-t="todas"]').click(); }
   /* después de enganchar las pestañas: con la red lenta, "Álbum completo" no
      hacía nada hasta que terminaban de bajar las propias */
   await pintarGrilla(gMias, mias);
@@ -4283,6 +4328,9 @@ async function arranqueInvitado(){
   /* es el código del muro de la fiesta: lo llevamos ahí, no a un cartel sin salida */
   if(!m.camara) return location.replace('/muro#subir/'+encodeURIComponent(m.codigo||codigo));
   const guardado=leerRollo(codigo);
+  /* llegó por el link cuando ya se reveló (otro teléfono, o no estuvo en la
+     fiesta): no hay cámara que agarrar, va derecho al álbum */
+  if(!guardado&&!HAY_DEMO&&(m.revelado||(m.revela_en&&new Date(m.revela_en)<=new Date()))) return vAlbum(m,{token:'mira-'+nuevoId(),nombre:'',mira:true});
   if(!guardado) return vPedirNombre(m);
   await consultarEstado(m,guardado);
 }

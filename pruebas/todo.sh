@@ -25,7 +25,7 @@ MURO=(cola respaldo reponer carga stress tablero largo enlaces servicios vitrina
 # Mide lo que baja un invitado en las DOS apps, así que necesita los dos
 # puertos levantados. Por eso tiene bloque propio y no vive en ninguna lista.
 AMBAS=(arranque)
-ROLLO=(rollo_navegador rollo_red rollo_rapido rollo_fiesta rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido rollo_album camara_viva mono)
+ROLLO=(rollo_navegador rollo_red rollo_rapido rollo_fiesta rollo_revelado rollo_organizador rollo_hora rollo_vence rollo_cinta rollo_camara rollo_color rollo_maestra rollo_alta rollo_hostil rollo_recorrido rollo_album camara_viva mono aviso_revelado)
 
 azul(){ printf '\n\033[1m%s\033[0m\n' "$*"; }
 falla(){ printf '\033[31m%s\033[0m\n' "$*"; }
@@ -152,7 +152,7 @@ sql(){
   # enero.sql va último: reemplaza la puerta del muro y ce_tomar_foto.
   # camaras.sql va DESPUÉS de blindaje.sql: reemplaza ce_mi_rollo entera,
   # así que corrido antes lo pisa el otro. Mismo orden que en Supabase.
-  for par in "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:rollo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:camaras_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras activacion:activacion_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras subida_manual:subida_manual_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras respaldo:respaldo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:enero_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero album:album_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero respaldo listado:listado_probar"; do
+  for par in "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:rollo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras:camaras_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras activacion:activacion_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras subida_manual:subida_manual_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras respaldo:respaldo_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero:enero_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero album:album_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero respaldo listado:listado_probar" "esquema_falso claves rollo blindaje blindaje2 rafaga camaras enero respaldo listado listado_rollo listado_rollo:listado_rollo_probar"; do
     local instalar="${par%%:*}" prueba="${par##*:}"
     local args=(); for f in $instalar; do args+=(-f "sql/$f.sql"); done
     printf '  %-22s' "$prueba"
