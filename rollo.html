@@ -2200,7 +2200,7 @@ const detenerPoll=()=>{ relojes.forEach(clearInterval); relojes=[]; alMirar=null
 /* Con la pestaña atrás los relojes casi no corren: al volver a mirarla se
    pregunta en el acto, y si ya se reveló arranca el show sin esperar. */
 let alMirar=null;
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&alMirar) alMirar(); });
+addEventListener('visibilitychange',()=>{ if(!document.hidden&&alMirar) alMirar(); });   // en window: sube desde document
 const cadaTanto=(fn,ms)=>{ relojes.push(setInterval(fn,ms)); };
 
 /* ── paso 1: nombre ── */
@@ -4073,7 +4073,7 @@ async function vAlbum(m,guardado){
   /* El organizador puede volver a ocultarlo justo entre que preguntamos el
      estado y que pedimos el álbum. */
   if(!datos||datos.revelado===false) return vGuardado(m,guardado&&guardado.token&&!guardado.mira?guardado:null);
-  if(!HAY_DEMO){ document.title='¡Ya están las fotos! · '+m.nombre; try{ if(!guarda.leer(`ce:revelado:${m.codigo}`)&&navigator.vibrate) navigator.vibrate([120,80,240]); }catch(_){} }
+  if(!HAY_DEMO){ document.title='¡Ya están las fotos! · '+m.nombre; try{ if(!guarda.leer(`ce:revelado:${m.codigo}`)&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive) navigator.vibrate([120,80,240]); }catch(_){} }
   const mias=Array.isArray(datos.mias)?datos.mias:[];
   const todas=Array.isArray(datos.todas)?datos.todas:[];
   /* ce_album_de trae las 400 últimas; el resto se pide al ir bajando. */
