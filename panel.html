@@ -184,6 +184,11 @@ const revelado=e=>!!e.revelado||!!(e.revela_en&&new Date(e.revela_en)<=new Date(
    base sola: no depende de este panel ni de ningún otro programa. */
 const horaDeRevelar=f=>{ const d=aDia(f); if(!d) return null; d.setDate(d.getDate()+1); return new Date(deDia(d)+'T12:00:00-03:00').toISOString(); };
 const linkInvitado=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#subir/')+e.codigo;
+/* En vivo = revelado con la hora todavía por venir (igual que en rollo.html):
+   la cámara sigue y el álbum está abierto; a esa hora queda solo el álbum. */
+const enVivo=e=>!!(e.revelado&&!e.cerrado&&e.revela_en&&new Date(e.revela_en)>new Date());
+/* el link para mirar: no pide nombre ni da cámara */
+const linkVer=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e='+e.codigo+'&ver=1':'muro#album/'+e.codigo);
 const linkAlbum=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#album/')+e.codigo;
 
 function normalizar(v){
@@ -442,13 +447,17 @@ async function vFiesta(codigo){
     const c=e.codigo, t=`<div class="tarj"><h2>${esRollo(e)?'Rollo eterno':'Muro en vivo'}</h2><p class="estado" data-est="${esc(c)}">&nbsp;</p><p class="copias" data-cop="${esc(c)}" hidden></p>`;
     const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
     if(esRollo(e)){
+      const qlink=fila('ws','Mandar el link de las fotos','El lugar donde quedan todas, para la familia y los invitados','#link/'+c), aj=fila('aj','Ajustes','Fotos por invitado, hora del revelado, copias de seguridad','rollo#ajustes/'+c)+'</div>';
+      if(enVivo(e)) return t+qr+fila('foto','Se ven a medida que las sacan','Prendido. Tocá para cambiarlo','#envivo/'+c)+fila('album','Ver y bajar las fotos','Todo lo que sacaron hasta ahora','rollo#ev/'+c)+qlink+aj;
+      const puede=!revelado(e)&&!e.cerrado&&finVivo(g,e);
       const r=revelado(e), al=fila('ws','Avisar que ya están las fotos','Mandá el link por WhatsApp al grupo de la fiesta','#revelar/'+c)+fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
       return t+(r?al:'')+(r?'':qr)+(r?'':fila('foto','Revelar las fotos',e.revela_en?'Se revelan solas el '+new Date(e.revela_en).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Cuando termine la fiesta. Hasta ahí no las ve nadie','#revelar/'+c))
-        +fila('aj','Ajustes','Fotos por invitado, hora del revelado, copias de seguridad','rollo#ajustes/'+c)+'</div>';
+        +(puede?fila('album','Que se vean a medida que las sacan','En vez de esperar al revelado','#envivo/'+c):'')+qlink+aj;
     }
     return t+(e.cerrado?'':qr+fila('tele','Pantalla del salón','Abrila en la computadora conectada al proyector','muro#pantalla/'+c))
       +fila('ok',e.moderar?'Aprobar lo que mandan':'Revisar lo que mandan',e.moderar?'Nada sale en pantalla sin tu visto bueno':'Sale solo en pantalla; acá sacás lo que no quieras','muro#evento/'+c+'/pModerar').replace('</a>',`<i data-pend="${esc(c)}" hidden></i></a>`)
       +fila('album','Ver y bajar el álbum','Todo lo que mandaron','muro#album/'+c)
+      +fila('ws','Mandar el link de las fotos','El lugar donde quedan todas, para la familia y los invitados','#link/'+c)
       +fila('aj','Ajustes','Aprobar antes de mostrar, consignas, cerrar el muro','muro#evento/'+c+'/pAjustes')+'</div>';
   };
   app.innerHTML=`${unica?cab():cab('','Fiestas')}
@@ -500,7 +509,7 @@ async function vQR(codigo){
   const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo); if(!e) return ir('#fiestas');
   const url=linkInvitado(e);
   const texto=esRollo(e)
-    ?`¡Tenés una cámara descartable en la fiesta! 📷 Entrá acá, poné tu nombre y sacá tus fotos. Nadie las ve hasta que se revelen todas juntas.\n\n${url}\n\n${g.nombre} · ${linda(g.fecha)}`
+    ?`¡Tenés una cámara descartable en la fiesta! 📷 Entrá acá, poné tu nombre y sacá tus fotos. ${enVivo(e)?'Van apareciendo en el álbum de la fiesta.':'Nadie las ve hasta que se revelen todas juntas.'}\n\n${url}\n\n${g.nombre} · ${linda(g.fecha)}`
     :`¡Tus fotos salen en la pantalla de la fiesta! 📸 Entrá acá, sacá una y mandala.\n\n${url}\n\n${g.nombre} · ${linda(g.fecha)}`;
   app.innerHTML=`${cab('#f/'+codigo)}<h1>QR del ${esRollo(e)?'rollo':'muro'}</h1>
     <p class="sub">Lo escanean con la cámara del teléfono y ya están adentro. No instalan nada.</p>
@@ -514,6 +523,44 @@ async function vQR(codigo){
     await (libQR=libQR||new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='/lib/qrcode.min.js'; s.onload=ok; s.onerror=()=>{ libQR=null; no(new Error('qr')); }; document.head.appendChild(s); }));
     const n=$('#qr'); if(n&&!n.firstChild) new QRCode(n,{text:url,width:580,height:580,colorDark:'#0C1A33',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
   }catch(x){ const n=$('#qr'); if(n) n.textContent='No pude dibujar el QR. Usá los botones de abajo.'; }
+}
+
+/* ══════════ que se vean a medida que las sacan ══════════ */
+const finVivo=(g,e)=>{ const h=e.revela_en&&new Date(e.revela_en)>new Date()?e.revela_en:horaDeRevelar(g.fecha); return h&&new Date(h)>new Date()?h:null; };
+const momento=h=>new Date(h).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'});
+async function vEnVivo(codigo){
+  const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo), h=e&&finVivo(g,e);
+  if(!e||!esRollo(e)||!h||(revelado(e)&&!enVivo(e))) return ir('#f/'+codigo);
+  const ya=enVivo(e);
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>${ya?'Se ven a medida que las sacan':'¿Que se vean a medida que las sacan?'}</h1>
+    <p class="sub">${ya?'Está prendido. ':''}Cada foto aparece en el momento en el álbum, y la ven todos los invitados. Siguen sacando hasta el ${esc(momento(h))}; después queda solo el álbum.</p>
+    <p class="sub">${ya?'Si lo apagás, las fotos se ocultan hasta esa hora y se revelan todas juntas.':'No hay aprobación previa: lo que sacan, se ve. Se puede apagar cuando quieras.'}</p>
+    <p class="error" id="err" role="alert" hidden></p>
+    <button class="btn" id="si">${ya?'Apagarlo':'Sí, prenderlo'}</button><button class="btn dos" id="no">Volver</button>`;
+  conCab('#f/'+codigo);
+  $('#no').onclick=()=>ir('#f/'+codigo);
+  $('#si').onclick=async()=>{
+    const listo=ocupado($('#si'),'Un segundo…');
+    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:!ya,revela_en:h},clave:claveDe(codigo),veces:3});
+      cache=null; aviso(ya?'Apagado. Se revelan todas juntas':'Prendido. Ya se ven en el momento'); ir('#f/'+codigo); }
+    catch(x){ listo(); const n=$('#err'); if(n){ n.textContent=enCastellano(x); n.hidden=false; } }
+  };
+}
+
+/* ══════════ el link donde quedan las fotos ══════════ */
+async function vLinkFotos(codigo){
+  const g=await fiestaDe(codigo); if(!g) return ir('#fiestas');
+  const de=e=>`${esRollo(e)?'Las fotos que sacaron los invitados':'Lo que mandaron a la pantalla'}:\n${linkVer(e)}`, v=g.evs.map(e=>e.vence).filter(Boolean).sort()[0];
+  const texto=`Acá quedan todas las fotos de la fiesta 💛 Guardá este mensaje.\n\n${g.evs.map(de).join('\n\n')}\n\n${v?`Se pueden ver y bajar hasta el ${linda(v)}.\n\n`:''}${g.nombre}`;
+  const secreto=g.evs.some(e=>esRollo(e)&&!revelado(e));
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>El link de las fotos</h1>
+    <p class="sub">Lo abre cualquiera que lo tenga, sin instalar nada. Sirve para mirar y bajar: no se puede borrar ni cambiar nada.</p>
+    ${secreto?'<p class="sub">Las del rollo todavía no se revelaron: hasta ese momento, el link lo dice.</p>':''}
+    <a class="btn" target="_blank" rel="noopener" href="${esc(wsp(texto))}">Mandar por WhatsApp</a>
+    <button class="btn dos" id="cop">Copiar el mensaje</button>
+    ${g.evs.map(e=>`<a class="btn dos" target="_blank" rel="noopener" href="${esc(linkVer(e).replace('https://clicketerno.com.ar/',''))}">Ver cómo se ve ${esRollo(e)?'el del rollo':'el del muro'}</a>`).join('')}`;
+  conCab('#f/'+codigo);
+  $('#cop').onclick=()=>copiar(texto,'Mensaje copiado');
 }
 
 /* ══════════ revelar ══════════ */
@@ -533,7 +580,7 @@ async function vRevelar(codigo){
   $('#no').onclick=()=>ir('#f/'+codigo);
   $('#si').onclick=async()=>{
     const listo=ocupado($('#si'),'Revelando…');
-    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:true},clave:claveDe(codigo),veces:3});
+    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:true,revela_en:null},clave:claveDe(codigo),veces:3});
       cache=null; await vRevelar(codigo); }
     catch(x){ listo(); const n=$('#err'); if(n){ n.textContent=enCastellano(x); n.hidden=false; } }
   };
@@ -579,7 +626,7 @@ async function pintar(){
   try{
     await eventos(); if(yo!==turno) return;
     const cod=decodeURIComponent(a||'');
-    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='acceso'?vAcceso(cod):vFiestas());
+    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='envivo'?vEnVivo(cod):v==='link'?vLinkFotos(cod):v==='acceso'?vAcceso(cod):vFiestas());
   }catch(e){
     console.error('panel',e); if(yo!==turno) return;
     app.innerHTML=`${cab()}<h1>No cargó</h1><p class="sub">${esc(enCastellano(e))}</p><button class="btn" id="otra">Probar otra vez</button>`;

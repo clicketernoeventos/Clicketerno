@@ -2485,6 +2485,12 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
 - `sql/listado.sql` corrido y comprobado en la base real (01/01/2027).
   `sql/listado_rollo.sql` (lo mismo para los rollos ya revelados): entregado,
   falta que lo pegue el dueño y comprobarlo con "Prueba".
+- **El álbum en vivo** (02/01/2027, pedido del primer cliente): "que se vean a
+  medida que las sacan" se prende desde `/panel`. No hay columna nueva: es
+  `revelado = true` con `revela_en` todavía por venir. Hasta esa hora la cámara
+  sigue y el álbum está abierto; después queda solo el álbum. Por eso "Revelar
+  ahora" borra la hora. `rollo?e=COD&ver=1` es el link para mirar sin sacar
+  (panel → "Mandar el link de las fotos"). Lo mide `pruebas/album_vivo.js`.
 - **Cómo se enteran del revelado** (02/01/2027): no se pide mail ni teléfono.
   (1) "Que mi teléfono me avise": evento de calendario a esa hora con el link
   (iPhone, .ics con alarma; Android, Google Calendar, que avisa según cómo lo
