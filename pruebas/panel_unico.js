@@ -72,7 +72,7 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   const men = decodeURIComponent((await p.getAttribute('#mandar', 'href')).split('text=')[1]); const link = men.match(/https:\S+/)[0]; af(link.includes('#entrar/') && !men.includes(MAE), 'el mensaje al cliente lleva su link, sin la clave del dueño');
   await p.goto(B + '/panel.html#qr/' + R.codigo); await hasta(p, '#qr img[src]'); await mirar(p, 'QR');
   af(decodeURIComponent(await p.getAttribute('a.btn', 'href')).includes('https://clicketerno.com.ar/rollo?e=' + R.codigo), 'el QR del rollo abre el rollo');
-  R.revela_en = null; await p.goto(B + '/panel.html#f/' + R.codigo); await p.reload(); await hasta(p, '.tarj'); await p.waitForTimeout(400); af(!!R.revela_en && /Se revelan solas el/.test(await txt(p)), 'y a uno viejo sin hora se la pone al abrirlo', R.revela_en);
+  R.revela_en = null; await p.goto(B + '/panel.html#f/' + R.codigo); await p.reload(); await hasta(p, '.tarj'); await p.waitForTimeout(400); af(!!R.revela_en && /Todas juntas, el .* del mediodía/.test(await txt(p)), 'y a uno viejo sin hora se la pone al abrirlo', R.revela_en);
   await p.goto(B + '/panel.html#fiestas'); await hasta(p, '.fiesta'); af((await p.$$('.fiesta')).length === 1, 'en la lista es una sola fiesta'); await mirar(p, 'lista');
 
   console.log('\nQUIEN CONTRATÓ');
@@ -99,6 +99,15 @@ async function llenar(p, { nom, fec, prod, gen }) { await p.fill('#nom', nom); a
   await o.fill('#cla', MAE); await o.click('#entrar'); await hasta(o, '#nueva'); af(true, 'y con su clave llega a la lista con "Nueva fiesta"'); await o.close();
   const e = await telefono(br); await e.goto(B + '/panel.html#entrar/' + R.codigo + '/' + vieja); await hasta(e, '.error'); af(/ya no sirve/.test(await txt(e)), 'el link viejo lo explica');
   base.caida = true; await p.goto(B + '/panel.html?x#fiestas'); await hasta(p, '#otra'); af(/No hay señal/.test(await txt(p)), 'sin señal lo dice y deja reintentar'); base.caida = false; await p.click('#otra'); await hasta(p, '.fiesta'); af(true, 'y al volver la señal, carga');
+
+  console.log('\nLAS DOS FORMAS DE VER LAS FOTOS, AL CREAR');
+  for (const [modo, vivo, otra] of [['juntas', false, ''], ['vivo', true, ''], ['vivo', true, '04:30'], ['juntas', false, '20:00']]) {
+    const n = await telefono(br); await n.addInitScript((m) => sessionStorage.setItem('ce:maestra', m), MAE); await n.goto(B + '/panel.html#nueva'); await hasta(n, '#nom'); const nom = `Fiesta ${modo} ${otra.replace(':', 'h') || 'x'}`, man = dia(4);
+    await n.fill('#nom', nom); await n.fill('#fec', dia(3)); await n.click('[data-p="los dos"]'); await n.fill('#gen', '100'); await n.check('#ace'); await n.click(`[data-m="${modo}"]`);
+    const pr = await n.inputValue('#hora'); if (!otra) af(pr === man + 'T12:00' && /12:00 del mediodía/.test(await n.innerText('#horaR')), `${modo}: viene puesto el mediodía siguiente, y lo dice`, pr + ' ' + await n.innerText('#horaR')); else await n.fill('#hora', man + 'T' + otra);
+    if (modo === 'vivo' && !otra) await mirar(n, 'crear en vivo'); await n.click('#crear');
+    if (otra === '04:30') { await hasta(n, '#err:not([hidden])'); af(/se cierra la cámara para todos/.test(await n.innerText('#err')) && !base.ev.some((x) => x.nombre === nom), 'si la hora puede cortar la fiesta, lo pregunta antes', await n.innerText('#err')); await n.click('#crear'); }
+    await hasta(n, '.tarj'); const x = base.ev.find((y) => y.nombre === nom && y.camara), h = new Date(`${man}T${otra || '12:00'}:00-03:00`).toISOString(); af(x && x.revelado === vivo && x.revela_en === h && base.ev.filter((y) => y.nombre === nom).length === 2, `se crea: ${modo} ${otra || '12:00'}`, JSON.stringify(x)); await n.close(); }
 
   console.log('\nEL NOMBRE, UNA VEZ PARA LOS DOS');
   { const par = [R.codigo, M.codigo], de = () => base.ev.filter((x) => par.includes(x.codigo)).map((x) => x.nombre); for (const x of par) { const v = base.ev.find((y) => y.codigo === x); v.nombre = 'XV 2'; v.fecha = dia(1); base.claves[x] = 'NOM777'; }

@@ -2430,7 +2430,9 @@ function rolloGrilla(cupo,hechos){
    que sí: que su propio teléfono se lo recuerde (calendario, con el link), o
    que se mande el link a sí mismo por WhatsApp. No se guarda ningún dato. */
 const linkDelRollo=m=>'https://clicketerno.com.ar/rollo?e='+encodeURIComponent(m.codigo);
-const horaLinda=iso=>{ try{ return new Date(iso).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).replace(/,? (\d\d:\d\d)/,' a las $1'); }catch(e){ return ''; } };
+/* con la parte del día: "a las 12:00" solo se lee como medianoche */
+const parteDelDia=h=>h===0?'de la noche (medianoche)':h<6?'de la madrugada':h<12?'de la mañana':h===12?'del mediodía':h<20?'de la tarde':'de la noche';
+const horaLinda=iso=>{ try{ return new Date(iso).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'}).replace(/^(\S+),/,'$1').replace(/,? (?:a las )?(\d\d):(\d\d)/,(_,h,mi)=>` a la${+h%24===1?'':'s'} ${String(+h%24).padStart(2,'0')}:${mi} ${parteDelDia(+h%24)}`); }catch(e){ return ''; } };
 function avisameHTML(m,estado){
   if(HAY_DEMO) return '';
   const h=estado&&estado.revela_en, falta=h&&!enVivo(estado)&&new Date(h)>new Date();
@@ -3799,9 +3801,9 @@ async function vAjustes(codigo){
     <div class="stepper"><button id="menos">−</button><b id="cupoTxt">${cupo}</b><button id="mas">+</button></div>
     <button class="hilo-btn" id="guardarCupo">Guardar</button>
 
-    <p class="rotulito">Revelado automático</p>
-    <p class="ayudita" style="margin:0 0 12px">Las fotos se muestran solas a esta hora. Si lo dejás vacío, al otro día de la fiesta a las 12.
-      También podés revelarlo antes, a mano, cuando quieras.</p>
+    <p class="rotulito">${enVivo(m)?'Hasta cuándo pueden sacar':'Revelado automático'}</p>
+    <p class="ayudita" style="margin:0 0 12px">${enVivo(m)?'Las fotos se ven a medida que las sacan. A esta hora se cierra la cámara y queda solo el álbum. Si lo dejás vacío, al otro día de la fiesta a las 12 del mediodía.'
+      :'Las fotos se muestran solas a esta hora, y desde ahí ya no se sacan más. Si lo dejás vacío, al otro día de la fiesta a las 12 del mediodía. También podés revelarlo antes, a mano, cuando quieras.'}</p>
     <input id="revela" type="datetime-local" value="${esc(aLocal(m.revela_en))}">
     <button class="hilo-btn" id="guardarHora">Guardar la hora</button>
     ${revelado?`<button class="hilo-btn" id="ocultar">Volver a ocultar las fotos</button>
@@ -3877,7 +3879,7 @@ async function vAjustes(codigo){
     /* nunca queda sin hora: si nadie se acordaba, nadie veía las fotos */
     let h=aUTC(v);
     if(!v&&m.fecha){ const d=new Date(m.fecha+'T12:00:00-03:00'); d.setDate(d.getDate()+1); if(d>new Date()) h=d.toISOString(); }
-    guardar({revela_en:h}, h?'Listo · se revela solo':'Lo revelás vos a mano');
+    guardar({revela_en:h}, h?(enVivo(m)?'Listo · sacan hasta esa hora':'Listo · se revela solo'):'Lo revelás vos a mano');
   };
   const bO=$('#ocultar'); if(bO) bO.onclick=()=>guardar({revelado:false,revela_en:null},'Oculto de nuevo');
   const bC=$('#copiarClave'); if(bC) bC.onclick=()=>copiar(clave,'Clave copiada');
@@ -4354,9 +4356,11 @@ async function vAlbum(m,guardado,estado){
   if(vivo){
     const b=app.querySelector('#seguirSacando');
     if(b) b.onclick=()=>{ pausado=false; vieneDePausa=true; if(guardado.terminado){ guardado.terminado=false; guardarRollo(m.codigo,guardado); } detenerPoll(); consultarEstado(m,guardado); };
-    /* ¿entró alguna nueva? Se pregunta por UNA foto, no por el álbum entero, y
-       no se le mueve la pantalla al que está mirando: se le ofrece. */
-    const ultima=todas[0]&&todas[0].id, cab=app.querySelector('.cab');
+    /* ¿entró alguna nueva? Se pregunta por las OCHO últimas, no por el álbum, y
+       no se le mueve la pantalla al que está mirando: se le ofrece. La base
+       anota la foto ANTES de que termine de subir: cuenta como nueva recién
+       cuando se puede abrir, y la que todavía no había llegado se vuelve a mirar. */
+    const vistas=new Set(todas.map(f=>f.id)), cab=app.querySelector('.cab');
     const mirar=async()=>{
       if(document.hidden||!cab.isConnected) return;
       try{
@@ -4364,8 +4368,10 @@ async function vAlbum(m,guardado,estado){
         if(!enVivo(estado)) return arranqueInvitado();
         if(!guardado.mira){ const e=await SB.rpc('ce_mi_rollo',{p_codigo:m.codigo,p_token:token,p_nombre:guardado.nombre}); if(!cab.isConnected) return;
           if(e&&!enVivo(e)&&!document.querySelector('.visorf')) return rutear(m,guardado,e); }
-        const n=await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:0,p_cuanto:1});
-        if(!n||!n[0]||n[0].id===ultima||!cab.isConnected||app.querySelector('#hayNuevas')) return;
+        const n=await SB.rpc('ce_album_mas',{p_codigo:m.codigo,p_token:token,p_desde:0,p_cuanto:8});
+        const van=(n||[]).filter(f=>!vistas.has(f.id)||(todasCargadas&&!firmadas[f.ruta])).map(f=>f.ruta);
+        if(!van.length||app.querySelector('#hayNuevas')) return;
+        const ya=await SB.firmar(van); if(!van.some(x=>ya[x])||!cab.isConnected||app.querySelector('#hayNuevas')) return;
         const x=document.createElement('button'); x.id='hayNuevas'; x.className='hay-nuevas'; x.textContent='Hay fotos nuevas · Ver';
         x.onclick=()=>{ scrollTo(0,0); verTodas=true; vAlbum(m,guardado,estado); }; app.appendChild(x);
       }catch(_){}
