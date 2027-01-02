@@ -90,9 +90,9 @@ nube.ev.forEach((e) => { e.fecha = '2020-01-01'; }); pedidos = 0; correr('copiar
 const V = (h, js = 'copiar()') => { horaFalsa = h; mails = []; try { correr(js); } catch (e) {} return mails.map((m) => m.b + '\n' + m.c).join('\n@@\n'); };
 V(9); mails = [];
 nube.ev.length = 0; nube.disparos.length = 0; nube.items.length = 0; for (const k in props) delete props[k];
-nube.ev.push({ codigo: 'VIG-ROLLO1', nombre: 'XV 2/01', fecha: hoy, camara: true, revelado: false, revela_en: null }, { codigo: 'VIG-MURO11', nombre: 'Los 15 de Ana', fecha: hoy, camara: false, cerrado: true });
+nube.ev.push({ codigo: 'VIG-ROLLO1', nombre: 'XV 2/01', fecha: hoy, camara: true, revelado: false, revela_en: null }, { codigo: 'VIG-MURO11', nombre: 'Los 15 de Ana', fecha: hoy, camara: false, cerrado: true }, { codigo: 'VIG-VIVO11', nombre: 'Los 15 de Eva', fecha: hoy, camara: true, revelado: true, revela_en: '2099-01-01T15:00:00Z' });
 es(V(9) === '', 'antes de las 10 no molesta'); let m = V(10);
-es(/Hoy hay fiestas/.test(m) && /ESTÁ CERRADO/.test(m) && /"XV 2\/01"/.test(m) && /No tiene hora de revelado/.test(m), 'la mañana de la fiesta dice qué hay y qué falta configurar', m); es(V(11) === '', 'y una sola vez');
+es(/Hoy hay fiestas/.test(m) && /ESTÁ CERRADO/.test(m) && /"XV 2\/01"/.test(m) && /No tiene hora de revelado/.test(m) && /a medida que las sacan/.test(m) && !/YA ESTÁ REVELADO/.test(m), 'la mañana de la fiesta dice qué hay y qué falta configurar', m); es(V(11) === '', 'y una sola vez');
 es(V(21, 'latido()') === '', 'si anda todo, el latido no escribe');
 nube.caida = true; m = V(22, 'latido()'); es(/Algo no responde/.test(m) && /la base de datos \(no contesta\)/.test(m) && /Para copiarle a Claude/.test(m), 'si se cae la nube avisa a los 5 minutos, con el texto para pasar', m);
 es(V(22, 'latido()') === '', 'y no repite el aviso'); nube.caida = false; es(/Ya volvió todo/.test(V(22, 'latido()')), 'cuando vuelve, también avisa');

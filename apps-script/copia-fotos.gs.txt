@@ -315,6 +315,8 @@ function vigilar_(error) {
   } catch (e) { console.log('vigía: ' + e.message); }
   P.setProperty('_vigia', JSON.stringify(V));
 }
+/* revelado, con la hora todavía por venir: la cámara sigue (igual que en la página) */
+function enVivo_(e) { return !!(e.revelado && !e.cerrado && e.revela_en && new Date(e.revela_en).getTime() > Date.now()); }
 function parte_(l) {
   if (!l.length) return;
   mail_('Hoy hay ' + (l.length === 1 ? 'fiesta' : 'fiestas') + ': ' + l.map(function (e) { return e.nombre; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).join(', '),
@@ -324,7 +326,8 @@ function parte_(l) {
       if (/\d\s*[\/-]\s*\d/.test(e.nombre) || String(e.nombre || '').trim().length < 4) ojo.push('El nombre es "' + e.nombre + '" y es lo que leen los invitados. ¿Es el que va?');
       if (e.camara && !e.revelado && !e.revela_en) ojo.push('No tiene hora de revelado: alguien tiene que tocar "Revelar las fotos".');
       if (e.camara && !e.revelado && e.revela_en) ojo.push('Se revela solo: ' + hora_(new Date(e.revela_en).getTime()).slice(0, 16).replace('.', ':') + '.');
-      if (e.camara && e.revelado) ojo.push('⚠ YA ESTÁ REVELADO: los invitados no van a poder sacar fotos.');
+      if (e.camara && enVivo_(e)) ojo.push('Las fotos se ven a medida que las sacan. La cámara queda abierta hasta ' + hora_(new Date(e.revela_en).getTime()).slice(0, 16).replace('.', ':') + '.');
+      if (e.camara && e.revelado && !enVivo_(e)) ojo.push('⚠ YA ESTÁ REVELADO: los invitados no van a poder sacar fotos.');
       if (!e.camara && e.moderar) ojo.push('Hay que aprobar cada cosa: si nadie aprueba, la pantalla queda vacía.');
       return '── ' + que_(e) + '\n' + (ojo.length ? ojo.map(function (o) { return '   · ' + o; }).join('\n') : '   Todo en orden.');
     }).join('\n\n') + '\n\nLa copia en Drive ya está andando. Todo se maneja en clicketerno.com.ar/panel');
