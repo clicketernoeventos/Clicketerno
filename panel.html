@@ -51,7 +51,7 @@ h2{font:800 25px/1 var(--titulos);font-stretch:80%;text-transform:uppercase;marg
 .campo{margin-bottom:22px}
 .campo>label,.rot{display:block;font-weight:700;margin-bottom:8px}
 .campo small,.ayuda{display:block;color:var(--gris);font-size:15px;margin-top:7px}
-input[type=text],input[type=password],input[type=date],input[type=number]{width:100%;min-height:56px;padding:0 16px;
+input[type=text],input[type=password],input[type=date],input[type=datetime-local],input[type=number]{width:100%;min-height:56px;padding:0 16px;
   background:var(--blanco);border:1.5px solid #8296B4;border-radius:14px;font-size:18px;appearance:none;-webkit-appearance:none}
 input:focus{outline:3px solid var(--cel);border-color:var(--azul)}
 input::placeholder{color:#5A6B88}
@@ -184,6 +184,38 @@ const revelado=e=>!!e.revelado||!!(e.revela_en&&new Date(e.revela_en)<=new Date(
    base sola: no depende de este panel ni de ningún otro programa. */
 const horaDeRevelar=f=>{ const d=aDia(f); if(!d) return null; d.setDate(d.getDate()+1); return new Date(deDia(d)+'T12:00:00-03:00').toISOString(); };
 const linkInvitado=e=>'https://clicketerno.com.ar/'+(esRollo(e)?'rollo?e=':'muro#subir/')+e.codigo;
+/* La hora se dice con la parte del día: "a las 12:00" se leyó como medianoche
+   (02/01/2027), y eso era cortar la cámara en la mitad de la fiesta. */
+const parteDelDia=h=>h===0?'de la noche (medianoche)':h<6?'de la madrugada':h<12?'de la mañana':h===12?'del mediodía':h<20?'de la tarde':'de la noche';
+const enRosario=iso=>new Date(new Date(iso).getTime()-3*36e5).toISOString().slice(0,16);   // para el casillero
+const deRosario=v=>{ const d=new Date(v+':00-03:00'); return v&&!isNaN(d)?d.toISOString():null; };
+const momento=iso=>{ const v=enRosario(iso), h=Number(v.slice(11,13)); return linda(v.slice(0,10)).replace(',','')+` a la${h===1?'':'s'} ${v.slice(11)} ${parteDelDia(h)}`; };
+/* ── las dos formas de ver las fotos del rollo ──
+   Es la misma elección al crear la fiesta y después. La hora es UN dato
+   (revela_en): en vivo, hasta cuándo se saca; todas juntas, cuándo se revelan. */
+const cuandoHTML=(vivo,h)=>`<div class="campo"><span class="rot">¿Cuándo se ven las fotos del rollo?</span><div class="ops" id="modos">
+    <button type="button" data-m="vivo" aria-pressed="${!!vivo}"><b>A medida que las sacan</b><small>Cada foto aparece en el momento y la ven todos los invitados</small></button>
+    <button type="button" data-m="juntas" aria-pressed="${!vivo}"><b>Todas juntas</b><small>Nadie ve ninguna hasta el día y la hora que elijas</small></button></div></div>
+  <div class="campo"><label for="hora" id="horaT"></label><input id="hora" type="datetime-local" value="${h?enRosario(h):''}"><small id="horaR" aria-live="polite"></small></div>`;
+function conCuando(vivo){
+  let avisado='';
+  const pintar=()=>{ const h=deRosario($('#hora').value);
+    $('#horaT').textContent=vivo?'¿Hasta cuándo pueden sacar fotos?':'¿Cuándo se revelan?';
+    $('#horaR').textContent=!h?'':vivo?`Sacan fotos hasta el ${momento(h)}. Después queda solo el álbum.`:`Se revelan el ${momento(h)}. Desde ese momento ya no se sacan más.`; };
+  $('#modos').querySelectorAll('button').forEach(b=>b.onclick=()=>{ vivo=b.dataset.m==='vivo'; $('#modos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); pintar(); });
+  $('#hora').oninput=()=>{ $('#hora').dataset.mano='1'; pintar(); }; pintar();
+  return {
+    poner:h=>{ if(h&&!$('#hora').dataset.mano){ $('#hora').value=enRosario(h); pintar(); } },
+    /* devuelve {vivo,h} o {mal:'por qué no'} */
+    leer:fecha=>{ const v=$('#hora').value, h=deRosario(v);
+      if(!h) return {mal:vivo?'Falta hasta cuándo pueden sacar fotos.':'Falta cuándo se revelan las fotos.'};
+      if(new Date(h)<=new Date()) return {mal:'Esa hora ya pasó. Fijate el día.'};
+      /* antes de las 6 del día siguiente la fiesta puede seguir */
+      const d=aDia(fecha); if(d) d.setDate(d.getDate()+1);
+      if(d&&new Date(h)<new Date(deDia(d)+'T06:00:00-03:00')&&avisado!==v){ avisado=v; return {mal:`El ${momento(h)} se cierra la cámara para todos. Si la fiesta sigue, poné una hora más tarde. Si está bien así, tocá el botón de nuevo.`}; }
+      return {vivo,h}; }
+  };
+}
 /* En vivo = revelado con la hora todavía por venir (igual que en rollo.html):
    la cámara sigue y el álbum está abierto; a esa hora queda solo el álbum. */
 const enVivo=e=>!!(e.revelado&&!e.cerrado&&e.revela_en&&new Date(e.revela_en)>new Date());
@@ -367,12 +399,13 @@ function vNueva(){
     <div class="campo"><span class="rot">¿Qué se festeja?</span><div class="ops cuatro" id="tipos">
       ${Object.keys(PREFIJO).map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===tipo}"><b>${t==='XV'?'15 años':t}</b></button>`).join('')}</div></div>
     <div class="campo"><span class="rot">¿Qué lleva?</span><div class="ops" id="prods">
-      <button type="button" data-p="rollo" aria-pressed="${prod==='rollo'}"><b>Rollo eterno</b><small>Cada invitado saca 24 fotos y se revelan todas juntas</small></button>
+      <button type="button" data-p="rollo" aria-pressed="${prod==='rollo'}"><b>Rollo eterno</b><small>Cada invitado saca 24 fotos con su teléfono</small></button>
       <button type="button" data-p="muro" aria-pressed="false"><b>Muro en vivo</b><small>Las fotos aparecen en la pantalla del salón</small></button>
       ${activar?'':'<button type="button" data-p="los dos" aria-pressed="false"><b>Los dos</b><small>Cada uno con su código QR</small></button>'}</div></div>
     <div class="campo" id="cGente" ${prod?'':'hidden'}><label for="gen">¿Cuántos invitados van?</label>
       <input id="gen" type="number" inputmode="numeric" min="1" max="1500" placeholder="100">
       <small>Reservamos algunas cámaras de más, por si alguien cambia de teléfono.</small></div>
+    <div id="cCuando" ${prod?'':'hidden'}>${cuandoHTML(false,null)}</div>
     <label class="tilde"><input type="checkbox" id="ace"><span>Quien organiza les avisa a los invitados que va a haber fotos y tiene el permiso de quienes aparecen, incluidos los padres de los menores. <a href="/terminos" target="_blank" rel="noopener">Términos</a></span></label>
     <p class="error" id="err" role="alert" hidden></p>
     <button class="btn" id="crear">Crear la fiesta</button>
@@ -382,7 +415,8 @@ function vNueva(){
   const elegir=(caja,at,fn)=>$(caja).querySelectorAll('button').forEach(b=>b.onclick=()=>{
     $(caja).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); fn(b.dataset[at]); });
   elegir('#tipos','t',v=>tipo=v);
-  elegir('#prods','p',v=>{ prod=v; $('#cGente').hidden=v==='muro'; });
+  elegir('#prods','p',v=>{ prod=v; $('#cGente').hidden=$('#cCuando').hidden=v==='muro'; });
+  const cu=conCuando(false); $('#fec').onchange=()=>{ if(aDia($('#fec').value)) cu.poner(horaDeRevelar($('#fec').value)); };
   $('#f').onsubmit=async ev=>{
     ev.preventDefault(); $('#err').hidden=true;
     const nombre=$('#nom').value.trim(), fecha=$('#fec').value, gente=Math.round(+$('#gen').value);
@@ -394,16 +428,18 @@ function vNueva(){
     if(faltan(fecha)<0) return falta('Esa fecha ya pasó. Fijate el día y el año.',$('#fec'));
     if(!prod) return falta('Elegí qué lleva: rollo, muro o los dos.');
     if(prod!=='muro'&&!(gente>=1&&gente<=1500)) return falta('Poné cuántos invitados van.',$('#gen'));
+    if(prod!=='muro') cu.poner(horaDeRevelar(fecha));
+    const ve=prod==='muro'?{}:cu.leer(fecha); if(ve.mal) return falta(ve.mal,$('#hora'));
     if(!$('#ace').checked) return falta('Falta marcar el aviso sobre las fotos.',$('#ace'));
     const listo=ocupado($('#crear'),'Creando…');
     try{
-      const c=await crear({nombre,fecha,tipo,gente,prods:prod==='los dos'?['rollo','muro']:[prod]});
+      const c=await crear({nombre,fecha,tipo,gente,ve,prods:prod==='los dos'?['rollo','muro']:[prod]});
       cache=null; recien=c; activar=''; ir('#f/'+c);
     }catch(e){ console.error('crear fiesta',e); listo(); falta(enCastellano(e)); }
   };
 }
-async function crear({nombre,fecha,tipo,gente,prods}){
-  const firma=[nombre,fecha,tipo,gente,prods].join('|');
+async function crear({nombre,fecha,tipo,gente,prods,ve}){
+  const firma=[nombre,fecha,tipo,gente,prods,ve.vivo,ve.h].join('|');
   if(!enCurso||enCurso.firma!==firma) enCurso={firma,clave:sorteo(6),hechos:{},cod:{},act:{}};
   const yo=enCurso, v=aDia(fecha); v.setDate(v.getDate()+DIAS_QUE_VIVE);
   for(const p of prods){
@@ -416,7 +452,7 @@ async function crear({nombre,fecha,tipo,gente,prods}){
     guardarClave(codigo,yo.clave);     // ANTES: si se corta la respuesta, la fiesta no queda huérfana
     const fila={codigo,nombre,fecha,tipo:tipo==='Casamiento'?'Boda':tipo==='Otro'?'Corporativo':tipo,tono:'#A8C8EA',vence:deDia(v),
       moderar:false,cerrado:false,creado:Date.now(),acepto:Date.now(),
-      ...(p==='rollo'?{camara:true,revela_en:horaDeRevelar(fecha),cupo_fotos:24,cupo_invitados:Math.min(2000,gente*2+30),revelado:false}:{})};
+      ...(p==='rollo'?{camara:true,revela_en:ve.h,cupo_fotos:24,cupo_invitados:Math.min(2000,gente*2+30),revelado:!!ve.vivo}:{})};
     try{ await pedir('ce_eventos',{metodo:'POST',cuerpo:fila,clave:yo.clave,activacion:yo.act[p]}); }
     catch(e){
       /* o ya había llegado y se perdió la respuesta, o falló de verdad */
@@ -448,11 +484,11 @@ async function vFiesta(codigo){
     const qr=fila('qr','QR para los invitados','Mandalo, copialo o imprimilo para las mesas','#qr/'+c);
     if(esRollo(e)){
       const qlink=fila('ws','Mandar el link de las fotos','El lugar donde quedan todas, para la familia y los invitados','#link/'+c), aj=fila('aj','Ajustes','Fotos por invitado, hora del revelado, copias de seguridad','rollo#ajustes/'+c)+'</div>';
-      if(enVivo(e)) return t+qr+fila('foto','Se ven a medida que las sacan','Prendido. Tocá para cambiarlo','#envivo/'+c)+fila('album','Ver y bajar las fotos','Todo lo que sacaron hasta ahora','rollo#ev/'+c)+qlink+aj;
+      if(enVivo(e)) return t+qr+fila('foto','Las fotos se ven a medida que las sacan',`Sacan hasta el ${momento(e.revela_en)}. Tocá para cambiarlo`,'#cuando/'+c)+fila('album','Ver y bajar las fotos','Todo lo que sacaron hasta ahora','rollo#ev/'+c)+qlink+aj;
       const puede=!revelado(e)&&!e.cerrado&&finVivo(g,e);
       const r=revelado(e), al=fila('ws','Avisar que ya están las fotos','Mandá el link por WhatsApp al grupo de la fiesta','#revelar/'+c)+fila('album','Ver y bajar las fotos','Ya están reveladas','rollo#ev/'+c);
-      return t+(r?al:'')+(r?'':qr)+(r?'':fila('foto','Revelar las fotos',e.revela_en?'Se revelan solas el '+new Date(e.revela_en).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Cuando termine la fiesta. Hasta ahí no las ve nadie','#revelar/'+c))
-        +(puede?fila('album','Que se vean a medida que las sacan','En vez de esperar al revelado','#envivo/'+c):'')+qlink+aj;
+      return t+(r?al:'')+(r?'':qr)+(r?'':fila('foto','Revelar las fotos ahora','Sin esperar a la hora. Ya no se sacan más','#revelar/'+c))
+        +(puede?fila('aj','Cuándo se ven las fotos',e.revela_en?`Todas juntas, el ${momento(e.revela_en)}. Tocá para cambiarlo`:'A medida que las sacan, o todas juntas','#cuando/'+c):'')+qlink+aj;
     }
     return t+(e.cerrado?'':qr+fila('tele','Pantalla del salón','Abrila en la computadora conectada al proyector','muro#pantalla/'+c))
       +fila('ok',e.moderar?'Aprobar lo que mandan':'Revisar lo que mandan',e.moderar?'Nada sale en pantalla sin tu visto bueno':'Sale solo en pantalla; acá sacás lo que no quieras','muro#evento/'+c+'/pModerar').replace('</a>',`<i data-pend="${esc(c)}" hidden></i></a>`)
@@ -551,23 +587,21 @@ async function vNombre(codigo){
 
 /* ══════════ que se vean a medida que las sacan ══════════ */
 const finVivo=(g,e)=>{ const h=e.revela_en&&new Date(e.revela_en)>new Date()?e.revela_en:horaDeRevelar(g.fecha); return h&&new Date(h)>new Date()?h:null; };
-const momento=h=>new Date(h).toLocaleString('es-AR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Argentina/Buenos_Aires'});
-async function vEnVivo(codigo){
-  const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo), h=e&&finVivo(g,e);
-  if(!e||!esRollo(e)||!h||(revelado(e)&&!enVivo(e))) return ir('#f/'+codigo);
-  const ya=enVivo(e);
-  app.innerHTML=`${cab('#f/'+codigo)}<h1>${ya?'Se ven a medida que las sacan':'¿Que se vean a medida que las sacan?'}</h1>
-    <p class="sub">${ya?'Está prendido. ':''}Cada foto aparece en el momento en el álbum, y la ven todos los invitados. Siguen sacando hasta el ${esc(momento(h))}; después queda solo el álbum.</p>
-    <p class="sub">${ya?'Si lo apagás, las fotos se ocultan hasta esa hora y se revelan todas juntas.':'No hay aprobación previa: lo que sacan, se ve. Se puede apagar cuando quieras.'}</p>
-    <p class="error" id="err" role="alert" hidden></p>
-    <button class="btn" id="si">${ya?'Apagarlo':'Sí, prenderlo'}</button><button class="btn dos" id="no">Volver</button>`;
-  conCab('#f/'+codigo);
-  $('#no').onclick=()=>ir('#f/'+codigo);
-  $('#si').onclick=async()=>{
-    const listo=ocupado($('#si'),'Un segundo…');
-    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:!ya,revela_en:h},clave:claveDe(codigo),veces:3});
-      cache=null; aviso(ya?'Apagado. Se revelan todas juntas':'Prendido. Ya se ven en el momento'); ir('#f/'+codigo); }
-    catch(x){ listo(); const n=$('#err'); if(n){ n.textContent=enCastellano(x); n.hidden=false; } }
+async function vCuando(codigo){
+  const g=await fiestaDe(codigo), e=g&&g.evs.find(x=>x.codigo===codigo), h0=e&&finVivo(g,e);
+  if(!e||!esRollo(e)||!h0||(revelado(e)&&!enVivo(e))) return ir('#f/'+codigo);
+  app.innerHTML=`${cab('#f/'+codigo)}<h1>Cuándo se ven las fotos</h1>
+    <p class="sub">No hay hora de inicio: la cámara ya funciona. Se puede cambiar cuando quieras, también en plena fiesta.</p>
+    <form id="fc" novalidate>${cuandoHTML(enVivo(e),h0)}
+    <p class="error" id="err" role="alert" hidden></p><button class="btn" id="si">Guardar</button></form>`;
+  conCab('#f/'+codigo); const cu=conCuando(enVivo(e));
+  const mal=t=>{ const n=$('#err'); if(n){ n.textContent=t; n.hidden=false; n.scrollIntoView({block:'nearest'}); } };
+  $('#fc').onsubmit=async x=>{
+    x.preventDefault(); $('#err').hidden=true; const v=cu.leer(g.fecha); if(v.mal) return mal(v.mal);
+    const listo=ocupado($('#si'),'Guardando…');
+    try{ await pedir(`ce_eventos?codigo=eq.${encodeURIComponent(codigo)}`,{metodo:'PATCH',cuerpo:{revelado:v.vivo,revela_en:v.h},clave:claveDe(codigo),veces:3});
+      cache=null; aviso(v.vivo?'Guardado. Se ven a medida que las sacan':'Guardado. Se revelan todas juntas'); ir('#f/'+codigo); }
+    catch(y){ listo(); mal(enCastellano(y)); }
   };
 }
 
@@ -650,7 +684,7 @@ async function pintar(){
   try{
     await eventos(); if(yo!==turno) return;
     const cod=decodeURIComponent(a||'');
-    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='envivo'?vEnVivo(cod):v==='link'?vLinkFotos(cod):v==='nombre'?vNombre(cod):v==='acceso'?vAcceso(cod):vFiestas());
+    await (v==='f'?vFiesta(cod):v==='qr'?vQR(cod):v==='revelar'?vRevelar(cod):v==='cuando'?vCuando(cod):v==='link'?vLinkFotos(cod):v==='nombre'?vNombre(cod):v==='acceso'?vAcceso(cod):vFiestas());
   }catch(e){
     console.error('panel',e); if(yo!==turno) return;
     app.innerHTML=`${cab()}<h1>No cargó</h1><p class="sub">${esc(enCastellano(e))}</p><button class="btn" id="otra">Probar otra vez</button>`;

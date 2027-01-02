@@ -2485,6 +2485,11 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
 - `sql/listado.sql` corrido y comprobado en la base real (01/01/2027).
   `sql/listado_rollo.sql` (lo mismo para los rollos ya revelados): entregado,
   falta que lo pegue el dueño y comprobarlo con "Prueba".
+- **Las dos formas de ver las fotos** (pedido fijo del dueño, 02/01/2027): "a
+  medida que las sacan" o "todas juntas" a la hora que elijan. Se eligen al
+  crear la fiesta y se cambian en `/panel` → "Cuándo se ven las fotos". La hora
+  va siempre con la parte del día ("12:00 del mediodía"): "a las 12" se leyó
+  como medianoche. Si corta la cámara antes de las 6 del día siguiente, avisa.
 - **El álbum en vivo** (02/01/2027, pedido del primer cliente): "que se vean a
   medida que las sacan" se prende desde `/panel`. No hay columna nueva: es
   `revelado = true` con `revela_en` todavía por venir. Hasta esa hora la cámara
