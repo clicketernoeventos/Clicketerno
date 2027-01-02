@@ -1611,6 +1611,26 @@ const COLA=(()=>{
       }catch(e){ ok(null); }
     });
   });
+  /* Safari en navegación privada no deja guardar archivos en el cajón, pero sí
+     sus bytes (medido con WebKit el 02/01/2027): sin esto la foto vivía solo en
+     la pestaña y se perdía al cerrarla. Se prueba como siempre y, si no quiso,
+     se guardan los bytes; al leer se arma el archivo de nuevo. */
+  const esArchivo=v=>typeof Blob!=='undefined'&&v instanceof Blob;
+  async function enBytes(reg){
+    const r={...reg};
+    for(const k of Object.keys(r)) if(esArchivo(r[k])) r[k]={_bytes:await new Response(r[k]).arrayBuffer(),_tipo:r[k].type};
+    if(r.item&&typeof r.item==='object'&&Object.values(r.item).some(esArchivo)) r.item=await enBytes(r.item);
+    return r;
+  }
+  const deBytes=r=>{
+    for(const k of Object.keys(r)) if(r[k]&&r[k]._bytes) r[k]=new Blob([r[k]._bytes],{type:r[k]._tipo});
+    if(r.item&&typeof r.item==='object') deBytes(r.item);
+    return r;
+  };
+  const meter=async reg=>{
+    if((await pedir('readwrite',s=>s.put(reg)))===null&&await abrir())
+      try{ const b=await enBytes(reg); await pedir('readwrite',s=>s.put(b)); }catch(e){ console.warn('no se pudo guardar en el teléfono',e); }
+  };
   /* La que la fiesta no aceptó se vuelve a ofrecer sola: casi siempre es que
      alguien cerró antes de tiempo y después reabrió. Cada cinco minutos la
      primera hora, después cada media hora, hasta cuatro días. */
@@ -1619,7 +1639,7 @@ const COLA=(()=>{
     async poner(reg){
       reg.creado=reg.creado||Date.now();
       memoria.set(reg.id,reg);
-      await pedir('readwrite',s=>s.put(reg));
+      await meter(reg);
       /* pedirle al navegador que no tire el cajón si falta lugar */
       try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
       refrescar();
@@ -1630,12 +1650,12 @@ const COLA=(()=>{
     async marcar(id,cambios){
       const r=(await api.todos()).find(x=>x.id===id); if(!r) return;
       Object.assign(r,cambios); memoria.set(id,r);
-      await pedir('readwrite',s=>s.put(r));
+      await meter(r);
     },
     async todos(){
       const d=await pedir('readonly',s=>s.getAll());
       const m=new Map(memoria);
-      (Array.isArray(d)?d:[]).forEach(r=>m.set(r.id,r));
+      (Array.isArray(d)?d:[]).forEach(r=>m.set(r.id,deBytes(r)));
       return [...m.values()].sort((a,b)=>(a.creado||0)-(b.creado||0));
     },
     /* Manda lo que haya. subirUno(reg) tira un error con .rechazo=true si la

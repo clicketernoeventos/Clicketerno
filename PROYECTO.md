@@ -2494,6 +2494,10 @@ tenga que hacer es crear el evento, enviar el código e imprimir los QR").
   entra al link ya revelado desde otro teléfono va derecho al álbum. Una
   notificación con la página cerrada no se puede sin instalar una app.
   Lo mide `pruebas/aviso_revelado.js`.
+- **`pruebas/webkit.js`: el motor de Safari** (`apt-get install webkit2gtk-driver`).
+  Encontró que en navegación privada el cajón del teléfono rechaza archivos y la
+  foto pendiente se perdía al cerrar: `COLA` guarda los bytes si no quiso el
+  archivo. No reemplaza a un iPhone (ahí no hay cámara en vivo).
 - `pruebas/situaciones.js`: teléfonos raros (sin permiso de cámara, abierto
   adentro de otra app, sin lugar, sin guardado, fecha mal, 48 MP, archivo roto).
 - **`sql/listado.sql`**: el depósito del muro le contestaba la lista de fiestas a
